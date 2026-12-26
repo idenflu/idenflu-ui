@@ -12,10 +12,26 @@ const resets = [
   ["조건 초기화", "기본값", "1페이지, 정렬과 행 수 유지", "유지"],
   ["조건과 보기 초기화", "기본값", "정렬 없음, 1페이지, 10건", "처음 열 구성으로 바꿔 저장"],
 ];
+const saveFailures = [
+  ["서버와 통신하지 못함", "받지 못함", "입력을 유지하고 같은 내용을 다시 저장합니다."],
+  ["버전이 다름 (409·412)", "최신 자료", "비교 창을 엽니다. 다시 저장하기만 해서는 해결되지 않습니다."],
+];
+const conflictFields = [
+  ["나만 바꿈", "내 입력"],
+  ["다른 사용자만 바꿈", "최신 값. 내가 바꾸지 않은 항목이 이전 값으로 돌아가지 않습니다."],
+  ["두 사람이 같은 값으로 바꿈", "같은 값"],
+  ["두 사람이 다르게 바꿈", "사용자가 내 입력이나 최신 값을 고릅니다. 미리 골라 두지 않습니다."],
+];
+const conflictActions = [
+  ["편집으로 돌아가기", "내 입력을 유지하고 고친 항목으로 포커스를 옮깁니다. Escape도 같습니다. 비교 창은 상세의 ‘변경 내용 비교’로 다시 엽니다."],
+  ["최신 값 사용", "내 입력을 버리고 서버의 최신 값을 상세와 목록에 표시합니다."],
+  ["검토한 내용 저장", "비교한 최신 버전을 함께 보냅니다. 그사이 또 바뀌었으면 저장하지 않고 다시 비교합니다. 최신 값이 달라진 항목만 다시 고릅니다."],
+];
 const states = [
   ["목록 조회 실패", "같은 조건으로 다시 시도합니다."],
-  ["조회 결과 없음", "조건을 바꾸거나 초기화합니다."],
-  ["저장 실패", "입력을 유지하고 저장 버튼을 ‘다시 저장’으로 바꿉니다."],
+  ["조회 결과 없음", "조건을 바꾸거나 표의 조건 초기화를 누릅니다. 조건 없이 조회한 목록이 비었으면 등록된 프로젝트가 없다고 안내합니다."],
+  ["저장 통신 실패", "입력을 유지하고 저장 버튼을 ‘다시 저장’으로 바꿉니다."],
+  ["다른 사용자가 먼저 저장", "내 입력을 유지한 채 최신 값과 비교하고 저장할 값을 고릅니다."],
   ["수정 권한 없음", "값을 읽기 전용으로 보여 주고 요청할 담당자를 안내합니다."],
   ["없는 프로젝트의 주소", "목록으로 돌아가 다시 고르게 합니다."],
   ["저장하지 않은 변경", "계속 수정하거나 변경을 버리고 이동합니다. 뒤로 가기도 같은 확인을 거칩니다."],
@@ -26,7 +42,7 @@ export function ProjectWorkflowPage() {
     <Section
       id="project-workflow-example"
       title="조회, 수정, 재시도와 목록 복귀"
-      description="2페이지에서 정렬과 열 너비를 바꾸고 프로젝트를 여세요. ‘다음 응답’을 저장 실패로 바꾼 뒤 수정하고 저장하면 입력을 유지한 채 다시 저장할 수 있습니다. 저장하면 열었던 행으로 돌아옵니다. 상세를 연 채 새로 고치거나 뒤로 가도 같은 목록을 표시합니다."
+      description="2페이지에서 정렬과 열 너비를 바꾸고 프로젝트를 여세요. ‘다음 응답’을 저장 실패로 바꾼 뒤 수정하고 저장하면 입력을 유지한 채 다시 저장할 수 있습니다. ‘다른 사용자가 먼저 저장’으로 바꾸면 최신 값과 비교한 뒤 저장합니다. 저장하면 열었던 행으로 돌아옵니다. 상세를 연 채 새로 고치거나 뒤로 가도 같은 목록을 표시합니다."
     >
       <ProjectWorkflowDemo />
     </Section>
@@ -45,6 +61,33 @@ export function ProjectWorkflowPage() {
       <TableContainer label="상태별 다음 행동"><Table size="sm">
         <TableHeader><TableRow><TableHeaderCell scope="col">상태</TableHeaderCell><TableHeaderCell scope="col">다음 행동</TableHeaderCell></TableRow></TableHeader>
         <TableBody>{states.map(([state, action]) => <TableRow key={state}><TableHeaderCell scope="row">{state}</TableHeaderCell><TableCell>{action}</TableCell></TableRow>)}</TableBody>
+      </Table></TableContainer>
+    </Section>
+    <Section
+      id="project-workflow-conflict"
+      title="동시 편집과 저장 충돌"
+      description="여러 사람이 같은 자료를 고칠 수 있으면 편집을 시작한 뒤 바뀐 자료를 모르고 덮어쓰지 않게 합니다."
+    >
+      <ul>
+        <li><strong>충돌 확인은 서버의 책임</strong>입니다. 화면은 편집을 시작한 자료의 버전을 저장 요청에 함께 보내고, 서버는 현재 버전과 같을 때만 저장합니다. 버전 비교와 저장은 하나의 갱신으로 처리합니다. 화면에서 최신 자료를 먼저 조회해 비교하는 방법으로는 그 사이의 저장을 막지 못합니다.</li>
+        <li>통신 실패와 충돌을 다르게 안내합니다. 통신 실패는 다시 보내면 되지만, 충돌은 다른 사용자의 변경을 확인해야 합니다.</li>
+        <li>두 경우 모두 입력을 지우지 않습니다. 저장에 성공하거나 사용자가 ‘최신 값 사용’이나 ‘변경 버리기’를 고를 때만 비웁니다.</li>
+        <li>값을 확인하지 않고 덮어쓰는 버튼이나 메모 두 개를 한 문장으로 합치는 자동 병합은 제공하지 않습니다.</li>
+      </ul>
+      <TableContainer label="저장하지 못한 이유별 처리"><Table size="sm">
+        <TableHeader><TableRow><TableHeaderCell scope="col">이유</TableHeaderCell><TableHeaderCell scope="col">서버 응답</TableHeaderCell><TableHeaderCell scope="col">화면</TableHeaderCell></TableRow></TableHeader>
+        <TableBody>{saveFailures.map(([reason, response, screen]) => <TableRow key={reason}><TableHeaderCell scope="row">{reason}</TableHeaderCell><TableCell>{response}</TableCell><TableCell>{screen}</TableCell></TableRow>)}</TableBody>
+      </Table></TableContainer>
+      <h3>항목별로 저장할 값</h3>
+      <p>비교 창은 바뀐 항목만 편집 시작 값, 내 입력, 서버 최신 값으로 나란히 표시합니다. 편집 시작 값이 있어야 누가 무엇을 바꿨는지 구분할 수 있습니다.</p>
+      <TableContainer label="바꾼 사람별 저장할 값"><Table size="sm">
+        <TableHeader><TableRow><TableHeaderCell scope="col">항목의 변경</TableHeaderCell><TableHeaderCell scope="col">저장할 값</TableHeaderCell></TableRow></TableHeader>
+        <TableBody>{conflictFields.map(([change, value]) => <TableRow key={change}><TableHeaderCell scope="row">{change}</TableHeaderCell><TableCell>{value}</TableCell></TableRow>)}</TableBody>
+      </Table></TableContainer>
+      <h3>비교 창의 동작</h3>
+      <TableContainer label="비교 창의 동작"><Table size="sm">
+        <TableHeader><TableRow><TableHeaderCell scope="col">버튼</TableHeaderCell><TableHeaderCell scope="col">동작</TableHeaderCell></TableRow></TableHeader>
+        <TableBody>{conflictActions.map(([action, result]) => <TableRow key={action}><TableHeaderCell scope="row">{action}</TableHeaderCell><TableCell>{result}</TableCell></TableRow>)}</TableBody>
       </Table></TableContainer>
     </Section>
     <Section
@@ -79,9 +122,10 @@ export function ProjectWorkflowPage() {
       <ol>
         <li>React 18 이상과 @idenflu/idf-ui-react를 설치합니다. 다른 패키지는 필요하지 않습니다.</li>
         <li>전체 코드를 src/ProjectWorkflow.tsx에 저장하고 앱에서 <code>{"<ProjectWorkflowDemo />"}</code>를 표시합니다. 이대로 모의 데이터로 동작합니다.</li>
-        <li>createMockServer를 지우고 ProjectApi의 list, get, save를 실제 API로 구현합니다. 서버가 정렬, 페이지 분할과 권한 확인을 맡고, 실패하면 오류를 던집니다. 검색어는 접속 기록에 남지 않게 요청 본문으로 보내는 편이 안전합니다.</li>
+        <li>createMockServer를 지우고 ProjectApi의 list, get, save를 실제 API로 구현합니다. 서버가 정렬, 페이지 분할, 권한과 버전 확인을 맡고, 통신에 실패하면 오류를 던집니다. save는 버전이 다르다는 409나 412 응답을 오류로 던지지 않고 <code>{"{ ok: false, latest }"}</code>로 바꿔 반환합니다. 버전에는 숫자 대신 수정 시각이나 ETag를 사용해도 됩니다. 검색어는 접속 기록에 남지 않게 요청 본문으로 보내는 편이 안전합니다.</li>
         <li>api와 현재 사용자 ID를 <code>{"<ProjectWorkflow key={userId} api={api} userId={userId} />"}</code>로 전달하고 ProjectWorkflowDemo를 지웁니다. api는 렌더링할 때마다 새로 만들지 않습니다.</li>
         <li>라우터를 쓰면 readAddress와 writeEntry의 주소 읽기와 쓰기를 라우터의 함수로 바꿉니다. 앱의 다른 화면으로 옮길 때의 이탈 확인도 라우터에 연결합니다.</li>
+        <li>수정하는 항목이 다르면 ProjectEdit, editFields와 fieldLabels를 함께 바꿉니다. 비교 창은 이 목록을 기준으로 바뀐 항목을 찾습니다.</li>
         <li>teams, statuses와 columns를 업무에 맞게 바꿉니다. 한 화면에 목록이 둘이면 prefix와 entryKey를 다르게 지정합니다.</li>
       </ol>
     </Section>

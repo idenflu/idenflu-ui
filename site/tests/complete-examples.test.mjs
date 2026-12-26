@@ -51,7 +51,7 @@ function button(node,text) {return [...node.querySelectorAll('button')].find(ite
 async function submit(node) {await React.act(async()=>node.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));}
 
 test('every class a complete example renders is styled by styles.css or the example styles',()=>{
-  assert.equal(checkExampleClasses(examples),30);
+  assert.equal(checkExampleClasses(examples),31);
   const table=exampleClassNames(examples['components/table']);
   for(const name of ['idenflu-ui-section','idenflu-ui-section-title']) assert.ok(table.has(name),name);
   const form=exampleClassNames(examples['patterns/form/basic']);
@@ -73,7 +73,7 @@ test('copied section titles keep the size and weight of the documents at both wi
 });
 
 test('all complete examples typecheck against public package declarations and have no private imports',()=>{
-  assert.equal(checkCompleteExamples(examples),30);
+  assert.equal(checkCompleteExamples(examples),31);
   for(const [route,code] of Object.entries(examples)) {
     assert.doesNotMatch(code,/from\s+['"]\./);
     assert.deepEqual(
@@ -232,8 +232,8 @@ test('each form example on a joined page is copied alone, without its neighbours
 
 test('standalone pattern demos are copied, typecheck and keep their behavior',async()=>{
   const demos=Object.fromEntries(Object.entries(await collectDemoSources()).filter(([key])=>key.startsWith('patterns/')));
-  assert.deepEqual(Object.keys(demos).sort(),['patterns/form/basic/required-mark','patterns/save-form/save-pending']);
-  assert.equal(checkCompleteExamples(demos),2);
+  assert.deepEqual(Object.keys(demos).sort(),['patterns/files/import','patterns/form/basic/required-mark','patterns/save-form/save-pending']);
+  assert.equal(checkCompleteExamples(demos),3);
   for(const [key,code] of Object.entries(demos)) assert.doesNotMatch(code,/from\s+['"]\.|className=/,key);
 
   const pending='patterns/save-form/save-pending';

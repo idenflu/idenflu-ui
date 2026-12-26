@@ -119,7 +119,7 @@
     "title": "FileUpload",
     "group": "Components / 입력",
     "description": "파일을 선택하고 선택 결과를 확인합니다.",
-    "searchTerms": "파일 첨부 업로드 추가 교체 중복 append multiple upload 최대 개수 합계 용량 사용량 maxFiles maxTotalSizeBytes maxSizeBytes"
+    "searchTerms": "파일 첨부 업로드 추가 교체 중복 append multiple upload 최대 개수 합계 용량 사용량 maxFiles maxTotalSizeBytes maxSizeBytes 기존 첨부 서버 파일 삭제 복원"
   },
   {
     "route": "components/filter-bar",
@@ -255,7 +255,7 @@
       "chart"
     ],
     "description": "실험 단계의 차트로 주별 실적과 채널별 추이를 비교합니다.",
-    "searchTerms": "개발 중 그래프 시각화 막대 꺾은선 스파크라인 비율 구성비 파이 도넛 원형 BarChart LineChart Sparkline ProportionBar PieChart ChartMarker pie donut 계열 숨기기 범례 토글 구간 확대 기간 확대 복합 차트 이중 축 ComboChart"
+    "searchTerms": "개발 중 그래프 시각화 막대 꺾은선 스파크라인 비율 구성비 파이 도넛 원형 BarChart LineChart Sparkline ProportionBar PieChart ChartMarker pie donut 계열 숨기기 범례 토글 구간 확대 기간 확대 복합 차트 이중 축 ComboChart 차트별 지원 기능 비교"
   },
   {
     "route": "components/chips",
@@ -279,7 +279,7 @@
     "title": "DataGrid",
     "group": "Components / 데이터 표시",
     "description": "데이터를 검색·필터·정렬하고 열을 조정하거나 셀을 편집합니다.",
-    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 검색 필터 날짜 기간 필터 정렬 행 선택 컬럼 열 고정 기본 열 복원 표시 열 페이지 바로 이동 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화 DataGridCellEditor 서버 페이지 페이징 열 순서 끝 고정 보기 저장 날짜 편집 비동기 저장"
+    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 검색 필터 날짜 기간 필터 정렬 행 선택 컬럼 열 고정 기본 열 복원 표시 열 페이지 바로 이동 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화 DataGridCellEditor 서버 페이지 페이징 열 순서 끝 고정 보기 저장 날짜 편집 비동기 저장 외부 조회 조건 빈 결과 재시도"
   },
   {
     "route": "components/description-list",
@@ -320,7 +320,7 @@
     "title": "Timeline",
     "group": "Components / 데이터 표시",
     "description": "작업과 승인 내역을 시간 순서대로 읽고 관련 기록을 엽니다.",
-    "searchTerms": "타임라인 시간순 변경 기록 처리 이력 승인 내역 활동 로그 TimelineItem"
+    "searchTerms": "타임라인 시간순 변경 기록 처리 이력 승인 내역 활동 로그 TimelineItem 변경 전후 비교"
   },
   {
     "route": "components/tree",
@@ -334,7 +334,7 @@
     "title": "TreeGrid",
     "group": "Components / 데이터 표시",
     "description": "계층을 펼치고 접으며 같은 행의 여러 값을 비교합니다.",
-    "searchTerms": "트리 그리드 계층형 표 조직 부서 계층 탐색 펼치기 접기 TreeGridColumn"
+    "searchTerms": "트리 그리드 계층형 표 조직 부서 계층 탐색 펼치기 접기 TreeGridColumn 행 선택 정렬 지연 로딩 하위 행 재시도"
   },
   {
     "route": "components/alert",
@@ -383,7 +383,7 @@
     "title": "Dialog",
     "group": "Components / 팝업",
     "description": "안내, 확인, 입력처럼 사용자의 집중이 필요한 작업을 표시합니다.",
-    "searchTerms": "다이얼로그 모달 확인 dialog modal DialogTitle DialogContent DialogActions"
+    "searchTerms": "다이얼로그 모달 확인 dialog modal DialogTitle DialogContent DialogActions ConfirmDialog 삭제 확인 취소 재시도"
   },
   {
     "route": "components/drawer",
@@ -470,7 +470,7 @@
       "Patterns Overview"
     ],
     "description": "업무 유형에 맞는 예제를 고르고 화면 구성과 동작을 비교합니다.",
-    "searchTerms": "패턴 개요 업무 유형 찾기 가이드 화면 예제 모음 patterns overview"
+    "searchTerms": "패턴 개요 업무 유형 찾기 가이드 화면 예제 모음 patterns overview 주문 품목 행 추가 삭제 수량 합계"
   },
   {
     "route": "patterns/layout",
@@ -511,7 +511,7 @@
     "title": "조회부터 저장까지",
     "group": "Patterns / 조회·목록",
     "description": "조회한 목록에서 상세를 수정하고 저장한 뒤 원래 작업 위치로 돌아갑니다.",
-    "searchTerms": "시작 예제 업무 흐름 목록 상세 복귀 조회 조건 저장 복원 주소 URL 새로고침 뒤로 가기 열 너비 재시도 권한 DataGrid starter"
+    "searchTerms": "시작 예제 업무 흐름 목록 상세 복귀 조회 조건 저장 복원 주소 URL 새로고침 뒤로 가기 열 너비 재시도 권한 DataGrid starter 동시 수정 충돌 서버 최신 값 비교"
   },
   {
     "route": "patterns/bulk-actions",
@@ -525,7 +525,7 @@
     "title": "데이터 상태",
     "group": "Patterns / 조회·목록",
     "description": "로딩, 조회 실패와 재시도, 최초 빈 데이터와 검색 결과 없음을 구분합니다.",
-    "searchTerms": "데이터 상태 로딩 빈 데이터 조회 실패 재시도 검색어 제어 data state loading error retry query DataState useDataState"
+    "searchTerms": "데이터 상태 로딩 빈 데이터 조회 실패 재시도 검색어 제어 data state loading error retry query DataState useDataState 이전 요청 취소 최신 응답 비동기"
   },
   {
     "route": "patterns/project-detail",
@@ -581,7 +581,7 @@
       { "section": "form-inquiry", "title": "상세 문의" }
     ],
     "description": "첨부 파일을 올리고 내려받거나 삭제하고, 문의와 함께 제출합니다.",
-    "searchTerms": "첨부 파일 관리 업로드 진행률 전송 취소 재시도 다운로드 삭제 FileUpload 문의 폼 양식 입력 양식 form inquiry"
+    "searchTerms": "첨부 파일 관리 업로드 진행률 전송 취소 재시도 다운로드 삭제 FileUpload 문의 폼 양식 입력 양식 form inquiry CSV 일괄 등록 오류 행 수정 미리보기"
   },
   {
     "route": "patterns/permissions",

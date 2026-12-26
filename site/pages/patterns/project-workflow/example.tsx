@@ -12,7 +12,16 @@ import {
   DialogTitle,
   FilterBar,
   Heading,
+  Radio,
+  RadioGroup,
   Select,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHeader,
+  TableHeaderCell,
+  TableRow,
   TextArea,
   TextField,
   type DataGridColumn,
@@ -27,15 +36,23 @@ type Project = {
   id: string; name: string; team: string; status: string; owner: string; due: string; budget: number; note: string;
   /** 서버가 현재 사용자의 권한으로 정합니다. */
   canEdit: boolean;
+  /** 저장할 때마다 서버가 바꿉니다. 화면은 값을 해석하지 않고 저장할 때 그대로 돌려보냅니다. */
+  version: number;
 };
 type ProjectEdit = Pick<Project, "owner" | "status" | "note">;
 type Criteria = { keyword: string; team: string; status: string };
+/** latest는 다른 사용자가 먼저 저장한 현재 자료입니다. */
+type SaveResult = { ok: true; project: Project } | { ok: false; latest: Project };
 type ListQuery = Criteria & { sort: DataGridSort[]; page: number; size: number };
 type ProjectApi = {
   list: (query: ListQuery) => Promise<{ rows: Project[]; total: number }>;
   /** 없는 ID이면 null을 반환합니다. */
   get: (id: string) => Promise<Project | null>;
-  save: (id: string, edit: ProjectEdit) => Promise<Project>;
+  /**
+   * version은 입력의 바탕이 된 자료의 버전입니다. 서버는 현재 버전과 같을 때만 저장합니다. 다르면
+   * 아무것도 바꾸지 않고 최신 자료를 돌려줍니다(HTTP 409나 412). 통신 실패는 오류로 던집니다.
+   */
+  save: (id: string, edit: ProjectEdit, version: number) => Promise<SaveResult>;
 };
 
 // 주소에는 표시 이름이 아니라 바뀌지 않는 코드를 적습니다.
@@ -44,7 +61,10 @@ const statuses: Record<string, string> = { ready: "준비 중", active: "진행 
 const statusColors = { ready: "neutral", active: "info", review: "warning", done: "success" } as const;
 const toOptions = (names: Record<string, string>) => Object.entries(names).map(([value, label]) => ({ value, label }));
 
-type Outcome = "normal" | "slowList" | "listError" | "saveError";
+type Outcome = "normal" | "slowList" | "listError" | "saveError" | "conflict" | "conflictTwice";
+const outcomesOf: Record<"list" | "save" | "get", Outcome[]> = {
+  list: ["slowList", "listError"], save: ["saveError", "conflict", "conflictTwice"], get: [],
+};
 const users: Record<string, { name: string; team: string }> = {
   kim: { name: "김민수", team: "design" },
   park: { name: "박지훈", team: "platform" },
@@ -58,20 +78,32 @@ function createMockServer(onRequest: (text: string) => void) {
     name: `${subjects[index % subjects.length]} ${Math.floor(index / subjects.length) + 1}차`,
     team: teamIds[index % 3], status: statusIds[index % 4], owner: owners[index % 4],
     due: new Date(Date.UTC(2027, 0, 4 + index * 3)).toISOString().slice(0, 10),
-    budget: ((index * 7) % 23 + 2) * 1000000, note: "",
+    budget: ((index * 7) % 23 + 2) * 1000000, note: "", version: 1,
   }));
+  const update = (id: string, edit: Partial<ProjectEdit>) => {
+    projects = projects.map((project) => (project.id === id ? { ...project, ...edit, version: project.version + 1 } : project));
+  };
+  /** 요청이 오는 사이 다른 사용자가 저장한 상황을 만듭니다. 처음에는 상태를, 그다음에는 메모를 함께 바꿉니다. */
+  let rivalSaves = 0;
+  const saveAsRival = (id: string) => {
+    const project = projects.find((item) => item.id === id)!;
+    const others = owners.filter((owner) => owner !== project.owner);
+    const owner = others[rivalSaves % others.length];
+    update(id, rivalSaves % 2 ? { owner, note: "일정을 확인한 뒤 다시 안내합니다." }
+      : { owner, status: statusIds[(statusIds.indexOf(project.status) + 1) % statusIds.length] });
+    rivalSaves += 1;
+  };
   const server = {
     /** 다음에 해당하는 요청 한 번에만 적용합니다. */
     next: "normal" as Outcome,
     as(userId: string): ProjectApi {
       const visible = (project: Omit<Project, "canEdit">): Project => ({ ...project, canEdit: project.team === users[userId]?.team });
-      const answer = async <T,>(kind: "list" | "save" | "get", work: () => T): Promise<T> => {
-        const outcome = server.next;
-        const applies = kind === "save" ? outcome === "saveError" : kind === "list" && (outcome === "slowList" || outcome === "listError");
-        if (applies) server.next = "normal";
-        await new Promise((resolve) => setTimeout(resolve, applies && outcome === "slowList" ? 1500 : 250));
-        if (applies && outcome !== "slowList") throw new Error("일시적인 오류");
-        return work();
+      const answer = async <T,>(kind: "list" | "save" | "get", work: (outcome: Outcome) => T): Promise<T> => {
+        const outcome = outcomesOf[kind].includes(server.next) ? server.next : "normal";
+        if (outcome !== "normal") server.next = outcome === "conflictTwice" ? "conflict" : "normal";
+        await new Promise((resolve) => setTimeout(resolve, outcome === "slowList" ? 1500 : 250));
+        if (outcome === "listError" || outcome === "saveError") throw new Error("일시적인 오류");
+        return work(outcome);
       };
       return {
         list(query) {
@@ -98,11 +130,15 @@ function createMockServer(onRequest: (text: string) => void) {
             return project ? visible(project) : null;
           });
         },
-        save(id, edit) {
+        save(id, edit, version) {
           onRequest(`저장 ${id}`);
-          return answer("save", () => {
-            projects = projects.map((project) => (project.id === id ? { ...project, ...edit } : project));
-            return visible(projects.find((project) => project.id === id)!);
+          return answer("save", (outcome): SaveResult => {
+            if (outcome !== "normal") saveAsRival(id);
+            const find = () => visible(projects.find((project) => project.id === id)!);
+            // 실제 서버에서는 버전 비교와 저장을 한 번의 갱신으로 처리해야 그 사이의 저장도 놓치지 않습니다.
+            if (find().version !== version) return { ok: false, latest: find() };
+            update(id, edit);
+            return { ok: true, project: find() };
           });
         },
       };
@@ -258,7 +294,126 @@ function useColumns(userId: string) {
   return [columns, save, stored] as const;
 }
 
-/* 4. 화면 */
+/* 4. 충돌 비교 — 편집을 시작한 값, 내 입력과 서버의 최신 값을 항목별로 비교합니다. */
+
+const editFields = ["owner", "status", "note"] as const;
+type EditField = (typeof editFields)[number];
+type Choice = "mine" | "latest";
+type Conflict = {
+  latest: Project;
+  /** 두 사람이 서로 다른 값으로 바꾼 항목에서 사용자가 고른 값입니다. */
+  choices: Partial<Record<EditField, Choice>>;
+  /** 비교하고 저장하는 사이 다른 사용자가 또 저장했습니다. */
+  again: boolean;
+};
+const fieldLabels: Record<EditField, string> = { owner: "담당자", status: "진행 상태", note: "메모" };
+const display = (name: EditField, value: string) => (name === "status" ? statuses[value] : value) || "비어 있음";
+
+/** 바뀐 항목만 비교합니다. 한쪽만 바꾼 항목은 그 값을 쓰고, 양쪽이 다르게 바꾼 항목은 고르게 합니다. */
+const compare = (base: ProjectEdit, mine: ProjectEdit, latest: ProjectEdit) =>
+  editFields.filter((name) => mine[name] !== base[name] || latest[name] !== base[name]).map((name) => ({
+    name,
+    changedBy: mine[name] === latest[name] ? "same" as const : mine[name] === base[name] ? "latest" as const
+      : latest[name] === base[name] ? "mine" as const : "both" as const,
+  }));
+const keptReasons = { same: "두 사람이 같은 값으로 변경", latest: "다른 사용자가 변경", mine: "내가 변경" };
+const valueStyle: React.CSSProperties = { whiteSpace: "pre-wrap", overflowWrap: "anywhere" };
+/** 저장 결과가 창의 스크롤 밖에 나타나면 보이는 곳으로 옮깁니다. */
+const reveal = (node: HTMLElement | null) => node?.scrollIntoView({ block: "nearest" });
+
+type ConflictDialogProps = {
+  open: boolean; base: Project; mine: ProjectEdit; conflict: Conflict; saving: boolean; failed: boolean;
+  onChoose: (name: EditField, choice: Choice) => void;
+  onEdit: () => void;
+  onUseLatest: () => void;
+  onSave: (edit: ProjectEdit) => void;
+};
+
+function ConflictDialog({ open, base, mine, conflict, saving, failed, onChoose, onEdit, onUseLatest, onSave }: ConflictDialogProps) {
+  const { latest, choices, again } = conflict;
+  const [checked, setChecked] = React.useState(false);
+  const choiceArea = React.useRef<HTMLDivElement>(null);
+  const descriptionId = React.useId();
+  const changes = compare(base, mine, latest);
+  const undecided = changes.filter(({ name, changedBy }) => changedBy === "both" && !choices[name]);
+  const source = ({ name, changedBy }: (typeof changes)[number]) =>
+    (changedBy === "both" ? choices[name] : changedBy) === "mine" ? mine : latest;
+  const save = () => {
+    setChecked(true);
+    if (undecided.length) {
+      choiceArea.current?.querySelector<HTMLElement>(`[data-choice="${undecided[0].name}"] input`)?.focus();
+      return;
+    }
+    // 비교한 항목만 고른 값으로 바꾸고 나머지는 서버의 최신 값을 그대로 둡니다.
+    const edit: ProjectEdit = { owner: latest.owner, status: latest.status, note: latest.note };
+    for (const change of changes) edit[change.name] = source(change)[change.name];
+    setChecked(false);
+    onSave(edit);
+  };
+  const returnToEdit = () => {
+    setChecked(false);
+    onEdit();
+  };
+  return (
+    <Dialog open={open} size="lg" aria-describedby={descriptionId} onOpenChange={(next) => { if (!next && !saving) returnToEdit(); }}>
+      <DialogTitle>다른 사용자가 먼저 저장했습니다</DialogTitle>
+      <DialogContent>
+        <Box display="grid" gap="var(--ids-space-04)" gridTemplateColumns="minmax(0, 1fr)">
+          <p id={descriptionId} style={{ margin: 0 }}>
+            내 입력은 저장하지 않았습니다. 바뀐 항목을 비교하고 저장할 값을 정하세요.
+          </p>
+          <TableContainer label="변경 내용 비교">
+            <Table size="sm">
+              <TableHeader><TableRow>
+                {["항목", "편집 시작 값", "내 입력", "서버 최신 값"].map((name) => <TableHeaderCell key={name} scope="col">{name}</TableHeaderCell>)}
+              </TableRow></TableHeader>
+              <TableBody>{changes.map(({ name }) => (
+                <TableRow key={name}>
+                  <TableHeaderCell scope="row">{fieldLabels[name]}</TableHeaderCell>
+                  {[base, mine, latest].map((values, index) => <TableCell key={index} style={valueStyle}>{display(name, values[name])}</TableCell>)}
+                </TableRow>
+              ))}</TableBody>
+            </Table>
+          </TableContainer>
+          <Box ref={choiceArea} display="grid" gap="var(--ids-space-04)" gridTemplateColumns="minmax(0, 1fr)">
+            <Heading as="h3" size="sm">저장할 값</Heading>
+            {changes.map((change) => {
+              const { name, changedBy } = change;
+              if (changedBy !== "both") return (
+                <p key={name} style={{ margin: 0, ...valueStyle }}>
+                  {fieldLabels[name]}: {display(name, source(change)[name])} <Caption>({keptReasons[changedBy]})</Caption>
+                </p>
+              );
+              return (
+                <div key={name} data-choice={name}>
+                  <RadioGroup label={fieldLabels[name]} required value={choices[name] ?? null}
+                    error={checked && !choices[name] ? "저장할 값을 고르세요." : undefined}
+                    onValueChange={(choice) => onChoose(name, choice as Choice)}>
+                    <Radio value="mine" disabled={saving} label={<span style={valueStyle}>내 입력: {display(name, mine[name])}</span>} />
+                    <Radio value="latest" disabled={saving} label={<span style={valueStyle}>최신 값: {display(name, latest[name])}</span>} />
+                  </RadioGroup>
+                </div>
+              );
+            })}
+          </Box>
+          {failed ? (
+            <Alert ref={reveal} severity="danger" role="alert">서버와 통신하지 못해 저장하지 않았습니다. 고른 값은 그대로 있으니 다시 저장하세요.</Alert>
+          ) : again && !saving && (
+            <Alert ref={reveal} severity="warning" role="alert">비교하는 동안 다른 사용자가 또 저장했습니다. 바뀐 최신 값을 다시 확인하세요.</Alert>
+          )}
+        </Box>
+      </DialogContent>
+      <DialogActions>
+        <Caption role="status" style={{ marginInlineEnd: "auto" }}>{saving ? "저장하는 중입니다." : ""}</Caption>
+        <Button variant="ghost" color="secondary" disabled={saving} onClick={returnToEdit}>편집으로 돌아가기</Button>
+        <Button variant="outline" color="secondary" disabled={saving} onClick={onUseLatest}>최신 값 사용</Button>
+        <Button loading={saving} onClick={save}>검토한 내용 저장</Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
+/* 5. 화면 */
 
 const linkStyle: React.CSSProperties = {
   padding: 0, border: 0, background: "transparent", color: "var(--ids-text-accent)", font: "inherit",
@@ -298,6 +453,9 @@ export function ProjectWorkflow({ api, userId }: { api: ProjectApi; userId: stri
   const [detail, setDetail] = React.useState<{ key: string; project: Project | null; failed: boolean }>({ key: "", project: null, failed: false });
   const [saving, setSaving] = React.useState(false);
   const [saveFailed, setSaveFailed] = React.useState(false);
+  // 비교 창을 닫고 편집으로 돌아가도 충돌은 남아 있습니다. 저장하거나 최신 값을 쓰면 사라집니다.
+  const [conflict, setConflict] = React.useState<Conflict | null>(null);
+  const [comparing, setComparing] = React.useState(false);
   const [ownerError, setOwnerError] = React.useState("");
   const [leaving, setLeaving] = React.useState<{ id: string | null } | null>(null);
   const [message, setMessage] = React.useState("");
@@ -305,7 +463,7 @@ export function ProjectWorkflow({ api, userId }: { api: ProjectApi; userId: stri
 
   const project = detail.project;
   const values: ProjectEdit = draft ?? { owner: project?.owner ?? "", status: project?.status ?? "", note: project?.note ?? "" };
-  const dirty = !!draft && !!project && (["owner", "status", "note"] as const).some((name) => draft[name] !== project[name]);
+  const dirty = !!draft && !!project && editFields.some((name) => draft[name] !== project[name]);
 
   const [address, navigate] = useAddress(userId, (next) => {
     const allowed = leaveAllowed.current;
@@ -346,8 +504,12 @@ export function ProjectWorkflow({ api, userId }: { api: ProjectApi; userId: stri
   React.useEffect(() => {
     if (!openId) return;
     let current = true;
+    // 다시 열면 이전에 받은 자료로 편집을 시작하지 않게 새 응답을 기다립니다.
+    setDetail((previous) => ({ ...previous, key: "" }));
     setDraft(null);
     setSaveFailed(false);
+    setConflict(null);
+    setComparing(false);
     setOwnerError("");
     api.get(openId).then(
       (result) => { if (current) setDetail({ key: detailKey, project: result, failed: false }); },
@@ -360,6 +522,8 @@ export function ProjectWorkflow({ api, userId }: { api: ProjectApi; userId: stri
   const heading = React.useRef<HTMLHeadingElement>(null);
   const listHeading = React.useRef<HTMLHeadingElement>(null);
   const ownerInput = React.useRef<HTMLInputElement>(null);
+  const statusSelect = React.useRef<HTMLButtonElement>(null);
+  const noteInput = React.useRef<HTMLTextAreaElement>(null);
   const previousId = React.useRef(openId);
   const returning = React.useRef<{ id: string; position?: Position } | null>(null);
   const scroller = () => root?.querySelector<HTMLElement>(".project-workflow-scroll");
@@ -437,30 +601,91 @@ export function ProjectWorkflow({ api, userId }: { api: ProjectApi; userId: stri
     saveColumns(defaultColumns);
   };
 
-  const save = async (event: React.FormEvent) => {
+  // 비교 창이 닫히면 열었던 버튼이 없거나 비활성일 수 있어, 이어서 볼 곳으로 포커스를 옮깁니다.
+  const afterComparing = React.useRef<EditField | "heading" | null>(null);
+  React.useEffect(() => {
+    if (comparing || !afterComparing.current) return;
+    const target = afterComparing.current;
+    afterComparing.current = null;
+    ({ owner: ownerInput, status: statusSelect, note: noteInput, heading }[target]).current?.focus();
+  }, [comparing]);
+
+  const showProject = (next: Project) => {
+    setDetail((previous) => ({ ...previous, project: next }));
+    // 저장한 행만 바꿔 보던 순서와 페이지를 유지합니다.
+    setList((previous) => ({ ...previous, rows: previous.rows.map((row) => (row.id === next.id ? next : row)) }));
+    setDraft(null);
+    setConflict(null);
+    setComparing(false);
+    setSaveFailed(false);
+  };
+  const edit: ProjectEdit = { ...values, owner: values.owner.trim() };
+
+  // 버튼이 로딩으로 바뀌기 전에 다시 눌러도 요청은 한 번만 보냅니다.
+  const submitting = React.useRef(false);
+  const mounted = React.useRef(false);
+  React.useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const send = async (next: ProjectEdit, version: number) => {
+    if (!project || submitting.current) return;
+    submitting.current = true;
+    setSaving(true);
+    setSaveFailed(false);
+    const result = await api.save(project.id, next, version).catch(() => null);
+    submitting.current = false;
+    // 저장하는 사이 화면을 떠났으면 방문 기록과 포커스를 옮기지 않습니다.
+    if (!mounted.current) return;
+    setSaving(false);
+    // 통신에 실패했습니다. 입력은 draft에, 비교 창에서 고른 값은 conflict에 그대로 있습니다.
+    if (!result) return setSaveFailed(true);
+    if (!result.ok) {
+      const { latest } = result;
+      // 최신 값이 그대로인 항목의 선택만 남깁니다. 다시 바뀐 항목은 새 값을 보고 고르게 합니다.
+      setConflict((previous) => ({
+        latest, again: comparing,
+        choices: Object.fromEntries(Object.entries(previous?.choices ?? {})
+          .filter(([name]) => previous?.latest[name as EditField] === latest[name as EditField])),
+      }));
+      setComparing(true);
+      return;
+    }
+    const saved = result.project;
+    showProject(saved);
+    setMessage(`${saved.name}의 변경 내용을 저장했습니다.${matches(saved, criteria) ? "" : " 현재 조건에 맞지 않아 다음 조회부터 목록에서 빠집니다."}`);
+    go(null);
+  };
+  const save = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!project || saving) return;
-    const edit = { ...values, owner: values.owner.trim() };
+    if (!project) return;
     if (!edit.owner) {
       setOwnerError("담당자를 입력하세요.");
       ownerInput.current?.focus();
       return;
     }
-    setSaving(true);
+    // 편집을 시작한 버전을 보냅니다. 비교하지 않고 다시 저장하면 최신 버전과 달라 또 충돌로 돌아옵니다.
+    void send(edit, project.version);
+  };
+  const showLatest = (text: string) => {
+    if (!conflict) return;
+    afterComparing.current = "heading";
+    showProject(conflict.latest);
+    setMessage(text);
+  };
+  const saveReviewed = (reviewed: ProjectEdit) => {
+    if (!conflict) return;
+    const { latest } = conflict;
+    if (editFields.every((name) => reviewed[name] === latest[name])) showLatest("최신 값과 같아 저장하지 않고 상세에 표시합니다.");
+    // 방금 비교한 버전을 보내므로 그사이 다른 사용자가 저장하면 덮어쓰지 않고 다시 비교합니다.
+    else void send(reviewed, latest.version);
+  };
+  const backToEdit = () => {
+    if (!project) return;
+    afterComparing.current = editFields.find((name) => edit[name] !== project[name]) ?? "heading";
+    setConflict((previous) => previous && { ...previous, choices: {} });
     setSaveFailed(false);
-    try {
-      const saved = await api.save(project.id, edit);
-      setDetail((previous) => ({ ...previous, project: saved }));
-      // 저장한 행만 바꿔 보던 순서와 페이지를 유지합니다.
-      setList((previous) => ({ ...previous, rows: previous.rows.map((row) => (row.id === saved.id ? saved : row)) }));
-      setDraft(null);
-      setMessage(`${saved.name}의 변경 내용을 저장했습니다.${matches(saved, criteria) ? "" : " 현재 조건에 맞지 않아 다음 조회부터 목록에서 빠집니다."}`);
-      go(null);
-    } catch {
-      // 입력은 draft에 그대로 있습니다.
-      setSaveFailed(true);
-    }
-    setSaving(false);
+    setComparing(false);
   };
   const change = (part: Partial<ProjectEdit>) => { setDraft({ ...values, ...part }); setOwnerError(""); };
 
@@ -523,8 +748,9 @@ export function ProjectWorkflow({ api, userId }: { api: ProjectApi; userId: stri
         columnWidths={columnSettings.widths} onColumnWidthsChange={(widths) => saveColumns({ ...columnSettings, widths })}
         toolbarActions={<Button size="sm" variant="outline" color="secondary" onClick={resetView}>조건과 보기 초기화</Button>}
         loading={loading} error={list.failed ? "프로젝트를 조회하지 못했습니다. 같은 조건으로 다시 시도하세요." : undefined}
-        onRetry={() => { listHeading.current?.focus({ preventScroll: true }); setReload((value) => value + 1); }}
-        emptyMessage="조건에 맞는 프로젝트가 없습니다. 조건을 바꾸거나 초기화하세요."
+        onRetry={() => setReload((value) => value + 1)}
+        emptyMessage="등록된 프로젝트가 없습니다."
+        externalConditions={{ active: filtersOf(criteria).length > 0, onReset: resetCriteria }}
       />
       {!stored && <Caption as="p">이 브라우저에 보기 설정을 저장할 수 없어 새로 고치면 처음 열 구성으로 돌아갑니다.</Caption>}
     </Box>
@@ -544,21 +770,26 @@ export function ProjectWorkflow({ api, userId }: { api: ProjectApi; userId: stri
       {detailLoading ? <Caption as="p" role="status">상세를 불러오는 중입니다.</Caption>
         : detail.failed ? <>
           <Alert severity="danger" role="alert">상세를 불러오지 못했습니다.</Alert>
-          <Button variant="outline" onClick={() => setDetailReload((value) => value + 1)}>다시 시도</Button>
+          <Button variant="outline" onClick={() => { heading.current?.focus(); setDetailReload((value) => value + 1); }}>다시 시도</Button>
         </> : !project ? <Alert severity="warning" role="alert">프로젝트를 찾을 수 없습니다. 삭제되었거나 주소가 잘못되었습니다. 목록에서 다시 고르세요.</Alert>
         : (
           <Box as="form" noValidate onSubmit={save} display="grid" gap="var(--ids-space-04)" gridTemplateColumns="minmax(0, 1fr)">
             <Caption as="p">{project.id} · {teams[project.team]} · 마감일 {project.due}</Caption>
             {readOnly && <Alert severity="info">{teams[project.team]} 팀만 수정할 수 있습니다. 변경이 필요하면 담당자 {project.owner}에게 요청하세요.</Alert>}
-            {saveFailed && <Alert severity="danger" role="alert">저장하지 못했습니다. 입력한 내용은 그대로 있으니 다시 저장하세요.</Alert>}
+            {saveFailed && !comparing && <Alert severity="danger" role="alert">저장하지 못했습니다. 입력한 내용은 그대로 있으니 다시 저장하세요.</Alert>}
+            {conflict && !comparing && (
+              <Alert severity="warning" action={<Button size="sm" variant="outline" disabled={saving} onClick={() => setComparing(true)}>변경 내용 비교</Button>}>
+                다른 사용자가 먼저 저장해 내 입력을 저장하지 않았습니다. 최신 값과 비교한 뒤 저장하세요.
+              </Alert>
+            )}
             <TextField ref={ownerInput} label="담당자" required={!readOnly} readOnly={readOnly || saving} value={values.owner} error={ownerError || undefined}
               onChange={(event) => change({ owner: event.target.value })} />
-            <Select label="진행 상태" readOnly={readOnly || saving} options={toOptions(statuses)} value={values.status} onValueChange={(status) => change({ status })} />
-            <TextArea label="메모" rows={3} readOnly={readOnly || saving} value={values.note} onChange={(event) => change({ note: event.target.value })} />
+            <Select ref={statusSelect} label="진행 상태" readOnly={readOnly || saving} options={toOptions(statuses)} value={values.status} onValueChange={(status) => change({ status })} />
+            <TextArea ref={noteInput} label="메모" rows={3} readOnly={readOnly || saving} value={values.note} onChange={(event) => change({ note: event.target.value })} />
             {!readOnly && (
               <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-02)">
                 <Button type="submit" loading={saving} disabled={!dirty}>{saveFailed ? "다시 저장" : "저장"}</Button>
-                <Caption role="status">{dirty ? "저장하지 않은 변경이 있습니다." : ""}</Caption>
+                <Caption role="status">{comparing ? "" : saving ? "저장하는 중입니다." : dirty ? "저장하지 않은 변경이 있습니다." : ""}</Caption>
               </Box>
             )}
           </Box>
@@ -587,11 +818,16 @@ export function ProjectWorkflow({ api, userId }: { api: ProjectApi; userId: stri
           }}>변경 버리기</Button>
         </DialogActions>
       </Dialog>
+      {conflict && project && (
+        <ConflictDialog open={comparing} base={project} mine={edit} conflict={conflict} saving={saving} failed={saveFailed}
+          onChoose={(name, choice) => setConflict({ ...conflict, choices: { ...conflict.choices, [name]: choice } })}
+          onEdit={backToEdit} onUseLatest={() => showLatest("내 입력을 버리고 최신 값을 표시합니다.")} onSave={saveReviewed} />
+      )}
     </Box>
   );
 }
 
-/* 5. 예제 제어 — 응답과 사용자를 바꿔 보는 부분입니다. 앱에는 복사하지 않아도 됩니다. */
+/* 6. 예제 제어 — 응답과 사용자를 바꿔 보는 부분입니다. 앱에는 복사하지 않아도 됩니다. */
 
 export function ProjectWorkflowDemo() {
   const [requests, setRequests] = React.useState<string[]>([]);
@@ -611,6 +847,7 @@ export function ProjectWorkflowDemo() {
           <Select label="다음 응답" value={outcome} options={[
             { value: "normal", label: "정상" }, { value: "slowList", label: "느린 목록 조회" },
             { value: "listError", label: "목록 조회 실패" }, { value: "saveError", label: "저장 실패" },
+            { value: "conflict", label: "다른 사용자가 먼저 저장" }, { value: "conflictTwice", label: "다른 사용자가 두 번 저장" },
           ]} onValueChange={(value) => { server.next = value as Outcome; setOutcome(server.next); }} />
         </Box>
         <Box flex="1 1 12rem">

@@ -245,7 +245,7 @@ test('attachments keep valid files, upload each file on its own and confirm dele
   expect(await readFile(await download.path(), 'utf8')).toContain('파일별로 취소하고 다시 전송');
 
   // Cancelling keeps the file and returns focus; confirming removes only that file and moves on.
-  const dialog = page.getByRole('dialog', {name:'파일을 삭제할까요?'});
+  const dialog = page.getByRole('alertdialog', {name:'파일을 삭제할까요?'});
   const remove = button('요구사항 정의서.txt 삭제');
   await remove.focus();
   await page.keyboard.press('Enter');

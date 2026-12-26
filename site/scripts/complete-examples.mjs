@@ -11,6 +11,7 @@ export const completeExampleEntries = {
   'patterns/project-workflow':['example',null,'ProjectWorkflowDemo'],
   'patterns/project-detail':['example',null,'ProjectDetailDemo'],
   'patterns/master-detail':['example',null,'MasterDetailDemo'],
+  'patterns/data-states/latest-request':['example',null,'LatestRequestExample'],
   'patterns/bulk-actions':['example',null,'BulkActionsDemo'],
   'patterns/save-form':['example',null,'SaveFormDemo'],
   'patterns/dashboard':['example',null,'DashboardDemo'],

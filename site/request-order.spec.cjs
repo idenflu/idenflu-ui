@@ -101,7 +101,7 @@ test('only the latest member query reaches the screen whatever order the respons
 test('the overlapping query example offers its copy code with the request guard', async ({page}) => {
   await page.goto('/index.html#/patterns/data-states');
   const code = page.locator('#data-state-latest-request').getByRole('region', {name:'겹친 조회와 늦은 응답 예시 코드', exact:true});
-  for (const text of ['export function LatestRequestExample()', 'latest.current?.abort();', 'if (!request.signal.aborted)', "from '@idenflu/idf-ui-react'"]) {
+  for (const text of ['export function LatestRequestExample()', 'function useLatestRequest<Args, Data>(', 'current.current?.abort();', 'if (!controller.signal.aborted)', 'from "@idenflu/idf-ui-react"']) {
     await expect(code, text).toContainText(text);
   }
 });

@@ -118,6 +118,117 @@ test('unsaved changes ask before the list, the Back button and another row', asy
   await expect(note).toHaveValue('');
 });
 
+const conflictDialog = page => page.getByRole('dialog', { name: '다른 사용자가 먼저 저장했습니다' });
+const cells = (page, name) => conflictDialog(page).getByRole('row', { name: new RegExp(`^${name}`) }).getByRole('cell');
+const editProject = async (page, { owner, note }) => {
+  await grid(page).locator('[data-project-id="PRJ-001"]').click();
+  if (owner) await detail(page).getByRole('textbox', { name: '담당자' }).fill(owner);
+  if (note) await detail(page).getByRole('textbox', { name: '메모' }).fill(note);
+};
+
+test('a conflicting save compares three values and keeps what only the other person changed', { tag: ['@theme', '@mobile'] }, async ({ page }, testInfo) => {
+  await open(page);
+  await editProject(page, { owner: '한도윤', note: '내 메모' });
+  await respond(page, '다른 사용자가 먼저 저장');
+  await detail(page).getByRole('button', { name: '저장' }).focus();
+  await page.keyboard.press('Enter');
+  const dialog = conflictDialog(page);
+  await expect(dialog).toHaveAccessibleDescription(/내 입력은 저장하지 않았습니다/);
+  // Both changed the owner, the other person alone changed the status and I alone the note.
+  await expect(cells(page, '담당자')).toHaveText(['김민수', '한도윤', '박지훈']);
+  await expect(cells(page, '진행 상태')).toHaveText(['준비 중', '준비 중', '진행 중']);
+  await expect(cells(page, '메모')).toHaveText(['비어 있음', '내 메모', '비어 있음']);
+  await expect(dialog).toContainText('진행 상태: 진행 중 (다른 사용자가 변경)');
+  await expect(dialog).toContainText('메모: 내 메모 (내가 변경)');
+  if (testInfo.project.name !== 'mobile') expect((await auditAxe(page, { include: 'dialog[open]' })).unexpected).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  // Nothing is preselected: saving first asks for the missing choice.
+  const log = await requests(page).textContent();
+  await dialog.getByRole('button', { name: '검토한 내용 저장' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog.getByText('저장할 값을 고르세요.')).toBeVisible();
+  await expect(dialog.getByRole('radio', { name: '내 입력: 한도윤' })).toBeFocused();
+  expect(await requests(page).textContent()).toBe(log);
+  await page.keyboard.press('Space');
+
+  await dialog.getByRole('button', { name: '검토한 내용 저장' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(detail(page)).toHaveCount(0);
+  const target = grid(page).locator('[data-project-id="PRJ-001"]');
+  await expect(target).toBeFocused();
+  const row = rows(page).filter({ has: page.locator('[data-project-id="PRJ-001"]') });
+  await expect(row).toContainText('한도윤');
+  await expect(row).toContainText('진행 중');
+  await target.click();
+  await expect(detail(page).getByRole('textbox', { name: '메모' })).toHaveValue('내 메모');
+});
+
+test('a conflict can be left for editing, compared again and conflict once more without losing input', async ({ page }) => {
+  await open(page);
+  await editProject(page, { owner: '한도윤' });
+  await respond(page, '다른 사용자가 두 번 저장');
+  const save = detail(page).getByRole('button', { name: '저장' });
+  await save.click();
+  const dialog = conflictDialog(page), review = dialog.getByRole('button', { name: '검토한 내용 저장' });
+  await expect(cells(page, '담당자')).toHaveText(['김민수', '한도윤', '박지훈']);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  const owner = detail(page).getByRole('textbox', { name: '담당자' });
+  await expect(owner).toBeFocused();
+  await expect(owner).toHaveValue('한도윤');
+  await detail(page).getByRole('button', { name: '변경 내용 비교' }).focus();
+  await page.keyboard.press('Enter');
+  await dialog.getByRole('radio', { name: '내 입력: 한도윤' }).check();
+
+  // The version just compared is checked again: the second save by the other person returns here.
+  await review.click();
+  await expect(dialog.getByRole('alert')).toContainText('다른 사용자가 또 저장했습니다');
+  await expect(cells(page, '담당자')).toHaveText(['김민수', '한도윤', '정수빈']);
+  await expect(cells(page, '메모')).toHaveText(['비어 있음', '비어 있음', '일정을 확인한 뒤 다시 안내합니다.']);
+  await expect(dialog.getByRole('radio', { checked: true })).toHaveCount(0);
+
+  // A lost connection reads differently and keeps the choice for the retry.
+  await dialog.getByRole('radio', { name: '내 입력: 한도윤' }).check();
+  await page.keyboard.press('Escape');
+  await expect(owner).toHaveValue('한도윤');
+  await respond(page, '저장 실패');
+  await detail(page).getByRole('button', { name: '변경 내용 비교' }).click();
+  await dialog.getByRole('radio', { name: '내 입력: 한도윤' }).check();
+  // Two activations before the loading button renders send one request.
+  await review.focus();
+  await review.evaluate(button => { button.click(); button.click(); });
+  await expect(dialog.getByRole('alert')).toContainText('서버와 통신하지 못해');
+  await expect(dialog.getByRole('radio', { name: '내 입력: 한도윤' })).toBeChecked();
+  await expect(review).toBeFocused();
+  await expect(requests(page)).toContainText('저장 PRJ-001 → 저장 PRJ-001 → 저장 PRJ-001 → 상세 PRJ-001');
+  await page.keyboard.press('Enter');
+  await expect(detail(page)).toHaveCount(0);
+  const row = rows(page).filter({ has: page.locator('[data-project-id="PRJ-001"]') });
+  await expect(row).toContainText('한도윤');
+  await expect(row).toContainText('진행 중');
+});
+
+test('saving again without comparing conflicts again, and the latest values can replace the input', { tag: '@mobile' }, async ({ page }) => {
+  await open(page);
+  await editProject(page, { owner: '한도윤' });
+  await respond(page, '다른 사용자가 먼저 저장');
+  await detail(page).getByRole('button', { name: '저장' }).click();
+  const dialog = conflictDialog(page);
+  await dialog.getByRole('button', { name: '편집으로 돌아가기' }).click();
+  await detail(page).getByRole('button', { name: '저장' }).click();
+  await expect(cells(page, '담당자')).toHaveText(['김민수', '한도윤', '박지훈']);
+  await dialog.getByRole('button', { name: '최신 값 사용' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(detail(page).getByRole('heading')).toBeFocused();
+  await expect(detail(page).getByRole('textbox', { name: '담당자' })).toHaveValue('박지훈');
+  await expect(detail(page).getByRole('combobox', { name: '진행 상태' })).toContainText('진행 중');
+  await expect(detail(page).getByRole('button', { name: '저장' })).toBeDisabled();
+  await back(page).click();
+  await expect(rows(page).filter({ has: page.locator('[data-project-id="PRJ-001"]') })).toContainText('박지훈');
+});
+
 test('typed criteria wait for the query, stay out of the address and come back with Back', { tag: '@mobile' }, async ({ page }) => {
   await open(page);
   const keyword = page.getByRole('searchbox', { name: '검색어' }), submit = page.getByRole('button', { name: '조회', exact: true });
@@ -218,9 +329,13 @@ test('a failed query and an empty result keep the next step in reach', { tag: '@
   await page.getByRole('searchbox', { name: '검색어' }).fill('없는 이름');
   await page.keyboard.press('Enter');
   await expect(grid(page)).toContainText('프로젝트를 조회하지 못했습니다');
-  await grid(page).getByRole('button', { name: '다시 시도' }).click();
-  await expect(grid(page)).toContainText('조건에 맞는 프로젝트가 없습니다');
-  await page.getByRole('button', { name: '조건 초기화', exact: true }).click();
+  await grid(page).getByRole('button', { name: '다시 시도' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(grid(page)).toContainText('검색 결과가 없습니다');
+  await expect(grid(page)).toBeFocused();
+  await grid(page).getByRole('button', { name: '조건 초기화', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('searchbox', { name: '검색어' })).toBeFocused();
   await expect.poll(() => ids(page)).toHaveLength(10);
 });
 

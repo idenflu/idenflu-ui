@@ -23,6 +23,11 @@ export const mappings = {
   'date-picker': ['datepicker', 'picker', 'temporal', 'range'],
   'datetime-picker': ['datetime', 'picker', 'temporal', 'range'],
   'time-picker': ['picker', 'temporal'],
+  'file-upload': ['csv-import', 'request-feedback', 'copied-workflows'],
+  'confirm-dialog': ['dialog', 'csv-import', 'request-feedback', 'copied-workflows'],
+  'data-grid': ['csv-import', 'project-workflow', 'project-workflows', 'request-feedback'],
+  'number-field': ['order-form-lines'],
+  select: ['order-form-lines'],
   dialog: ['overlays', 'processing-dialog', 'divided-dialog'],
   field: ['field', 'readonly-fields', 'required-mark', 'form-workflows'],
 };

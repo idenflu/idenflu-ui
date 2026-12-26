@@ -102,7 +102,7 @@ test('project list keeps the applied query until a new search opens its first pa
 
 test('project list sort and paging keep the filter, and resetting an empty result restores the list and search focus', { tag: '@mobile' }, async ({ page }) => {
   const example = await openExample(page, 'project-list');
-  const { bar, grid, keyword, team, applied, status, summary } = projectList(example);
+  const { bar, grid, keyword, team, applied, status, summary, log } = projectList(example);
   await choose(page, team, '플랫폼 개발');
   await bar.getByRole('button', { name: '조회', exact: true }).click();
   await expect(status).toHaveText('1–5 / 6개 항목');
@@ -119,13 +119,19 @@ test('project list sort and paging keep the filter, and resetting an empty resul
 
   await keyword.fill('없는 프로젝트');
   await keyword.press('Enter');
-  await expect(grid).toContainText('조건에 맞는 프로젝트가 없습니다.');
-  await expect(example.getByRole('status').filter({ hasText: '조건에 맞는 프로젝트가 없습니다.' })).toHaveCount(1);
+  // The one grid of the screen tells no match from no project, although the server filtered the rows.
+  await expect(grid).toHaveCount(1);
+  await expect(grid).toContainText('검색 결과가 없습니다.');
+  await expect(grid).not.toContainText('등록된 프로젝트가 없습니다.');
+  await expect(example.getByRole('status').filter({ hasText: '검색 결과가 없습니다.' })).toHaveCount(1);
   // There are no rows to sort or page, so only the conditions are named.
   await expect(summary).toHaveText('검색어 없는 프로젝트 · 담당 팀 플랫폼 개발');
-  await grid.getByRole('button', { name: '조건 초기화', exact: true }).click();
+  const requests = await log.count();
+  await grid.getByRole('button', { name: '조건 초기화', exact: true }).focus();
+  await page.keyboard.press('Enter');
   await expect(keyword).toBeFocused();
   await expect(keyword).toHaveValue('');
+  await expect(log).toHaveCount(requests + 1);
   await expect(team).toHaveAccessibleName(/전체 팀/);
   await expect(status).toHaveText('1–5 / 14개 항목');
   await expect(applied).toHaveCount(0);
@@ -146,7 +152,8 @@ test('project list retries a failed query with the same conditions and ignores a
   await keyword.press('Enter');
   await expect(grid).toContainText('프로젝트를 조회하지 못했습니다. 같은 조건으로 다시 시도하세요.');
   await expect(log.first()).toHaveText('요청 1 · 검색어 포털 — 실패');
-  await expect(summary).toHaveText('조회 실패 · 검색어 포털 · 항목 수는 이전 조회 기준');
+  await expect(summary).toHaveText('조회 실패 · 검색어 포털');
+  await expect(grid).toContainText('이전 조회 14개 항목');
   await expect(applied).toContainText('검색어 · 포털');
   // The example control applies to one request only.
   await expect(outcome).toHaveAccessibleName(/정상/);
@@ -157,14 +164,15 @@ test('project list retries a failed query with the same conditions and ignores a
   await expect(summary).toHaveText('검색어 포털 · 기본 순서 · 1페이지');
   await expect(log.first()).toHaveText('요청 2 · 검색어 포털 — 결과에 반영');
   await expect(grid.getByRole('row').filter({ hasText: '파트너 포털' })).toHaveCount(1);
-  // The retry button disappeared while loading; focus continues on the list.
-  await expect(grid).toBeFocused();
+  // The retry button disappeared while loading; focus continues in the table area.
+  await expect(grid.getByRole('region', { name: '프로젝트 목록 표', exact: true })).toBeFocused();
 
   // A slow request followed by a newer one: the newer result stays after the slow one answers.
   await choose(page, outcome, '느린 응답');
   await keyword.fill('결제');
   await keyword.press('Enter');
-  await expect(summary).toHaveText('조회 중 · 검색어 결제 · 항목 수는 이전 조회 기준');
+  await expect(summary).toHaveText('조회 중 · 검색어 결제');
+  await expect(grid).toContainText('이전 조회 1개 항목');
   await keyword.fill('접근성');
   await keyword.press('Enter');
   await expect(log.first()).toHaveText('요청 4 · 검색어 접근성 — 결과에 반영');
@@ -179,8 +187,11 @@ test('project list retries a failed query with the same conditions and ignores a
   await bar.getByRole('button', { name: '초기화', exact: true }).click();
   await expect(grid).toContainText('등록된 프로젝트가 없습니다.');
   await expect(example.getByRole('status').filter({ hasText: '등록된 프로젝트가 없습니다.' })).toHaveCount(1);
-  await grid.getByRole('button', { name: '다시 조회', exact: true }).click();
+  await expect(grid.getByRole('button', { name: '조건 초기화', exact: true })).toHaveCount(0);
+  await grid.getByRole('button', { name: '다시 조회', exact: true }).focus();
+  await page.keyboard.press('Enter');
   await expect(status).toHaveText('1–5 / 14개 항목');
+  await expect(grid).toBeFocused();
   expect(errors).toEqual([]);
 });
 

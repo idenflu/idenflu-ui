@@ -1,7 +1,6 @@
 import * as React from "react";
 import {
-  Alert, AlertTitle, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle,
-  FileUpload, Progress,
+  Alert, AlertTitle, Box, Button, ConfirmDialog, FileUpload, Progress, Switch,
 } from "@idenflu/idf-ui-react";
 
 type FileStatus = "saved" | "ready" | "uploading" | "failed" | "canceled";
@@ -65,6 +64,12 @@ function statusText(item: Attachment) {
   }
 }
 
+// 실제 앱에서는 서버에 삭제를 요청하는 코드로 바꿉니다.
+const requestDelete = (fail: boolean) =>
+  new Promise<void>((resolve, reject) => {
+    setTimeout(() => (fail ? reject(new Error("delete failed")) : resolve()), 800);
+  });
+
 function download(item: Attachment) {
   const url = URL.createObjectURL(item.file);
   const link = document.createElement("a");
@@ -81,11 +86,14 @@ export function FilesDemo() {
   // The file is kept after closing, so its name stays while the dialog fades out.
   const [deleting, setDeleting] = React.useState<Attachment | null>(null);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
+  const [deletePending, setDeletePending] = React.useState(false);
+  const [deleteError, setDeleteError] = React.useState("");
+  const [failDelete, setFailDelete] = React.useState(false);
   const nextId = React.useRef(1);
   const container = React.useRef<HTMLDivElement>(null);
   const picker = React.useRef<HTMLInputElement>(null);
   const focusAfter = React.useRef<string | null>(null);
-  const deleteTitleId = React.useId();
+  const headingId = React.useId();
 
   const saved = items.filter((item) => item.status === "saved");
   const queue = items.filter((item) => item.status !== "saved");
@@ -140,11 +148,21 @@ export function FilesDemo() {
     focusAfter.current = (list[index + 1] ?? list[index - 1])?.id ?? "";
     setItems((current) => current.filter((entry) => entry.id !== item.id));
   };
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!deleting) return;
-    removeRow(deleting, saved);
-    setNotice(`${deleting.file.name} 파일을 삭제했습니다.`);
-    setConfirmOpen(false);
+    setDeletePending(true);
+    setDeleteError("");
+    try {
+      await requestDelete(failDelete);
+      removeRow(deleting, saved);
+      setNotice(`${deleting.file.name} 파일을 삭제했습니다.`);
+      setConfirmOpen(false);
+    } catch {
+      setDeleteError("서버에 연결할 수 없어 파일을 삭제하지 못했습니다. 다시 시도해주세요.");
+      setFailDelete(false);
+    } finally {
+      setDeletePending(false);
+    }
   };
 
   const row = (item: Attachment, list: readonly Attachment[]) => (
@@ -160,7 +178,7 @@ export function FilesDemo() {
         <Box display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
           {item.status === "saved" && <>
             <Button size="sm" variant="outline" aria-label={`${item.file.name} 다운로드`} onClick={() => download(item)}>다운로드</Button>
-            <Button size="sm" variant="outline" color="danger" aria-label={`${item.file.name} 삭제`} onClick={() => { setDeleting(item); setConfirmOpen(true); }}>삭제</Button>
+            <Button size="sm" variant="outline" color="danger" aria-label={`${item.file.name} 삭제`} onClick={() => { setDeleting(item); setDeleteError(""); setConfirmOpen(true); }}>삭제</Button>
           </>}
           {item.status === "uploading" && (
             <Button size="sm" variant="outline" aria-label={`${item.file.name} 전송 취소`} onClick={() => cancel(item)}>취소</Button>
@@ -197,9 +215,9 @@ export function FilesDemo() {
         )}
       </Box>
 
-      <Box as="section" aria-labelledby={`${deleteTitleId}-queue`} display="grid" gap="var(--ids-space-03)" minWidth={0}>
+      <Box as="section" aria-labelledby={`${headingId}-queue`} display="grid" gap="var(--ids-space-03)" minWidth={0}>
         <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap="var(--ids-space-02)">
-          <h3 id={`${deleteTitleId}-queue`} style={{ margin: 0 }}>전송 목록 {queue.length}개</h3>
+          <h3 id={`${headingId}-queue`} style={{ margin: 0 }}>전송 목록 {queue.length}개</h3>
           <Button disabled={!ready.length} onClick={startAll}>전송 시작</Button>
         </Box>
         <p role="status" style={{ margin: 0, color: "var(--ids-text-secondary)" }}>
@@ -212,8 +230,9 @@ export function FilesDemo() {
         )}
       </Box>
 
-      <Box as="section" aria-labelledby={`${deleteTitleId}-saved`} display="grid" gap="var(--ids-space-03)" minWidth={0}>
-        <h3 id={`${deleteTitleId}-saved`} style={{ margin: 0 }}>저장된 파일 {saved.length}개</h3>
+      <Box as="section" aria-labelledby={`${headingId}-saved`} display="grid" gap="var(--ids-space-03)" minWidth={0}>
+        <h3 id={`${headingId}-saved`} style={{ margin: 0 }}>저장된 파일 {saved.length}개</h3>
+        <Switch label="삭제 요청 실패 재현" checked={failDelete} onChange={(event) => setFailDelete(event.currentTarget.checked)} />
         {saved.length ? (
           <Box as="ul" margin={0} padding={0} style={{ listStyle: "none" }} aria-label="저장된 파일">
             {saved.map((item) => row(item, saved))}
@@ -221,16 +240,18 @@ export function FilesDemo() {
         ) : <p style={{ margin: 0, color: "var(--ids-text-secondary)" }}>저장된 파일이 없습니다.</p>}
       </Box>
 
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen} aria-labelledby={deleteTitleId}>
-        <DialogTitle id={deleteTitleId}>파일을 삭제할까요?</DialogTitle>
-        <DialogContent>
-          <p style={{ margin: 0, overflowWrap: "anywhere" }}>‘{deleting?.file.name}’ 파일을 첨부에서 삭제합니다. 삭제한 파일은 되돌릴 수 없습니다.</p>
-        </DialogContent>
-        <DialogActions>
-          <Button variant="outline" onClick={() => setConfirmOpen(false)}>취소</Button>
-          <Button color="danger" onClick={confirmDelete}>삭제</Button>
-        </DialogActions>
-      </Dialog>
+      <ConfirmDialog
+        destructive
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="파일을 삭제할까요?"
+        description={<p style={{ margin: 0, overflowWrap: "anywhere" }}>‘{deleting?.file.name}’ 파일을 첨부에서 삭제합니다. 삭제한 파일은 되돌릴 수 없습니다.</p>}
+        confirmLabel="삭제"
+        pendingLabel="파일을 삭제하고 있습니다."
+        pending={deletePending}
+        error={deleteError}
+        onConfirm={confirmDelete}
+      />
     </Box>
   );
 }

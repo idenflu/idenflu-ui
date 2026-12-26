@@ -4,6 +4,8 @@ import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { APIReference } from "./api-reference";
 import { ApprovalTimeline } from "./approval.example";
+import { ProjectChangeHistory } from "./changes.example";
+import { ExampleSource } from "../../../components/ExampleSource";
 import { HistoryTimeline } from "./history.example";
 
 export function TimelinePage() {
@@ -26,6 +28,16 @@ export function TimelinePage() {
       <Section id="timeline-approval" numbered={false} title="승인 내역" description="요청, 반려, 재요청, 승인이 같은 날과 다른 날에 이어지는 흐름입니다.">
         <ApprovalTimeline />
         <CodeBlock language="tsx" copy maxHeight={480} aria-label="승인 내역 코드" code={sources["timeline/approval"]} />
+      </Section>
+      <Section id="timeline-changes" numbered={false} title="변경 전후 비교" description="기록의 ‘변경 내용 비교’를 누르면 그때의 직전 값과 직후 값을 표로 확인합니다. ‘비교 닫기’나 Escape를 누르면 고른 기록의 버튼으로 돌아갑니다.">
+        <ProjectChangeHistory />
+        <ul>
+          <li>이미 저장된 기록을 조회하는 예제입니다. 이력 저장, 버전 복원, 수정 충돌 처리는 포함하지 않습니다.</li>
+          <li>비교에는 기록에 남긴 값을 사용합니다. 현재 값으로 과거 값을 다시 만들지 않습니다.</li>
+          <li>바뀐 항목만 표시하고 추가·변경·삭제를 문구로 적습니다. 값이 없으면 ‘값 없음’, 비워 둔 값은 ‘빈 값’, 숫자 0은 0입니다.</li>
+          <li>열람 권한이 없는 항목은 서버에서 제외해 전달합니다. 화면에서 숨기는 것으로 대신하지 않습니다.</li>
+        </ul>
+        <ExampleSource id="timeline-changes-code" title="변경 전후 비교 전체 코드" label="변경 전후 비교 예제 코드" code={sources["timeline/changes"]} />
       </Section>
       <APIReference />
     </>

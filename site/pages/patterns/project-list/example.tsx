@@ -10,12 +10,15 @@ import {
   Select,
   TextField,
   type DataGridColumn,
+  type DataGridEmptyStateProps,
+  type DataGridSlots,
   type DataGridSort,
   type DateRangeValue,
   type FilterBarFilter,
 } from "@idenflu/idf-ui-react";
 import { RotateIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
 import { sampleProjects, statusColor, type Project } from "../project-data";
+import { useLatestRequest } from "../latest-request";
 
 type Criteria = { keyword: string; team: string; period: DateRangeValue };
 type Outcome = "success" | "slow" | "error" | "empty";
@@ -85,7 +88,8 @@ function searchProjects({ keyword, team, period: [start, end] }: Criteria) {
   );
 }
 
-// Example server. Replace it with the API call; the screen only needs rows and the total count.
+// Example server. Replace it with fetch(url, { signal }); the screen only needs rows and the total count.
+// This one answers even after the request was aborted, like a response already on its way.
 function fetchProjects(criteria: Criteria, outcome: Outcome) {
   return new Promise<QueryResult>((resolve, reject) => {
     window.setTimeout(() => {
@@ -154,10 +158,25 @@ const disclosureStyle: React.CSSProperties = {
   fontSize: "var(--ids-font-size-caption)", lineHeight: "var(--ids-line-height-caption)",
   fontWeight: "var(--ids-font-weight-medium)", cursor: "pointer",
 };
-// Read by screen readers only. The same words are already on the screen.
-const spokenStyle: React.CSSProperties = {
-  position: "absolute", width: 1, height: 1, margin: 0, overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap",
-};
+
+// Slots are declared once outside the screen, so the reload action reaches them through a context.
+const Reload = React.createContext<() => void>(() => {});
+
+/** No registered project and no match need different next steps. The grid tells them apart. */
+function ProjectListEmpty({ reason, message, onReset }: DataGridEmptyStateProps) {
+  const reload = React.useContext(Reload);
+  return <>
+    <strong>{message}</strong>
+    {reason === "empty" ? <>
+      <p style={{ margin: 0 }}>프로젝트를 등록하면 이 목록에 표시됩니다.</p>
+      <Button variant="outline" onClick={reload}>다시 조회</Button>
+    </> : <>
+      <p style={{ margin: 0 }}>검색어나 마감일을 바꾸거나 조건을 초기화하세요.</p>
+      <Button variant="outline" onClick={onReset}>조건 초기화</Button>
+    </>}
+  </>;
+}
+const gridSlots: DataGridSlots = { emptyState: ProjectListEmpty };
 
 /**
  * Fields share one line with the actions when there is room and wrap otherwise. The basis
@@ -168,21 +187,14 @@ const fieldFlex = (grow: number, characters: number) =>
 
 /** guide is an optional note folded together with the example settings. */
 export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
-  // draft is what the fields show; applied is the condition of the request on screen.
+  // draft is what the fields show; the conditions of the request on screen come with the request.
   const [draft, setDraft] = React.useState<Criteria>(defaultCriteria);
-  const [applied, setApplied] = React.useState<Criteria>(defaultCriteria);
-  // The first screen starts with results sent along with the page, so no request runs on mount.
-  const [result, setResult] = React.useState<QueryResult>(() => ({
-    rows: searchProjects(defaultCriteria), total: projectRows.length,
-  }));
-  const [status, setStatus] = React.useState<"loading" | "error" | "success">("success");
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(5);
   const [sort, setSort] = React.useState<DataGridSort | null>(null);
   const [outcome, setOutcome] = React.useState<Outcome>("success");
   const [requests, setRequests] = React.useState<RequestLog[]>([]);
-  const latest = React.useRef(0);
-  const restoreFocus = React.useRef(false);
+  const requestId = React.useRef(0);
   const keywordInput = React.useRef<HTMLInputElement>(null);
   const [measureGrid, , scrollWidth] = useScrollWidth(".project-list-scroll");
   const grid = React.useRef<HTMLDivElement | null>(null);
@@ -192,46 +204,45 @@ export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
   }, [measureGrid]);
   const columns = projectColumns(scrollWidth);
 
-  // The retry and reload buttons disappear while loading. Return focus to the list
-  // afterwards, unless the user has already moved somewhere else.
-  React.useEffect(() => {
-    if (status === "loading" || !restoreFocus.current) return;
-    restoreFocus.current = false;
-    const active = document.activeElement;
-    if (!active || active === document.body) grid.current?.focus();
-  }, [status]);
-
   const track = (id: number, state: RequestLog["state"]) =>
     setRequests((list) => list.map((item) => (item.id === id ? { ...item, state } : item)));
 
-  // Every query opens the first page and keeps the sort. Only the latest request may
-  // change the screen; a response that arrives after a newer request is ignored.
-  const query = (criteria: Criteria) => {
-    const id = ++latest.current;
-    const next = outcome;
+  // The example response and the log belong to this demo. An app passes its API call directly.
+  const requestProjects = async (criteria: Criteria, signal: AbortSignal) => {
+    const id = ++requestId.current;
     setOutcome("success");
-    setApplied(criteria);
-    setPage(1);
-    setStatus("loading");
     setRequests((list) => [{ id, criteria: describe(criteria), state: "pending" as const }, ...list].slice(0, 4));
-    fetchProjects(criteria, next).then(
-      (data) => {
-        if (id !== latest.current) return track(id, "ignored");
-        setResult(data);
-        setStatus("success");
-        track(id, "applied");
-      },
-      () => {
-        if (id !== latest.current) return track(id, "ignored");
-        setStatus("error");
-        track(id, "failed");
-      }
-    );
+    try {
+      const data = await fetchProjects(criteria, outcome);
+      track(id, signal.aborted ? "ignored" : "applied");
+      return data;
+    } catch (error) {
+      track(id, signal.aborted ? "ignored" : "failed");
+      throw error;
+    }
+  };
+  // The first screen starts with results sent along with the page, so no request runs on mount.
+  // Previous rows stay while the next request runs, and only the latest request may replace them.
+  const projectQuery = useLatestRequest(requestProjects, {
+    args: defaultCriteria, data: { rows: searchProjects(defaultCriteria), total: projectRows.length },
+  });
+  const { status, args: applied = defaultCriteria, data: result = { rows: [], total: 0 } } = projectQuery;
+
+  // Every query opens the first page and keeps the sort.
+  const query = (criteria: Criteria) => {
+    setPage(1);
+    void projectQuery.run(criteria);
   };
   const search = () => query({ ...draft, keyword: draft.keyword.trim() });
-  const requery = () => {
-    restoreFocus.current = true;
-    query(applied);
+  const retry = () => {
+    setPage(1);
+    projectQuery.retry();
+  };
+  // The grid keeps focus after its own retry button. This button belongs to the empty view, so
+  // the screen moves focus to the list before the button leaves.
+  const reload = () => {
+    grid.current?.focus();
+    retry();
   };
   const reset = () => {
     setDraft(defaultCriteria);
@@ -246,18 +257,16 @@ export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
 
   const edited = !sameCriteria(draft, applied);
   const sortColumn = columns.find((column) => column.id === sort?.columnId);
-  // No registered project and no match need different next steps, so they replace the
-  // table with their own message and action instead of the generic empty row.
-  const empty = status === "success" && !result.rows.length;
-  const emptyTitle = result.total === 0 ? "등록된 프로젝트가 없습니다." : "조건에 맞는 프로젝트가 없습니다.";
+  // The grid receives rows the server already filtered, so the screen reports its own conditions.
+  // With no project registered at all, resetting them would not help.
+  const conditions = { active: result.total > 0 && filtersOf(applied).length > 0, onReset: reset };
   const sortText = sort && sortColumn
     ? `${sortColumn.header} ${sort.direction === "asc" ? "오름차순" : "내림차순"}` : "기본 순서";
   // The line beside the list title names the request on screen, never the text being typed.
   // Sort and page describe rows, so they are left out while there are none to describe.
-  // The grid title keeps counting the previous rows until new ones arrive, so the line says so.
-  const summaryItems = status === "loading" ? ["조회 중", describe(applied), "항목 수는 이전 조회 기준"]
-    : status === "error" ? ["조회 실패", describe(applied), "항목 수는 이전 조회 기준"]
-    : empty ? [describe(applied)]
+  const summaryItems = status === "loading" ? ["조회 중", describe(applied)]
+    : status === "error" ? ["조회 실패", describe(applied)]
+    : !result.rows.length ? [describe(applied)]
     : [describe(applied), sortText, `${page}페이지`];
   const summary = (
     <Box role="group" aria-label="결과 요약" minWidth={0}>
@@ -326,51 +335,35 @@ export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
         <Caption as="p" role="status" style={{ marginTop: edited ? "var(--ids-space-02)" : 0 }}>
           {edited ? "입력한 조건을 아직 적용하지 않았습니다. 조회를 누르면 결과에 반영합니다." : ""}
         </Caption>
-        <p role="status" style={spokenStyle}>{empty ? emptyTitle : ""}</p>
       </div>
 
-      {empty ? (
-        <Box ref={grid} tabIndex={-1} role="group" aria-label="프로젝트 목록" minWidth={0}
-          border="1px solid var(--ids-border)" borderRadius="var(--ids-control-radius)">
-          <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between"
-            gap="var(--ids-space-02) var(--ids-space-04)" padding="var(--ids-space-04)">
-            <strong style={{ fontWeight: "var(--ids-font-weight-semibold)" }}>프로젝트 목록</strong>
-            {summary}
-          </Box>
-          <Box display="grid" justifyItems="center" gap="var(--ids-space-03)"
-            padding="var(--ids-space-06) var(--ids-space-04) var(--ids-space-08)" style={{ textAlign: "center" }}>
-            <strong>{emptyTitle}</strong>
-            {result.total === 0 ? <>
-              <p style={{ margin: 0 }}>프로젝트를 등록하면 이 목록에 표시됩니다.</p>
-              <Button variant="outline" onClick={requery}>다시 조회</Button>
-            </> : <>
-              <p style={{ margin: 0 }}>검색어나 마감일을 바꾸거나 조건을 초기화하세요.</p>
-              <Button variant="outline" onClick={reset}>조건 초기화</Button>
-            </>}
-          </Box>
-        </Box>
-      ) : <DataGrid
-        classNames={{ toolbar: "project-list-toolbar", tools: "project-list-tools", scroll: "project-list-scroll" }}
-        ref={gridRef}
-        label="프로젝트 목록"
-        rows={result.rows}
-        columns={columns}
-        getRowId={(row) => row.id}
-        searchable={false}
-        showDensityToggle={false}
-        showColumnVisibility={false}
-        toolbarActions={summary}
-        sort={sort}
-        onSortChange={setSort}
-        page={page}
-        onPageChange={setPage}
-        pageSize={pageSize}
-        onPageSizeChange={setPageSize}
-        pageSizeOptions={[5, 10]}
-        loading={status === "loading"}
-        error={status === "error" ? "프로젝트를 조회하지 못했습니다. 같은 조건으로 다시 시도하세요." : undefined}
-        onRetry={requery}
-      />}
+      <Reload.Provider value={reload}>
+        <DataGrid
+          classNames={{ toolbar: "project-list-toolbar", tools: "project-list-tools", scroll: "project-list-scroll" }}
+          ref={gridRef}
+          label="프로젝트 목록"
+          rows={result.rows}
+          columns={columns}
+          getRowId={(row) => row.id}
+          searchable={false}
+          showDensityToggle={false}
+          showColumnVisibility={false}
+          toolbarActions={summary}
+          sort={sort}
+          onSortChange={setSort}
+          page={page}
+          onPageChange={setPage}
+          pageSize={pageSize}
+          onPageSizeChange={setPageSize}
+          pageSizeOptions={[5, 10]}
+          loading={status === "loading"}
+          error={status === "error" ? "프로젝트를 조회하지 못했습니다. 같은 조건으로 다시 시도하세요." : undefined}
+          onRetry={retry}
+          emptyMessage="등록된 프로젝트가 없습니다."
+          externalConditions={conditions}
+          slots={gridSlots}
+        />
+      </Reload.Provider>
 
       <Box display="grid" gap="var(--ids-space-02)">
         <Caption as="p">요청 기록 (최근 4건)</Caption>

@@ -18,6 +18,59 @@ async function copy(page, section, index) {
   return code;
 }
 
+test('a copied CSV example registers only valid rows from its own download', {tag:['@mobile']}, async ({page}, testInfo) => {
+  await page.goto('/index.html#/patterns/files');
+  await render(page, await copy(page, 'files-import'));
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('button', {name:'정상·오류 혼합 예제 내려받기'}).click();
+  const file = await downloaded;
+  await page.locator('input[type="file"]').setInputFiles({
+    name:file.suggestedFilename(), mimeType:'text/csv', buffer:await require('node:fs/promises').readFile(await file.path()),
+  });
+  const summary = page.getByRole('status').filter({hasText:/전체 6행/});
+  await expect(summary).toContainText('정상 2 · 오류 4');
+  if (testInfo.project.name !== 'mobile') {
+    const heading = page.getByRole('columnheader', {name:/^원본 행/});
+    await heading.getByRole('button').click();
+    await heading.getByRole('button').click();
+    await expect(heading).toHaveAttribute('aria-sort', 'descending');
+    await page.getByRole('button', {name:'오류 행만', exact:true}).click();
+    await page.getByRole('button', {name:'4행 이름 편집', exact:true}).click();
+    const name = page.getByRole('group', {name:'이름 편집', exact:true}).getByRole('textbox');
+    await name.fill('한지우');
+    await name.press('Enter');
+    const edited = page.getByRole('row').filter({has:page.getByText('4행', {exact:true})});
+    await expect(edited).toContainText('한지우');
+    await expect(edited).toContainText('검증 필요');
+  }
+  await page.getByRole('button', {name:'2명 등록', exact:true}).click();
+  await page.getByRole('dialog').getByRole('button', {name:'등록', exact:true}).press('Enter');
+  // Both rows pass local validation. Only the server knows that line 7's email is taken.
+  await expect(summary).toContainText('1명을 등록했습니다. 1행은 실패했습니다.');
+  await expect(summary).toContainText('등록 완료 1 · 서버에 등록된 담당자 1명');
+  await expect(summary).toContainText(testInfo.project.name === 'mobile' ? '오류 5' : '오류 4 · 검증 필요 1');
+  await expect(page.getByText('이메일: 서버에서 다른 담당자가 사용 중입니다.')).toBeVisible();
+  await expect(page.getByRole('button', {name:'0명 등록', exact:true})).toBeDisabled();
+});
+
+test('copied change history and deletion keep keyboard focus without site code', {tag:['@mobile']}, async ({page}) => {
+  await page.goto('/index.html#/components/timeline');
+  await render(page, await copy(page, 'timeline-changes'));
+  const record = page.getByRole('button', {name:'11월 20일 17:05 변경 내용 비교'});
+  await record.press('Enter');
+  await expect(page.getByRole('cell', {name:'0', exact:true})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(record).toBeFocused();
+
+  await page.goto('/index.html#/components/dialog');
+  await render(page, await copy(page, 'dialog-confirm'));
+  const opener = page.getByRole('button', {name:'물류 센터 개선 삭제'});
+  await opener.press('Enter');
+  await expect(page.getByRole('alertdialog').getByRole('button', {name:'취소'})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(opener).toBeFocused();
+});
+
 // The patterns whose copied code is a whole screen; forms are checked in documentation-complete.spec.cjs.
 const workflowRoutes = new Set(['project-list', 'project-detail', 'master-detail', 'bulk-actions', 'save-form', 'dashboard', 'files', 'permissions'].map(name => 'patterns/' + name));
 

@@ -17,13 +17,24 @@ test('changed components select their own behavior checks and documentation chec
     'packages/react/src/components/tabs/Tabs.tsx',
     'packages/react/src/components/number-field/NumberField.tsx',
     'packages/react/src/components/chart/chart.css',
+    'packages/react/src/components/confirm-dialog/ConfirmDialog.tsx',
   ));
   assert.equal(plan.scope, 'affected', plan.reasons.join('\n'));
-  for (const file of ['tests/tabs-menu.spec.js', 'tests/number-field-press-repeat.spec.js', 'tests/chart-motion.spec.js']) {
+  for (const file of ['tests/tabs-menu.spec.js', 'tests/number-field-press-repeat.spec.js', 'tests/chart-motion.spec.js', 'tests/confirm-dialog.spec.js']) {
     assert.ok(plan.files.tests.includes(file), file);
   }
-  for (const file of ['site/tabs-close-many.spec.cjs', 'site/number-field-step-focus.spec.cjs', 'site/charts.spec.cjs']) {
+  for (const file of ['site/tabs-close-many.spec.cjs', 'site/number-field-step-focus.spec.cjs', 'site/order-form-lines.spec.cjs', 'site/charts.spec.cjs', 'site/charts-support.spec.cjs']) {
     assert.ok(plan.files.site.includes(file), file);
+  }
+});
+
+test('workflow checks follow the components that handle requests and imports', () => {
+  for (const [folder, component] of [['file-upload', 'FileUpload'], ['confirm-dialog', 'ConfirmDialog'], ['data-grid', 'DataGrid']]) {
+    const plan = select(changed(`packages/react/src/components/${folder}/${component}.tsx`));
+    assert.equal(plan.scope, 'affected', plan.reasons.join('\n'));
+    for (const spec of ['site/csv-import.spec.cjs', 'site/request-feedback.spec.cjs']) {
+      assert.ok(plan.files.site.includes(spec), `${folder} → ${spec}`);
+    }
   }
 });
 

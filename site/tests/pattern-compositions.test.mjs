@@ -134,7 +134,7 @@ const behaviors={
     try {
       await click(root,'조회');
       assert.equal(notice(),undefined);
-      assert.equal(summary(),'조회 중 · 검색어 결제 · 항목 수는 이전 조회 기준');
+      assert.equal(summary(),'조회 중 · 검색어 결제');
       assert.equal(typeof respond,'function');
     } finally {
       window.setTimeout=schedule;
@@ -242,6 +242,15 @@ const behaviors={
     await enter('20');
     await click(root,'주문 등록');
     assert.match(status(root),/합계 4,015,000원 주문을 등록했습니다/);
+    // A row added and removed again leaves the others and the total as they were.
+    await click(root,'품목 추가');
+    assert.equal(bodyRows(root,'주문 품목 표').length,4);
+    assert.equal(document.activeElement,bodyRows(root,'주문 품목 표')[3].querySelector('[role="combobox"]'));
+    await click(root,'주문 등록');
+    assert.doesNotMatch(status(root),/등록했습니다/);
+    await act(()=>named(root,'button','4번 품목 삭제').click());
+    assert.equal(document.activeElement,bodyRows(root,'주문 품목 표')[2].querySelector('[role="combobox"]'));
+    assert.equal(total(),'4,015,000원');
   },
   async cardList(root) {
     const cards=()=>root.querySelectorAll('[role="listitem"]').length;

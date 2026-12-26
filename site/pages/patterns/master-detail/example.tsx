@@ -16,10 +16,10 @@ import {
   TextField,
 } from "@idenflu/idf-ui-react";
 import { sampleProjects, statusColor, type Project } from "../project-data";
+import { useLatestRequest } from "../latest-request";
 
 type ProjectDetail = { progress: number; description: string };
 type Outcome = "success" | "slow" | "error";
-type DetailState = { id: string; status: "loading" | "error" | "success"; data?: ProjectDetail };
 type RequestLog = { id: number; name: string; state: "pending" | "applied" | "ignored" | "failed" };
 
 const projectRows = sampleProjects.slice(0, 8);
@@ -49,7 +49,8 @@ const requestStateText = {
 const matches = (project: Project, query: string) =>
   `${project.name} ${project.id} ${project.owner}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
 
-// Example server. Replace it with the detail API call for one project.
+// Example server. Replace it with fetch(url, { signal }) for one project.
+// This one answers even after the request was aborted, like a response already on its way.
 function fetchDetail(id: string, outcome: Outcome) {
   return new Promise<ProjectDetail>((resolve, reject) => {
     window.setTimeout(() => {
@@ -63,7 +64,6 @@ export function MasterDetailDemo() {
   const [query, setQuery] = React.useState("");
   // Selection is the project ID, so it survives filtering, layout changes and new rows.
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
-  const [detail, setDetail] = React.useState<DetailState | null>(null);
   const area = React.useRef<HTMLDivElement>(null);
   const [preferredLayout, setLayout] = React.useState("split");
   // null until the area is measured; the server and the first render use the stacked layout.
@@ -88,71 +88,58 @@ export function MasterDetailDemo() {
   const [ratio, setRatio] = React.useState(40);
   const [outcome, setOutcome] = React.useState<Outcome>("success");
   const [requests, setRequests] = React.useState<RequestLog[]>([]);
-  const latest = React.useRef(0);
-  const restoreFocus = React.useRef(false);
+  const requestId = React.useRef(0);
   const detailTitle = React.useRef<HTMLHeadingElement>(null);
   const titleId = React.useId();
 
   const visible = projectRows.filter((project) => matches(project, query));
   const selected = projectRows.find((project) => project.id === selectedId) ?? null;
-  const current = detail && detail.id === selectedId ? detail : null;
-
-  // The retry button disappears while loading. Continue from the detail title.
-  React.useEffect(() => {
-    if (current?.status === "loading" || !restoreFocus.current) return;
-    restoreFocus.current = false;
-    const active = document.activeElement;
-    if (!active || active === document.body) detailTitle.current?.focus();
-  }, [current?.status]);
 
   const track = (id: number, state: RequestLog["state"]) =>
     setRequests((list) => list.map((item) => (item.id === id ? { ...item, state } : item)));
 
-  // The detail loads on its own. Only the response for the latest selection is shown,
-  // so a slow answer for a previous project never replaces the current one.
-  const load = (project: Project) => {
-    const id = ++latest.current;
-    const next = outcome;
+  // The example response and the log belong to this demo. An app passes its API call directly.
+  const requestDetail = async (project: Project, signal: AbortSignal) => {
+    const id = ++requestId.current;
     setOutcome("success");
-    setDetail({ id: project.id, status: "loading" });
     setRequests((list) => [{ id, name: project.name, state: "pending" as const }, ...list].slice(0, 4));
-    fetchDetail(project.id, next).then(
-      (data) => {
-        if (id !== latest.current) return track(id, "ignored");
-        setDetail({ id: project.id, status: "success", data });
-        track(id, "applied");
-      },
-      () => {
-        if (id !== latest.current) return track(id, "ignored");
-        setDetail({ id: project.id, status: "error" });
-        track(id, "failed");
-      }
-    );
+    try {
+      const data = await fetchDetail(project.id, outcome);
+      track(id, signal.aborted ? "ignored" : "applied");
+      return data;
+    } catch (error) {
+      track(id, signal.aborted ? "ignored" : "failed");
+      throw error;
+    }
   };
+  // The detail loads on its own, for the latest selection only. The hook keeps the previous answer
+  // while loading, which belongs to another project here, so it is shown only after success.
+  const detail = useLatestRequest(requestDetail);
+  const loaded = detail.status === "success" ? detail.data : undefined;
+
   const select = (project: Project) => {
     if (project.id === selectedId) return;
     setSelectedId(project.id);
-    load(project);
+    void detail.run(project);
   };
   const retry = () => {
-    if (!selected) return;
-    restoreFocus.current = true;
-    load(selected);
+    // The retry button leaves with the error, so reading continues from the detail title.
+    detailTitle.current?.focus();
+    detail.retry();
   };
   // A filter that hides the selected project also clears its detail and pending request.
   const changeQuery = (next: string) => {
     setQuery(next);
-    if (selectedId && !projectRows.some((project) => project.id === selectedId && matches(project, next))) {
-      latest.current++;
+    if (selected && !matches(selected, next)) {
       setSelectedId(null);
-      setDetail(null);
+      detail.clear();
     }
   };
 
   const statusText = !selected
     ? "선택한 프로젝트가 없습니다."
-    : current?.status === "loading" ? `${selected.name} 상세 정보를 불러오는 중입니다.`
-    : current?.status === "error" ? `${selected.name} 상세 정보를 불러오지 못했습니다.`
+    : detail.status === "loading" ? `${selected.name} 상세 정보를 불러오는 중입니다.`
+    : detail.status === "error" ? `${selected.name} 상세 정보를 불러오지 못했습니다.`
     : `${selected.name} 상세 정보를 표시합니다.`;
 
   const listPanel = (
@@ -179,7 +166,8 @@ export function MasterDetailDemo() {
 
   const detailPanel = (
     <Box as="section" aria-label="프로젝트 상세" display="grid" gap="var(--ids-space-04)" minWidth={0}
-      padding="var(--ids-space-04)" style={{ alignContent: "start" }} aria-busy={current?.status === "loading"}>
+      padding="var(--ids-space-04)" style={{ alignContent: "start" }} aria-busy={detail.status === "loading"}>
+      {/* The only live message of the panel, so progress and results are announced once. */}
       <Caption as="p" role="status">{statusText}</Caption>
       {!selected ? (
         <p style={{ margin: 0 }}>목록에서 프로젝트를 선택하면 상세 정보가 여기에 표시됩니다.</p>
@@ -190,13 +178,13 @@ export function MasterDetailDemo() {
             {selected.name}
           </Heading>
         </header>
-        {current?.status === "loading" && <Spinner label="상세 정보 조회 중" />}
-        {current?.status === "error" && (
+        {detail.status === "loading" && <div aria-hidden="true"><Spinner /></div>}
+        {detail.status === "error" && (
           <Alert severity="danger" action={<Button size="sm" variant="outline" onClick={retry}>다시 시도</Button>}>
-            상세 정보를 불러오지 못했습니다. 이 프로젝트만 다시 조회하거나 목록에서 다른 프로젝트를 고르세요.
+            이 프로젝트만 다시 조회하거나 목록에서 다른 프로젝트를 고르세요.
           </Alert>
         )}
-        {current?.status === "success" && current.data && (
+        {loaded && (
           <Box as="dl" display="grid" gridTemplateColumns="max-content minmax(0, 1fr)" gap="var(--ids-space-03) var(--ids-space-05)"
             margin={0} aria-labelledby={titleId}>
             <dt>상태</dt>
@@ -208,12 +196,12 @@ export function MasterDetailDemo() {
             <dt>진행률</dt>
             <dd style={{ margin: 0 }}>
               <Box display="flex" alignItems="center" gap="var(--ids-space-02)">
-                <Progress value={current.data.progress} max={100} aria-label={`${selected.name} 진행률`} />
-                <span>{current.data.progress}%</span>
+                <Progress value={loaded.progress} max={100} aria-label={`${selected.name} 진행률`} />
+                <span>{loaded.progress}%</span>
               </Box>
             </dd>
             <dt>설명</dt>
-            <dd style={{ margin: 0, overflowWrap: "anywhere" }}>{current.data.description}</dd>
+            <dd style={{ margin: 0, overflowWrap: "anywhere" }}>{loaded.description}</dd>
           </Box>
         )}
       </>}

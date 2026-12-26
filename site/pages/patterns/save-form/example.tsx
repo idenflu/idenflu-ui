@@ -195,7 +195,8 @@ export function SaveFormDemo() {
               </Box>
               <Button type="button" variant="outline" size="sm" disabled={saving} onClick={leave}>닫기</Button>
             </Box>
-            <p role="status" style={{ margin: 0, color: "var(--ids-text-secondary)" }}>
+            {/* Not a live region: it changes together with the save result below, which is announced alone. */}
+            <p style={{ margin: 0, color: "var(--ids-text-secondary)" }}>
               {dirty ? `변경한 항목: ${changes.map((key) => draftLabels[key]).join(", ")}` : hasSaved ? "저장한 내용과 같습니다." : "변경한 항목이 없습니다."}
             </p>
 
