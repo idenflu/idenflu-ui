@@ -151,3 +151,31 @@ jobs:
             playwright-report/
           if-no-files-found: ignore
           retention-days: 7
+
+  # A failed quality run skips Pages, including its notification. Report it once here.
+  notify:
+    needs: [verify, visual]
+    if: >-
+      github.repository == 'idenflu/idenflu-ui' && github.ref == 'refs/heads/main'
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      && !cancelled() && (needs.verify.result == 'failure' || needs.visual.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Notify Google Chat
+        run: node scripts/notify-google-chat.mjs quality
+        env:
+          GOOGLE_CHAT_WEBHOOK_URL: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL }}
+          VERIFY_RESULT: ${{ needs.verify.result }}
+          VISUAL_RESULT: ${{ needs.visual.result }}
