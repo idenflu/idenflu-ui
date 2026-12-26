@@ -1,8 +1,9 @@
 import * as React from "react";
+import { announceTheme } from "./live-theme";
 import { defaultThemeSettings, parseThemeSettings, themeJsonFile, type ThemeMode, type ThemeSettings } from "./settings";
 
 /**
- * The theme being edited, shared by the theme editor and the playground. It stays in this tab:
+ * The theme being edited, shared by the theme editor, the playground and the templates. It stays in this tab:
  * the site's own theme and 화면 조정 values, which localStorage keeps, are never read or written.
  */
 export type PlaygroundTheme = "site" | ThemeMode;
@@ -30,6 +31,7 @@ function update(next: Partial<State>) {
     } catch {
       // Without storage the theme lasts until the page is reloaded.
     }
+    announceTheme(next.settings);
   }
   for (const listener of listeners) listener();
 }

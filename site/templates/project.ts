@@ -1,7 +1,7 @@
+import type { ThemeSettings } from "../theme-editor/settings";
 import type { TemplateId } from "./catalog";
+import { projectName, themedProject, type ProjectFiles } from "./theme";
 import { createZip } from "./zip";
-
-export type ProjectFiles = Readonly<Record<string, string>>;
 
 // One file per template: opening the page downloads none of them.
 const loaders: Record<TemplateId, () => Promise<{ default: ProjectFiles }>> = {
@@ -12,11 +12,15 @@ const loaders: Record<TemplateId, () => Promise<{ default: ProjectFiles }>> = {
   contracts: () => import("../dist/template-contracts.json"),
 };
 
-export const loadProject = async (id: TemplateId) => (await loaders[id]()).default;
+/** The files of a template as they are, or with the edited theme in them. */
+export async function loadProject(id: TemplateId, settings: ThemeSettings | null = null) {
+  const files = (await loaders[id]()).default;
+  return settings ? themedProject(files, settings) : files;
+}
 
-export async function downloadProject(id: TemplateId) {
-  const folder = `idenflu-template-${id}`;
-  const url = URL.createObjectURL(new Blob([createZip(folder, await loadProject(id))], { type: "application/zip" }));
+export async function downloadProject(id: TemplateId, settings: ThemeSettings | null = null) {
+  const folder = projectName(id, settings);
+  const url = URL.createObjectURL(new Blob([createZip(folder, await loadProject(id, settings))], { type: "application/zip" }));
   const link = document.createElement("a");
   link.href = url;
   link.download = `${folder}.zip`;

@@ -14,6 +14,7 @@ import {
   IconButton,
   Link,
   Segmented,
+  Select,
   Slider,
   Tabs,
   TextArea,
@@ -22,6 +23,9 @@ import {
 import { DownloadIcon, XIcon } from "@idenflu/idf-ui-react/icons";
 import type { ScreenDensity } from "@idenflu/idf-ui-react/theme";
 import { documentHref } from "../../../document-routes";
+import { templates } from "../../../templates/catalog";
+import { setTemplateTheme, type TemplateTheme } from "../../../templates/choice";
+import { TemplatePreview } from "../../../templates/preview";
 import { ChartPanel, chartSummary } from "../../../theme-editor/chart-panel";
 import { ColorField, focusColorField } from "../../../theme-editor/color-field";
 import { ComparisonTable, comparedSettings, comparedTheme, CompareSelect } from "../../../theme-editor/comparison";
@@ -194,6 +198,30 @@ function ExportTabs({ settings }: { settings: ThemeSettings }) {
         },
       ]}
     />
+  );
+}
+
+const templateOptions = templates.map(({ id, title }) => ({ value: id, label: title }));
+
+/** Whole screens with the edited theme. They stay open while the settings beside them change. */
+function TemplateScreens({ headingId }: { headingId: string }) {
+  const [id, setId] = React.useState("");
+  const [theme, setTheme] = React.useState<TemplateTheme>("edited");
+  const template = templates.find((item) => item.id === id);
+  return (
+    <section className="theme-editor-templates" aria-labelledby={headingId}>
+      <div className="theme-editor-heading">
+        <h2 id={headingId}>업무 화면</h2>
+        <ButtonLink variant="outline" color="secondary" size="sm" href={documentHref("templates", "templates-theme")} onClick={() => setTemplateTheme("edited")}>
+          업무 템플릿에 적용하기
+        </ButtonLink>
+      </div>
+      <Select className="theme-editor-compare-select" label="확인할 화면" labelPosition="left" size="sm" checkbox={false}
+        placeholder="화면 선택" options={templateOptions} value={id} onValueChange={setId} />
+      {template
+        ? <TemplatePreview key={template.id} id={template.id} title={template.title} theme={theme} onThemeChange={setTheme} />
+        : <p className="site-caption">대시보드, 주문 관리 같은 실제 업무 화면에서 테마를 확인합니다. 연 화면은 설정을 바꿔도 입력한 내용을 유지합니다. 테마를 넣은 프로젝트는 업무 템플릿에서 내려받습니다.</p>}
+    </section>
   );
 }
 
@@ -398,6 +426,7 @@ export function ThemeEditorPage() {
           미리보기에만 적용하며 문서의 화면 조정과 저장된 설정은 바꾸지 않습니다. 편집한 테마는 이 탭을 닫을 때까지 유지합니다. 계속 쓰려면 테마 저장에서 이름을 붙여주세요.
         </p>
       </section>
+      <TemplateScreens headingId={`${id}-templates`} />
       <ChartPanel key={generation} settings={settings} compared={compared && other ? { title: compared.title, settings: other } : null} headingRef={chartHeading} headingId={`${id}-chart`} />
       <ContrastPanel settings={settings} checks={checks} headingRef={contrastHeading} headingId={`${id}-contrast`} />
       <section className="theme-editor-export" aria-labelledby={`${id}-export`}>

@@ -125,6 +125,26 @@ export function useUnloadGuard(active: boolean) {
 
 export type Situations = Record<"failRead" | "failWrite" | "showEmpty" | "restore", () => void>;
 
+export type ScreenChange = { view: string } | { situation: keyof Situations };
+
+/**
+ * 같은 화면 두 개를 나란히 놓고 비교할 때 메뉴와 예제 상황을 맞추는 연결입니다. 문서의 미리보기만 값을 넣으며,
+ * 값이 없는 앱에서는 아무 일도 하지 않습니다.
+ */
+export const ScreenLink = React.createContext<{
+  send: (change: ScreenChange) => void;
+  receive: (listener: (change: ScreenChange) => void) => () => void;
+} | null>(null);
+
+/** 다른 화면의 변경을 onChange로 받고, 이 화면의 변경을 알리는 함수를 반환합니다. */
+export function useScreenLink(onChange: (change: ScreenChange) => void) {
+  const link = React.useContext(ScreenLink);
+  const latest = React.useRef(onChange);
+  React.useEffect(() => { latest.current = onChange; });
+  React.useEffect(() => link?.receive((change) => latest.current(change)), [link]);
+  return link?.send;
+}
+
 /** 예제 데이터와 '예제 상황' 메뉴를 연결합니다. key가 바뀌면 화면을 처음부터 다시 엽니다. */
 export function useExample<Api>(create: (empty: boolean) => Api) {
   const [run, setRun] = React.useState(() => ({ key: 0, api: create(false) }));

@@ -4,18 +4,24 @@ import {
   LocaleProvider, ToastProvider, useToast,
 } from "@idenflu/idf-ui-react";
 import { MoonIcon, SlidersIcon, SunIcon } from "@idenflu/idf-ui-react/icons";
-import type { Situations } from "./hooks";
+import { useScreenLink, type Situations } from "./hooks";
 import { useTheme } from "./theme";
 
 /** 예제 데이터의 상태를 바꾸는 메뉴입니다. 실제 앱에서는 지웁니다. */
 function SituationMenu({ situations }: { situations: Situations }) {
   const toast = useToast();
+  const run = (name: keyof Situations) => {
+    situations[name]();
+    if (name === "failWrite") toast.show({ message: "다음에 저장하거나 처리하는 요청이 한 번 실패합니다." });
+  };
+  const send = useScreenLink((change) => { if ("situation" in change) run(change.situation); });
   return (
     <DropdownMenu label="예제 상황" placement="bottom-end"
       trigger={<Button variant="outline" color="secondary" size="sm"><SlidersIcon />예제 상황</Button>}
       onSelect={(value) => {
-        situations[value as keyof Situations]();
-        if (value === "failWrite") toast.show({ message: "다음에 저장하거나 처리하는 요청이 한 번 실패합니다." });
+        const situation = value as keyof Situations;
+        run(situation);
+        send?.({ situation });
       }}>
       <DropdownMenuItem value="failRead">조회 실패로 다시 열기</DropdownMenuItem>
       <DropdownMenuItem value="failWrite">다음 저장 실패</DropdownMenuItem>
@@ -37,13 +43,19 @@ export function AppFrame<T extends string>({ service, views, view, onViewChange,
 }) {
   const [theme, setTheme] = useTheme();
   const main = React.useRef<HTMLElement>(null);
+  const send = useScreenLink((change) => {
+    const next = "view" in change && views.find((item) => item.value === change.view);
+    if (next && next.value !== view) onViewChange(next.value);
+  });
   // 본문의 버튼으로 메뉴를 옮기면 그 버튼이 사라집니다. 이때만 새 본문에서 이어서 탐색하게 합니다.
+  // 사용자가 다른 창이나 프레임에 있으면 그곳의 포커스를 가져오지 않습니다.
   const opened = React.useRef(view);
   React.useEffect(() => {
     if (opened.current === view) return;
     opened.current = view;
-    if (!document.activeElement || document.activeElement === document.body) main.current?.focus();
-  }, [view]);
+    send?.({ view });
+    if (document.hasFocus() && (!document.activeElement || document.activeElement === document.body)) main.current?.focus();
+  }, [view, send]);
   return (
     <LocaleProvider locale="ko">
       <ToastProvider>

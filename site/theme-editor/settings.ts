@@ -154,6 +154,10 @@ export const themeCssFile = (settings: ThemeSettings) =>
 export const themeJsonFile = (settings: ThemeSettings) =>
   `${JSON.stringify({ brand: brandTheme(settings), density: settings.density }, null, 2)}\n`;
 
+/** The same settings on one line, short enough for an address. parseThemeSettings reads it back. */
+export const themeAddressText = (settings: ThemeSettings) =>
+  JSON.stringify({ brand: brandTheme(settings), density: settings.density });
+
 export const themeUsage = (settings: ThemeSettings) => `// 앱 진입 파일: 패키지 스타일 다음에 테마를 불러옵니다.
 import '@idenflu/idf-ui-react/styles.css';
 import './${settings.name}.css';

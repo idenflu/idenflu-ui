@@ -22,37 +22,105 @@
   }
 }
 
+.template-panel {
+  margin-top: var(--ids-space-05);
+}
+
 .template-preview,
 .template-source {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ids-space-03);
-  margin-top: var(--ids-space-05);
 }
 
 .template-source > :first-child {
   max-width: 420px;
 }
 
+.template-theme,
+.template-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-03);
+  min-width: 0;
+
+  & > p {
+    margin: 0;
+  }
+}
+
+.template-theme-controls,
+.template-preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-03) var(--ids-space-04);
+}
+
+.template-preview > .site-caption {
+  margin: 0;
+}
+
+/* Two frames share a row while each keeps a readable width, and always have the same one. */
 .template-preview-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-04);
+
+  &[data-compared] {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
+  }
+
+  &[data-compared][data-width="tablet"] {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 770px), 1fr));
+  }
+
+  &[data-compared][data-width="mobile"] {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 322px), 1fr));
+  }
+}
+
+.template-frame-name {
+  font-weight: var(--ids-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.template-frame-view {
+  height: min(720px, 80vh);
   overflow: hidden;
   border: 1px solid var(--ids-border);
   background: var(--ids-surface);
+
+  & > iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin-inline: auto;
+    border: 0;
+    background: var(--ids-canvas);
+    transform-origin: 0 0;
+
+    &[data-width="tablet"] {
+      max-width: 768px;
+    }
+
+    &[data-width="mobile"] {
+      max-width: 320px;
+    }
+  }
 }
 
-.template-preview iframe {
-  display: block;
-  width: 100%;
-  height: min(720px, 80vh);
-  margin-inline: auto;
-  border: 0;
-  background: var(--ids-canvas);
+.site-expandable[data-expanded] .template-frame-view {
+  height: max(480px, calc(100dvh - 15rem));
+}
 
-  &[data-width="tablet"] {
-    max-width: 768px;
+@media (min-width: 1080px) {
+  /* The settings stay beside the business screens too, so an edit shows up in them at once. */
+  .theme-editor > .theme-editor-side {
+    grid-row: span 2;
   }
 
-  &[data-width="mobile"] {
-    max-width: 320px;
+  .theme-editor > .theme-editor-templates {
+    grid-column: 2;
   }
 }
