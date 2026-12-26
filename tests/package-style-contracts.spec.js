@@ -1317,8 +1317,10 @@ test('brand steps move explicit primary badges and progress while info and defau
   });
 
   const base = await sample();
-  // The default brand is blue, so both roles start from the same color.
-  expect(base.tokens.primary).toBe(base.tokens.info);
+  // Dark brand accents are brighter than the separate Info palette.
+  expect(base.tokens).toEqual(theme === 'dark'
+    ? {primary: 'rgb(143, 189, 255)', info: 'rgb(127, 171, 238)'}
+    : {primary: 'rgb(16, 98, 211)', info: 'rgb(16, 98, 211)'});
   const brandTag = await page.addStyleTag({content: brandCSS});
   const branded = await sample();
   expect(branded.tokens.primary, 'the brand changed').not.toBe(base.tokens.primary);

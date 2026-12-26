@@ -400,7 +400,7 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | `--ids-surface` | `#F5F5F5` | `#232323` | 보조 영역 |
 | `--ids-surface-hover` | `#E8E8E8` | `#353535` | 중립 영역 호버 |
 | `--ids-surface-pressed` | `#DCDCDC` | `#424242` | 중립 영역 눌림 |
-| `--ids-surface-selected` | `#E5EFFF` | `#041F49` | 선택 항목 배경 |
+| `--ids-surface-selected` | `#E5EFFF` | `#1B3B65` | 선택 항목 배경 |
 | `--ids-surface-readonly` | `#F5F5F5` | `#232323` | 읽기 전용 필드 배경 |
 | `--ids-surface-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 배경 |
 | `--ids-surface-inverse` | `#4F4F4F` | `#B7B7B7` | 반전 영역 배경 |
@@ -416,13 +416,13 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | `--ids-border-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 경계 |
 | `--ids-control-border` | `#B7B7B7` | `#6B6B6B` | 슬라이더 트랙·달력의 오늘 표시 등 컨트롤 경계 |
 | `--ids-control-border-hover` | `#939393` | `#939393` | 컨트롤 경계 호버 |
-| `--ids-primary` | `#1062D3` | `#7FABEE` | 링크·선택·주요 버튼 배경 |
-| `--ids-focus` | `#1062D3` | `#7FABEE` | 키보드 포커스 |
+| `--ids-primary` | `#1062D3` | `#8FBDFF` | 링크·선택·주요 버튼 배경 |
+| `--ids-focus` | `#1062D3` | `#8FBDFF` | 키보드 포커스 |
 <!-- generated:style-colors:end -->
 
 `--ids-border`는 카드·패널의 구조 경계, `--ids-border-subtle`은 약한 경계입니다. 슬라이더 트랙과 달력의 오늘 표시는 더 선명한 `--ids-control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력창과 secondary 외곽선 버튼의 테두리는 바깥 배경과 3:1 이상 대비되도록 테마와 배경에 따라 따로 정합니다. secondary 외곽선 버튼은 호버해도 기본 테두리를 유지합니다. 앱은 입력창을 `--ids-field-border`·`--ids-field-border-hover`로, 버튼을 `--ids-button-border`로 각각 바꾸며 포커스·오류 표시는 유지합니다(기본값은 [Text fields의 스타일](https://idenflu.github.io/idenflu-ui/#/components/text-fields?section=text-fields-styles-title), [Button의 스타일](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-styles-title)). 주요 버튼은 `--ids-primary`로 채웁니다. 반전 영역은 `--ids-surface-inverse` 배경에 `--ids-text-on-color` 글자를 함께 사용합니다. 라이트에서는 캔버스와 기본 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다. 다크 `--ids-surface`는 캔버스와 카드의 중간(`#232323`)이어서 카드 안의 회색 영역이 라이트처럼 구분됩니다(캔버스와 1.07:1, 카드와 1.08:1).
 
-키보드 포커스는 `--ids-focus`로 표시합니다. `styles.css`는 라이트에서 Blue 500(`#1062D3`)을, 다크에서는 어두운 입력 배경과 3:1 이상 대비되도록 Blue 300(`#7FABEE`)을 사용합니다. 채움색이 포커스 링과 같을 수 있는 `Button`, 선택된 `Chip`, 달력의 선택일은 링 안쪽에 `--ids-canvas` 색의 1px 선을 두어 링과 채움을 구분합니다. 오류 상태의 입력은 포커스 중에도 `--ids-border-danger`로 표시합니다.
+키보드 포커스는 `--ids-focus`로 표시합니다. `styles.css`는 라이트에서 Blue 500(`#1062D3`)을, 다크에서는 어두운 입력 배경과 3:1 이상 대비되도록 Brand 300(`#8FBDFF`)을 사용합니다. 채움색이 포커스 링과 같을 수 있는 `Button`, 선택된 `Chip`, 달력의 선택일은 링 안쪽에 `--ids-canvas` 색의 1px 선을 두어 링과 채움을 구분합니다. 오류 상태의 입력은 포커스 중에도 `--ids-border-danger`로 표시합니다.
 
 ### 공개 색 토큰
 
@@ -447,7 +447,7 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 - Green·Amber는 OKLCH 채도를 최대 0.135·0.13으로 Blue·Red(0.18~0.19)보다 낮춰, 완료와 주의를 초록과 주황으로 구분하면서 주요 동작보다 눈에 띄지 않게 합니다. 라이트의 상태 글자 `--ids-success`·`--ids-warning`은 흰 배경에서 5.39:1·6.59:1, 같은 상태의 `-lightest` 배경에서 4.71:1·5.64:1입니다.
 - 다크의 기본 Alert는 넓은 영역의 색을 줄이도록 `-lightest`를 `--ids-canvas`와 70:30으로 섞은 배경을 씁니다. Badge와 선택 메뉴는 `-lightest`를 그대로 쓰고, 라이트 Alert와 배경이 없는 외곽선형 Alert는 바뀌지 않습니다.
 - 다크 테마의 `-light`·`-lighter`·`-lightest`도 라이트와 같이 기본색에서 캔버스 쪽으로 한 단계씩 가까워집니다. 다크 `--ids-primary-hover`·`--ids-primary-pressed`는 채움색을 밝게 섞어 캔버스에서 멀어지며, 루트의 `--ids-primary`를 바꾸면 함께 바뀝니다.
-- 원시 팔레트의 `--ids-color-brand-100`~`--ids-color-brand-900`은 같은 번호의 Blue 단계를 가리키는 브랜드 별칭입니다. `--ids-primary` 계열, `--ids-focus`, `--ids-surface-selected`·`--ids-surface-selected-hover`가 이 단계를 읽고 Info 계열은 Blue 단계를 그대로 읽습니다. 진행 상태를 나타내는 Chip `info`와 진행 표시의 기본 색은 Info를, `color="primary"`는 브랜드 단계를 따릅니다. 브랜드 색을 바꾸는 방법은 [브랜드 색](../guides/consumer-guide.md#브랜드-색)에, 역할 구분은 [진행 상태와 브랜드 강조](../guides/consumer-guide.md#진행-상태와-브랜드-강조)에 있습니다.
+- 브랜드 단계 `--ids-color-brand-100`~`--ids-color-brand-900`은 기본적으로 같은 번호의 Blue 단계를 따릅니다. 다크 테마는 카드 위에서도 선택이 잘 보이도록 300은 `#8FBDFF`, 800은 `#21446E`, 900은 `#1B3B65`를 사용합니다. 라이트의 Chip 테두리는 350단계(Blue 300)를 씁니다. 선택한 행의 보조 글자는 Neutral 300(`#B7B7B7`)으로 밝게 표시합니다. `--ids-primary` 계열, `--ids-focus`, `--ids-surface-selected`·`--ids-surface-selected-hover`가 이 단계를 읽고 Info 계열은 Blue 단계를 그대로 읽습니다. 진행 상태를 나타내는 Chip `info`와 진행 표시의 기본 색은 Info를, `color="primary"`는 브랜드 단계를 따릅니다. 브랜드 색을 바꾸는 방법은 [브랜드 색](../guides/consumer-guide.md#브랜드-색)에, 역할 구분은 [진행 상태와 브랜드 강조](../guides/consumer-guide.md#진행-상태와-브랜드-강조)에 있습니다.
 - 0.18.0에서 중복이거나 한 테마에만 있던 토큰을 제거했습니다. 앱 CSS는 아래처럼 바꿉니다.
 
 | 제거한 토큰 | 대체 토큰 |

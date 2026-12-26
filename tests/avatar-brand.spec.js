@@ -37,15 +37,9 @@ test('primary Avatar follows the brand steps and keeps 4.5:1', { tag: ['@theme']
   await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, dark ? 'dark' : 'light');
   await page.addStyleTag({ content: '.team-avatar { background: rgb(1, 2, 3); }' });
 
-  // The default brand keeps the blue the Avatar had from the Info steps.
+  // Dark brand surfaces have a brighter fill than the independent Info palette.
   const initial = await read(page);
-  expect(initial.primary.background).toBe(await page.evaluate(step => {
-    const probe = document.body.appendChild(document.createElement('i'));
-    probe.style.color = `var(--ids-color-blue-${step})`;
-    const { color } = getComputedStyle(probe);
-    probe.remove();
-    return color;
-  }, dark ? 900 : 100));
+  expect(initial.primary.background).toBe(rgb(dark ? '#1b3b65' : '#e5efff'));
   expect(contrast(initial.primary)).toBeGreaterThanOrEqual(4.5);
   await expect(page.locator('[data-case=image] img')).toHaveJSProperty('offsetWidth', 38);
 

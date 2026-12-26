@@ -231,7 +231,7 @@ export function CustomizationPage() {
           label="공통 CSS 변수"
           rows={[
             ["--ids-control-radius", "CSS 변수", "0", "Card, 버튼과 필드, Select 계열과 팝업, 날짜·시간 선택, Pagination, FileUpload 드롭 영역, Splitter 손잡이, Table 외곽, Tooltip과 차트 툴팁, Alert·Toast, CodeBlock·Slides, Stepper 번호와 SegmentedProgress 구간의 모서리입니다. 차트의 막대는 --ids-chart-bar-radius로 따로 바꿉니다."],
-            ["--ids-focus", "CSS 변수", "라이트 #1062D3 · 다크 #7FABEE", "버튼·입력·선택 컨트롤과 Tree·Table·List의 키보드 포커스 링입니다. Button은 링 안쪽에 --ids-canvas 선을 그려 채움색과 구분합니다. 오류 상태의 입력은 --ids-border-danger 링을, 강제 색상 모드는 시스템 Highlight 색을 사용합니다."],
+            ["--ids-focus", "CSS 변수", "라이트 #1062D3 · 다크 #8FBDFF", "버튼·입력·선택 컨트롤과 Tree·Table·List의 키보드 포커스 링입니다. Button은 링 안쪽에 --ids-canvas 선을 그려 채움색과 구분합니다. 오류 상태의 입력은 --ids-border-danger 링을, 강제 색상 모드는 시스템 Highlight 색을 사용합니다."],
             ["--ids-control-base-height", "CSS 변수", "36px", "md 높이입니다. sm은 4px 낮고 lg는 4px 높습니다. 컴포넌트의 className이나 상위 영역에 지정합니다."],
             ["--ids-font-size-base", "CSS 변수", "0.875rem", "글자 크기의 기준(14px)입니다. 본문·캡션·컨트롤·제목의 크기를 이 값에서 계산하므로 :root에 길이 단위로 지정합니다. 일부 영역만 바꿀 때는 --ids-font-size-body 같은 역할 변수를 지정합니다."],
             ["--ids-line-height-base", "CSS 변수", "1.375rem", "행간의 기준(22px)입니다. --ids-font-size-base와 같은 방식으로 지정합니다."],

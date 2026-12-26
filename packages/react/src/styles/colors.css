@@ -106,13 +106,15 @@
    */
   --ids-color-brand-100: var(--ids-color-blue-100);
   --ids-color-brand-200: var(--ids-color-blue-200);
-  --ids-color-brand-300: var(--ids-color-blue-300);
+  /* Dark accents use 300. Keep the existing light outline at 350 independently. */
+  --ids-color-brand-300: #8fbdff;
+  --ids-color-brand-350: var(--ids-color-blue-300);
   --ids-color-brand-400: var(--ids-color-blue-400);
   --ids-color-brand-500: var(--ids-color-blue-500);
   --ids-color-brand-600: var(--ids-color-blue-600);
   --ids-color-brand-700: var(--ids-color-blue-700);
-  --ids-color-brand-800: var(--ids-color-blue-800);
-  --ids-color-brand-900: var(--ids-color-blue-900);
+  --ids-color-brand-800: #21446e;
+  --ids-color-brand-900: #1b3b65;
 }
 
 /* Shared semantic colors. Keep each role in the same order across themes. */
@@ -167,7 +169,7 @@
   --ids-primary: var(--ids-color-brand-500);
   --ids-primary-hover: var(--ids-color-brand-600);
   --ids-primary-pressed: var(--ids-color-brand-700);
-  --ids-primary-light: var(--ids-color-brand-300);
+  --ids-primary-light: var(--ids-color-brand-350);
   --ids-primary-lighter: var(--ids-color-brand-200);
   --ids-primary-lightest: var(--ids-color-brand-100);
 
@@ -226,7 +228,6 @@
   --ids-surface-hover: var(--ids-color-neutral-800);
   --ids-surface-pressed: var(--ids-color-neutral-750);
   --ids-surface-selected: var(--ids-color-brand-900);
-  /* Blue 800 keeps Primary text at 5.5:1 and secondary text at 4.9:1; Blue 700 would drop both below 4.5:1. */
   --ids-surface-selected-hover: var(--ids-color-brand-800);
   /* Disabled controls sit one step from the raised surface, mirroring Neutral 100 on the light canvas. */
   --ids-surface-disabled: var(--ids-color-neutral-800);
@@ -256,7 +257,7 @@
   --ids-border-disabled: var(--ids-color-neutral-800);
   --ids-border-dark: var(--ids-color-neutral-300);
 
-  /* Focus moves to Blue 300 so the ring keeps 3:1 against the dark raised surface. */
+  /* Brand 300 keeps the focus ring distinct from a dark raised surface. */
   --ids-focus: var(--ids-color-brand-300);
   --ids-focus-on-danger: var(--ids-color-red-200);
 

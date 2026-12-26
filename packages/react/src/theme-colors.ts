@@ -48,8 +48,14 @@ export function deriveColors(mode: "light" | "dark", input: Colors, defaults: Co
     out["--ids-text-on-" + role] = light ? white : black;
   };
   if (primary) {
-    const selected = input["--ids-surface-selected"] ?? blend(canvas, primary, 0.14);
-    const hover = input["--ids-surface-selected-hover"] ?? blend(canvas, primary, 0.22);
+    // The editor exports Primary even when only the density or radius has changed.
+    // Preserve the dark palette's two selection fills in that case.
+    const darkDefault = mode === "dark" && primary.toLowerCase() === defaults["--ids-primary"].toLowerCase()
+      && canvas.toLowerCase() === defaults["--ids-canvas"].toLowerCase();
+    const selected = input["--ids-surface-selected"] ??
+      (darkDefault ? defaults["--ids-surface-selected"] : blend(canvas, primary, 0.14));
+    const hover = input["--ids-surface-selected-hover"] ??
+      (darkDefault ? defaults["--ids-surface-selected-hover"] : blend(canvas, primary, 0.22));
     out["--ids-surface-selected"] = selected;
     out["--ids-surface-selected-hover"] = hover;
     out["--ids-text-accent"] = readable(primary, canvas, selected, hover);

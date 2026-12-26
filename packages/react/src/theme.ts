@@ -9,6 +9,7 @@ type Step = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900;
 type Shade = "light" | "lighter" | "lightest";
 type Role =
   | `color-${"blue" | "red" | "green" | "amber" | "orange" | "violet" | "slate" | "brand"}-${Step}`
+  | "color-brand-350"
   | `color-neutral-${Step | 50 | 150 | 250 | 350 | 450 | 550 | 650 | 750 | 850 | 950}`
   | "color-white" | "color-ink" | "canvas" | "surface" | "surface-raised" | "surface-hover" | "surface-pressed"
   | "surface-selected" | "surface-selected-hover" | "surface-disabled" | "surface-readonly" | "surface-inverse" | "overlay-backdrop"

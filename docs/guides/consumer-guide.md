@@ -214,7 +214,9 @@ body {
 
 ### 브랜드 색
 
-Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜드 단계 `--ids-color-brand-100`~`--ids-color-brand-900`에서 계산합니다. 기본값은 같은 번호의 Blue 단계입니다. `:root`에서 이 단계를 바꾸면 라이트·다크의 `--ids-primary` 계열, `--ids-focus`, `--ids-surface-selected`가 함께 바뀌고, 다크 영역에도 적용됩니다. Info 상태 색은 Blue 단계를 유지합니다.
+Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜드 단계 `--ids-color-brand-100`~`--ids-color-brand-900`에서 계산합니다. `:root`에서 브랜드 단계를 바꾸면 중첩된 영역에도 적용됩니다. Info 상태 색은 Blue 단계를 유지합니다.
+
+다크 테마는 강조색에 300, 선택 배경에 900, 선택 항목 호버에 800을 씁니다. 이 세 단계는 같은 번호의 Blue보다 밝습니다. 브랜드 단계를 직접 참조하면 라이트와 다크 모두 같은 값이 적용됩니다. 테마에 맞춰 색을 바꾸려면 `--ids-primary`, `--ids-surface-selected`, `--ids-surface-selected-hover`를 쓰세요. 라이트의 Chip 테두리는 `--ids-primary-light`를 통해 350단계(기본 Blue 300)를 사용합니다.
 
 ```css
 /* overrides.css */
@@ -222,6 +224,7 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
   --ids-color-brand-100: #f3edff;
   --ids-color-brand-200: #d9c8fb;
   --ids-color-brand-300: #b79cf2;
+  --ids-color-brand-350: #b79cf2;
   --ids-color-brand-400: #9370e4;
   --ids-color-brand-500: #6d28d9;
   --ids-color-brand-600: #5b21b6;
@@ -237,7 +240,7 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 
 ### 진행 상태와 브랜드 강조
 
-진행 중·검토 중·안내 같은 상태와 진행 표시는 Info 상태 색을, 브랜드 강조는 Primary를 사용합니다. 브랜드 단계를 바꾸면 `color="primary"`를 지정한 Chip·Badge와 진행 표시만 바뀌고, Info와 진행 표시의 기본 색은 Blue 단계를 유지합니다. 기본 브랜드는 Blue이므로 기본 테마의 화면 색은 그대로입니다.
+진행 중·검토 중·안내 같은 상태와 진행 표시는 Info 상태 색을, 브랜드 강조는 Primary를 사용합니다. 브랜드 단계를 바꾸면 `color="primary"`를 지정한 Chip·Badge와 진행 표시만 바뀌고, Info와 진행 표시의 기본 색은 Blue 단계를 유지합니다.
 
 | 대상 | 적용 기준 |
 | --- | --- |

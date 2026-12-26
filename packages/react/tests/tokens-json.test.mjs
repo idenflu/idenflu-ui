@@ -181,7 +181,7 @@ test('aliases and calculations keep their CSS and the tokens an app override wou
   assert.deepEqual(space, { value: 16, css: 'calc(var(--ids-space-unit) * 4)', references: ['--ids-space-unit'] });
   assert.deepEqual(tokens.space['--ids-space-unit'].light.references, [], 'an input declared with a literal value');
   assert.deepEqual(tokens.color['--ids-primary'].light.references, ['--ids-color-brand-500', '--ids-color-blue-500']);
-  assert.deepEqual(tokens.color['--ids-primary-hover'].dark.references, ['--ids-primary', '--ids-color-brand-300', '--ids-color-blue-300', '--ids-color-white']);
+  assert.deepEqual(tokens.color['--ids-primary-hover'].dark.references, ['--ids-primary', '--ids-color-brand-300', '--ids-color-white']);
   assert.deepEqual(tokens.typography['--ids-font-size-caption'].light, {
     value: 12, css: 'max(10px, calc(var(--ids-font-size-base) - 2px))', references: ['--ids-font-size-base'],
   });
@@ -219,9 +219,16 @@ test('changing only a source reports the changed token names until regeneration'
 
   const brand = withCss('src/styles/colors.css', css => css.replace('--ids-color-blue-300: #7fabee;', '--ids-color-blue-300: #7fabef;'));
   const changes = diffTokenJson(JSON.parse(committed), createTokenJson(brand));
-  for (const name of ['--ids-color-blue-300', '--ids-color-brand-300', '--ids-primary', '--ids-primary-hover', '--ids-focus', '--ids-info-light']) {
+  for (const name of ['--ids-color-blue-300', '--ids-color-brand-350', '--ids-primary-light', '--ids-info', '--ids-info-light']) {
     assert.ok(changes.changed.includes(name), name);
   }
+  const darkBrand = withCss('src/styles/colors.css', css => css.replace('--ids-color-brand-300: #8fbdff;', '--ids-color-brand-300: #8fbdfe;'));
+  const darkChanges = diffTokenJson(JSON.parse(committed), createTokenJson(darkBrand));
+  for (const name of ['--ids-color-brand-300', '--ids-primary', '--ids-primary-hover', '--ids-focus']) {
+    assert.ok(darkChanges.changed.includes(name), name);
+    assert.ok(!changes.changed.includes(name), name);
+  }
+  assert.ok(!darkChanges.changed.includes('--ids-info'));
   assert.ok(!changes.changed.includes('--ids-canvas'));
 
   const added = withCss('src/styles/colors.css', css => `${css}\n:where(:root) { --ids-chart-grid: var(--ids-border-subtle); }`);

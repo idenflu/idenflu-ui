@@ -247,6 +247,9 @@
 .layout-master-item strong, .layout-master-item small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .layout-master-item strong { font-size:var(--ids-font-size-body); font-weight:var(--ids-font-weight-medium); }
 .layout-master-item small, .layout-master-header > div > span { color:var(--ids-text-secondary); font-size:var(--ids-font-size-caption); }
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  .layout-master-item[aria-pressed="true"] small { color:var(--ids-color-neutral-300); }
+}
 .layout-master-item > .layout-master-status { flex:none; }
 .layout-role-list-title, .layout-role-title { display:flex; align-items:center; justify-content:space-between; gap:var(--ids-space-03); }
 .layout-role-list-title { gap:var(--ids-space-02); }

@@ -188,6 +188,23 @@
   border: 0;
 }
 
+/* Secondary labels on dark selection surfaces need Neutral 300 on both fills.
+ * Keep the ordinary label color on adjacent rows and inside a nested light theme. */
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  :where(
+    .idsTable-row[data-selected="true"],
+    .idsDataGrid-table tbody tr[data-selected="true"],
+    .idsDataGrid-card[data-selected="true"],
+    .idsCommandPalette-option[aria-selected="true"],
+    .idsFileUpload-dropzone[data-dragging="true"],
+    .idsSelect-option[aria-selected="true"],
+    .idsTree-selectedBackground .idsTree-item[aria-current],
+    :is(.idsSelectableList-item, .idsSelectableList-root button):is([aria-current="true"], [aria-pressed="true"])
+  ) {
+    --ids-text-secondary: var(--ids-color-neutral-300);
+  }
+}
+
 /* Anchored popovers are measured by the same positioning helper. */
 :is(.idsPopover-content, .idsDropdownMenu-popup, .idsChart-tooltip, .idsTooltip-content):popover-open {
   position: fixed;

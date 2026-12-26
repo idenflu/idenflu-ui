@@ -31,11 +31,11 @@ test('each theme edits its own chart colors, which the charts and the exported C
   for (const name of ['라이트', '다크']) await expect(view.mode(name).getByRole('status').first()).toHaveText('네 색 모두 카드와 페이지 배경에서 3:1 이상입니다.');
   await expect(view.css).not.toContainText('--ids-chart');
   await paints(view.charts('라이트'), '#438af5');
-  await paints(view.charts('다크'), '#7fabee');
+  await paints(view.charts('다크'), '#8fbdff');
 
   await view.field('라이트', web).fill('#0d8a80');
   await paints(view.charts('라이트'), '#0d8a80');
-  await paints(view.charts('다크'), '#7fabee');
+  await paints(view.charts('다크'), '#8fbdff');
   // The light palette now has reset buttons. Both charts must still line up side by side.
   const [light, dark] = await Promise.all(['라이트', '다크'].map(mode => view.charts(mode).boundingBox()));
   if (light.x !== dark.x) {

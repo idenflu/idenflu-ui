@@ -27,7 +27,7 @@
   :where(.idsChart-root, .idsSparkline-root, .idsProportionBar-root, .idsChartMarker-root):where(:scope, :scope *) {
     --_ids-chart-muted: #667791;
     --_ids-chart-on-muted: var(--ids-color-white);
-    --_ids-chart-blue: #7fabee;
+    --_ids-chart-blue: #8fbdff;
     --_ids-chart-green: #10c37b;
     --_ids-chart-orange: #f4750b;
     --_ids-chart-violet: #b95ef2;

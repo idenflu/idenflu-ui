@@ -15,7 +15,7 @@ const custom={name:'spring-app',light:'#8a2be2',dark:'#c9a0ff',radius:8,density:
 const text=(brand,rest={})=>JSON.stringify({brand:{name:'app',...brand},...rest});
 
 test('the editor starts from the package colors, which meet the recommended contrast',()=>{
-  assert.deepEqual(defaults,{name:'my-brand',light:'#1062d3',dark:'#7fabee',radius:0,density:'default'});
+  assert.deepEqual(defaults,{name:'my-brand',light:'#1062d3',dark:'#8fbdff',radius:0,density:'default'});
   assert.deepEqual(theme.createThemeOutput(defaults).warnings,[]);
 });
 

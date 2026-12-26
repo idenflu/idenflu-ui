@@ -90,7 +90,7 @@ test('low contrast is named per theme and one press fixes it', {tag: ['@theme']}
   await expect(view.contrast).toHaveText('두 테마에서 검사한 색 조합은 권장 대비를 충족합니다.');
   await expect(view.light).not.toHaveValue('#ffcc00');
   await view.button('라이트 색에서 만들기').click();
-  await expect(view.dark).not.toHaveValue('#7fabee');
+  await expect(view.dark).not.toHaveValue('#8fbdff');
   await expect(view.contrast).toHaveText('두 테마에서 검사한 색 조합은 권장 대비를 충족합니다.');
 });
 
