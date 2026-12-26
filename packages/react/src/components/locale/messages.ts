@@ -174,6 +174,17 @@ export interface FileUploadMessages {
   countUsage?: (count: number, max: number) => string;
   /** maxTotalSizeBytes usage from two formatted sizes, such as "650 B/1,000 B". */
   sizeUsage?: (size: string, max: string) => string;
+  /** Name of the FileUpload list when it takes saved attachments. */
+  attachmentList?: string;
+  /** Marks a saved attachment. */
+  savedFile?: string;
+  /** Marks a newly picked file next to saved attachments. */
+  newFile?: string;
+  /** Delete button of a saved attachment. remove stays for new files. */
+  removeAttachment?: (name: string) => string;
+  unknownSize?: string;
+  /** Saved attachments that the total size leaves out. */
+  unknownSizes?: (count: number) => string;
 }
 
 export interface PaginationMessages {
@@ -252,6 +263,16 @@ export interface StepperMessages {
   completed: string;
 }
 
+/** Buttons and states of ConfirmDialog. */
+export interface DialogMessages {
+  confirm: string;
+  cancel: string;
+  /** Confirm button after an error. */
+  retry: string;
+  /** Announced while the request is pending. */
+  pending: string;
+}
+
 export interface DescriptionListMessages {
   /** Read in place of the dash that stands for an empty value. */
   noValue: string;
@@ -271,6 +292,8 @@ export interface DataGridMessages {
   retry: string;
   resetFilters: string;
   itemCount: (count: number) => string;
+  /** Beside the title while a new query runs or after it failed. */
+  previousItemCount?: (count: number) => string;
   pageRange: (start: number, end: number, count: number) => string;
   selectedCount: (count: number) => string;
   table: (label: string) => string;
@@ -430,12 +453,30 @@ export interface LocaleMessages {
   treeGrid?: {
     expand: (row: string) => string;
     collapse: (row: string) => string;
+    /** Name of the control that selects a row. */
+    selectRow?: (row: string) => string;
+    /** Description of a row that isRowSelectable excludes. */
+    notSelectable?: string;
+    /** Description of a header that sorts. null keeps the order of the data. */
+    sortState?: (direction: "asc" | "desc" | null) => string;
+    /** States of rows that are loaded when their parent opens, shown below it. */
+    loadingChildRows?: string;
+    loadFailed?: string;
+    noChildRows?: string;
+    /** Read aloud when the rows arrive. */
+    childRowsLoaded?: (count: number) => string;
+    /** One of the states above with the name of its parent, for screen readers. */
+    childRowsStatus?: (row: string, status: string) => string;
+    retry?: string;
+    /** Accessible name of the retry button. Contains the text of `retry`. */
+    retryRow?: (row: string) => string;
   };
   dataState: DataStateMessages;
   chart: ChartMessages;
   stepper?: StepperMessages;
   link?: LinkMessages;
   descriptionList?: DescriptionListMessages;
+  dialog?: DialogMessages;
 }
 
 /** Any subset of messages. Missing entries keep the inherited or built-in value. */
@@ -592,6 +633,12 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     totalTooLarge: (max) => `파일 크기 합계가 허용 범위(최대 ${max})를 초과합니다.`,
     countUsage: (count, max) => `${count}/${max}개`,
     sizeUsage: (size, max) => `${size}/${max}`,
+    attachmentList: "첨부 목록",
+    savedFile: "저장됨",
+    newFile: "새 파일",
+    removeAttachment: (name) => `저장된 ${name} 삭제`,
+    unknownSize: "크기 알 수 없음",
+    unknownSizes: (count) => `크기를 알 수 없는 ${count}개 제외`,
   },
   pagination: {
     navigation: "페이지 탐색",
@@ -649,6 +696,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     retry: "다시 시도",
     resetFilters: "필터 초기화",
     itemCount: (count) => `${count}개 항목`,
+    previousItemCount: (count) => `이전 조회 ${count}개 항목`,
     pageRange: (start, end, count) => `${start}–${end} / ${count}개 항목`,
     selectedCount: (count) => `${count}개 선택됨`,
     table: (label) => `${label} 표`,
@@ -765,6 +813,17 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
   treeGrid: {
     expand: (row) => `${row} 펼치기`,
     collapse: (row) => `${row} 접기`,
+    selectRow: (row) => `${row} 선택`,
+    notSelectable: "선택할 수 없는 행",
+    sortState: (direction) =>
+      direction === "asc" ? "오름차순" : direction === "desc" ? "내림차순" : "정렬 안 함",
+    loadingChildRows: "하위 항목을 불러오는 중입니다.",
+    loadFailed: "불러오지 못했습니다.",
+    noChildRows: "하위 항목이 없습니다.",
+    childRowsLoaded: (count) => `하위 항목 ${count}개를 불러왔습니다.`,
+    childRowsStatus: (row, status) => `${row}: ${status}`,
+    retry: "다시 시도",
+    retryRow: (row) => `${row} 다시 시도`,
   },
   chart: {
     plot: (label) => `${label}, 확인할 항목`,
@@ -793,6 +852,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
   stepper: { completed: "완료" },
   link: { opensInNewTab: "새 탭에서 열림" },
   descriptionList: { noValue: "값 없음" },
+  dialog: { confirm: "확인", cancel: "취소", retry: "다시 시도", pending: "처리하고 있습니다." },
 };
 
 export const englishMessages: BuiltInMessages<LanguageMessages> = {
@@ -923,6 +983,12 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     totalTooLarge: (max) => `The files add up to more than ${max}.`,
     countUsage: (count, max) => `${count}/${max} file${max === 1 ? "" : "s"}`,
     sizeUsage: (size, max) => `${size}/${max}`,
+    attachmentList: "Attachments",
+    savedFile: "Saved",
+    newFile: "New",
+    removeAttachment: (name) => `Delete saved ${name}`,
+    unknownSize: "Unknown size",
+    unknownSizes: (count) => `${count} of unknown size not included`,
   },
   pagination: {
     navigation: "Pagination",
@@ -980,6 +1046,8 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     retry: "Try again",
     resetFilters: "Reset filters",
     itemCount: (count) => `${count} item${count === 1 ? "" : "s"}`,
+    previousItemCount: (count) =>
+      `Previous query: ${count} item${count === 1 ? "" : "s"}`,
     pageRange: (start, end, count) => `${start}–${end} of ${count}`,
     selectedCount: (count) => `${count} selected`,
     table: (label) => `${label} table`,
@@ -1095,6 +1163,17 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
   treeGrid: {
     expand: (row) => `Expand ${row}`,
     collapse: (row) => `Collapse ${row}`,
+    selectRow: (row) => `Select ${row}`,
+    notSelectable: "Row cannot be selected",
+    sortState: (direction) =>
+      direction === "asc" ? "Ascending" : direction === "desc" ? "Descending" : "Not sorted",
+    loadingChildRows: "Loading rows.",
+    loadFailed: "Couldn't load.",
+    noChildRows: "No rows inside.",
+    childRowsLoaded: (count) => `${count} ${count === 1 ? "row" : "rows"} loaded.`,
+    childRowsStatus: (row, status) => `${row}: ${status}`,
+    retry: "Try again",
+    retryRow: (row) => `${row}: Try again`,
   },
   chart: {
     plot: (label) => `${label}, item to read`,
@@ -1123,4 +1202,5 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
   stepper: { completed: "Completed" },
   link: { opensInNewTab: "opens in a new tab" },
   descriptionList: { noValue: "No value" },
+  dialog: { confirm: "Confirm", cancel: "Cancel", retry: "Try again", pending: "Working…" },
 };

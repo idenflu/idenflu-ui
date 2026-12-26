@@ -14,7 +14,7 @@ export interface ChartClassNames {
 
 /** Classes for charts that can show a selected interval. */
 export interface ChartViewClassNames extends ChartClassNames {
-  /** Start, end and reset of the shown range, in a BarChart or LineChart with `rangeSelection`. */
+  /** Start, end and reset of the shown range, in a BarChart, LineChart or ComboChart with `rangeSelection`. */
   range?: string;
 }
 
@@ -24,11 +24,11 @@ export interface ChartRange {
   end: string;
 }
 
-/** Which series and categories a BarChart or LineChart shows. `data` and `series` stay complete. */
+/** Which series and categories a BarChart, LineChart or ComboChart shows. `data` and `series` stay complete. */
 export interface ChartViewProps {
   /**
    * Turns the legend names into buttons that show and hide their series. The names then stay in the legend
-   * of a LineChart. Without a legend there are no buttons.
+   * of a LineChart. An axis of a ComboChart leaves with its last shown series. Without a legend there are no buttons.
    */
   legendToggle?: boolean;
   /** Keys of the hidden series. The others keep their color, marker and line pattern. */
@@ -58,7 +58,7 @@ export interface ChartReferenceLine {
   label: string;
 }
 
-/** Props that BarChart and LineChart share. */
+/** Props that BarChart, LineChart and ComboChart share. A ComboChart has no `referenceLine`. */
 export interface ChartBaseProps<T>
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "defaultValue" | "onChange"> {
   /** Accessible name of the chart. */

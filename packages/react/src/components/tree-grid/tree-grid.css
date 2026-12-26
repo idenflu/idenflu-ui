@@ -20,6 +20,95 @@
   grid-column: 2;
 }
 
+/* The mark stands between the button and the name, also in rows without a button. */
+.idsTreeGrid-node:where([data-selecting="true"]) {
+  grid-template-columns: calc(var(--ids-space-unit) * 6) auto minmax(0, 1fr);
+
+  :where(&) > .idsTreeGrid-select {
+    grid-column: 2;
+    grid-row: 1;
+    margin-inline-end: var(--ids-space-01);
+    vertical-align: top;
+  }
+
+  :where(&) > .idsTreeGrid-name {
+    grid-column: 3;
+  }
+}
+
+/* As high as the other rows in every state, so a retry moves none of them. */
+.idsTreeGrid-state {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-01) var(--ids-space-02);
+  min-height: var(--_ids-row-label-height, calc(var(--ids-space-unit) * 6));
+  color: var(--ids-text-secondary);
+}
+
+/* Reaches into the cell padding instead of making the row higher. */
+.idsTreeGrid-retry {
+  min-height: calc(var(--ids-space-unit) * 7);
+  margin-block: calc((var(--_ids-row-label-height, calc(var(--ids-space-unit) * 6)) - var(--ids-space-unit) * 7) / 2);
+  padding-inline: var(--ids-space-02);
+}
+
+.idsTreeGrid-sort {
+  display: flex;
+  align-items: center;
+  gap: var(--ids-space-02);
+  width: 100%;
+  min-height: calc(var(--ids-space-unit) * 6);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ids-control-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+
+  /* The title lines up with its values, so the arrow of a right-aligned one stands before it. */
+  &:where([data-align="end"]) {
+    flex-direction: row-reverse;
+  }
+
+  &:where([data-align="center"]) {
+    justify-content: center;
+  }
+
+  &:where(:hover) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: 2px;
+  }
+}
+
+.idsTreeGrid-sortIcon {
+  display: inline-flex;
+  flex: none;
+  color: var(--ids-primary);
+
+  :where(&) .idsIcon-root {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.idsTreeGrid-visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .idsTreeGrid-toggle {
   position: relative;
   display: grid;

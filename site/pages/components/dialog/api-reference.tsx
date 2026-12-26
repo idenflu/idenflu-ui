@@ -36,6 +36,31 @@ export function APIReference() {
         ]}
       />
       <ReferenceTable
+        label="ConfirmDialog 속성"
+        contracts="ConfirmDialog"
+        rows={[
+          ["open", "필수", "열림 상태입니다. 앱이 요청 결과에 따라 바꿉니다."],
+          ["onOpenChange", "필수", "취소 버튼, Escape, 배경 클릭으로 취소하면 false를 전달합니다. pending 동안에는 호출하지 않습니다."],
+          ["title", "필수", "창의 제목이자 접근 가능한 이름입니다."],
+          ["onConfirm", "필수", "확인 버튼을 누르면 한 번 호출합니다. 요청을 시작할 때 여기에서 바로 pending을 켭니다."],
+          ["description", "undefined", "작업의 대상과 결과를 설명하고 창의 설명으로 연결합니다."],
+          ["confirmLabel", "dialog.confirm 문구", "확인 버튼의 문구입니다."],
+          ["cancelLabel", "dialog.cancel 문구", "취소 버튼의 문구입니다."],
+          ["retryLabel", "dialog.retry 문구", "error가 있을 때 확인 버튼에 표시합니다."],
+          ["pendingLabel", "dialog.pending 문구", "pending 동안 보조 기술에 알립니다. 화면에는 확인 버튼의 진행 표시를 보여 줍니다."],
+          ["destructive", "false", "확인 버튼을 위험 색으로 표시하고 취소에 처음 포커스를 둡니다. 창은 alertdialog로 알립니다."],
+          ["pending", "false", "확인 버튼에 진행 상태를 표시하고 취소와 닫기 동작을 막습니다."],
+          ["error", "undefined", "실패한 이유를 창 안에 알림으로 표시합니다."],
+          ["size", "'sm'", "창의 너비입니다. Dialog의 size와 같습니다."],
+          ["closeOnBackdrop", "false", "모달 배경을 눌러 취소할 수 있게 합니다."],
+          ["motion", "true", "여닫는 모션입니다."],
+          ["variant", "'default'", "divided는 구분선을 표시합니다."],
+          ["aria-describedby", "undefined", "description과 함께 창의 설명으로 연결할 요소의 ID입니다."],
+          ["className", "undefined", "dialog 요소에 클래스를 추가합니다."],
+          ["ref", "undefined", "실제 dialog 요소를 가리킵니다."],
+        ]}
+      />
+      <ReferenceTable
         label="Dialog 구성 요소"
         rows={[
           ["header", "HTML 요소", "—", "제목 옆에 설명이나 닫기 버튼을 둘 때 Dialog의 직접 자식인 header에 DialogTitle과 함께 배치합니다."],

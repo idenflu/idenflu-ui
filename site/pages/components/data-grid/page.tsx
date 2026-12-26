@@ -259,14 +259,15 @@ const [selected, setSelected] = useState<string[]>([]);
   exportFormats={["csv", "xlsx"]}
 />`} />
     </Section>
-    <Section title="로딩·빈 데이터·오류" description="조회 상태에 맞는 안내를 그리드 안에 표시합니다. 오류에서 다시 시도하면 샘플 데이터를 표시합니다.">
-      <div className="site-row"><Segmented label="데이터그리드 조회 상태" value={state} onValueChange={setState} options={[{value:'loading',label:'로딩'},{value:'empty',label:'빈 데이터'},{value:'error',label:'오류'},{value:'success',label:'조회 완료'}]} /></div>
-      <DataGrid label="조회 상태 데이터그리드" rows={state === 'empty' ? [] : projects.slice(0,3)}
+    <Section title="로딩·빈 데이터·오류" description="조회 상태에 맞는 안내를 그리드 안에 표시합니다. 오류에서 다시 시도하거나 조건을 초기화하면 샘플 데이터를 표시합니다.">
+      <div className="site-row"><Segmented label="데이터그리드 조회 상태" value={state} onValueChange={setState} options={[{value:'loading',label:'로딩'},{value:'empty',label:'빈 데이터'},{value:'filtered',label:'외부 조건 결과 없음'},{value:'error',label:'오류'},{value:'success',label:'조회 완료'}]} /></div>
+      <DataGrid label="조회 상태 데이터그리드" rows={state === 'empty' || state === 'filtered' ? [] : projects.slice(0,3)}
         className="site-grid-state-example"
         columns={projectColumns.slice(0,3).map(column=>({...column,filter:undefined,pinned:undefined}))}
         getRowId={row=>row.id} searchable={false} showColumnVisibility={false}
         loading={state === 'loading'} error={state === 'error' ? '프로젝트를 불러오지 못했습니다. 연결을 확인해주세요.' : undefined}
-        onRetry={()=>setState('success')} emptyMessage="아직 등록한 프로젝트가 없습니다." />
+        onRetry={()=>setState('success')} emptyMessage="아직 등록한 프로젝트가 없습니다."
+        externalConditions={{active:state === 'filtered',onReset:()=>setState('success')}} />
       <CodeBlock language="tsx" aria-label="로딩·빈 데이터·오류 코드" copy code={`<DataGrid
   label="조회 상태 데이터그리드"
   rows={rows}
@@ -278,7 +279,26 @@ const [selected, setSelected] = useState<string[]>([]);
   error={status === "error" ? "프로젝트를 불러오지 못했습니다. 연결을 확인해주세요." : undefined}
   onRetry={load}
   emptyMessage="아직 등록한 프로젝트가 없습니다."
+  externalConditions={{
+    // 등록된 자료가 있는데 조건 때문에 비었을 때만 true입니다.
+    active: registeredCount > 0 && hasAppliedFilters,
+    onReset: resetFiltersAndLoad,
+  }}
 />`} />
+      <h3>그리드 밖의 조회 조건</h3>
+      <ul className="site-stack">
+        <li>FilterBar처럼 그리드 밖에서 조건을 적용하면 그리드는 이미 걸러진 rows만 받습니다. <code>externalConditions</code>를 전달해야 등록된 자료가 없는 상태와 조건에 맞는 결과가 없는 상태를 구분합니다. 생략하면 그리드의 검색과 열 필터만으로 구분합니다.</li>
+        <li><code>active</code>는 입력 중인 값이 아니라 지금 표시하는 결과에 적용한 조건으로 정합니다. 등록된 자료가 하나도 없으면 조건을 지워도 결과가 없으므로 <code>false</code>를 전달합니다.</li>
+        <li>결과 없음 안내의 조건 초기화는 그리드의 검색과 열 필터를 지운 다음 <code>onReset</code>을 한 번 호출합니다. 지울 그리드 조건이 없으면 onQueryChange와 onFiltersChange는 호출하지 않습니다. 툴바의 검색·필터 초기화는 그리드의 조건만 지웁니다.</li>
+        <li>서버 조회에서 두 조건을 함께 쓰면 onRequestChange와 onReset이 이어서 호출됩니다. 바뀐 상태를 기준으로 한 번 요청하도록 만들고, 외부 조건을 지울 때 첫 페이지로 옮기는 일은 앱에서 처리합니다.</li>
+        <li>전체 화면의 구성은 <a href="#/patterns/project-list">조회와 목록</a>에서 확인합니다.</li>
+      </ul>
+      <h3>그리드와 앱의 역할</h3>
+      <ul className="site-stack">
+        <li><strong>그리드</strong>는 조회 중이거나 실패했을 때 제목의 건수를 ‘이전 조회 14개 항목’처럼 표시합니다. 선택한 행이 있으면 선택 건수를 유지합니다. 다시 시도 버튼이 사라지면 포커스를 표로 옮기고, 다시 실패하면 새 버튼으로 옮깁니다. 사용자가 그사이 옮긴 포커스는 그대로 둡니다.</li>
+        <li><strong>앱</strong>은 loading과 error를 요청에 맞게 바꾸고, 실패해도 rows를 지우지 않습니다. 재시도는 마지막으로 적용한 조건으로 한 번 요청하고, 늦게 온 이전 응답은 버립니다. 중복 요청을 막으려면 onRetry에서 바로 loading을 켭니다.</li>
+        <li><strong>이전 버전에서 바뀐 점</strong>: 전에는 조회 중에도 이전 건수를 새 결과처럼 표시했고, 다시 시도한 뒤의 포커스를 앱에서 옮겨야 했습니다. onRetry에서 focus를 직접 호출하던 코드는 지워도 됩니다. 앱이 먼저 옮긴 포커스는 그리드가 바꾸지 않습니다.</li>
+      </ul>
     </Section>
     <Section title="반응형 열 너비" description="상태는 120px, 담당자는 25%, 프로젝트와 담당 팀은 남은 공간을 2:1로 나눕니다. 화면이 좁아지면 최소 너비를 유지하고 표 안에서 가로로 스크롤합니다.">
       <div className="site-row"><Segmented label="열 너비 예시 폭" size="sm" value={previewWidth} onValueChange={setPreviewWidth} options={[{value:'fluid',label:'화면에 맞춤'},{value:'720',label:'720px'},{value:'480',label:'480px'}]} /></div>

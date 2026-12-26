@@ -18,7 +18,24 @@ function expectState(scope, component, part, attribute, expected) {
   if (expected !== null) assert.ok(entry.values.includes(expected));
 }
 
-test('tree grid rows expose expansion only when a branch has children', () => {
+test('tree grid selection, order and async status belong to their published classNames targets', () => {
+  for (const [status, rendered] of [['idle', 'loading'], ['loading', 'loading'], ['loaded', 'empty'], ['error', 'error']]) {
+    const grid = render(h(TreeGrid, {
+      label: '부서', rows: ['팀'], getRowId: id => id, getChildRows: () => [],
+      columns: [{ id: 'name', header: '이름', accessor: id => id, sortable: true }],
+      expanded: ['팀'], getChildRowsStatus: () => status,
+      selectionMode: 'multiple', selectedRowIds: ['팀'], sort: { columnId: 'name', direction: 'desc' },
+      classNames: { row: 'app-row', headerCell: 'app-headerCell', statusRow: 'app-statusRow' },
+    }));
+    expectState(grid, 'TreeGrid', 'row', 'aria-expanded', 'true');
+    expectState(grid, 'TreeGrid', 'row', 'aria-selected', 'true');
+    expectState(grid, 'TreeGrid', 'row', 'data-selected', 'true');
+    expectState(grid, 'TreeGrid', 'headerCell', 'aria-sort', 'descending');
+    expectState(grid, 'TreeGrid', 'statusRow', 'data-status', rendered);
+  }
+});
+
+test('tree grid rows without lazy loading expose expansion only when a branch has children', () => {
   for (const expanded of [true, false]) {
     const grid = render(h(TreeGrid, {
       label: '조직', rows: ['부서'], getRowId: id => id,

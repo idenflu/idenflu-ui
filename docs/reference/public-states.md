@@ -45,7 +45,11 @@
 | Tabs | `closeButton` | 닫기 버튼 | `data-tab-hover` | `true` | 탭 위에 포인터가 있는 상태일 때만 표시합니다. |
 | Tabs | `scrollButton` | 이동 버튼 | `aria-disabled` | `true` | 해당 방향으로 더 이동할 수 없는 상태일 때만 표시합니다. |
 | Segmented | `item` | 항목 버튼 | `aria-pressed` | `true`, `false` | 선택된 항목이면 true, 아니면 false입니다. |
-| TreeGrid | `row` | 상위 행 | `aria-expanded` | `true`, `false` | 펼치면 true, 접으면 false입니다. 하위 행이 없으면 생략합니다. |
+| TreeGrid | `row` | 상위 행 | `aria-expanded` | `true`, `false` | 펼치면 true, 접으면 false입니다. 하위 행과 조회 상태가 모두 없으면 생략합니다. |
+| TreeGrid | `row` | 본문 행 | `aria-selected` | `true`, `false` | 선택한 행은 true입니다. 선택 기능을 끄거나 선택할 수 없는 행이면 생략합니다. |
+| TreeGrid | `row` | 본문 행 | `data-selected` | `true` | 선택한 행에만 표시합니다. |
+| TreeGrid | `headerCell` | 열 머리글 | `aria-sort` | `ascending`, `descending`, `none` | 오름차순과 내림차순을 표시합니다. 정렬하지 않은 열은 none이며 정렬할 수 없는 열에는 생략합니다. |
+| TreeGrid | `statusRow` | 하위 행의 조회 상태 | `data-status` | `loading`, `error`, `empty` | 요청 대기와 조회 중에는 loading, 실패하면 error, 하위 행이 없으면 empty입니다. 상태 행에만 표시합니다. |
 | Tree | `summary` | 펼침 항목 | `aria-expanded` | `true`, `false` | 펼친 상태이면 true, 아니면 false입니다. |
 | Tree | `item` | 하위 목록이 없는 항목 | `aria-current` | `true`, `page` | 현재 항목에만 표시합니다. 링크는 page, 그 밖에는 true입니다. |
 | Tree | `summary` | 펼침 항목 | `aria-disabled` | `true` | 비활성 항목일 때만 표시합니다. |

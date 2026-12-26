@@ -6,6 +6,8 @@ import { APIReference, KeyboardReference } from "./api-reference";
 import { AppendFilesDemo } from "./append-files-demo";
 import { KeepFilesDemo } from "./keep-files-demo";
 import { FileLimitsDemo } from "./limits-demo";
+import { AttachmentEditExample } from "./attachments.example";
+import sources from "../../../dist/demo-sources.json";
 
 function formatFileSize(bytes: number) {
   return bytes < 1024 * 1024
@@ -69,6 +71,10 @@ export function FileDemos() {
             helperText에는 한도의 이유나 파일 하나의 기준을 적습니다.
           </li>
           <li>
+            수정 화면에서 이미 저장된 첨부를 함께 보여 줄 때는 attachments로
+            전달합니다. File 객체를 새로 만들어 files에 넣지 않습니다.
+          </li>
+          <li>
             파일이 아닌 링크나 텍스트를 받을 때는 TextField를 사용합니다.
           </li>
           <li>고른 파일의 전송 상태와 재시도까지 관리하는 화면은 <a className="foundation-token-link" href="#/patterns/files">파일 관리</a>에서 확인합니다.</li>
@@ -93,6 +99,23 @@ export function FileDemos() {
       <KeepFilesDemo />
       <AppendFilesDemo />
       <FileLimitsDemo />
+      <Section
+        id="file-upload-attachments"
+        numbered={false}
+        title="저장된 첨부와 새 파일"
+        description="같은 이름의 계약서 하나를 삭제하고 새 파일을 더한 뒤 ‘변경 취소’나 ‘저장’을 누릅니다. 취소하거나 서버가 삭제를 거부하면 첨부가 원래 위치로 돌아오고 그 삭제 버튼에 포커스가 놓입니다."
+      >
+        <AttachmentEditExample />
+        <ul>
+          <li>저장된 첨부는 files, input.files, FormData와 onFilesChange에 넣지 않습니다. 삭제 버튼은 onAttachmentRemove만 호출하며 저장과 삭제는 앱이 처리합니다.</li>
+          <li>maxFiles는 저장된 첨부와 새 파일을 합쳐 셉니다. append가 아니면 새 파일만 바꾸고 저장된 첨부는 그대로 셉니다.</li>
+          <li>maxTotalSizeBytes는 크기를 아는 첨부와 새 파일을 더합니다. size를 생략한 첨부는 개수에만 넣고 사용량 옆에 제외한 수를 표시합니다.</li>
+          <li>accept와 maxSizeBytes는 새 파일만 검사합니다. 파일명이 같아도 저장된 첨부와는 다른 파일이며, append의 중복 제외는 새 파일끼리 적용합니다.</li>
+          <li>삭제를 되돌려 한도를 넘으면 고른 파일을 지우지 않고 오류를 표시해 제출을 막습니다. 화면의 검사와 별개로 서버에서 다시 검사합니다.</li>
+          <li>폼 초기화는 새 파일만 비웁니다. 삭제 예정인 첨부를 되돌리려면 앱이 attachments를 다시 전달합니다.</li>
+        </ul>
+        <ExampleSource id="file-upload-attachments-code" title="저장된 첨부 전체 코드" label="저장된 첨부 예제 코드" code={sources["file-upload/attachments"]} />
+      </Section>
       <APIReference />
       <KeyboardReference />
     </>

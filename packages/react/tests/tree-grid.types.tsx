@@ -1,5 +1,5 @@
 import * as React from "react";
-import { TreeGrid, type DataGridColumn, type TreeGridColumn } from "../dist/index.js";
+import { TreeGrid, type DataGridColumn, type TreeGridChildRowsStatus, type TreeGridColumn, type TreeGridSort } from "../dist/index.js";
 
 interface Unit { id: string; name: string; head: number; teams?: Unit[] }
 const rows: Unit[] = [];
@@ -15,7 +15,25 @@ export const valid = [
   <TreeGrid ref={ref} {...base} columns={columns} data-testid="grid" defaultExpanded={["a"]} />,
   <TreeGrid<Unit> {...base} columns={shared} expanded={["a"]} onExpandedChange={(ids) => ids.map((id) => id.length)} />,
 ];
+function Tasks() {
+  // The setters of plain state fit the callbacks.
+  const [selected, setSelected] = React.useState<string[]>([]);
+  const [sort, setSort] = React.useState<TreeGridSort | null>({ columnId: "head", direction: "desc" });
+  const [status] = React.useState<Record<string, TreeGridChildRowsStatus>>({});
+  return (
+    <TreeGrid
+      {...base} columns={[{ ...columns[0], sortable: true, sortAccessor: (row) => row.id }]}
+      selectionMode="multiple" selectedRowIds={selected} onSelectedRowIdsChange={setSelected} isRowSelectable={(row) => row.head > 0}
+      sort={sort} onSortChange={setSort} getChildRowsStatus={(row) => status[row.id]} onLoadChildRows={(row: Unit) => row.id} classNames={{ statusRow: "state" }}
+    />
+  );
+}
+valid.push(<Tasks />);
 export const invalid = [
+  // @ts-expect-error A sort goes up or down. null is the order of the data.
+  <TreeGrid {...base} columns={columns} sort={{ columnId: "head", direction: "none" }} />,
+  // @ts-expect-error Rows are selected one by one or not at all.
+  <TreeGrid {...base} columns={columns} selectionMode />,
   // @ts-expect-error The children of a row are found by getChildRows.
   <TreeGrid label="조직" rows={rows} getRowId={(row: Unit) => row.id} columns={columns} />,
   // @ts-expect-error Widths are pixels, so the table knows when to scroll.

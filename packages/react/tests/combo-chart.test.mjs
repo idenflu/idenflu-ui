@@ -162,6 +162,79 @@ test('every series keeps its own color and form, also in another order', async (
   } finally { await view.dispose(); }
 });
 
+const button = (view, name) => view.all('button').find(node => node.textContent.startsWith(name));
+const press = (view, name) => act(async () => button(view, name).click());
+const slots = view => Object.fromEntries(view.all('[data-series]').map(node => [node.dataset.series, node.dataset.slot]));
+const rightAxis = view => view.all('[data-axis="right"]').map(node => node.textContent);
+/** Heights of the numbers and lines, to see that the plot stays where it is. */
+const zeroLine = view => num(view.container.querySelector('.idsChart-baseline'), 'y1');
+
+// #286: the shared series and range options on one axis and two.
+test('hiding a series takes its axis away and leaves the look and the unit of the other', async () => {
+  const view = await fixture(dual({ legendToggle: true, value: 'm8' }));
+  try {
+    const before = slots(view), zero = zeroLine(view), names = view.text('.idsChart-toggle'), axis = rightAxis(view);
+    assert.deepEqual(names, ['접수왼쪽 축 건', '처리율오른쪽 축 %']);
+    await press(view, '처리율');
+    assert.deepEqual([slots(view), rightAxis(view), view.text('[data-unit]')], [{ received: '1' }, [], ['건']]);
+    assert.equal(view.plot().getAttribute('aria-valuetext'), '8월, 접수 120건');
+    assert.equal(zeroLine(view), zero);
+    await press(view, '모두 표시');
+    assert.equal(document.activeElement, button(view, '처리율'));
+    await press(view, '접수');
+    assert.deepEqual([slots(view), rightAxis(view), view.text('[data-unit]')], [{ rate: before.rate }, axis, ['%']]);
+    assert.equal(view.plot().getAttribute('aria-valuetext'), '8월, 처리율 72%');
+    assert.deepEqual(view.text('.idsChart-toggle'), names, 'the legend keeps both names');
+    assert.equal(document.getElementById(view.plot().getAttribute('aria-describedby')).textContent, '처리율, 오른쪽 축 %');
+    assert.equal(zeroLine(view), zero, 'the guides follow the axis that is left');
+    await view.key('Home');
+    assert.deepEqual(view.text('.idsChart-tooltipRow'), ['처리율 · 오른쪽 축72%']);
+    await press(view, '처리율');
+    assert.deepEqual([view.plot(), view.text('.idsChart-empty')], [null, ['모든 계열을 숨겼습니다.']]);
+    await view.render(dual({ legendToggle: true, data: [] }));
+    assert.deepEqual(view.text('.idsChart-empty'), ['표시할 데이터가 없습니다.']);
+  } finally { await view.dispose(); }
+});
+
+test('bars, points, the tooltip and the keys of a range mean the same months, and the full view keeps what is hidden', async () => {
+  const ranges = [], series = [received, goal, rate];
+  const view = await fixture(dual({ series, legendToggle: true, rangeSelection: true, defaultRange: { start: 'm11', end: 'm8' }, onRangeChange: range => ranges.push(range) }));
+  try {
+    await press(view, '목표');
+    // September and November have bars, October has a zero and no rate.
+    await act(async () => { const [select] = view.all('select'); select.value = '1'; select.dispatchEvent(new dom.window.Event('change', { bubbles: true })); });
+    assert.deepEqual(ranges, [{ start: 'm9', end: 'm11' }]);
+    const marked = bars(view), line = points(view, 'rate');
+    assert.equal(marked.length, 2);
+    marked.forEach((bar, index) => near(bar.x + bar.width / 2, line[index].x));
+    assert.deepEqual(view.text('.idsChart-axis').filter(text => text.endsWith('월')), ['9월', '10월', '11월']);
+    const read = [];
+    for (const key of ['Home', 'ArrowRight', 'End']) { await view.key(key); read.push([view.plot().getAttribute('aria-valuetext'), ...view.text('.idsChart-tooltipTitle')]); }
+    assert.deepEqual(read, [['9월, 접수 180건, 처리율 91%', '9월'], ['10월, 접수 0건, 처리율 없음', '10월'], ['11월, 접수 200건, 처리율 85%', '11월']]);
+    await view.key('Escape');
+    await view.pointer('move', marked[1].x + marked[1].width / 2);
+    assert.deepEqual(view.text('.idsChart-tooltipTitle'), ['11월']);
+    await press(view, '전체 보기');
+    assert.equal(ranges.at(-1), null);
+    assert.equal(view.plot().getAttribute('aria-valuemax'), '5');
+    assert.equal(button(view, '목표').getAttribute('aria-pressed'), 'false');
+  } finally { await view.dispose(); }
+});
+
+test('the app decides which series and months a combo chart shows', async () => {
+  const calls = [], props = { legendToggle: true, rangeSelection: true, hiddenSeries: ['rate'], range: { start: 'm9', end: 'm10' }, onHiddenSeriesChange: keys => calls.push(keys), onRangeChange: range => calls.push(range) };
+  const view = await fixture(dual(props));
+  try {
+    await press(view, '접수');
+    await press(view, '모두 표시');
+    await press(view, '전체 보기');
+    assert.deepEqual(calls, [['rate', 'received'], [], null]);
+    assert.deepEqual([Object.keys(slots(view)), view.plot().getAttribute('aria-valuemax')], [['received'], '2']);
+    await view.render(dual({ hiddenSeries: ['rate'] }));
+    assert.deepEqual([view.all('button').length, view.text('.idsChart-key')], [0, ['접수왼쪽 축 건']], 'the app hides a series without buttons too');
+  } finally { await view.dispose(); }
+});
+
 test('a combo chart hydrates and its public types hold', async () => {
   const container = document.createElement('div'), errors = [];
   container.innerHTML = renderToString(dual());

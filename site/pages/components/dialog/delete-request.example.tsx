@@ -25,6 +25,7 @@ export function DeleteProjectsExample() {
   const [pending, setPending] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
   const [result, setResult] = React.useState("");
+  const deleting = React.useRef(false);
   const cancelButton = React.useRef<HTMLButtonElement>(null);
   const resultText = React.useRef<HTMLParagraphElement>(null);
   const descriptionId = React.useId();
@@ -37,6 +38,9 @@ export function DeleteProjectsExample() {
   }, [result]);
 
   async function deleteSelected() {
+    // 버튼이 로딩으로 바뀌기 전에 다시 눌러도 삭제는 한 번만 요청합니다.
+    if (deleting.current) return;
+    deleting.current = true;
     setPending(true);
     setFailed(false);
     try {
@@ -51,6 +55,7 @@ export function DeleteProjectsExample() {
       setFailed(true);
       setFailNext(false);
     } finally {
+      deleting.current = false;
       setPending(false);
     }
   }
@@ -123,7 +128,7 @@ export function DeleteProjectsExample() {
             )}
             {failed && (
               <Alert severity="danger" role="alert">
-                서버에 연결할 수 없어 삭제하지 못했습니다. 다시 시도해주세요.
+                서버에 연결할 수 없어 프로젝트 {targets.length}건을 삭제하지 못했습니다. 다시 시도해주세요.
               </Alert>
             )}
           </Box>

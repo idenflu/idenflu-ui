@@ -66,7 +66,7 @@
 | 피드백과 오버레이 | `Progress`, `CircleProgress`, `SegmentedProgress` | [Progress](https://idenflu.github.io/idenflu-ui/#/components/progress) · [API](https://idenflu.github.io/idenflu-ui/#/components/progress?section=progress-api-title) |
 | 피드백과 오버레이 | `Spinner`, `RingSpinner`, `DualRingSpinner`, `DotsSpinner`, `BarsSpinner` | [Spinner](https://idenflu.github.io/idenflu-ui/#/components/spinner) · [API](https://idenflu.github.io/idenflu-ui/#/components/spinner?section=spinner-api-title) |
 | 피드백과 오버레이 | `Skeleton` | [Skeleton](https://idenflu.github.io/idenflu-ui/#/components/skeleton) · [API](https://idenflu.github.io/idenflu-ui/#/components/skeleton?section=skeleton-api-title) |
-| 피드백과 오버레이 | `Dialog`와 하위 요소 | [Dialog](https://idenflu.github.io/idenflu-ui/#/components/dialog) · [API](https://idenflu.github.io/idenflu-ui/#/components/dialog?section=dialog-api-title) |
+| 피드백과 오버레이 | `Dialog`와 하위 요소, `ConfirmDialog` | [Dialog](https://idenflu.github.io/idenflu-ui/#/components/dialog) · [API](https://idenflu.github.io/idenflu-ui/#/components/dialog?section=dialog-api-title) |
 | 피드백과 오버레이 | `Drawer`와 하위 요소 | [Drawer](https://idenflu.github.io/idenflu-ui/#/components/drawer) · [API](https://idenflu.github.io/idenflu-ui/#/components/drawer?section=drawer-api-title) |
 | 피드백과 오버레이 | `Toast`, `ToastProvider`, `useToast` | [Toast](https://idenflu.github.io/idenflu-ui/#/components/toast) · [API](https://idenflu.github.io/idenflu-ui/#/components/toast?section=toast-api-title) |
 | 피드백과 오버레이 | `Tooltip` | [Tooltip](https://idenflu.github.io/idenflu-ui/#/components/tooltip) · [API](https://idenflu.github.io/idenflu-ui/#/components/tooltip?section=tooltip-api-title) |
@@ -115,6 +115,14 @@ const [amountValid, setAmountValid] = React.useState(true);
 
 편집 가능한 열은 `editable`을 지정하고 `editor`로 텍스트·숫자·목록·날짜 또는 직접 만든 입력기를 선택합니다. 목록의 표시 이름과 저장할 값은 `editorOptions`로 연결합니다. 동기 편집에는 `onCellEdit`, 서버 저장에는 `onCellSave`를 씁니다. 둘 다 주면 `onCellSave`만 호출합니다. 성공하면 앱에서 해당 셀의 확정값을 `rows`에 반영한 뒤 Promise를 완료하세요. 실패하면 초안을 유지하고, 수정하거나 다시 저장할 수 있습니다. [저장 실패와 재시도 예제](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-async-edit)에서 확인하세요.
 
+`FilterBar`에서 조건을 적용한 후 결과만 넘길 때는 `DataGrid`의 `externalConditions`에 적용 여부와 초기화 함수를 전달합니다. `active`는 마지막으로 조회한 조건을 기준으로 정합니다. 조회 중과 실패 시 남아 있는 건수는 이전 결과로 표시하며, 재시도 후에는 사용자가 이미 옮긴 포커스를 유지합니다.
+
+`TreeGrid`에서 [행 선택](https://idenflu.github.io/idenflu-ui/#/components/tree-grid?section=tree-grid-selection)은 행 ID를 따릅니다. 상위 행을 접어도 하위 행의 선택은 유지됩니다. 정렬은 같은 부모 아래에서만 적용합니다. [하위 행을 나중에 조회](https://idenflu.github.io/idenflu-ui/#/components/tree-grid?section=tree-grid-lazy)하려면 부모별 상태를 `getChildRowsStatus`로 알려 주고 `onLoadChildRows`에서 요청을 시작합니다.
+
+[저장된 첨부](https://idenflu.github.io/idenflu-ui/#/components/file-upload?section=file-upload-attachments)는 `FileUpload`의 `attachments`로 전달합니다. 삭제 요청은 `onAttachmentRemove`에서 ID로 처리합니다. `onFilesChange`와 폼의 파일 입력에는 새로 선택한 파일만 들어갑니다.
+
+확인과 취소만 필요한 작업에는 [ConfirmDialog](https://idenflu.github.io/idenflu-ui/#/components/dialog?section=dialog-confirm)를 사용합니다. 삭제처럼 되돌리기 어려운 작업은 `destructive`로 지정해 취소 버튼에 먼저 포커스를 둡니다. `onConfirm`에서 요청을 시작할 때 `pending`을 켜고, 성공하면 창을 닫습니다. 실패하면 `pending`을 끄고 `error`로 이유를 전달합니다.
+
 컴포넌트의 값 변경은 React 콜백으로 받고 여러 필드를 함께 보는 폼 검증은 앱에서 관리합니다. 이전 HTML 런타임과 DOM 이벤트 API는 제거했으며, 전환 방법은 [프로젝트 적용 가이드](../guides/consumer-guide.md#이전-html-구현에서-전환하기)를 참고하세요.
 
 ### 속성 이름
@@ -130,7 +138,7 @@ const [amountValid, setAmountValid] = React.useState(true);
 | `placement` | 떠 있는 요소의 위치. [팝업 위치](#팝업-위치) | `Tooltip`, `Popover`, `DropdownMenu`, `IconButton`의 `tooltipPlacement` |
 | `closable` · `closeLabel` · `onClose` | 닫기 버튼 표시 · 닫기 버튼 이름 · 닫기 처리기 | `Chip`, `Tabs`와 탭 항목, `Toast`, `useToast`의 `show()` 옵션 |
 | `open` · `defaultOpen` · `onOpenChange` | 열림 상태. [열림 상태](#열림-상태) | `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Tooltip` |
-| `motion` | 여닫기, 선택 전환, 차트의 첫 표시와 값 변경에 모션을 적용할지 여부. 기본값은 `true`이며, `false`이거나 동작 줄이기를 켜면 바로 바뀝니다. | `Dialog`, `Drawer`, `Segmented`, `BarChart`, `LineChart`, `ComboChart`, `PieChart`, `ProportionBar`, `Sparkline` |
+| `motion` | 여닫기, 선택 전환, 차트의 첫 표시와 값 변경에 모션을 적용할지 여부. 기본값은 `true`이며, `false`이거나 동작 줄이기를 켜면 바로 바뀝니다. | `Dialog`, `ConfirmDialog`, `Drawer`, `Segmented`, `BarChart`, `LineChart`, `ComboChart`, `PieChart`, `ProportionBar`, `Sparkline` |
 | `value` · `defaultValue` · `onValueChange` | 입력·선택 값. `Slides`는 `index`·`defaultIndex`·`onIndexChange`, `DataState`는 `query`·`defaultQuery`·`onQueryChange`로 같은 방식을 따릅니다. | 입력·선택 컴포넌트, `Tabs`, `Tree`, `Segmented`, `CheckboxGroup`, `RadioGroup` |
 | `onValidityChange` | 입력한 글자를 값으로 확정할 수 있는지 알리는 처리기. [값과 이벤트](#값과-이벤트) | `NumberField`, 날짜·시간·일시 필드 |
 | `gap` · `rowGap` · `columnGap` | 숫자는 px, 문자열은 CSS 길이입니다. Grid는 space-01~space-20 이름도 받습니다. | `Box`, `Grid` |
@@ -342,7 +350,7 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | 개별 SVG 아이콘, 동적 `Icon` | `svg` (`SVGSVGElement`) |
 | `Link`, `ButtonLink`, `DropdownMenuLink` | `a` |
 | `Chip` | 읽기 전용 칩은 `span`, 선택형 칩은 본문 `button`, 삭제형(`closable`·`onClose`) 칩은 제거 버튼입니다. |
-| `Dialog`, `Drawer` | `dialog` |
+| `Dialog`, `ConfirmDialog`, `Drawer` | `dialog` |
 | `Tooltip` | 트리거를 감싼 `span` |
 | `Popover`, `DropdownMenu` | 트리거와 팝업을 감싼 `div` |
 | `DataGrid` / `DataGridCellEditor` | 그리드 루트 `div` / 편집 `input` |

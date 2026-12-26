@@ -72,6 +72,15 @@ export const pilots = {
     hydration: unit('dialog-title', 'DialogTitle outside a Dialog adds no ID and server markup hydrates before linking'),
     layout: panelStyles,
   },
+  ConfirmDialog: {
+    type: 'dialog',
+    contract: unit('confirm-dialog', 'ConfirmDialog sends one confirm request for repeated clicks and key repeats'),
+    keyboard: unit('confirm-dialog', 'ConfirmDialog puts initial focus on cancel for destructive actions and on confirm otherwise'),
+    returnFocus: unit('confirm-dialog', 'ConfirmDialog cancel and Escape do not confirm and return focus to the opener'),
+    motion: panelMotion,
+    hydration: unit('confirm-dialog', 'ConfirmDialog server markup hydrates and is named by its title and description'),
+    layout: browser('confirm-dialog', 'pending and failed confirmations keep their actions in view @theme @mobile', sizes),
+  },
   DataGrid: {
     type: 'grid',
     contract: unit('data-grid', 'DataGrid selects only selectable rows on the current page and keeps selection across pages and search'),

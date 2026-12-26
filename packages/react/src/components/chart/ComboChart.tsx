@@ -5,7 +5,8 @@ import { axisLabels, legendPlace, linePath, runPoints, runs, slotCount, textWidt
 import { ChartGuides, ChartLegend, ChartPlot, markerPath, rootStyle, seriesColor, useChartData, useSlots, useWidth } from "./chart-parts";
 import { BarPattern, BarShape, type BarLook } from "./ChartBar";
 import { ChartShapes } from "./ChartShapes";
-import type { ChartBaseProps, ChartCurve } from "./chart-types";
+import { ChartKey, ChartRangeControls, ShowAllSeries, togglePadding, useSeriesView } from "./chart-view";
+import type { ChartBaseProps, ChartCurve, ChartViewClassNames, ChartViewProps } from "./chart-types";
 import type { LineChartSeries } from "./LineChart";
 
 export interface ComboChartBarSeries<Key extends string = string> extends BarChartSeries<Key> {
@@ -33,11 +34,12 @@ export interface ComboChartAxis {
   formatTick?: (value: number) => string;
 }
 
-export interface ComboChartProps<T> extends Omit<ChartBaseProps<T>, "referenceLine"> {
+export interface ComboChartProps<T> extends Omit<ChartBaseProps<T>, "referenceLine">, ChartViewProps {
+  classNames?: ChartViewClassNames;
   /** Bars and lines in the order of the legend. Lines are always drawn over the bars. */
   series: readonly ComboChartSeries<Extract<keyof T, string>>[];
   leftAxis?: ComboChartAxis;
-  /** Used only while a series has `axis: "right"`. */
+  /** Used only while a shown series has `axis: "right"`. */
   rightAxis?: ComboChartAxis;
   /** How every line gets from one value to the next. */
   curve?: ChartCurve;
@@ -51,50 +53,63 @@ const noAxis: ComboChartAxis = {};
 /** Bars and lines over the same categories, on one value axis or two. The ref points to the chart root. */
 export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboChartProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const {
-    label, data, categoryKey, series, leftAxis = noAxis, rightAxis = noAxis, curve = "linear", maxBarSize = 28, legend = "auto", legendAlign,
+    label, data, categoryKey, series: allSeries, leftAxis = noAxis, rightAxis = noAxis, curve = "linear", maxBarSize = 28, legend = "auto", legendAlign,
     grid = true, height: plotHeight = 150, motion = true, className, classNames, tooltip: _tooltip,
+    legendToggle = false, hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange, rangeSelection = false,
     // Read by useChartData. Listed here so they stay off the root element.
     formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
+    range: _range, defaultRange: _defaultRange, onRangeChange: _onRangeChange,
     "aria-describedby": describedBy, colors, style, ...rest
   } = props;
   const isMuted = (item: ComboChartSeries) => item.type === "bar" && item.tone === "muted";
-  const colored = series.filter((item) => !isMuted(item));
+  const colored = allSeries.filter((item) => !isMuted(item));
   const slotOf = useSlots(colored, slotCount);
-  const chart = useChartData("ComboChart", props, series.map((item) => item.key), [
+  const view = useSeriesView(allSeries, { hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange });
+  const chart = useChartData("ComboChart", props, allSeries.map((item) => item.key), [
     colored.length > slotCount && `계열이 ${colored.length}개입니다. 색은 ${slotCount}개까지 구분되므로 나머지를 묶거나 차트를 나누세요.`,
-  ]);
-  const { text, ids, names, ticks, details, values, selection } = chart;
+  ], true);
+  const { text, ids, names, ticks, details, selection, range } = chart;
+  const series = view.columns.map((column) => allSeries[column]), values = view.columns.map((column) => chart.values[column]);
   const [plotRef, width, plotNode] = useWidth();
   const [rulerRef, measured] = useWidth();
   const [rootRef, rootWidth] = useWidth();
   const id = React.useId(), seen = React.useRef(false);
   const em = measured || 12;
   const root = { ...rest, ref, className: comboChart({ className }), style: rootStyle(colors, style) };
-  if (!data.length || !series.length) {
+  if (!data.length || !allSeries.length) {
     return <div {...root}><p className="idsChart-empty" style={{ minHeight: plotHeight }}>{text.noData}</p></div>;
   }
 
-  const count = ids.length, active = selection.index;
+  const count = ids.length, active = range.draft ? null : selection.index;
   const isRight = (item: ComboChartSeries) => item.axis === "right";
-  const dual = series.some(isRight);
+  // A second axis is named while its series is hidden too, so the other names do not change.
+  const dual = allSeries.some(isRight);
+  const optionsOf = (right: boolean) => (right ? rightAxis : leftAxis);
   const axisOf = (right: boolean) => {
-    const options = right ? rightAxis : leftAxis;
+    const options = optionsOf(right);
     const drawn = series.flatMap((item, column) => (isRight(item) !== right ? [] : [...(item.type === "bar" ? [0] : []), ...values[column].filter((value) => value !== null)]));
     const scale = valueScale(drawn, options.domain ?? "zero");
     const tick = options.formatTick ?? chart.formatTick;
     return {
-      label: options.label, scale, tick, size: scale.max - scale.min, tickWidth: Math.max(...scale.ticks.map((value) => textWidth(tick(value), em))),
+      scale, tick, size: scale.max - scale.min, tickWidth: Math.max(...scale.ticks.map((value) => textWidth(tick(value), em))),
       full: (value: ChartValue) => (value === null || !options.formatValue ? chart.formatFull(value) : options.formatValue(value)),
     };
   };
-  const left = axisOf(false), right = dual ? axisOf(true) : null;
-  const axes = series.map((item) => (isRight(item) ? right! : left));
+  // An axis leaves with its last shown series. The other one keeps its side, unit and numbers.
+  const left = series.some((item) => !isRight(item)) ? axisOf(false) : null;
+  const right = series.some(isRight) ? axisOf(true) : null;
+  const axes = series.map((item) => (isRight(item) ? right! : left!));
   const full = (column: number, index: number) => axes[column].full(values[column][index]);
 
   // The units stand above the numbers they belong to.
-  const units = [left.label, right?.label].map((unit) => (unit ? wrapLabel(unit, Math.max(0, width / 2 - 0.5 * em), em)[0] : undefined));
-  const top = (units.some(Boolean) ? 2.2 : 0.8) * em, base = top + plotHeight;
-  const start = left.tickWidth + 0.9 * em, stop = width - (right ? right.tickWidth + 0.9 * em : 4);
+  const units = [left, right].map((axis, side) => {
+    const unit = axis && optionsOf(side === 1).label;
+    return unit ? wrapLabel(unit, Math.max(0, width / 2 - 0.5 * em), em)[0] : undefined;
+  });
+  // Their line stays while an axis is away, so the plot keeps its place.
+  const unitLine = allSeries.some((item) => optionsOf(isRight(item)).label) ? 2.2 : 0.8;
+  const top = unitLine * em, base = top + plotHeight;
+  const start = left ? left.tickWidth + 0.9 * em : 4, stop = width - (right ? right.tickWidth + 0.9 * em : 4);
   const step = Math.max(0, stop - start) / count;
   const center = (index: number) => start + (index + 0.5) * step;
   const y = (part: number) => base - part * plotHeight;
@@ -103,7 +118,9 @@ export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboCh
   const bars = series.flatMap((item, column) => (item.type === "bar" ? [column] : []));
   const lines = series.flatMap((item, column) => (item.type === "line" ? [column] : []));
   const lanes = Math.max(1, bars.length);
-  const gap = lanes === 1 ? 0 : step >= 24 ? 4 : step >= 10 ? 1 : 0.5;
+  const usualGap = lanes === 1 ? 0 : step >= 24 ? 4 : step >= 10 ? 1 : 0.5;
+  // At full range, leave more space for each bar than for the gap next to it, as in a BarChart.
+  const gap = rangeSelection ? Math.min(usualGap, (step - Math.min(12, step * 0.35)) / (3 * lanes)) : usualGap;
   const bar = Math.max(1, Math.min(maxBarSize, (step - Math.min(12, step * 0.35) - (lanes - 1) * gap) / lanes));
   const group = lanes * bar + (lanes - 1) * gap;
   const lane = (index: number, at: number) => center(index) - group / 2 + at * (bar + gap);
@@ -129,8 +146,42 @@ export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboCh
   ));
   const sideName = (item: ComboChartSeries) => (isRight(item) ? text.rightAxis : text.leftAxis);
   /** Which numbers a series belongs to. One axis needs no name. */
-  const axisName = (item: ComboChartSeries, column: number) => (dual ? [sideName(item), axes[column].label].filter(Boolean).join(" ") : "");
+  const axisName = (item: ComboChartSeries) => (dual ? [sideName(item), optionsOf(isRight(item)).label].filter(Boolean).join(" ") : "");
   const axesId = `${id}-axes`;
+
+  // Hidden series stay in a legend that can bring them back.
+  const listed = legendToggle ? allSeries : series;
+  const place = legendPlace(legend, rootWidth - (legendToggle ? togglePadding : 0), [
+    ...listed.map((item) => `${item.label} ${axisName(item)}`), ...(legendToggle ? [text.showAllSeries] : []),
+  ], em);
+  const legendList = legend !== "none" && (
+    <ChartLegend align={legendAlign} className={classNames?.legend} label={legendToggle ? text.seriesGroup(label) : undefined}>
+      {listed.map((item) => (
+        <ChartKey
+          key={item.key} name={item.key} label={item.label} view={legendToggle ? view : undefined}
+          after={dual && <span className="idsComboChart-axisName">{axisName(item)}</span>}
+        >
+          {mark(item)}
+        </ChartKey>
+      ))}
+      {legendToggle && <ShowAllSeries hidden={series.length < allSeries.length} onShow={view.showAll}>{text.showAllSeries}</ShowAllSeries>}
+    </ChartLegend>
+  );
+  const patterns = [...new Map(listed.map((item) => { const look = lookOf(item); return [item.type === "bar" ? look.pattern : undefined, look.slot] as const; }))];
+  const measure = <span ref={rootRef} className="idsChart-measure" aria-hidden="true"><span ref={rulerRef} className="idsChart-ruler" /></span>;
+  const rangeId = `${id}-range`;
+  const rangeControls = <ChartRangeControls id={rangeId} controls={rangeSelection} names={chart.allNames} className={classNames?.range} {...{ range, label, text }} />;
+  if (!series.length) {
+    return (
+      <div {...root} data-legend={legend === "none" ? undefined : place}>
+        {legendList}
+        {measure}
+        {/* As high as the plot with its axis names, so the legend stays under the pointer. */}
+        <p className="idsChart-empty" style={{ minHeight: `calc(${plotHeight}px + ${unitLine + 2}em)` }}>{text.allSeriesHidden}</p>
+        {rangeControls}
+      </div>
+    );
+  }
 
   const labels = axisLabels({ short: ticks, full: names, center, width, em });
   const detailLabels = details && labels.length === count ? axisLabels({ short: details, full: details, center, width, em }) : null;
@@ -146,30 +197,23 @@ export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboCh
   const ends = lines.map((column) => new Set(runs(values[column]).flatMap((run) => [run[0], run[run.length - 1]])));
   const known = ids.map((_, index) => lines.some((column) => values[column][index] !== null));
   const from = center(known.indexOf(true)) - 8, to = center(known.lastIndexOf(true)) + 8;
-  const place = legendPlace(legend, rootWidth, series.map((item, column) => `${item.label} ${axisName(item, column)}`), em);
   const marks = (index: number): Rect => {
     const half = Math.max(group / 2, 6);
     return { x: center(index) - half, y: top, width: 2 * half, height: plotHeight };
   };
 
+  const guided = (left ?? right)!;
   return (
     <div {...root} data-legend={legend === "none" ? undefined : place}>
-      {legend !== "none" && (
-        <ChartLegend align={legendAlign} className={classNames?.legend}>
-          {series.map((item, column) => (
-            <span className="idsChart-key" key={item.key}>
-              {mark(item)}{item.label}{dual && <span className="idsComboChart-axisName">{axisName(item, column)}</span>}
-            </span>
-          ))}
-        </ChartLegend>
-      )}
-      <span ref={rootRef} className="idsChart-measure" aria-hidden="true"><span ref={rulerRef} className="idsChart-ruler" /></span>
-      {dual && <span id={axesId} hidden>{series.map((item, column) => `${item.label}, ${axisName(item, column)}`).join(". ")}</span>}
+      {legendList}
+      {measure}
+      {dual && <span id={axesId} hidden>{series.map((item) => `${item.label}, ${axisName(item)}`).join(". ")}</span>}
       <ChartPlot
         ref={plotRef}
         className={classNames?.plot}
-        describedBy={[describedBy, dual && axesId].filter(Boolean).join(" ") || undefined}
+        describedBy={[describedBy, dual && axesId, (rangeSelection || range.zoomed) && rangeId].filter(Boolean).join(" ") || undefined}
         itemAt={(at) => Math.floor((at.x - start) / (step || 1))}
+        range={rangeSelection ? range : undefined}
         height={total}
         node={plotNode}
         describe={(index) => series.map((item, column) => `${item.label} ${full(column, index)}`).join(", ")}
@@ -180,14 +224,15 @@ export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboCh
         {...{ label, chart, marks, width }}
       >
         <defs>
-          {bars.map((column) => {
-            const { pattern, slot = 1 } = lookOf(series[column]);
-            return pattern && <BarPattern key={pattern} id={pattern} slot={slot} />;
-          })}
+          {patterns.map(([pattern, slot = 1]) => pattern && <BarPattern key={pattern} id={pattern} slot={slot} />)}
         </defs>
+        {range.draft && <rect className="idsChart-band" x={center(range.draft[0]) - step / 2} width={(range.draft[1] - range.draft[0] + 1) * step} y={1} height={Math.max(0, base - 1)} />}
         {active !== null && <rect className="idsChart-band" x={center(active) - step / 2 + 1} width={Math.max(0, step - 2)} y={1} height={Math.max(0, base - 1)} />}
-        <ChartGuides from={start} to={stop} scale={left.scale} grid={grid} format={left.tick} position={(tick) => y((tick - left.scale.min) / left.size)} />
-        {/* Only the left axis has guides. Two sets of them would not meet and belong to no number. */}
+        {/* Only one axis has guides, the left one while it is there. Two sets of them would not meet and belong to no number. */}
+        <ChartGuides
+          from={start} to={stop} scale={guided.scale} grid={grid} format={guided.tick} hidden={left ? undefined : () => true}
+          position={(tick) => y((tick - guided.scale.min) / guided.size)}
+        />
         {right?.scale.ticks.map((tick) => {
           const at = Math.round(y((tick - right.scale.min) / right.size)) + 0.5;
           return (
@@ -260,6 +305,7 @@ export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboCh
           <text key={index} className="idsChart-detail" x={x} y={base} dy="2.95em" textAnchor="middle">{name}</text>
         ))}
       </ChartPlot>
+      {rangeControls}
     </div>
   );
   // forwardRef drops type parameters, so the cast keeps ComboChart generic over its row type.

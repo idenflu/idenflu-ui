@@ -2,7 +2,7 @@ import type * as React from 'react';
 import type { DataGridToolbarItem } from './data-grid-toolbar';
 
 export interface DataGridToolbarProps {
-  /** 기본 제목과 전체 또는 선택 건수입니다. */
+  /** 기본 제목과 전체 또는 선택 건수입니다. 조회 중이거나 실패하면 이전 조회의 건수임을 표시합니다. */
   heading: React.ReactNode;
   /** 활성화한 기본 도구입니다. 필요한 항목을 한 번씩 렌더링합니다. */
   tools: Readonly<Record<DataGridToolbarItem, React.ReactNode>>;
@@ -27,7 +27,7 @@ export type DataGridEmptyStateProps = {
   | { reason: 'empty'; onReset?: never }
   | {
       reason: 'noResults';
-      /** 버튼의 onClick에 연결합니다. 검색과 열 필터를 지우고 포커스를 복귀합니다. */
+      /** 버튼의 onClick에 연결합니다. 검색, 열 필터와 externalConditions의 조건을 지우고 포커스를 복귀합니다. */
       onReset: React.MouseEventHandler<HTMLElement>;
     }
 );

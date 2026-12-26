@@ -6,6 +6,7 @@ import { APIReference } from "./api-reference";
 import { ChartStyleTable } from "./style-reference";
 import { ChartColorsDemo } from "./colors-demo";
 import { ComboCharts } from "./combo.example";
+import { ComboCompare } from "./combo-view.example";
 import { ChartCompare } from "./compare.example";
 import { ChartDashboardDemo } from "./dashboard-demo";
 import { ChartDataDemo, ChartDomainDemo } from "./data-demo";
@@ -17,6 +18,7 @@ import { ChannelBars } from "./channel-bars.example";
 import { ShareCharts } from "./share-charts.example";
 import { StockCurves } from "./stock-curves.example";
 import { ChartStyleDemo } from "./style-demo";
+import { ChartSupportTable } from "./support-table";
 
 export function ChartsPage() {
   return (
@@ -24,7 +26,7 @@ export function ChartsPage() {
       <Alert severity="info">
         <AlertTitle>실험 단계의 차트</AlertTitle>
         <AlertDescription>
-          BarChart, LineChart, Sparkline, ProportionBar와 PieChart를 React 패키지에서 가져와 쓸 수 있습니다. 실험 단계에서는 속성 이름과 기본 스타일이 바뀔 수 있으니 업데이트할 때 변경 이력을 확인하세요.
+          BarChart, LineChart, ComboChart, PieChart, ProportionBar와 Sparkline을 React 패키지에서 가져와 쓸 수 있습니다. 실험 단계에서는 속성 이름과 기본 스타일이 바뀔 수 있으니 업데이트할 때 변경 이력을 확인하세요.
         </AlertDescription>
       </Alert>
       <Section
@@ -58,6 +60,21 @@ export function ChartsPage() {
         </ul>
       </Section>
       <ChartPlaygroundDemos />
+      <Section
+        id="charts-support"
+        numbered={false}
+        title="차트별 지원 기능 비교"
+        description="차트를 고르기 전에 필요한 기능과 기본값을 비교하세요. 기능과 차트 이름을 누르면 예제로 이동합니다."
+      >
+        <ChartSupportTable />
+        <ul>
+          <li>기본값은 속성을 생략했을 때의 값입니다. ‘일부 지원’은 적어 둔 배치에서만 동작하거나 표시 방식이 다릅니다.</li>
+          <li><strong>앱에서 상태 관리</strong> · 고른 항목은 <code>value</code>, 숨긴 계열은 <code>hiddenSeries</code>, 구간은 <code>range</code>로 전달하고 각 변경 콜백에서 갱신합니다. 생략하면 차트가 관리하며, 처음 값은 이름이 <code>default</code>로 시작하는 속성으로 정합니다.</li>
+          <li><strong>데이터가 바뀔 때</strong> · 고른 항목이 새 데이터에 없으면 선택을 해제하고, 나중에 그 항목이 돌아와도 다시 고르지 않습니다. 빈 배열을 받은 동안에는 선택을 유지합니다. 구간은 시작이나 끝 항목이 없어지면 전체로 돌아갑니다. 이때 변경 콜백은 호출하지 않습니다. 앱이 관리하는 값은 차트가 바꾸지 않습니다.</li>
+          <li><strong>키보드</strong> · 항목을 고르는 차트는 Tab으로 한 번 들어가 방향키, Home, End로 이동하고 Esc로 해제합니다. ProportionBar와 Sparkline의 값은 스크린 리더가 한 번에 읽습니다. 화면에서 정확한 값이 필요하면 옆의 목록이나 표에 적으세요.</li>
+          <li><strong>기본값이 다른 이유</strong> · PieChart는 조각만으로 이름을 알 수 없어 범례를 오른쪽 가운데에 둡니다. ProportionBar는 옆의 목록과 함께 쓰므로 범례를 숨기고 마커를 켭니다. 막대·선 차트의 툴팁은 같은 항목의 모든 계열을, PieChart와 ProportionBar는 한 항목의 비중을 보여 줍니다.</li>
+        </ul>
+      </Section>
       <Section
         id="charts-series"
         numbered={false}
@@ -112,7 +129,27 @@ export function ChartsPage() {
           <li><code>rangeSelection</code>을 켜면 차트 아래의 시작·끝 선택이나 좌우 드래그로 구간을 정합니다. 어느 방향으로 드래그해도 양 끝 항목을 포함합니다. 드래그 중에 Esc를 누르거나 시작한 항목으로 돌아와 놓으면 취소됩니다. 한 항목만 누르면 그 항목을 고르고, 위아래로 밀면 페이지를 스크롤합니다.</li>
           <li>방향키, Home과 End는 표시 중인 구간 안에서 움직입니다. 구간 밖의 고른 항목은 전체로 돌아오면 다시 강조됩니다.</li>
           <li>두 기능은 따로 켤 수 있습니다. 원본 <code>data</code>와 <code>series</code>는 그대로 넘기고 <code>hiddenSeries</code>와 <code>range</code>로 상태를 관리합니다. 구간은 순서가 아니라 <code>categoryKey</code> 값으로 정하므로 앞에 항목이 추가되어도 같은 기간을 표시합니다.</li>
-          <li>구간은 세로 막대와 LineChart에서만 확대합니다. 가로 막대는 항상 모든 항목을 표시합니다.</li>
+          <li>구간은 세로 막대, LineChart와 ComboChart에서 확대합니다. 가로 막대는 항상 모든 항목을 표시합니다.</li>
+        </ul>
+      </Section>
+      <Section
+        id="charts-combo-view"
+        numbered={false}
+        title="복합 차트에서 계열 숨기기와 구간 확대"
+        description="처리율을 숨기면 오른쪽 축도 사라집니다. 시작을 6월, 끝을 9월로 바꾼 뒤 전체 보기로 돌아와도 처리율은 숨긴 채로 있습니다."
+      >
+        <ComboCompare />
+        <CodeBlock
+          code={sources["charts/combo-view"]}
+          language="tsx"
+          copy
+          maxHeight={480}
+          filename="ComboCompare.tsx"
+          aria-label="복합 차트의 계열 숨기기와 구간 확대 코드"
+        />
+        <ul>
+          <li>막대와 선을 같은 범례에서 숨깁니다. 남은 계열의 색, 기호와 축은 바뀌지 않고, 툴팁과 방향키는 표시 중인 계열과 구간만 읽습니다.</li>
+          <li>축은 그 축을 쓰는 계열을 모두 숨기면 사라지고, 하나라도 다시 표시하면 돌아옵니다. 단위와 지정한 <code>domain</code>은 그대로입니다. <code>domain</code>이 없으면 표시 중인 값에 맞춰 눈금이 바뀝니다.</li>
         </ul>
       </Section>
       <Section

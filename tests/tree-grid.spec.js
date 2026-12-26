@@ -37,13 +37,13 @@ const bundle = buildSync({
   write: false,
   define: { 'process.env.NODE_ENV': '"production"' },
 });
-async function mount(page, testInfo, dir = 'ltr') {
+async function mount(page, testInfo, dir = 'ltr', script = bundle) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/tests/fixtures/blank.html');
-  await page.setContent(`<!doctype html><html lang="ko" dir="${dir}"><head><title>계층 표</title><meta name="viewport" content="width=device-width"><style>body { margin:0; padding:16px; }</style></head><body><main id="grid"></main></body></html>`);
+  await page.setContent(`<!doctype html><html lang="ko" dir="${dir}"><head><title>계층 표</title><meta name="viewport" content="width=device-width"><style>body { margin:0; padding:16px; background:var(--ids-canvas); color:var(--ids-text); }</style></head><body><main id="grid"></main></body></html>`);
   await page.addStyleTag({ url: '/packages/react/dist/styles.css' });
   await page.locator('html').evaluate((element, theme) => { element.dataset.theme = theme; }, testInfo.project.use.colorScheme);
-  await page.addScriptTag({ content: bundle.outputFiles[0].text });
+  await page.addScriptTag({ content: script.outputFiles[0].text });
   await expect(page.getByRole('treegrid', { name: '조직' })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
@@ -119,4 +119,118 @@ test('right-to-left pages mirror the arrows and their keys', async ({ page }, te
   await expect(body(page)).toHaveCount(6);
   await page.keyboard.press('ArrowLeft');
   await expect(body(page).first().locator('td').nth(1)).toBeFocused();
+});
+
+// #287, #288, #289: choosing, sorting and loading rows. The app keeps the state, as in the documents.
+const controls = buildSync({
+  stdin: {
+    contents: `
+      import {createElement as h, useState} from 'react';
+      import {createRoot} from 'react-dom/client';
+      import {Link, TreeGrid} from './dist/index.js';
+      const rows = [
+        {id:'hq', name:'본사', count:74, children:[{id:'ops', name:'운영팀', count:26}, {id:'dev', name:'개발팀', count:48}, {id:'closed', name:'출력실', count:null}]},
+        {id:'branch', name:'지사', count:42, children:[{id:'sales', name:'영업팀', count:24}, {id:'help', name:'지원팀', count:18}]},
+        {id:'lazy', name:'대전지사', count:31, lazy:true},
+      ];
+      const columns = [
+        {id:'name', header:'조직', accessor:item => item.name, sortable:true},
+        {id:'count', header:'인원', accessor:item => item.count, align:'end', sortable:true, width:120},
+        {id:'link', header:'담당자', accessor:() => '담당자', cell:item => h(Link, {href:'#' + item.id}, '담당자 보기'), width:120},
+      ];
+      function App() {
+        const [status, setStatus] = useState('idle');
+        const [mode, setMode] = useState('multiple');
+        window.setStatus = setStatus; window.setMode = setMode; window.requests = window.requests ?? 0;
+        return h(TreeGrid, {label:'조직', columns, rows, getRowId:item => item.id,
+          getChildRows:item => item.lazy ? (status === 'loaded' ? [{id:'lab', name:'연구소', count:31}] : []) : item.children,
+          getChildRowsStatus:item => item.lazy ? status : undefined,
+          onLoadChildRows:() => { window.requests += 1; setStatus('loading'); },
+          defaultExpanded:['hq', 'branch'], selectionMode:mode, isRowSelectable:item => item.id !== 'closed'});
+      }
+      createRoot(document.getElementById('grid')).render(h(App));
+    `,
+    resolveDir: resolve(__dirname, '../packages/react'),
+  },
+  bundle: true,
+  write: false,
+  define: { 'process.env.NODE_ENV': '"production"' },
+});
+const row = (page, name) => page.getByRole('row', { name: new RegExp(name) });
+const names = page => body(page).evaluateAll(rows => rows.map(item => item.cells[0].querySelector('[id]:not(input)').textContent));
+
+test('rows of two parents are chosen by press and key, and stay chosen while a parent is closed', { tag: ['@theme', '@mobile'] }, async ({ page }, testInfo) => {
+  await mount(page, testInfo, 'ltr', controls);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await row(page, '개발팀').getByRole('checkbox', { includeHidden: true }).click();
+  await expect(row(page, '개발팀')).toHaveAttribute('aria-selected', 'true');
+  await row(page, '영업팀').getByRole('rowheader').press('Space');
+  await expect(row(page, '영업팀')).toHaveAttribute('aria-selected', 'true');
+  // The parents are rows of their own, and a link or a toggle only does its own job.
+  await expect(row(page, '본사')).toHaveAttribute('aria-selected', 'false');
+  await row(page, '운영팀').getByRole('link').click();
+  await expect(row(page, '운영팀')).toHaveAttribute('aria-selected', 'false');
+  await row(page, '본사').getByRole('button').click();
+  await expect(row(page, '개발팀')).toHaveCount(0);
+  await expect(row(page, '본사')).toHaveAttribute('aria-selected', 'false');
+  await row(page, '본사').getByRole('button').click();
+  await expect(row(page, '개발팀')).toHaveAttribute('aria-selected', 'true');
+  await expect(row(page, '출력실')).not.toHaveAttribute('aria-selected', /./);
+  // Buttons, boxes and names stand in one line, inside their cell.
+  const uneven = await body(page).evaluateAll(rows => rows.filter(item => {
+    const cell = item.cells[0].getBoundingClientRect(), box = item.querySelector('input').getBoundingClientRect(), name = item.cells[0].querySelector('[id]:not(input)').getBoundingClientRect();
+    return Math.abs((box.top + box.bottom) - (name.top + name.bottom)) > 4 || box.left < cell.left || name.right > cell.right + 0.5 || box.right > name.left;
+  }).map(item => item.textContent));
+  expect(uneven).toEqual([]);
+  const { unexpected } = await auditAxe(page, { include: '#grid' });
+  expect(unexpected).toEqual([]);
+  await page.evaluate(() => window.setMode('single'));
+  await expect(page.locator('[aria-selected="true"]')).toHaveCount(1);
+});
+
+test('a heading sorts brothers and sisters and keeps the focus and the open rows', { tag: ['@theme', '@mobile'] }, async ({ page }, testInfo) => {
+  await mount(page, testInfo, 'ltr', controls);
+  const start = await names(page);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  const heading = page.getByRole('columnheader', { name: /인원/ }), button = heading.getByRole('button');
+  await expect(button).toBeFocused();
+  await expect(button).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
+  await expect(heading).toHaveAttribute('aria-sort', 'ascending');
+  expect(await names(page)).toEqual(['대전지사', '지사', '지원팀', '영업팀', '본사', '운영팀', '개발팀', '출력실']);
+  await page.keyboard.press('Space');
+  await expect(heading).toHaveAttribute('aria-sort', 'descending');
+  // The row without a number stays last both ways.
+  expect(await names(page)).toEqual(['본사', '개발팀', '운영팀', '출력실', '지사', '영업팀', '지원팀', '대전지사']);
+  await expect(button).toBeFocused();
+  await button.click();
+  await expect(heading).toHaveAttribute('aria-sort', 'none');
+  expect(await names(page)).toEqual(start);
+});
+
+test('a parent waits, fails and loads in its own place, always at the height of a row', { tag: ['@theme', '@mobile'] }, async ({ page }, testInfo) => {
+  await mount(page, testInfo, 'ltr', controls);
+  const parent = row(page, '대전지사').first(), state = page.locator('tr[data-status]');
+  await parent.getByRole('button').click();
+  await expect(state).toHaveAttribute('data-status', 'loading');
+  const height = async item => (await item.boundingBox()).height, usual = await height(parent);
+  expect(Math.abs(await height(state) - usual)).toBeLessThanOrEqual(1);
+  // Closing and opening while it waits asks for nothing new.
+  await parent.getByRole('button').click();
+  await parent.getByRole('button').click();
+  expect(await page.evaluate(() => window.requests)).toBe(1);
+  await page.evaluate(() => window.setStatus('error'));
+  const retry = state.getByRole('button', { name: '대전지사 다시 시도' });
+  await expect(retry).toBeInViewport({ ratio: 1 });
+  expect(Math.abs(await height(state) - usual)).toBeLessThanOrEqual(1);
+  const { unexpected } = await auditAxe(page, { include: '#grid' });
+  expect(unexpected).toEqual([]);
+  await retry.click();
+  await expect(state).toHaveAttribute('data-status', 'loading');
+  await expect(state.getByRole('gridcell')).toBeFocused();
+  expect(await page.evaluate(() => window.requests)).toBe(2);
+  await page.evaluate(() => window.setStatus('loaded'));
+  await expect(row(page, '연구소')).toBeVisible();
+  await expect(parent.getByRole('rowheader')).toBeFocused();
 });

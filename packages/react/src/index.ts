@@ -27,6 +27,7 @@ export * from "./components/stepper/Stepper";
 export * from "./components/command-palette/CommandPalette";
 export * from "./components/splitter/Splitter";
 export * from "./components/dialog/Dialog";
+export * from "./components/confirm-dialog/ConfirmDialog";
 export * from "./components/drawer/Drawer";
 export * from "./components/tooltip/Tooltip";
 export * from "./components/popover/Popover";

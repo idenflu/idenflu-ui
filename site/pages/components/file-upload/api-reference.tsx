@@ -19,6 +19,8 @@ export function APIReference() {
           ["maxSizeBytes", "undefined", "파일 하나에 허용하는 최대 바이트 수입니다."],
           ["maxFiles", "undefined", "목록에 둘 수 있는 최대 파일 수입니다. 교체 방식은 새로 고른 파일만, append는 이미 있는 파일을 건너뛴 뒤 기존 목록과 합친 결과로 셉니다. 넘으면 그 선택이나 드롭 전체를 거부하고 개수 한도에 걸렸다고 안내하며, 이후 처리는 invalidFileBehavior를 따릅니다. 버튼 아래에 ‘2/3개’처럼 사용량을 표시하고 파일 입력의 aria-describedby에 연결합니다. 생략하면 개수 한도와 표시가 없습니다."],
           ["maxTotalSizeBytes", "undefined", "목록의 모든 파일을 합친 최대 바이트 수입니다. accept와 maxSizeBytes, maxFiles 다음에 같은 방식으로 검사하고 합계 한도에 걸렸다고 안내합니다. 사용량은 1KB = 1,024바이트 기준의 B·KB·MB·GB로 ‘640 KB/1 MB’처럼 표시합니다. 생략하면 합계 한도와 표시가 없습니다."],
+          ["attachments", "undefined", "서버에 저장된 첨부입니다. 새 파일 앞에 같은 목록으로 표시하고 ‘저장됨’과 ‘새 파일’로 구분합니다. maxFiles와 maxTotalSizeBytes에 포함하지만 files·input.files·FormData·onFilesChange에는 넣지 않습니다. 첨부가 하나라도 있으면 required를 채운 것으로 봅니다. 생략하면 목록과 제출 동작은 새 파일만 다룹니다."],
+          ["onAttachmentRemove", "undefined", "저장된 첨부의 삭제 버튼을 누르면 그 첨부를 전달합니다. 목록은 앱이 갱신합니다. 생략하면 삭제 버튼이 없습니다. 목록에서 뺀 뒤 다시 전달할 때 포커스가 파일 입력에 있으면 해당 삭제 버튼으로 옮깁니다."],
           ["multiple", "false", "여러 파일을 한 번에 선택할 수 있습니다."],
           ["append", "false", "multiple일 때 새로 선택하거나 끌어다 놓은 파일을 기존 목록 뒤에 추가합니다. 이름·크기·수정 시각이 모두 같은 파일은 다시 추가하지 않고, 새로 추가할 파일만 검증합니다. 파일이 있으면 버튼 문구가 ‘파일 추가’로 바뀌고 같은 문구를 파일 입력의 aria-describedby에 연결합니다. multiple이 없으면 무시하고 기본값은 기존처럼 교체합니다."],
           ["name / form", "undefined", "제출 필드의 이름과 필요한 경우 연결할 폼의 ID를 지정합니다."],
@@ -31,6 +33,17 @@ export function APIReference() {
           ["labelPosition", "top", "라벨을 위(top) 또는 왼쪽(left)에 둡니다."],
           ...fieldClassProps,
           ["ref", "undefined", "실제 file input을 가리킵니다. ref.current?.focus()로 오류가 있는 필드로 이동합니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="FileUploadAttachment 항목"
+        contracts="FileUploadAttachment"
+        rows={[
+          ["id", "필수", "첨부를 구분하는 안정적인 식별자입니다. 파일명이 같은 첨부도 서로 달라야 합니다. DOM에는 넣지 않습니다."],
+          ["name", "필수", "화면에 표시하는 파일명입니다."],
+          ["size", "undefined", "바이트 수입니다. 생략하면 ‘크기 알 수 없음’으로 표시하고 합계 용량에서 제외합니다."],
+          ["description", "undefined", "저장한 날짜처럼 파일명 아래에 덧붙이는 정보입니다. 삭제 버튼의 설명에도 포함됩니다."],
+          ["removable", "true", "false면 삭제 버튼을 표시하지 않습니다."],
         ]}
       />
     </Section>
@@ -48,8 +61,9 @@ export function KeyboardReference() {
       <ReferenceTable
         label="FileUpload 키보드"
         rows={[
-          ["Tab / Shift+Tab", "파일 입력·제거 버튼", "이동", "파일 입력과 각 파일의 제거 버튼으로 이동합니다. disabled이면 둘 다 건너뜁니다."],
+          ["Tab / Shift+Tab", "파일 입력·제거 버튼", "이동", "파일 입력과 각 파일의 제거 버튼, 저장된 첨부의 삭제 버튼으로 이동합니다. disabled이면 모두 건너뜁니다."],
           ["Enter / Space", "파일 입력·제거 버튼", "선택·제거", "파일 입력에서는 브라우저의 파일 선택 창을 엽니다. 제거 버튼에서는 해당 파일을 빼고 onFilesChange에 남은 파일을 전달한 뒤 파일 입력으로 포커스를 옮깁니다."],
+          ["Enter / Space", "저장된 첨부의 삭제 버튼", "삭제 요청", "onAttachmentRemove를 호출합니다. 앱이 목록에서 빼면 파일 입력으로 포커스를 옮깁니다. 목록에 남기거나 확인 창을 열면 포커스를 옮기지 않습니다."],
         ]}
       />
     </Section>

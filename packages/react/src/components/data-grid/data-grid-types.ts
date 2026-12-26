@@ -266,6 +266,20 @@ export interface DataGridClassNames {
   footer?: string;
 }
 
+/** 그리드 밖에서 적용한 조회 조건입니다. */
+export interface DataGridExternalConditions {
+  /**
+   * 지금 표시하는 결과에 그리드 밖의 조건을 적용했는지 나타냅니다. 입력 중인 값이 아니라 마지막으로 조회한
+   * 조건을 기준으로 합니다. 조건과 관계없이 등록된 자료가 없다면 false를 전달합니다.
+   */
+  active: boolean;
+  /**
+   * 결과 없음 안내의 조건 초기화를 누르면 한 번 호출합니다. 앱의 조건을 지우고 다시 조회합니다. 그리드의
+   * 검색과 열 필터도 있으면 먼저 지웁니다.
+   */
+  onReset: () => void;
+}
+
 export interface DataGridProps<T> extends FocusWithinProps {
   /**
    * 바깥 요소의 ID입니다. data-* 속성도 같은 요소에 전달합니다.
@@ -587,10 +601,17 @@ export interface DataGridProps<T> extends FocusWithinProps {
    */
   error?: React.ReactNode;
   /**
-   * 오류 안내에 다시 시도 버튼을 표시하고, 버튼을 누르면 호출합니다.
+   * 오류 안내에 다시 시도 버튼을 표시하고, 버튼을 누르면 호출합니다. 조회를 시작해 버튼이 사라지면
+   * 포커스를 표로 옮기고, 다시 실패하면 새 버튼으로 옮깁니다. 그사이 사용자가 옮긴 포커스는 유지합니다.
    * @defaultValue undefined
    */
   onRetry?: () => void;
+  /**
+   * FilterBar처럼 그리드 밖에서 적용한 조회 조건입니다. rows가 비었을 때 등록된 자료가 없는 상태와 조건에 맞는
+   * 결과가 없는 상태를 구분하고, 조건 초기화에 앱의 조건도 포함합니다.
+   * @defaultValue undefined
+   */
+  externalConditions?: DataGridExternalConditions;
   /**
    * rows가 비었을 때의 안내입니다. 검색이나 필터 결과가 없을 때는 별도의 안내를 표시합니다.
    * @defaultValue LocaleProvider의 dataGrid.empty · '등록된 데이터가 없습니다.'

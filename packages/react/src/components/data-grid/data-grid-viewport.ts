@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { useClientLayoutEffect } from '../../shared/use-client-layout-effect';
+import { useFocusAfterReset } from '../../shared/use-focus-after-reset';
 
 /** Measures the grid for column widths and cards, and scrolls back when the app asks to. */
 export function useDataGridViewport(
@@ -67,4 +68,27 @@ export function useDataGridFocusedRow(
       if (!event.relatedTarget || !event.currentTarget.contains(event.relatedTarget as Node)) setFocusedRowId(null);
     },
   }] as const;
+}
+
+/**
+ * Keeps keyboard users in the grid when the retry button leaves with the error. Focus waits on the
+ * scroll area while the request runs and stays there with the new rows. If the request fails again,
+ * it moves to the new retry button. Focus the user moved in the meantime is never taken back.
+ */
+export function useDataGridRetryFocus(
+  rootRef: React.RefObject<HTMLDivElement | null>, scrollRef: React.RefObject<HTMLDivElement | null>,
+  loading: boolean, hasError: boolean,
+) {
+  const waiting = React.useRef(false);
+  const focusAfterRetry = useFocusAfterReset(() => {
+    waiting.current = true;
+    return scrollRef.current;
+  });
+  React.useEffect(() => {
+    if (loading || !waiting.current) return;
+    waiting.current = false;
+    const scroll = scrollRef.current;
+    if (hasError && scroll && scroll.ownerDocument.activeElement === scroll) rootRef.current?.querySelector<HTMLElement>('[data-ids-retry]')?.focus({preventScroll:true});
+  }, [loading, hasError, rootRef, scrollRef]);
+  return focusAfterRetry;
 }

@@ -34,8 +34,8 @@ import { nextDataGridRequest } from './data-grid-server';
 import { resolveDataGridToolbarOrder, type DataGridToolbarItem } from './data-grid-toolbar';
 import type { DataGridColumn, DataGridFilters, DataGridProps, DataGridSort, DataGridSortModel } from './data-grid-types';
 import { joinClass, type DataGridView, type MeasureDataGridRow } from './data-grid-view';
-import { useDataGridFocusedRow, useDataGridViewport } from './data-grid-viewport';
-export type { DataGridCellEdit, DataGridCellSaveResult, DataGridClassNames, DataGridColumn, DataGridEditorOption, DataGridEditorProps, DataGridFilters, DataGridFooterContext, DataGridProps, DataGridSort, DataGridSortModel } from './data-grid-types';
+import { useDataGridFocusedRow, useDataGridRetryFocus, useDataGridViewport } from './data-grid-viewport';
+export type { DataGridCellEdit, DataGridCellSaveResult, DataGridClassNames, DataGridColumn, DataGridEditorOption, DataGridEditorProps, DataGridExternalConditions, DataGridFilters, DataGridFooterContext, DataGridProps, DataGridSort, DataGridSortModel } from './data-grid-types';
 export { isSameDataGridView, normalizeDataGridView, pinDataGridColumns, type DataGridViewSettings } from './data-grid-view-settings';
 export type { DataGridServerOptions, DataGridServerRequest } from './data-grid-server';
 export type { DataGridVirtualizationOptions } from './data-grid-virtual';
@@ -82,7 +82,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   pageSize: controlledPageSize, defaultPageSize = 10, onPageSizeChange, pageSizeOptions = [5, 10, 20, 50],
   density: controlledDensity, defaultDensity = 'default', onDensityChange, showDensityToggle = true, showColumnDividers = false, showSideBorders = false, showColumnFilterToggle = false, showColumnVisibility = true,
   hiddenColumnIds, defaultHiddenColumnIds = [], onHiddenColumnIdsChange, columnOrder, defaultColumnOrder = [], onColumnOrderChange, reorderable = false, columnWidths, defaultColumnWidths, onColumnWidthsChange,
-  loading = false, error, onRetry, emptyMessage: emptyMessageProp, maxHeight, fillHeight = false, cardBreakpoint, scrollResetKey, className, classNames = {},
+  loading = false, error, onRetry, externalConditions, emptyMessage: emptyMessageProp, maxHeight, fillHeight = false, cardBreakpoint, scrollResetKey, className, classNames = {},
   exportable = false, exportFileName = 'data-grid.csv', exportFormats = ['csv'], exportColumns = 'visible', onCellEdit, onCellSave,
   virtualized = false, pagination, slots: overrides, footer, onFocus, onBlur, ...rest
 }: DataGridProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
@@ -145,6 +145,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const waiting = loading || (remote && !blocked && !hasRows && count > 0 && requestedPage > pageCount);
   // The server answers new criteria while the previous request runs or after it failed.
   const disabled = blocked && !remote;
+  const startRetry = useDataGridRetryFocus(root, scroll, loading, hasError);
 
   // Columns
   // Restoring the default columns returns to the hidden IDs and the order given on the first render.
@@ -296,7 +297,9 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const position = (rowIndex: number) => (paginated ? (page - 1) * size : 0) + rowIndex + 1;
   const renderFilter = (column: DataGridColumn<T>) =>
     renderDataGridFilter(column, filters[column.id], toolbarSize, text, (value, typing) => changeFilter(column.id, value, typing), refusalCount);
-  const narrowed = (remote || rows.length > 0) && !!(needle || activeFilters);
+  const ownConditions = !!(needle || activeFilters);
+  // Rows the app already filtered look like an empty list here, so it reports its own conditions.
+  const narrowed = !!externalConditions?.active || ((remote || rows.length > 0) && ownConditions);
   const status = waiting ? text.loading : hasError ? text.loadFailed : !hasRows ? narrowed ? text.noResults : typeof emptyMessage === 'object' ? text.empty : emptyMessage
     : paginated ? text.pageRange(position(0), position(shownRows.length - 1), count) : text.itemCount(count);
   // The table body shows the same sentence then, so the footer keeps its space and only announces it.
@@ -308,22 +311,26 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     page, pageCount, pageSize: size, pagination: paginated, loading, hasError,
   }) : footer;
   /** Clears criteria from a button that disappears with them. */
-  const reset = (conditions: Partial<Conditions>): React.MouseEventHandler<HTMLElement> => event => {
+  const reset = (conditions?: Partial<Conditions>, after?: () => void): React.MouseEventHandler<HTMLElement> => event => {
     if (keepsDraft()) return;
     focusAfterReset(event.currentTarget);
-    changeConditions(conditions);
+    if (conditions) changeConditions(conditions);
+    after?.();
   };
-  const resetConditions = reset({query:'', filters:{}});
+  // The empty result is cleared of every condition behind it. Without conditions of its own the grid
+  // reports no change, so an app that queries on each callback sends one request.
+  const resetConditions = reset(ownConditions ? {query:'', filters:{}} : undefined, externalConditions?.active ? externalConditions.onReset : undefined);
   const renderState = () => {
     if (waiting) return <><DecorativeRing /><p>{text.loading}</p></>;
-    if (hasError) return <><p>{error}</p>{onRetry && <Button variant="outline" onClick={onRetry}>{text.retry}</Button>}</>;
+    if (hasError) return <><p>{error}</p>{onRetry && <Button variant="outline" data-ids-retry="true"
+      onClickCapture={event => startRetry(event.currentTarget)} onClick={onRetry}>{text.retry}</Button>}</>;
     if (narrowed) {
       if (EmptyState) return <EmptyState reason="noResults" message={text.noResults} onReset={resetConditions} />;
       return <><SearchIcon /><strong className="idsDataGrid-noResults">{text.noResults}</strong><p>{text.noResultsHint}</p><Button variant="outline" onClick={resetConditions}>{text.resetConditions}</Button></>;
     }
     return EmptyState ? <EmptyState reason="empty" message={emptyMessage} /> : <><GridIcon /><p>{emptyMessage}</p></>;
   };
-  const stateContent = !blocked && EmptyState === null ? null : (
+  const stateContent = !waiting && !hasError && EmptyState === null ? null : (
     <div className="idsDataGrid-state" style={{width:viewportWidth ?? '100%'}}>{renderState()}</div>
   );
   const changePage = (next: number) => {
@@ -400,7 +407,10 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     actions: toolbarActions != null && <div className={joinClass('idsDataGrid-toolbarActions', classNames.toolbarActions)}>{toolbarActions}</div>,
   };
 
-  const heading = <div className="idsDataGrid-heading"><strong>{label}</strong><span className={selectedCount ? 'idsDataGrid-selectionCount' : undefined}>{selectedCount ? text.selectedCount(selectedCount) : text.itemCount(remote ? total : rows.length)}</span></div>;
+  // While a query runs or after it failed, the rows and the count still belong to the previous one.
+  const knownCount = remote ? total : rows.length;
+  const headingCount = selectedCount ? text.selectedCount(selectedCount) : !blocked ? text.itemCount(knownCount) : knownCount ? text.previousItemCount(knownCount) : '';
+  const heading = <div className="idsDataGrid-heading"><strong>{label}</strong><span className={selectedCount ? 'idsDataGrid-selectionCount' : undefined}>{headingCount}</span></div>;
   const order = resolveDataGridToolbarOrder(toolbarOrder);
   const showToolbar = Toolbar !== null || hiddenFilters.length > 0 || scope || exportError;
 

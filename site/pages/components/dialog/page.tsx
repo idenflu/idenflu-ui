@@ -5,6 +5,7 @@ import { XIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { DeleteProjectsExample } from "./delete-request.example";
+import { ConfirmDeleteProjectExample } from "./confirm-delete.example";
 import { ProcessingDialogDemo } from "./processing-demo";
 import { APIReference, KeyboardReference, StyleReference } from "./api-reference";
 import { DialogPlaygroundDemos } from "./playground-demo";
@@ -342,7 +343,8 @@ export function DialogDemos() {
           <li>처리할 항목을 실행 전에 확인하는 창은 <a className="foundation-token-link" href="#/patterns/bulk-actions">일괄 처리</a>에서, 저장하지 않은 변경을 확인하는 창은 <a className="foundation-token-link" href="#/patterns/save-form">등록과 저장</a>에서 확인합니다.</li>
           <li>작업 결과처럼 응답이 필요 없는 안내는 흐름을 막지 않는 Toast로 알립니다.</li>
           <li>입력 중인 폼에서 담당자 추가처럼 따로 저장하는 창을 열 때는 창을 바깥 form 밖에 둡니다. 버튼만 폼 안에 두고 창은 폼 다음에 놓습니다.</li>
-          <li>되돌리기 어려운 동작은 Dialog로 확인하고, 처음 포커스는 취소 버튼에 둡니다. 서버 요청이 필요하다면 아래의 ‘삭제 요청과 재시도’ 예제처럼 요청 중과 실패도 같은 창에서 처리합니다.</li>
+          <li>확인과 취소만 묻는 창은 <a className="foundation-token-link" href="#/components/dialog?section=dialog-confirm-title">ConfirmDialog</a>를 사용합니다. 삭제나 폐기에는 destructive를 지정합니다.</li>
+          <li>사유, 삭제 범위, 이름 확인처럼 <strong>입력이나 선택이 필요하면</strong> Dialog에 폼을 구성합니다. 버튼이 셋 이상인 ‘저장하고 나가기’ 같은 창도 Dialog를 사용합니다. 되돌리기 어려운 동작이면 처음 포커스를 취소 버튼에 두고, ‘삭제 요청과 재시도’ 예제처럼 요청 중과 실패를 같은 창에서 처리합니다.</li>
         </ul>
       </Section>
       <DialogPlaygroundDemos />
@@ -368,6 +370,22 @@ export function DialogDemos() {
           maxHeight={480}
           aria-label="삭제 요청과 재시도 예제 코드"
         />
+      </Section>
+      <Section
+        id="dialog-confirm"
+        numbered={false}
+        title="ConfirmDialog 확인과 재시도"
+        description="프로젝트를 삭제하면 첫 요청은 실패하고 ‘다시 시도’로 성공합니다. 성공하면 다음 프로젝트의 삭제 버튼으로, ‘검토 요청’은 처음 누른 버튼으로 포커스가 돌아옵니다."
+      >
+        <ConfirmDeleteProjectExample />
+        <ul>
+          <li>열림 상태, 요청 실행, pending과 error는 앱이 관리합니다. onConfirm에서 바로 pending을 켜고, 성공하면 open을 false로, 실패하면 pending을 끄고 error를 전달합니다.</li>
+          <li>취소는 onOpenChange(false), 확인은 onConfirm으로 구분합니다. 연속 클릭과 Enter를 길게 누르는 입력은 한 번만 전달하고, pending 동안에는 취소·Escape·배경 클릭으로 닫지 않습니다.</li>
+          <li>destructive면 취소에, 아니면 확인 버튼에 처음 포커스를 둡니다.</li>
+          <li>닫히면 호출한 버튼으로 돌아갑니다. 성공한 작업이 그 버튼을 없애면 앱이 다음 작업 대상으로 포커스를 옮깁니다.</li>
+          <li>서버는 같은 요청이 다시 와도 한 번만 처리해야 합니다. 화면의 중복 방지는 새로고침이나 다른 창의 요청까지 막지 않습니다.</li>
+        </ul>
+        <ExampleSource id="dialog-confirm-code" title="ConfirmDialog 전체 코드" label="ConfirmDialog 예제 코드" code={sources["dialog/confirm-delete"]} />
       </Section>
       <Section
         title="구분선이 있는 다이얼로그"

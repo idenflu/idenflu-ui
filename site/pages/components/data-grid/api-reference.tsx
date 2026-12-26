@@ -57,8 +57,9 @@ const dataProps: readonly PropertyRow[] = [
   ['columns','필수','열의 값, 표시, 정렬, 필터, 너비와 편집 규칙을 정의합니다.'],
   ['getRowId','필수','고유하고 안정적인 행 ID입니다. 선택·편집·가상 행 추적에 사용하므로 배열 인덱스 대신 데이터의 ID를 반환하세요.'],
   ['getRowLabel','undefined','행 선택과 편집 버튼에 읽어 줄 이름입니다. 생략하면 getRowId의 값을 사용합니다.'],
-  ['loading','false','로딩 안내를 표시합니다. 데이터 행과 페이지 버튼을 숨기고 정렬·내보내기·밀도 변경 등을 비활성화합니다.'],
-  ['error','undefined','오류 안내 내용입니다. undefined·null·false는 오류가 없는 상태이며, loading과 함께 지정하면 로딩이 먼저 표시됩니다. 로딩과 마찬가지로 이전 데이터 행을 표시하지 않습니다.'],
+  ['loading','false','로딩 중에는 데이터 행을 숨깁니다. 제목에는 선택 건수 또는 이전 조회의 건수를 표시하며, 이전 건수가 0이면 생략합니다. 서버 조회에서는 조건과 페이지를 계속 바꿀 수 있습니다.'],
+  ['error','undefined','오류 안내 내용입니다. undefined·null·false는 오류가 없는 상태입니다. 실패하면 로딩 중과 같은 기준으로 건수를 표시합니다. loading과 함께 지정하면 로딩 안내가 우선합니다.'],
+  ['externalConditions','undefined','그리드 밖에서 적용한 조건과 초기화 함수를 전달합니다. active가 true이면 행이 없을 때 검색 결과 없음과 조건 초기화를 표시합니다.'],
   ['emptyMessage',"LocaleProvider의 dataGrid.empty · '등록된 데이터가 없습니다.'",'데이터가 비었을 때의 내용입니다. 검색·필터 결과가 없을 때는 별도의 안내와 조건 초기화 버튼이 표시됩니다. 초기화로 버튼이 사라지면 검색 입력, 첫 열 필터, 표 순으로 포커스를 돌려줍니다. 이미 다른 곳으로 이동했다면 포커스를 유지합니다.'],
 ];
 
@@ -168,7 +169,7 @@ const events: readonly EventRow[] = [
   ["onCellSave", '바뀐 값을 비동기로 저장합니다. 기다리는 동안 같은 셀을 중복으로 저장하지 않습니다.', '성공하면 rows에 확정값을 반영한 뒤 Promise를 완료합니다. { error: 사유 }를 반환하거나 Promise를 거절하면 초안을 유지하고 다시 저장할 수 있습니다.'],
   ["onFocus", '포커스가 밖에서 그리드 안으로 들어올 때 한 번 호출합니다. 안에서 이동하거나 셀 편집을 열고 닫을 때는 호출하지 않습니다.', '그리드에 들어왔을 때 필요한 안내나 데이터를 준비합니다.'],
   ["onBlur", '포커스가 툴바·표·하단과 팝업을 모두 벗어날 때 한 번 호출합니다.', '사용자가 그리드를 방문했는지 기록합니다. 저장은 onCellEdit 또는 onCellSave에서 처리하세요.'],
-  ["onRetry", 'error 안내의 다시 시도 버튼을 클릭할 때 호출합니다.', '부모의 데이터 조회 함수를 연결해 loading·error·rows를 갱신합니다. 생략하면 버튼을 표시하지 않습니다.'],
+  ["onRetry", '오류 안내에서 다시 시도를 누르면 호출합니다. 생략하면 버튼을 표시하지 않습니다.', '같은 조건으로 조회하고 loading·error·rows를 갱신합니다. 버튼이 사라지면 표로, 다시 실패하면 재시도 버튼으로 포커스가 이동합니다. 사용자가 다른 곳으로 옮긴 포커스는 유지합니다.'],
 ];
 
 const controlledExample = `import { useState } from 'react';
@@ -343,6 +344,10 @@ export function DataGridReference() {
       <p className="site-grid-reference-notes">기본값이 undefined인 선택 속성은 생략할 수 있습니다. 제어 속성은 부모 값이 우선하고, default 속성은 최초 비제어 상태에만 적용됩니다. ref는 그리드의 루트 div를 가리킵니다.</p>
       <p className="site-grid-reference-notes">{publicAPINote}</p>
       <PropertyTable title="데이터와 조회 상태" contracts="DataGrid<T>" rows={dataProps} />
+      <PropertyTable title="DataGridExternalConditions" contracts="DataGridExternalConditions" rows={[
+        ['active','필수','마지막 조회에 외부 조건을 적용했는지 나타냅니다. 입력 중인 값은 제외합니다. 등록 자료 자체가 없다면 false를 전달합니다.'],
+        ['onReset','필수','결과 없음 안내에서 조건 초기화를 누르면 그리드의 검색어와 열 필터를 초기화한 뒤 한 번 호출합니다. 앱의 조건도 지우고 다시 조회하세요.'],
+      ]} />
       <PropertyTable title="DataGridServerOptions" contracts="DataGridServerOptions" rows={[
         ['rowCount','필수','현재 조건에 맞는 서버의 전체 행 수입니다. 새 응답을 기다리는 동안에는 직전 건수를 유지하세요.'],
         ['request','필수','앱에서 적용한 조회 조건과 페이지입니다. 이 조건으로 받은 행만 rows에 넣습니다.'],

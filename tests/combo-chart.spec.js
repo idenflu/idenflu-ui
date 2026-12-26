@@ -19,7 +19,11 @@ const bundle = buildSync({
         dual:h(ComboChart, {label:'처리율', ...base, series:[bar, rate], leftAxis:{label:'접수 (건)'}, rightAxis:right}),
         large:h(ComboChart, {label:'큰 수', ...base, data:data.map(row => ({...row, received:row.received * 12345, closed:row.closed * 12345})), legend:'right', series:[{...bar, tone:'muted'}, {type:'bar', key:'closed', label:'처리 완료'}, rate], leftAxis:{label:'아주 긴 이름을 가진 왼쪽 접수 건수 축'}, rightAxis:{...right, label:'아주 긴 이름을 가진 오른쪽 처리율 축'}}),
       };
-      createRoot(document.getElementById('charts')).render(Object.entries(charts).map(([name, chart]) => h('section', {key:name, id:name}, chart)));
+      const root = createRoot(document.getElementById('charts'));
+      const show = charts => root.render(Object.entries(charts).map(([name, chart]) => h('section', {key:name, id:name}, chart)));
+      const view = legend => h(ComboChart, {label:legend, ...base, legend, legendToggle:true, rangeSelection:true, series:[bar, rate], leftAxis:{label:'접수 (건)'}, rightAxis:right});
+      window.showViews = () => show({top:view('top'), bottom:view('bottom'), right:view('right')});
+      show(charts);
     `,
     resolveDir: resolve(__dirname, '../packages/react'),
   },
@@ -112,4 +116,52 @@ test('bars and lines differ in form in forced colors, and appear once with motio
   });
   expect(styles.line).not.toBe(styles.casing);
   expect(styles.outline).toBe('inline');
+});
+
+// #286: hiding series and zooming at once. Dragging and touch are shared with the other charts in tests/chart-view.spec.js.
+test('names, axes and range controls stay apart while a series and its axis are away', { tag: ['@theme', '@mobile'] }, async ({ page }, testInfo) => {
+  await mount(page, testInfo);
+  await page.evaluate(() => window.showViews());
+  const cards = page.locator('section'), card = page.locator('#top');
+  await expect(cards).toHaveCount(3);
+  await expect(page.locator('.idsChart-shapes')).toHaveCount(3);
+  const overlaps = () => cards.evaluateAll(cards => cards.flatMap(card => {
+    const frame = card.getBoundingClientRect(), found = [];
+    const boxes = [...card.querySelectorAll('button, select, .idsChart-plot svg text')].map(node => [node.textContent.slice(0, 12), node.getBoundingClientRect()]);
+    boxes.forEach(([name, a], index) => {
+      if (a.left < frame.left || a.right > frame.right) found.push(`${card.id}: ${name} outside`);
+      for (const [other, b] of boxes.slice(index + 1)) {
+        if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3) found.push(`${card.id}: ${name} / ${other}`);
+      }
+    });
+    return found;
+  }));
+  expect(await overlaps()).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const color = () => card.locator('.idsBarChart-bar[data-series="received"] .idsBarChart-fill').first().evaluate(node => getComputedStyle(node).fill);
+  const before = await color();
+  await expect(card.locator('[data-unit="right"]')).toHaveCount(1);
+  for (const chart of await cards.all()) await chart.getByRole('button', { name: /^처리율/ }).press('Enter');
+  await expect(card.locator('[data-unit="right"]')).toHaveCount(0);
+  await expect(card.locator('[data-unit="left"]')).toHaveCount(1);
+  expect(await color()).toBe(before);
+  await card.getByRole('combobox', { name: '시작', exact: true }).selectOption({ label: '7월' });
+  await card.getByRole('combobox', { name: '끝', exact: true }).selectOption({ label: '9월' });
+  const plot = card.getByRole('slider');
+  await expect(plot).toHaveAttribute('aria-valuemax', '3');
+  await plot.press('End');
+  await expect(plot).toHaveAttribute('aria-valuetext', /^9월.*접수 181건/);
+  await expect(plot).not.toHaveAttribute('aria-valuetext', /처리율/);
+  await expect(page.locator('.idsChart-tooltip')).not.toContainText('처리율');
+  expect(await overlaps()).toEqual([]);
+  await plot.press('Escape');
+  await card.getByRole('button', { name: '전체 보기' }).click();
+  await expect(plot).toHaveAttribute('aria-valuemax', '6');
+  await expect(card.getByRole('button', { name: /^처리율/ })).toHaveAttribute('aria-pressed', 'false');
+  await card.getByRole('button', { name: /^접수/ }).click();
+  await expect(card.getByText('모든 계열을 숨겼습니다.')).toBeVisible();
+  await card.getByRole('button', { name: '모두 표시' }).click();
+  await expect(card.locator('[data-unit]')).toHaveCount(2);
+  const { unexpected } = await auditAxe(page, { include: '#charts' });
+  expect(unexpected).toEqual([]);
 });

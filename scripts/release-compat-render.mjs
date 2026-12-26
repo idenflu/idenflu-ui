@@ -125,6 +125,10 @@ async function render(name, { parts, states }) {
   const root = createRoot(container);
   try {
     const props = { ...samples[name] };
+    if (name === 'ComboChart' && parts.includes('range')) {
+      props.rangeSelection = true;
+      props.data = [...props.data, { id: 'b', n: 2, rate: 40 }];
+    }
     if (parts.length) props.classNames = Object.fromEntries(parts.map(part => [part, marker(part)]));
     if (states.some(row => row.part === 'className')) props.className = marker('className');
     const element = h(ui[name], props);
@@ -154,6 +158,17 @@ async function render(name, { parts, states }) {
     if (name === 'FileUpload') {
       await act(async () => root.render(h(ui.FileUpload, { ...props, error: undefined })));
       Object.assign(result.slots, observe(parts, states).slots);
+    }
+    if (name === 'TreeGrid' && parts.includes('statusRow')) {
+      // Probe optional states separately to preserve the original cell and toggle counts.
+      await act(async () => root.render(h(ui.TreeGrid, {
+        ...props, selectionMode: 'multiple', selectedRowIds: ['team'],
+        columns: props.columns.map(column => ({ ...column, sortable: true })),
+        sort: { columnId: 'name', direction: 'asc' },
+        getChildRows: () => [], getChildRowsStatus: () => 'loading',
+      })));
+      recordStates('aria-selected', 'data-selected', 'aria-sort', 'data-status');
+      Object.assign(result.slots, observe(['statusRow'], []).slots);
     }
     if (name === 'DataGrid') {
       await act(async () => root.render(h(ui.DataGrid, { ...props, selectedRowIds: [], fillHeight: true, virtualized: true })));

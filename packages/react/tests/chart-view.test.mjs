@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 
-// #266, #277, #278: which series and categories a chart shows. jsdom has no layout, so the plot is 640px wide
+// #266, #277, #278, #286: which series and categories a chart shows. jsdom has no layout, so the plot is 640px wide
 // and every ruler 12px. tests/chart-view.spec.js drags and presses in a browser.
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', pretendToBeVisual: true });
 for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent']) {
@@ -18,7 +18,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot, hydrateRoot } = await import('react-dom/client');
 const { renderToString } = await import('react-dom/server');
-const { BarChart, LineChart } = await import('../dist/index.js');
+const { BarChart, ComboChart, LineChart } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -72,8 +72,11 @@ const data = counts.web.map((_, index) => ({ id: `w${index + 1}`, name: `${index
 const base = { label: '채널별 접수', data, categoryKey: 'id', formatCategory: row => row.name, formatValue: value => `${value}건`, series: channels, motion: false };
 const line = props => h(LineChart, { ...base, ...props });
 const bar = props => h(BarChart, { ...base, ...props });
+/** The same channels as bars and lines together. */
+const combo = props => h(ComboChart, { ...base, series: channels.map((item, index) => ({ ...item, type: index % 2 ? 'line' : 'bar' })), ...props });
 const looks = view => Object.fromEntries(view.all('.idsLineChart-line').map(({ parentElement: { dataset } }) => [dataset.series, dataset.slot]));
 const barSlots = view => Object.fromEntries(view.all('.idsBarChart-bar[data-series]').map(({ dataset }) => [dataset.series, dataset.slot]));
+const comboSlots = view => ({ ...barSlots(view), ...looks(view) });
 /** Everything a chart draws and says, without the ids that differ per mount and the order attributes were set in. */
 const markup = view => view.all('*').map(node => [
   node.tagName, ...[...node.attributes].filter(({ name, value }) => name !== 'style' || value).map(({ name, value }) => `${name}=${value}`).sort(), node.childElementCount ? '' : node.textContent,
@@ -81,7 +84,7 @@ const markup = view => view.all('*').map(node => [
 /** The middle of an item in a plot of the given items. */
 const middle = (view, count, index) => {
   const guide = view.find('.idsChart-baseline'), left = Number(guide.getAttribute('x1')), right = Number(guide.getAttribute('x2'));
-  return view.find('.idsBarChart-root') ? left + ((index + 0.5) * (right - left)) / count : left + (index * (right - left)) / (count - 1);
+  return view.find('.idsBarChart-root, .idsComboChart-root') ? left + ((index + 0.5) * (right - left)) / count : left + (index * (right - left)) / (count - 1);
 };
 
 test('ranges take their ends by key in either order and need both of them', () => {
@@ -94,7 +97,7 @@ test('ranges take their ends by key in either order and need both of them', () =
 });
 
 test('a chart without the options has neither buttons nor range controls, and a full view draws the same shapes', async () => {
-  for (const chart of [line, bar]) {
+  for (const chart of [line, bar, combo]) {
     const view = await fixture(chart()), plain = markup(view);
     try {
       assert.equal(view.all('button, select, [role="status"], [role="group"]').length, 0);
@@ -109,7 +112,7 @@ test('a chart without the options has neither buttons nor range controls, and a 
 
 test('the legend hides and restores a series, and the others keep their look', async () => {
   const changes = [];
-  for (const [chart, slots] of [[line, looks], [bar, barSlots]]) {
+  for (const [chart, slots] of [[line, looks], [bar, barSlots], [combo, comboSlots]]) {
     const view = await fixture(chart({ legendToggle: true, defaultValue: 'w1', onHiddenSeriesChange: keys => changes.push(keys) }));
     try {
       const first = markup(view), before = slots(view);
@@ -148,7 +151,7 @@ test('values, axis and totals of a stack count the shown series only', async () 
 });
 
 test('hiding every series differs from data without items', async () => {
-  for (const chart of [line, bar]) {
+  for (const chart of [line, bar, combo]) {
     const view = await fixture(chart({ legendToggle: true, rangeSelection: true, defaultHiddenSeries: ['web', 'phone', 'mail'] }));
     try {
       await view.click(view.toggles()[3]);
@@ -183,7 +186,7 @@ test('the app decides what stays hidden, also without buttons and for a series t
 });
 
 test('two series over weeks 3 to 6 read their own values, and a reset returns to the first result', async () => {
-  for (const chart of [line, bar]) {
+  for (const chart of [line, bar, combo]) {
     const ranges = [], view = await fixture(chart({ legendToggle: true, rangeSelection: true, onRangeChange: range => ranges.push(range) }));
     try {
       const first = markup(view);
@@ -219,7 +222,7 @@ test('two series over weeks 3 to 6 read their own values, and a reset returns to
 });
 
 test('a drag marks a range in both directions and past the plot, and a press still chooses one item', async () => {
-  for (const chart of [line, bar]) {
+  for (const chart of [line, bar, combo]) {
     const ranges = [], values = [];
     const view = await fixture(chart({ rangeSelection: true, onRangeChange: range => ranges.push(range), onValueChange: value => values.push(value) }));
     const drag = async (from, to, count = 8) => {
@@ -345,7 +348,7 @@ test('names and states of a range come from the whole data', async () => {
 });
 
 test('server markup hydrates with a hidden series and a range', async () => {
-  for (const chart of [line, bar]) {
+  for (const chart of [line, bar, combo]) {
     const element = chart({ legendToggle: true, rangeSelection: true, defaultHiddenSeries: ['mail'], defaultRange: { start: 'w3', end: 'w6' } });
     const container = document.createElement('div'), errors = [];
     container.innerHTML = renderToString(element);

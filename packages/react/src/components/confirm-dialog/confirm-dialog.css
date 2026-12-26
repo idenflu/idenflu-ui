@@ -1,0 +1,15 @@
+.idsConfirmDialog-description {
+  :where(&) + .idsConfirmDialog-error {
+    margin-block-start: var(--ids-space-04);
+  }
+}
+
+/* The loading ring shows the wait; the message is for screen readers and does not move the buttons. */
+.idsConfirmDialog-status {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

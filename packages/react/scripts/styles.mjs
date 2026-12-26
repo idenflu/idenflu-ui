@@ -33,6 +33,7 @@ export const componentStyles = [
   "src/components/command-palette/command-palette.css",
   "src/components/splitter/splitter.css",
   "src/components/dialog/dialog.css",
+  "src/components/confirm-dialog/confirm-dialog.css",
   "src/components/drawer/drawer.css",
   "src/components/tooltip/tooltip.css",
   "src/components/dropdown-menu/dropdown-menu.css",

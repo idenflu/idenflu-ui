@@ -1791,6 +1791,10 @@
         "type": "readonly DataGridExportFormat[] | undefined",
         "optional": true
       },
+      "externalConditions": {
+        "type": "DataGridExternalConditions | undefined",
+        "optional": true
+      },
       "fillHeight": {
         "type": "boolean | undefined",
         "optional": true
@@ -2158,6 +2162,16 @@
       "error": {
         "type": "string | undefined",
         "optional": true
+      }
+    },
+    "DataGridExternalConditions": {
+      "active": {
+        "type": "boolean",
+        "optional": false
+      },
+      "onReset": {
+        "type": "() => void",
+        "optional": false
       }
     },
     "DataGridServerOptions": {
@@ -2906,7 +2920,7 @@
         "optional": false
       },
       "classNames": {
-        "type": "ChartClassNames | undefined",
+        "type": "ChartViewClassNames | undefined",
         "optional": true
       },
       "colors": {
@@ -2920,6 +2934,14 @@
       "data": {
         "type": "readonly T[]",
         "optional": false
+      },
+      "defaultHiddenSeries": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "defaultRange": {
+        "type": "ChartRange | null | undefined",
+        "optional": true
       },
       "defaultValue": {
         "type": "null | string | undefined",
@@ -2953,6 +2975,10 @@
         "type": "number | undefined",
         "optional": true
       },
+      "hiddenSeries": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string",
         "optional": false
@@ -2969,6 +2995,10 @@
         "type": "ChartLegendAlign | undefined",
         "optional": true
       },
+      "legendToggle": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "maxBarSize": {
         "type": "number | undefined",
         "optional": true
@@ -2977,8 +3007,24 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "onHiddenSeriesChange": {
+        "type": "((keys: string[]) => void) | undefined",
+        "optional": true
+      },
+      "onRangeChange": {
+        "type": "((range: ChartRange | null) => void) | undefined",
+        "optional": true
+      },
       "onValueChange": {
         "type": "((value: null | string) => void) | undefined",
+        "optional": true
+      },
+      "range": {
+        "type": "ChartRange | null | undefined",
+        "optional": true
+      },
+      "rangeSelection": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "ref": {
@@ -3608,6 +3654,84 @@
         "optional": true
       }
     },
+    "ConfirmDialog": {
+      "aria-describedby": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "cancelLabel": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "closeOnBackdrop": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "confirmLabel": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "description": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "destructive": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "error": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "motion": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "onConfirm": {
+        "type": "() => void",
+        "optional": false
+      },
+      "onOpenChange": {
+        "type": "(open: boolean) => void",
+        "optional": false
+      },
+      "open": {
+        "type": "boolean",
+        "optional": false
+      },
+      "pending": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "pendingLabel": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDialogElement> | undefined",
+        "optional": true
+      },
+      "retryLabel": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | number | undefined",
+        "optional": true
+      },
+      "title": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "variant": {
+        "type": "\"default\" | \"divided\" | undefined",
+        "optional": true
+      }
+    },
     "DialogTitle": {
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | undefined",
@@ -3827,6 +3951,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "attachments": {
+        "type": "readonly FileUploadAttachment[] | undefined",
+        "optional": true
+      },
       "className": {
         "type": "string | undefined",
         "optional": true
@@ -3891,6 +4019,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "onAttachmentRemove": {
+        "type": "((attachment: FileUploadAttachment) => void) | undefined",
+        "optional": true
+      },
       "onFilesChange": {
         "type": "((files: File[]) => void) | undefined",
         "optional": true
@@ -3913,6 +4045,28 @@
       },
       "triggerLabel": {
         "type": "React.ReactNode",
+        "optional": true
+      }
+    },
+    "FileUploadAttachment": {
+      "description": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "id": {
+        "type": "string",
+        "optional": false
+      },
+      "name": {
+        "type": "string",
+        "optional": false
+      },
+      "removable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "number | undefined",
         "optional": true
       }
     },
@@ -5805,6 +5959,14 @@
         "type": "readonly string[] | undefined",
         "optional": true
       },
+      "defaultSelectedRowIds": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "defaultSort": {
+        "type": "null | TreeGridSort | undefined",
+        "optional": true
+      },
       "emptyMessage": {
         "type": "React.ReactNode",
         "optional": true
@@ -5817,12 +5979,20 @@
         "type": "(row: T) => null | readonly T[] | undefined",
         "optional": false
       },
+      "getChildRowsStatus": {
+        "type": "((row: T) => TreeGridChildRowsStatus | undefined) | undefined",
+        "optional": true
+      },
       "getRowId": {
         "type": "(row: T) => string",
         "optional": false
       },
       "id": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "isRowSelectable": {
+        "type": "((row: T) => boolean) | undefined",
         "optional": true
       },
       "label": {
@@ -5841,6 +6011,18 @@
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
+      "onLoadChildRows": {
+        "type": "((row: T) => void) | undefined",
+        "optional": true
+      },
+      "onSelectedRowIdsChange": {
+        "type": "((rowIds: string[]) => void) | undefined",
+        "optional": true
+      },
+      "onSortChange": {
+        "type": "((sort: null | TreeGridSort) => void) | undefined",
+        "optional": true
+      },
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
         "optional": true
@@ -5849,12 +6031,24 @@
         "type": "readonly T[]",
         "optional": false
       },
+      "selectedRowIds": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "selectionMode": {
+        "type": "\"multiple\" | \"none\" | \"single\" | undefined",
+        "optional": true
+      },
       "showColumnDividers": {
         "type": "boolean | undefined",
         "optional": true
       },
       "size": {
         "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "sort": {
+        "type": "null | TreeGridSort | undefined",
         "optional": true
       }
     },
@@ -5879,9 +6073,27 @@
         "type": "string",
         "optional": false
       },
+      "sortable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "sortAccessor": {
+        "type": "((row: T) => null | number | string | undefined) | undefined",
+        "optional": true
+      },
       "width": {
         "type": "number | undefined",
         "optional": true
+      }
+    },
+    "TreeGridSort": {
+      "columnId": {
+        "type": "string",
+        "optional": false
+      },
+      "direction": {
+        "type": "\"asc\" | \"desc\"",
+        "optional": false
       }
     },
     "Tree": {
