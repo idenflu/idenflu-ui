@@ -73,7 +73,7 @@ export const ProportionBar = React.forwardRef<HTMLDivElement, ProportionBarProps
     return shares.map((share) => ({ start: end, end: (end += (share ?? 0) * width) }));
   };
   const edges = edgesOf(parts), seen = React.useRef(false);
-  const selection = useSelection(items.map((item) => item.id), tooltip !== "none");
+  const selection = useSelection(plotNode, items.map((item) => item.id), tooltip !== "none");
   const { pointer, handlers } = usePointerReading(selection, (event) => {
     const { left } = event.currentTarget.getBoundingClientRect();
     return partAt(Math.min(width - 1, Math.max(0, event.clientX - left)), edges, event.pointerType === "touch" ? fingerReach : cursorReach);

@@ -206,18 +206,20 @@
   }
 }
 
+/* Only a mark and a name at rest. The transparent edge of the shared rule shows in forced colors. */
 .idsChart-toggle {
-  border-color: var(--ids-border-strong);
-
-  &:where(:hover) {
-    background: var(--ids-surface-hover);
+  /* A tap would leave the background behind. */
+  @media (hover: hover) and (pointer: fine) {
+    &:where(:hover) {
+      background: var(--ids-surface-hover);
+    }
   }
 
-  /* A struck name, a dashed edge and a faint mark, so the state never depends on a color. */
+  /*
+   * A struck name and a faint mark, so the state never depends on a color.
+   * Weights stay as they are, so the names after it neither move nor wrap.
+   */
   &[aria-pressed="false"] {
-    border-style: dashed;
-    font-weight: inherit;
-
     :where(&) > .idsChart-toggleName {
       text-decoration: line-through;
     }
@@ -226,9 +228,9 @@
       opacity: 0.4;
     }
 
-    :where(&) > .idsLineChart-latest {
+    /* As strong as the state, since the rule for the value comes later. */
+    & > :where(.idsLineChart-latest) {
       color: inherit;
-      font-weight: inherit;
     }
   }
 }

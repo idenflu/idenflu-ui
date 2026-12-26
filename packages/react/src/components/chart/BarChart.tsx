@@ -95,14 +95,14 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   const emphasized = allSeries.filter((item) => item.tone !== "muted");
   const slotOf = useSlots(emphasized, slotCount);
   const view = useSeriesView(allSeries, { hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange });
-  const chart = useChartData("BarChart", props, allSeries.map((item) => item.key), [
+  const [plotRef, width, plotNode] = useWidth();
+  const chart = useChartData("BarChart", plotNode, props, allSeries.map((item) => item.key), [
     emphasized.some((item) => slotOf(item.key) === slotCount && !item.color)
       && `강조 계열이 ${emphasized.length}개입니다. 기본 색은 ${slotCount}개까지 구분하고 나머지는 비교 계열의 색으로 표시하므로 계열을 묶거나 차트를 나누세요.`,
     across && !!(rangeSelection || props.range || props.defaultRange) && "가로 막대는 구간을 확대하지 않고 모든 항목을 표시합니다.",
   ], !across);
   const { text, ids, names, ticks, details, formatTick, formatFull, selection, range } = chart;
   const series = view.columns.map((column) => allSeries[column]), values = view.columns.map((column) => chart.values[column]);
-  const [plotRef, width, plotNode] = useWidth();
   const [rulerRef, measured] = useWidth();
   const [rootRef, rootWidth] = useWidth();
   const id = React.useId(), seen = React.useRef(false);

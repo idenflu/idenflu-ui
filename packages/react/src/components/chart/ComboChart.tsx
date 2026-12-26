@@ -65,12 +65,12 @@ export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboCh
   const colored = allSeries.filter((item) => !isMuted(item));
   const slotOf = useSlots(colored, slotCount);
   const view = useSeriesView(allSeries, { hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange });
-  const chart = useChartData("ComboChart", props, allSeries.map((item) => item.key), [
+  const [plotRef, width, plotNode] = useWidth();
+  const chart = useChartData("ComboChart", plotNode, props, allSeries.map((item) => item.key), [
     colored.length > slotCount && `계열이 ${colored.length}개입니다. 색은 ${slotCount}개까지 구분되므로 나머지를 묶거나 차트를 나누세요.`,
   ], true);
   const { text, ids, names, ticks, details, selection, range } = chart;
   const series = view.columns.map((column) => allSeries[column]), values = view.columns.map((column) => chart.values[column]);
-  const [plotRef, width, plotNode] = useWidth();
   const [rulerRef, measured] = useWidth();
   const [rootRef, rootWidth] = useWidth();
   const id = React.useId(), seen = React.useRef(false);

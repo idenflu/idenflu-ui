@@ -153,7 +153,7 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
     items.filter((item) => slotOf(item.id) === slotCount && !item.color).length > 1
       && `항목이 ${items.length}개입니다. 기본 색은 ${slotCount}개까지 구분하고 나머지는 같은 색으로 표시하므로 작은 항목을 '기타'로 묶으세요.`,
   ]);
-  const selection = useSelection(items.map((item) => item.id), tooltip !== "none", value, defaultValue, onValueChange);
+  const selection = useSelection(plotNode, items.map((item) => item.id), tooltip !== "none", value, defaultValue, onValueChange);
   const parts = shares(items.map((item) => item.value));
   const root = {
     ...props, ref, className: pieChart({ bordered, className }),

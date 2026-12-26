@@ -79,21 +79,121 @@ export function useSlots(items: readonly { key: string; marker?: ChartMarkerShap
   return (key: string) => slots[key];
 }
 
+/** What a person chose in a chart. */
+interface Pin {
+  id: string | null;
+  /** The person gave the chart this value. Otherwise only its tooltip is open. */
+  own: boolean;
+  /** quiet leaves the value to the chart that takes the item over. */
+  release: (quiet?: boolean) => void;
+}
+/** A document has one, so choosing in a chart releases the choice in the one before. */
+const pins = new WeakMap<Document, { pin: Pin; change: object | null }>();
+/** Stands for the last render that changed a choice. Charts that share a value change in the same one. */
+const changes = new WeakMap<Document, object>();
+
+/** The click of a tap comes a moment after it. Safari sends none for plain text, which is known after this time. */
+const clickWait = 350;
+
+/**
+ * Releases what a person chose here with a press outside the chart or a choice in another one. The press does
+ * its own work first, so a button beside the chart still finds the item. A scroll or a drag out of the chart is
+ * no press. Returns whether the value is the one a person gave to another chart that shares it.
+ */
+function usePin(node: HTMLElement | null, chosen: string | null, pin: Pin) {
+  const entry = React.useRef<{ pin: Pin; change: object | null }>({ pin, change: null }).current;
+  entry.pin = pin;
+  /** Stays while there is no plot, such as with every series hidden. */
+  const root = React.useRef<Element | null>(null);
+  useClientLayoutEffect(() => {
+    if (node) root.current = node.closest(".idsChart-root, .idsProportionBar-root");
+  }, [node]);
+  const seen = React.useRef(chosen);
+  useClientLayoutEffect(() => {
+    const document = root.current?.ownerDocument;
+    if (document && seen.current !== chosen) {
+      entry.change = changes.get(document) ?? {};
+      changes.set(document, entry.change);
+    }
+    seen.current = chosen;
+    // React cleans up every chart of a render before it runs their effects, so each render starts a new change.
+    return () => { if (root.current) changes.delete(root.current.ownerDocument); };
+  }, [chosen, entry]);
+  // The same item alone proves nothing: two charts without a link often have the same categories.
+  const shares = () => {
+    const other = root.current && pins.get(root.current.ownerDocument);
+    return !!other && other !== entry && other.pin.own && other.pin.id === chosen && other.change !== null && other.change === entry.change;
+  };
+  const sharing = React.useRef(shares);
+  sharing.current = shares;
+  const pinned = pin.id !== null;
+  useClientLayoutEffect(() => {
+    const chart = root.current, document = chart?.ownerDocument, view = document?.defaultView;
+    if (!pinned || !chart || !document || !view) return;
+    const before = pins.get(document), quiet = sharing.current();
+    pins.set(document, entry);
+    before?.pin.release(quiet);
+
+    let press: number | null = null, timer: number | null = null;
+    const outside = (event: Event) => !event.composedPath().includes(chart);
+    const release = () => {
+      if (timer === null) return;
+      view.clearTimeout(timer);
+      timer = null;
+      if (entry.pin.id !== null) entry.pin.release();
+    };
+    const releaseAfter = (time: number) => {
+      if (timer !== null) view.clearTimeout(timer);
+      timer = view.setTimeout(release, time);
+    };
+    const down = (event: PointerEvent) => {
+      release();
+      press = event.button === 0 && outside(event) ? event.pointerId : null;
+    };
+    const up = (event: PointerEvent) => {
+      if (press !== event.pointerId) return;
+      press = null;
+      if (outside(event)) releaseAfter(event.pointerType === "mouse" ? 0 : clickWait);
+    };
+    const cancel = () => { press = null; };
+    const click = () => { if (timer !== null) releaseAfter(0); };
+    // Captured, because the page may stop these events on their way up.
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("pointerup", up, true);
+    document.addEventListener("pointercancel", cancel, true);
+    document.addEventListener("click", click, true);
+    return () => {
+      document.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("pointerup", up, true);
+      document.removeEventListener("pointercancel", cancel, true);
+      document.removeEventListener("click", click, true);
+      if (pins.get(document) === entry) pins.delete(document);
+      // The press took the chart away, such as for a table. It was outside all the same.
+      release();
+    };
+  }, [pinned, entry]);
+  return shares;
+}
+
 /**
  * The item under the pointer and the chosen one. A tooltip stays open for an item that was pressed or
  * reached with a key here. One the app chose opens none, so nothing covers a chart before it is used.
+ * Only what a person chose here is released from outside. `node` is the plot.
  * `all` are the items of the data when `ids` are only the shown ones. One outside them stays chosen.
  */
-export function useSelection(ids: readonly string[], tooltip: boolean, value?: string | null, defaultValue: string | null = null, onValueChange?: (value: string | null) => void, all = ids) {
+export function useSelection(node: HTMLElement | null, ids: readonly string[], tooltip: boolean, value?: string | null, defaultValue: string | null = null, onValueChange?: (value: string | null) => void, all = ids) {
   const [chosen, choose, resetChosen] = useValue<string | null>(value, defaultValue, onValueChange);
   const [hovered, setHovered] = React.useState<string | null>(null);
   const [kept, setKept] = React.useState<string | null>(null);
+  /** The value a person gave the chart here. The one the app chose is not released from outside. */
+  const [taken, setTaken] = React.useState<string | null>(null);
   /** Closed while the pointer is still on it. It opens again after the pointer was somewhere else. */
   const [closed, setClosed] = React.useState<string | null>(null);
   const [previous, setPrevious] = React.useState(chosen);
   if (chosen !== previous) {
     setPrevious(chosen);
     if (kept !== chosen) setKept(null);
+    if (taken !== chosen) setTaken(null);
   }
   const indexOf = (id: string | null) => {
     const index = id === null ? -1 : ids.indexOf(id);
@@ -109,13 +209,25 @@ export function useSelection(ids: readonly string[], tooltip: boolean, value?: s
   }
   const keeps = kept !== null && kept === chosen;
   const openIndex = !tooltip ? null : hoveredIndex === null ? (keeps ? chosenIndex : null) : hovered === closed ? null : hoveredIndex;
+  const shares = usePin(node, chosen, {
+    id: keeps || taken === chosen ? chosen : null,
+    own: taken !== null && taken === chosen,
+    release: (quiet = false) => {
+      setClosed(hovered);
+      setKept(null);
+      setTaken(null);
+      if (!quiet && taken !== null && taken === chosen) choose(null);
+    },
+  });
   /** toggles releases the item again when it is the kept one. */
   const select = (index: number | null, toggles = false) => {
     const next = index === null || (toggles && index === chosenIndex && (keeps || !tooltip)) ? null : ids[index];
     setClosed(next === null ? hovered : null);
     setHovered(null);
     setKept(next);
-    if (next !== (chosenIndex === null ? null : chosen)) choose(next);
+    const changes = next !== (chosenIndex === null ? null : chosen);
+    if (changes || (next !== null && shares())) setTaken(next);
+    if (changes) choose(next);
   };
   return {
     index: hoveredIndex ?? chosenIndex,
@@ -186,6 +298,7 @@ export function ChartLegend({ align = "start", className, label, children }: {
 /** The rows, names and values of a chart, read once for the plot, the tooltip and screen readers. */
 export function useChartData<T>(
   component: string,
+  node: HTMLElement | null,
   { label, data, categoryKey, formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick, tooltip, value, defaultValue, onValueChange, range: shown, defaultRange, onRangeChange }: ChartBaseProps<T> & Pick<ChartViewProps, "range" | "defaultRange" | "onRangeChange">,
   keys: readonly string[],
   problems: readonly (string | false)[] = [],
@@ -214,7 +327,7 @@ export function useChartData<T>(
   // Formatters get the row index of the whole data, so a name stays the same in every range.
   const cut = <Item,>(items: Item[]) => (range.zoomed ? items.slice(range.from, range.to + 1) : items);
   const ids = cut(allIds), names = cut(allNames);
-  const selection = useSelection(ids, tooltip !== "none", value, defaultValue, onValueChange, allIds);
+  const selection = useSelection(node, ids, tooltip !== "none", value, defaultValue, onValueChange, allIds);
   const full = formatValue ?? plain;
   const details = formatCategoryDetail ? cut(data.map((row, index) => formatCategoryDetail(row, index))) : null;
   return {

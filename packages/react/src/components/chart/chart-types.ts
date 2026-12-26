@@ -96,6 +96,10 @@ export interface ChartBaseProps<T>
   /** Category value of the chosen item, or null. */
   value?: string | null;
   defaultValue?: string | null;
+  /**
+   * null when the item is released, also by a press outside the chart or a choice in another one. Those two
+   * only release what a person chose here, never the value of the app.
+   */
   onValueChange?: (value: string | null) => void;
   /**
    * Moves the shapes when they first appear and when values change. false shows every change at once.

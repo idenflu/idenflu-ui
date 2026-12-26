@@ -17,7 +17,7 @@ const commonProps: readonly APIPropertyRow[] = [
   ["tooltip", "axis", "axis는 포인터를 올리거나 고른 항목의 모든 계열 값을 그 항목 옆에 띄웁니다. none은 띄우지 않고 고른 항목만 강조합니다. 스크린 리더에는 어느 쪽이든 값을 전달합니다."],
   ["value", "undefined", "고른 항목의 categoryKey 값입니다. null이면 고른 항목이 없습니다. 표 전환이나 필터에 연결할 때 지정합니다."],
   ["defaultValue", "null", "앱이 관리하지 않을 때 처음 고를 항목입니다. 고른 항목이 data에서 빠지면 선택을 해제하며 onValueChange는 호출하지 않습니다."],
-  ["onValueChange", "undefined", "클릭·터치·방향키로 항목을 고르거나 해제하면 호출합니다. 포인터를 올려 미리 볼 때는 호출하지 않습니다."],
+  ["onValueChange", "undefined", "클릭·터치·방향키로 항목을 고르거나 해제하면 호출합니다. 차트에서 고른 항목은 차트 밖을 누르거나 다른 차트에서 항목을 골라도 해제되어 null을 전달합니다. 앱이 정한 value와 defaultValue는 이때 바뀌지 않습니다. 포인터를 올려 미리 볼 때는 호출하지 않습니다."],
   ["motion", "true", "첫 표시와 값 변경 때 도형을 움직입니다. 항목은 categoryKey의 값과 계열 key로 비교하며, 구성이나 순서가 달라지면 바로 바꿉니다. false면 첫 표시와 값 변경을 바로 표시합니다. 동작 줄이기와 인쇄에서는 true여도 바로 표시합니다."],
   ["ref", "undefined", "차트의 바깥 div를 가리킵니다."],
 ];
@@ -231,7 +231,7 @@ export function APIReference() {
           ["formatShare", "소수 첫째 자리까지의 백분율", "비중을 적는 형식입니다. 0부터 1까지의 비중을 받아 표시할 글자를 돌려줍니다. 지정하지 않으면 조각에 자리가 모자랄 때 조각 안의 비중을 모두 정수로 적습니다."],
           ["value", "undefined", "앱이 관리하는 선택한 항목의 id입니다. 선택이 없으면 null을 전달합니다."],
           ["defaultValue", "null", "앱이 관리하지 않을 때 처음 고를 항목의 id입니다. 고른 항목이 items에서 빠지면 선택을 해제하며 onValueChange는 호출하지 않습니다."],
-          ["onValueChange", "undefined", "조각을 누르거나 방향키로 옮기면 항목의 id를, 해제하면 null을 전달합니다."],
+          ["onValueChange", "undefined", "조각을 누르거나 방향키로 옮기면 항목의 id를, 해제하면 null을 전달합니다. 차트에서 고른 조각은 차트 밖을 누르거나 다른 차트에서 항목을 골라도 해제됩니다. 앱이 정한 value와 defaultValue는 이때 바뀌지 않습니다."],
           ["motion", "true", "처음에는 12시 방향부터 시계 방향으로 드러내고, 값이 바뀌면 id가 같은 조각의 경계 각도를 옮깁니다. 항목의 구성이나 순서가 달라지면 바로 바꿉니다. false면 호버와 선택을 포함한 모든 전환 없이 바로 표시합니다. 동작 줄이기와 인쇄에서는 true여도 바로 표시합니다."],
           ["classNames", "undefined", "legend는 항목 이름, plot은 포커스를 받는 그림 영역, tooltip은 떠 있는 값에 클래스를 추가합니다."],
           ["ref", "undefined", "바깥 div를 가리킵니다."],

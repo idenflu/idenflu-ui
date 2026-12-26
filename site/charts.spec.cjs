@@ -203,14 +203,15 @@ test('arrow keys read weeks, and the kept week and focus survive the table view'
     // Reading a week never moves the plot.
     expect((await section.boundingBox()).height).toBeCloseTo(height, 0);
 
+    // With the keyboard. A press on the button is outside the chart and releases the week.
     const toggle = section.getByRole('button');
-    await toggle.click();
+    await toggle.press('Enter');
     await expect(toggle).toBeFocused();
     await expect(toggle).toHaveText('차트로 보기');
     await expect(section.locator('tbody tr')).toHaveCount(weeks);
     await expect(section.locator('tbody tr[aria-current]')).toHaveCount(1);
     await expect(section.locator('tbody tr[aria-current] th')).toHaveText(next.split(',')[0]);
-    await toggle.click();
+    await toggle.press('Enter');
     await expect(toggle).toBeFocused();
     await expect(slider).toHaveAttribute('aria-valuetext', next);
 
@@ -263,14 +264,55 @@ test('a week chosen before the chart was drawn opens no values until the chart i
   const section = panel(dashboard, bars), slider = plot(dashboard, bars), toggle = section.getByRole('button');
   await slider.press('Home');
   await expect(tooltip(section)).toContainText('11월 1주');
-  await toggle.click();
+  await toggle.press('Enter');
   await expect(tooltip(section)).toHaveCount(0);
-  await toggle.click();
+  await toggle.press('Enter');
   await expect(slider).toHaveAttribute('aria-valuetext', /^11월 1주/);
   await expect(slider.locator('.idsChart-band')).toHaveCount(1);
   await expect(tooltip(section)).toHaveCount(0);
   await slider.press('ArrowRight');
   await expect(tooltip(section)).toContainText('11월 2주');
+});
+
+test('a press outside or in another chart releases the kept week, and new data keeps it', {tag:'@mobile'}, async ({page, isMobile}) => {
+  const dashboard = await openCharts(page);
+  const press = locator => isMobile ? locator.tap() : locator.click();
+  const weekly = panel(dashboard, bars), channel = panel(dashboard, lines), rate = dashboard.locator('[data-metric="rate"] .chart-metric-label');
+  const kept = section => section.locator('.idsChart-band, .idsLineChart-cursor');
+  for (const outside of [weekly.getByRole('heading', {name:bars}), rate]) {
+    await press(plot(dashboard, bars));
+    await expect(tooltip(weekly)).toHaveCount(1);
+    await press(outside);
+    await expect(page.locator('.idsChart-tooltip')).toHaveCount(0);
+    await expect(kept(weekly)).toHaveCount(0);
+  }
+  await press(plot(dashboard, bars));
+  await press(plot(dashboard, lines));
+  await expect(tooltip(channel)).toHaveCount(1);
+  await expect(page.locator('.idsChart-tooltip')).toHaveCount(1);
+  await expect(kept(weekly)).toHaveCount(0);
+  // The view switch is outside too, so neither the table nor the chart after it has a week left.
+  const toggle = channel.getByRole('button');
+  await press(toggle);
+  await expect(channel.locator('tbody tr')).toHaveCount(8);
+  await expect(channel.locator('tbody tr[aria-current]')).toHaveCount(0);
+  await press(toggle);
+  await expect(plot(dashboard, lines)).toHaveAttribute('aria-valuetext', /^마지막 항목/);
+
+  // Another month from the keyboard only changes the data. The week is still in it.
+  await plot(dashboard, lines).press('Home');
+  await plot(dashboard, lines).press('ArrowRight');
+  await expect(plot(dashboard, lines)).toHaveAttribute('aria-valuetext', /^10월 2주/);
+  await expect(plot(dashboard, lines)).toHaveAttribute('aria-valuenow', '2');
+  const month = dashboard.getByRole('combobox', {name:/^조회 월/});
+  await month.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(month).toContainText('2026년 10월');
+  await expect(plot(dashboard, lines)).toHaveAttribute('aria-valuetext', /^10월 2주/);
+  await expect(plot(dashboard, lines)).toHaveAttribute('aria-valuenow', '6');
+  await expect(tooltip(channel)).toContainText('10월 2주');
 });
 
 test('a segment without a marker shows its name, value and share', {tag:'@mobile'}, async ({page, isMobile}) => {
@@ -796,7 +838,8 @@ test('the motion example replays first appearances and value changes, and ends l
   // A chosen slice stays chosen through a change of values.
   const donut = section.locator('[data-chart-motion="pie"]').getByRole('slider');
   await donut.press('Home');
-  await change.click();
+  // The keyboard only changes the values here. A press on the button is outside the chart, as at the end.
+  await change.press('Enter');
   await expect(donut).toHaveAttribute('aria-valuetext', /^홈페이지/);
   await expect(section.locator('[data-chart-motion="pie"] [data-item="web"]')).toHaveAttribute('data-selected', 'true');
   await expect.poll(() => geometry(section.locator('[data-chart-motion="bar"]')), {timeout:15000}).toEqual([first[0]]);
@@ -810,6 +853,8 @@ test('the motion example replays first appearances and value changes, and ends l
   await expect(entering(section)).toHaveCount(0);
   expect(await geometry(section)).toEqual(resized);
   await expectNoPageOverflow(page);
+  await change.click();
+  await expect(donut).toHaveAttribute('aria-valuetext', /^첫 항목/);
 });
 
 test('turning motion off finishes a change at once, and reduced motion wins', async ({page}) => {

@@ -58,7 +58,8 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
     "aria-describedby": describedBy, colors, style, ...rest
   } = props;
   const view = useSeriesView(allSeries, { hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange });
-  const chart = useChartData("LineChart", props, allSeries.map((item) => item.key), [
+  const [plotRef, width, plotNode] = useWidth();
+  const chart = useChartData("LineChart", plotNode, props, allSeries.map((item) => item.key), [
     allSeries.length > slotCount && `계열이 ${allSeries.length}개입니다. 색과 마커는 ${slotCount}개까지 구분되므로 나머지를 묶거나 차트를 나누세요.`,
   ], true);
   const { text, ids, names, ticks, details, formatTick, formatFull, title, selection, range } = chart;
@@ -66,7 +67,6 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   const slotOf = useSlots(allSeries);
   // A key that no series has, such as one the app filtered out, emphasizes nothing until it is back.
   const emphasized = series.find((item) => item.key === emphasizedKey)?.key;
-  const [plotRef, width, plotNode] = useWidth();
   const [rulerRef, measured] = useWidth();
   const [endsRef, endsWidth] = useWidth();
   const [rootRef, rootWidth] = useWidth();

@@ -56,6 +56,19 @@ const drawn = scope => scope.locator('.idsLineChart-line').evaluateAll(lines => 
   const { stroke, strokeDasharray } = getComputedStyle(line);
   return [line.parentElement.dataset.series, stroke, strokeDasharray].join(' ');
 }));
+/** How a legend button looks. `edge` is whether a line is drawn around it. */
+const look = button => button.evaluate(node => {
+  const style = getComputedStyle(node), { width, height } = node.getBoundingClientRect();
+  return {
+    edge: style.borderTopStyle !== 'none' && parseFloat(style.borderTopWidth) > 0 && style.borderTopColor !== 'rgba(0, 0, 0, 0)',
+    edgeStyle: style.borderTopStyle,
+    background: style.backgroundColor,
+    outline: style.outlineStyle,
+    name: getComputedStyle(node.querySelector('.idsChart-toggleName')).textDecorationLine,
+    mark: getComputedStyle(node.querySelector('.idsChart-mark')).opacity,
+    size: [width, height],
+  };
+});
 /** The middle of a shown item of a line chart in the page. */
 async function item(scope, index) {
   // The mouse only reaches what is in the window.
@@ -163,18 +176,74 @@ test('touch taps series and range controls, and a vertical swipe still scrolls @
   await expect(line.getByRole('status')).toHaveText('3주부터 6주까지, 전체 8개 중 4개 표시');
 });
 
+test('a legend button has no edge and shows hover, hidden and focus apart from each other @theme @mobile', async ({ page }, testInfo) => {
+  await mount(page, testInfo);
+  const clear = 'rgba(0, 0, 0, 0)', touch = testInfo.project.name === 'mobile';
+  for (const name of ['line', 'bar', 'stacked', 'right']) {
+    const button = series(page.locator(`#${name}`), '전화');
+    await page.mouse.move(0, 0);
+    const rest = await look(button);
+    expect(rest).toMatchObject({ edge: false, background: clear, outline: 'none', name: 'none', mark: '1' });
+    expect(rest.size[1]).toBeGreaterThanOrEqual(touch ? 44 : 24);
+    if (touch) await button.tap();
+    else {
+      await button.hover();
+      const hover = await look(button);
+      expect(hover).toEqual({ ...rest, background: hover.background });
+      expect(hover.background).not.toBe(clear);
+      await button.click();
+      expect((await look(button)).background).toBe(hover.background);
+      await page.mouse.move(0, 0);
+    }
+    await expect(button).toHaveAttribute('aria-pressed', 'false');
+    // Neither the edge nor the size moves, and a tap leaves no background behind.
+    const hidden = { ...rest, name: 'line-through', mark: '0.4' };
+    expect(await look(button)).toEqual(hidden);
+    await button.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(button).toBeFocused();
+    expect(await look(button)).toEqual({ ...hidden, outline: 'solid' });
+    await page.keyboard.press('Space');
+    expect(await look(button)).toEqual({ ...rest, outline: 'solid' });
+  }
+  // The last value of a hidden line is as quiet as its name.
+  const quiet = button => button.locator('.idsLineChart-latest').evaluate(node =>
+    getComputedStyle(node).color === getComputedStyle(node.previousElementSibling).color);
+  const line = page.locator('#line');
+  expect(await quiet(series(line, '이메일'))).toBe(false);
+  await series(line, '이메일').click();
+  expect(await quiet(series(line, '이메일'))).toBe(true);
+  // Hiding moves no name and no plot, also for the series drawn strongest.
+  await page.evaluate(() => window.update({ emphasizedKey: 'phone' }));
+  for (const name of ['line', 'bar', 'stacked', 'right']) {
+    const chart = page.locator(`#${name}`), all = chart.getByRole('button', { name: '모두 표시' });
+    if (await all.isVisible()) await all.click();
+    const places = () => chart.evaluate(card => [...card.querySelectorAll('.idsChart-toggle, .idsChart-plot')].map(node => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return [x + scrollX, y + scrollY, width, height].map(Math.round);
+    }));
+    const before = await places();
+    expect(before).toHaveLength(5);
+    for (const channel of ['홈페이지', '전화', '이메일']) {
+      await series(chart, channel).click();
+      expect(await places(), `${name} without ${channel}`).toEqual(before);
+    }
+  }
+  // Names that only tell the series apart stay plain text.
+  await page.evaluate(() => window.update({ legend: 'top' }));
+  const plain = page.locator('#plain');
+  await expect(plain.locator('.idsChart-key')).toHaveCount(4);
+  await expect(plain.getByRole('button')).toHaveCount(0);
+  await expect(plain.locator('.idsChart-key').first()).toHaveCSS('border-top-width', '0px');
+});
+
 test('controls fit every width and keep their state without color @theme @mobile', async ({ page }, testInfo) => {
   await mount(page, testInfo);
   for (const name of ['line', 'bar', 'stacked', 'right']) await series(page.locator(`#${name}`), '전화').click();
   await page.mouse.move(0, 0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const hidden = series(page.locator('#line'), '전화');
-  await expect(hidden).toHaveCSS('border-top-style', 'dashed');
-  await expect(hidden.getByText('전화', { exact: true })).toHaveCSS('text-decoration-line', 'line-through');
-  await hidden.focus();
-  await page.keyboard.press('Shift+Tab');
-  await page.keyboard.press('Tab');
-  await expect(hidden).toHaveCSS('outline-style', 'solid');
+  expect(await look(series(page.locator('#line'), '전화'))).toMatchObject({ edge: false, name: 'line-through', mark: '0.4' });
   // Controls stay inside their card and apart from each other.
   const problems = await page.locator('section').evaluateAll(cards => cards.flatMap(card => {
     const frame = card.getBoundingClientRect(), found = [];
@@ -223,6 +292,11 @@ test('zooming and hiding change at once while motion is on, and forced colors ke
   await expect(line.locator('.idsChart-plot')).not.toContainText('4주');
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   const hidden = series(line, '전화');
-  await expect(hidden).toHaveCSS('border-top-style', 'dashed');
-  await expect(hidden.getByText('전화', { exact: true })).toHaveCSS('text-decoration-line', 'line-through');
+  // System colors draw the edge of a button, shown or hidden. The name and the mark tell the two apart.
+  expect(await look(series(line, '홈페이지'))).toMatchObject({ edge: true, edgeStyle: 'solid', name: 'none', mark: '1' });
+  expect(await look(hidden)).toMatchObject({ edge: true, edgeStyle: 'solid', name: 'line-through', mark: '0.4' });
+  await hidden.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  expect(await look(hidden)).toMatchObject({ outline: 'solid' });
 });
