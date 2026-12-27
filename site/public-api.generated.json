@@ -3882,6 +3882,78 @@
         "optional": true
       }
     },
+    "ImageViewer": {
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "ImageViewerClassNames | undefined",
+        "optional": true
+      },
+      "defaultIndex": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "defaultOpen": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "downloadable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "images": {
+        "type": "readonly ImageViewerImage[]",
+        "optional": false
+      },
+      "index": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "motion": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "onDownload": {
+        "type": "((image: ImageViewerImage) => Promise<void> | void) | undefined",
+        "optional": true
+      },
+      "onIndexChange": {
+        "type": "((index: number) => void) | undefined",
+        "optional": true
+      },
+      "onOpenChange": {
+        "type": "((open: boolean) => void) | undefined",
+        "optional": true
+      },
+      "open": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDialogElement> | undefined",
+        "optional": true
+      }
+    },
+    "ImageViewerImage": {
+      "alt": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "downloadSrc": {
+        "type": "Blob | string | undefined",
+        "optional": true
+      },
+      "name": {
+        "type": "string",
+        "optional": false
+      },
+      "src": {
+        "type": "Blob | string",
+        "optional": false
+      }
+    },
     "DrawerTitle": {
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | undefined",

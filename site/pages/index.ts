@@ -58,6 +58,7 @@ import { TooltipDemos } from "./components/tooltip/page";
 import { MenuDemos } from "./components/dropdown-menu/page";
 import { PopoverDemos } from "./components/popover/page";
 import { DrawerDemos } from "./components/drawer/page";
+import { ImageViewerPage } from "./components/image-viewer/page";
 import { AvatarDemos } from "./components/avatar/page";
 import { StepperDemos } from "./components/stepper/page";
 import { CardDemos } from "./components/card/page";
@@ -138,6 +139,7 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/empty-state": { Page: EmptyStatePage },
   "components/popover": { Page: PopoverDemos },
   "components/drawer": { Page: DrawerDemos },
+  "components/image-viewer": { Page: ImageViewerPage },
   "components/avatar": { Page: AvatarDemos },
   "components/stepper": { Page: StepperDemos },
   "components/card": { Page: CardDemos },

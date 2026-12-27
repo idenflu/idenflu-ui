@@ -37,8 +37,8 @@ const maxDepth=3;
  * labels remain keywords of the section that shows it.
  */
 export const commonExampleTitle='React 사용 예시';
-// The contents leave out headings inside a dialog. Drawer and CommandPalette render one too.
-const dialogComponents=new Set(['Dialog','Drawer','CommandPalette']);
+// The contents leave out headings inside a dialog. Drawer, ImageViewer and CommandPalette render one too.
+const dialogComponents=new Set(['Dialog','Drawer','ImageViewer','CommandPalette']);
 
 function moduleFile(from,specifier) {
   if(!specifier.startsWith('.')) return null;

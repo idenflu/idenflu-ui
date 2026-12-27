@@ -7,6 +7,7 @@ import { AppendFilesDemo } from "./append-files-demo";
 import { KeepFilesDemo } from "./keep-files-demo";
 import { FileLimitsDemo } from "./limits-demo";
 import { AttachmentEditExample } from "./attachments.example";
+import { PhotoAttachment } from "../image-viewer/file-upload.example";
 import sources from "../../../dist/demo-sources.json";
 
 function formatFileSize(bytes: number) {
@@ -115,6 +116,19 @@ export function FileDemos() {
           <li>폼 초기화는 새 파일만 비웁니다. 삭제 예정인 첨부를 되돌리려면 앱이 attachments를 다시 전달합니다.</li>
         </ul>
         <ExampleSource id="file-upload-attachments-code" title="저장된 첨부 전체 코드" label="저장된 첨부 예제 코드" code={sources["file-upload/attachments"]} />
+      </Section>
+      <Section
+        id="file-upload-image-viewer"
+        numbered={false}
+        title="고른 이미지 크게 보기"
+        description="이미지를 여러 장 고른 뒤 ‘이미지 보기’를 누르면 화면 전체에 엽니다. 확대, 회전하거나 다음 이미지로 넘길 수 있습니다. 파일은 전송하지 않습니다."
+      >
+        <PhotoAttachment />
+        <p>
+          FileUpload의 files를 ImageViewer에 그대로 전달합니다. 로컬 주소의 수명과 손상된 파일
+          처리는 <a className="foundation-token-link" href="#/components/image-viewer?section=image-viewer-file-upload-title">ImageViewer</a>에서 확인합니다.
+        </p>
+        <ExampleSource id="file-upload-image-viewer-code" title="첨부한 이미지 보기 전체 코드" label="첨부한 이미지 보기 예제 코드" code={sources["image-viewer/file-upload"]} />
       </Section>
       <APIReference />
       <KeyboardReference />

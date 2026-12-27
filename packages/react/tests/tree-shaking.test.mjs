@@ -77,11 +77,14 @@ test('published ESM lets apps drop unused components', async () => {
   assert.ok(all.kept.some(file => file.endsWith('dist/highlight-code.js')), 'CodeBlock keeps its separate grammar module');
   for (const [name, result] of Object.entries({ button, form, grid })) {
     assert.ok(!result.kept.some(file => file.endsWith('highlight-code.js')), `${name}: CodeBlock grammars stay out of the bundle`);
+    for (const unused of ['idsImageViewer', 'idsSplitter']) {
+      assert.ok(!result.classes.has(unused), `${name}: ${unused} stays out of the bundle`);
+    }
   }
   // Button renders its own spinner while loading. Any other component class
   // means unrelated initialisation leaked into a Button-only app.
   assert.deepEqual([...button.classes].sort(), ['idsButton', 'idsControl', 'idsSpinner']);
-  for (const key of ['rangeStatus', 'showAllSeries', 'fileNamePrompt']) {
+  for (const key of ['rangeStatus', 'showAllSeries', 'fileNamePrompt', 'imageViewer']) {
     assert.ok(all.code.includes(key), `${key} is in the full translation dictionary`);
     assert.ok(!button.code.includes(key), `Button drops the translation dictionary, including ${key}`);
   }

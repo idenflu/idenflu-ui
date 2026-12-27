@@ -78,6 +78,7 @@ export const componentDocuments: Readonly<Record<string, string>> = {
   Heading: "components/typography",
   Icon: "foundations/icons",
   IconButton: "components/icon-button",
+  ImageViewer: "components/image-viewer",
   LineChart: "components/charts",
   Link: "components/link",
   List: "components/list",

@@ -55,6 +55,7 @@ export const componentStyles = [
   "src/components/skeleton/skeleton.css",
   "src/components/spinner/spinner.css",
   "src/components/file-upload/file-upload.css",
+  "src/components/image-viewer/image-viewer.css",
   "src/components/filter-bar/filter-bar.css",
   "src/components/avatar/avatar.css",
   "src/components/stepper/stepper.css",

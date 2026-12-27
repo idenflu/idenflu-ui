@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="220" viewBox="0 0 360 220" font-family="Pretendard Variable, Apple SD Gothic Neo, Malgun Gothic, sans-serif">
+  <title>설비 명판</title>
+  <rect x="0" y="0" width="360" height="220" fill="#c7d0dd" rx="10"/>
+  <rect x="10" y="10" width="340" height="200" fill="#eaeff5" rx="6" stroke="#667791" stroke-width="2"/>
+  <circle cx="24" cy="24" r="5" fill="#667791"/>
+  <circle cx="24" cy="196" r="5" fill="#667791"/>
+  <circle cx="336" cy="24" r="5" fill="#667791"/>
+  <circle cx="336" cy="196" r="5" fill="#667791"/>
+  <text x="180" y="58" font-size="22" font-weight="700" fill="#2a3546" text-anchor="middle">IDENFLU CONVEYOR</text>
+  <text x="44" y="100" font-size="16" font-weight="500" fill="#506078" text-anchor="start">형식</text>
+  <text x="316" y="100" font-size="16" font-weight="600" fill="#2a3546" text-anchor="end">CV-2400</text>
+  <text x="44" y="136" font-size="16" font-weight="500" fill="#506078" text-anchor="start">정격 전압</text>
+  <text x="316" y="136" font-size="16" font-weight="600" fill="#2a3546" text-anchor="end">AC 380 V</text>
+  <text x="44" y="172" font-size="16" font-weight="500" fill="#506078" text-anchor="start">제조 연월</text>
+  <text x="316" y="172" font-size="16" font-weight="600" fill="#2a3546" text-anchor="end">2024. 03</text>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" font-family="Pretendard Variable, Apple SD Gothic Neo, Malgun Gothic, sans-serif">
+  <title>컨베이어 점검 그림</title>
+  <defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#dfe7f1"/><stop offset="1" stop-color="#c3cfde"/></linearGradient></defs>
+  <rect x="0" y="0" width="1400" height="620" fill="url(#wall)"/>
+  <rect x="0" y="620" width="1400" height="280" fill="#8b98aa"/>
+  <rect x="60" y="70" width="250" height="170" fill="#f4f8fd" stroke="#8495ad" stroke-width="8"/>
+  <path d="M185 70v170M60 155h250" stroke="#8495ad" stroke-width="6"/>
+  <rect x="390" y="70" width="250" height="170" fill="#f4f8fd" stroke="#8495ad" stroke-width="8"/>
+  <path d="M515 70v170M390 155h250" stroke="#8495ad" stroke-width="6"/>
+  <rect x="720" y="70" width="250" height="170" fill="#f4f8fd" stroke="#8495ad" stroke-width="8"/>
+  <path d="M845 70v170M720 155h250" stroke="#8495ad" stroke-width="6"/>
+  <rect x="1050" y="70" width="250" height="170" fill="#f4f8fd" stroke="#8495ad" stroke-width="8"/>
+  <path d="M1175 70v170M1050 155h250" stroke="#8495ad" stroke-width="6"/>
+  <path d="M0 760H1400" stroke="#efc04a" stroke-width="16"/>
+  <rect x="160" y="520" width="26" height="190" fill="#3c4a5f"/>
+  <rect x="480" y="520" width="26" height="190" fill="#3c4a5f"/>
+  <rect x="800" y="520" width="26" height="190" fill="#3c4a5f"/>
+  <rect x="1120" y="520" width="26" height="190" fill="#3c4a5f"/>
+  <rect x="1300" y="520" width="26" height="190" fill="#3c4a5f"/>
+  <rect x="90" y="460" width="1310" height="66" fill="#506078"/>
+  <rect x="90" y="440" width="1310" height="26" fill="#2a3546"/>
+  <circle cx="130" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="192" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="254" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="316" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="378" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="440" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="502" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="564" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="626" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="688" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="750" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="812" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="874" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="936" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="998" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="1060" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="1122" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="1184" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="1246" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="1308" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <circle cx="1370" cy="493" r="19" fill="#c7d0dd" stroke="#2a3546" stroke-width="5"/>
+  <rect x="200" y="290" width="180" height="150" fill="#c98038"/>
+  <rect x="276.0" y="290" width="28" height="150" fill="#efc7a4"/>
+  <rect x="216" y="394" width="54" height="30" fill="#ffffff"/>
+  <rect x="560" y="250" width="150" height="190" fill="#dca371"/>
+  <rect x="621.0" y="250" width="28" height="190" fill="#efc7a4"/>
+  <rect x="576" y="394" width="54" height="30" fill="#ffffff"/>
+  <rect x="1010" y="310" width="220" height="130" fill="#c98038"/>
+  <rect x="1106.0" y="310" width="28" height="130" fill="#efc7a4"/>
+  <rect x="1026" y="394" width="54" height="30" fill="#ffffff"/>
+  <rect x="800" y="250" width="44" height="190" fill="#1062d3"/>
+  <rect x="772" y="236" width="100" height="26" fill="#093f8b"/>
+  <path d="M844 330H980" stroke="#c1332f" stroke-width="4" stroke-dasharray="10 8"/>
+  <circle cx="694" cy="493" r="46" fill="none" stroke="#c1332f" stroke-width="8"/>
+  <path d="M728 526l90 110" stroke="#c1332f" stroke-width="8"/>
+  <rect x="818" y="612" width="330" height="76" fill="#ffffff" stroke="#c1332f" stroke-width="5"/>
+  <text x="983" y="660" font-size="30" font-weight="600" fill="#9f2925" text-anchor="middle">롤러 베어링 마모</text>
+</svg>

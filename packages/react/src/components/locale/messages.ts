@@ -273,6 +273,37 @@ export interface DialogMessages {
   pending: string;
 }
 
+/** Tools, states and announcements of ImageViewer. */
+export interface ImageViewerMessages {
+  /** Name of the viewer when it has no image to be named after. */
+  viewer: string;
+  close: string;
+  download: string;
+  previous: string;
+  next: string;
+  /** Group name of the zoom and turn buttons. */
+  tools: string;
+  zoomIn: string;
+  zoomOut: string;
+  fit: string;
+  actualSize: string;
+  rotate: string;
+  reset: string;
+  loading: string;
+  loadFailed: string;
+  loadFailedHint: string;
+  retry: string;
+  empty: string;
+  downloadFailed: string;
+  /** Read aloud when another image is shown. index starts at 1. */
+  position: (name: string, index: number, count: number) => string;
+  /** Read aloud after a zoom button or key. */
+  zoomed: (percent: number) => string;
+  /** Read aloud after a turn. 0, 90, 180 or 270 clockwise from the original. */
+  rotated: (degrees: number) => string;
+  resetDone: string;
+}
+
 export interface DescriptionListMessages {
   /** Read in place of the dash that stands for an empty value. */
   noValue: string;
@@ -485,6 +516,7 @@ export interface LocaleMessages {
   link?: LinkMessages;
   descriptionList?: DescriptionListMessages;
   dialog?: DialogMessages;
+  imageViewer?: ImageViewerMessages;
 }
 
 /** Any subset of messages. Missing entries keep the inherited or built-in value. */
@@ -866,6 +898,30 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
   link: { opensInNewTab: "새 탭에서 열림" },
   descriptionList: { noValue: "값 없음" },
   dialog: { confirm: "확인", cancel: "취소", retry: "다시 시도", pending: "처리하고 있습니다." },
+  imageViewer: {
+    viewer: "이미지 보기",
+    close: "닫기",
+    download: "원본 다운로드",
+    previous: "이전 이미지",
+    next: "다음 이미지",
+    tools: "보기 조절",
+    zoomIn: "확대",
+    zoomOut: "축소",
+    fit: "화면에 맞춤",
+    actualSize: "실제 크기 1:1",
+    rotate: "오른쪽으로 90° 회전",
+    reset: "처음 상태로",
+    loading: "이미지를 불러오고 있습니다.",
+    loadFailed: "이미지를 표시할 수 없습니다.",
+    loadFailedHint: "파일이 손상되었거나 지원하지 않는 형식일 수 있습니다.",
+    retry: "다시 시도",
+    empty: "표시할 이미지가 없습니다.",
+    downloadFailed: "원본을 다운로드하지 못했습니다. 네트워크 연결과 접근 권한을 확인해주세요.",
+    position: (name, index, count) => `${count}개 중 ${index}번째 이미지, ${name}`,
+    zoomed: (percent) => `배율 ${percent}%`,
+    rotated: (degrees) => `회전 각도 ${degrees}°`,
+    resetDone: "처음 상태로 되돌렸습니다.",
+  },
 };
 
 export const englishMessages: BuiltInMessages<LanguageMessages> = {
@@ -1221,4 +1277,28 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
   link: { opensInNewTab: "opens in a new tab" },
   descriptionList: { noValue: "No value" },
   dialog: { confirm: "Confirm", cancel: "Cancel", retry: "Try again", pending: "Working…" },
+  imageViewer: {
+    viewer: "Image viewer",
+    close: "Close",
+    download: "Download original",
+    previous: "Previous image",
+    next: "Next image",
+    tools: "View controls",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    fit: "Fit to screen",
+    actualSize: "Actual size 1:1",
+    rotate: "Rotate 90° clockwise",
+    reset: "Reset view",
+    loading: "Loading image",
+    loadFailed: "This image cannot be shown.",
+    loadFailedHint: "The file may be damaged or in a format that is not supported.",
+    retry: "Try again",
+    empty: "There are no images to show.",
+    downloadFailed: "The original could not be downloaded. Check your connection and access.",
+    position: (name, index, count) => `Image ${index} of ${count}, ${name}`,
+    zoomed: (percent) => `Zoom ${percent}%`,
+    rotated: (degrees) => `Rotated ${degrees}°`,
+    resetDone: "View reset.",
+  },
 };

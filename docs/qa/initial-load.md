@@ -88,6 +88,14 @@ npm --prefix packages/react run build
 UPDATE_BUNDLE_SIZE=1 node --test packages/react/tests/tree-shaking.test.mjs
 ```
 
+### ImageViewer와 Splitter
+
+Node.js 22.23.4에서 Splitter를 반영한 `f600dcd8`과 ImageViewer를 추가한 빌드를 비교했습니다.
+폼 표본은 공통 번역 문구가 추가돼 gzip JS가 21,411 B에서 21,809 B로 398 B 늘었습니다.
+공통 CSS는 전체 화면 뷰어와 모바일 도구 모음이 추가돼 34,074 B에서 34,589 B로 515 B 늘었습니다.
+폼과 CSS의 기준만 갱신했고 허용 증가량은 각각 500 B와 1,000 B로 유지했습니다.
+Button, 폼, DataGrid 표본에 두 컴포넌트의 구현이 포함되지 않는지 검사합니다.
+
 ### 표의 세로선과 soft 버튼
 
 Table과 DataGrid의 열 구분선·좌우 외곽선, 버튼의 soft 외형과 로딩 중 크기 유지를

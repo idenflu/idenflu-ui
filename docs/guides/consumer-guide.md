@@ -443,6 +443,7 @@ TextField·TextArea·NumberField, Select 계열, 날짜·시간 선택이 함께
 | `FilterBar` | `fields` · `actions` | 필드 묶음 · 작업 영역 |
 | `CommandPalette` | `option` · `description` | 각 결과 항목 · 항목 설명 |
 | `Popover`, `DropdownMenu` | `popup` | 팝업 |
+| `ImageViewer` | `stage` · `image` | 이미지를 표시하는 영역 · 현재 이미지. `className`은 `dialog`에 붙습니다. |
 | `CheckboxGroup`, `RadioGroup` | `label` · `helperText` · `error` | 묶음 제목인 `legend` · 항목 아래의 도움말 · 오류 문구. `className`은 `fieldset`에 붙습니다. |
 | `DescriptionListItem` | `label` · `value` | 항목 이름인 `dt` · 값인 `dd`. `className`은 둘을 감싼 `div`에 붙습니다. |
 | `Slider` | `label` · `input` | 라벨 · 실제 range `input`. `label`이 없으면 `className`도 `input`에 붙습니다. |

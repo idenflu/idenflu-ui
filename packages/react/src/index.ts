@@ -34,6 +34,7 @@ export * from "./components/popover/Popover";
 export * from "./components/dropdown-menu/DropdownMenu";
 export * from "./components/slider/Slider";
 export * from "./components/file-upload/FileUpload";
+export * from "./components/image-viewer/ImageViewer";
 export * from "./components/filter-bar/FilterBar";
 export * from "./components/toast/Toast";
 export * from "./components/toast/ToastProvider";

@@ -68,6 +68,7 @@
 | 피드백과 오버레이 | `Skeleton` | [Skeleton](https://idenflu.github.io/idenflu-ui/#/components/skeleton) · [API](https://idenflu.github.io/idenflu-ui/#/components/skeleton?section=skeleton-api-title) |
 | 피드백과 오버레이 | `Dialog`와 하위 요소, `ConfirmDialog` | [Dialog](https://idenflu.github.io/idenflu-ui/#/components/dialog) · [API](https://idenflu.github.io/idenflu-ui/#/components/dialog?section=dialog-api-title) |
 | 피드백과 오버레이 | `Drawer`와 하위 요소 | [Drawer](https://idenflu.github.io/idenflu-ui/#/components/drawer) · [API](https://idenflu.github.io/idenflu-ui/#/components/drawer?section=drawer-api-title) |
+| 피드백과 오버레이 | `ImageViewer` | [ImageViewer](https://idenflu.github.io/idenflu-ui/#/components/image-viewer) · [API](https://idenflu.github.io/idenflu-ui/#/components/image-viewer?section=image-viewer-api-title) |
 | 피드백과 오버레이 | `Toast`, `ToastProvider`, `useToast` | [Toast](https://idenflu.github.io/idenflu-ui/#/components/toast) · [API](https://idenflu.github.io/idenflu-ui/#/components/toast?section=toast-api-title) |
 | 피드백과 오버레이 | `Tooltip` | [Tooltip](https://idenflu.github.io/idenflu-ui/#/components/tooltip) · [API](https://idenflu.github.io/idenflu-ui/#/components/tooltip?section=tooltip-api-title) |
 | 피드백과 오버레이 | `Popover` | [Popover](https://idenflu.github.io/idenflu-ui/#/components/popover) · [API](https://idenflu.github.io/idenflu-ui/#/components/popover?section=popover-api-title) |
@@ -137,8 +138,8 @@ const [amountValid, setAmountValid] = React.useState(true);
 | `density` | `DataGrid`의 행 간격 `default`·`compact` | `DataGrid` |
 | `placement` | 떠 있는 요소의 위치. [팝업 위치](#팝업-위치) | `Tooltip`, `Popover`, `DropdownMenu`, `IconButton`의 `tooltipPlacement` |
 | `closable` · `closeLabel` · `onClose` | 닫기 버튼 표시 · 닫기 버튼 이름 · 닫기 처리기 | `Chip`, `Tabs`와 탭 항목, `Toast`, `useToast`의 `show()` 옵션 |
-| `open` · `defaultOpen` · `onOpenChange` | 열림 상태. [열림 상태](#열림-상태) | `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Tooltip` |
-| `motion` | 여닫기, 선택 전환, 차트의 첫 표시와 값 변경에 모션을 적용할지 여부. 기본값은 `true`이며, `false`이거나 동작 줄이기를 켜면 바로 바뀝니다. | `Dialog`, `ConfirmDialog`, `Drawer`, `Segmented`, `BarChart`, `LineChart`, `ComboChart`, `PieChart`, `ProportionBar`, `Sparkline` |
+| `open` · `defaultOpen` · `onOpenChange` | 열림 상태. [열림 상태](#열림-상태) | `Dialog`, `Drawer`, `ImageViewer`, `Popover`, `DropdownMenu`, `Tooltip` |
+| `motion` | 여닫기, 선택 전환, 차트의 첫 표시와 값 변경에 모션을 적용할지 여부. 기본값은 `true`이며, `false`이거나 동작 줄이기를 켜면 바로 바뀝니다. | `Dialog`, `ConfirmDialog`, `Drawer`, `ImageViewer`, `Segmented`, `BarChart`, `LineChart`, `ComboChart`, `PieChart`, `ProportionBar`, `Sparkline` |
 | `value` · `defaultValue` · `onValueChange` | 입력·선택 값. `Slides`는 `index`·`defaultIndex`·`onIndexChange`, `DataState`는 `query`·`defaultQuery`·`onQueryChange`로 같은 방식을 따릅니다. | 입력·선택 컴포넌트, `Tabs`, `Tree`, `Segmented`, `CheckboxGroup`, `RadioGroup` |
 | `onValidityChange` | 입력한 글자를 값으로 확정할 수 있는지 알리는 처리기. [값과 이벤트](#값과-이벤트) | `NumberField`, 날짜·시간·일시 필드 |
 | `gap` · `rowGap` · `columnGap` | 숫자는 px, 문자열은 CSS 길이입니다. Grid는 space-01~space-20 이름도 받습니다. | `Box`, `Grid` |
@@ -350,7 +351,7 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | 개별 SVG 아이콘, 동적 `Icon` | `svg` (`SVGSVGElement`) |
 | `Link`, `ButtonLink`, `DropdownMenuLink` | `a` |
 | `Chip` | 읽기 전용 칩은 `span`, 선택형 칩은 본문 `button`, 삭제형(`closable`·`onClose`) 칩은 제거 버튼입니다. |
-| `Dialog`, `ConfirmDialog`, `Drawer` | `dialog` |
+| `Dialog`, `ConfirmDialog`, `Drawer`, `ImageViewer` | `dialog` |
 | `Tooltip` | 트리거를 감싼 `span` |
 | `Popover`, `DropdownMenu` | 트리거와 팝업을 감싼 `div` |
 | `DataGrid` / `DataGridCellEditor` | 그리드 루트 `div` / 편집 `input` |

@@ -454,6 +454,13 @@
     "searchTerms": "드로어 패널 상세 drawer DrawerTitle DrawerContent DrawerActions"
   },
   {
+    "route": "components/image-viewer",
+    "title": "ImageViewer",
+    "group": "Components / 팝업",
+    "description": "이미지를 화면 전체에 열어 확대, 회전하고 여러 장을 넘겨 봅니다.",
+    "searchTerms": "이미지 뷰어 이미지 미리보기 사진 보기 확대 축소 회전 원본 다운로드 갤러리 라이트박스 핀치 스와이프 첨부 이미지 image viewer lightbox preview gallery zoom ImageViewerImage"
+  },
+  {
     "route": "components/popover",
     "title": "Popover",
     "group": "Components / 팝업",
