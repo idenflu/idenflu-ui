@@ -7,6 +7,8 @@ import { useValue } from "../../shared/use-value";
 import { LinkIcon, WarningFillIcon } from "../../icons";
 import { Button } from "../button/Button";
 import { useLocale } from "../locale/LocaleProvider";
+import { useGroupMessages } from "../locale/locale-context";
+import { enMessages, koMessages } from "../locale/gantt-chart-messages";
 import { Segmented } from "../segmented/Segmented";
 import { GanttAxis, GanttBackdrop } from "./GanttAxis";
 import { GanttColumnHeads, GanttColumnSettings, useGanttColumns } from "./GanttColumns";
@@ -147,7 +149,8 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     },
     ref
   ) {
-    const { locale, messages: { ganttChart: text } } = useLocale();
+    const { locale } = useLocale();
+    const text = useGroupMessages("ganttChart", koMessages, enMessages);
     const baseId = React.useId();
     const [scale, setScale] = useValue<GanttChartScale>(controlledScale, defaultScale, onScaleChange);
     const [selectedId, setSelectedId] = useValue<string | null>(selectedTaskId, defaultSelectedTaskId, onSelectedTaskIdChange);

@@ -1,23 +1,7 @@
-import {
-  enMessages as kanbanBoardEnglish,
-  koMessages as kanbanBoardKorean,
-  type KanbanBoardMessages,
-} from "./kanban-board-messages";
-import {
-  enMessages as ganttChartEnglish,
-  koMessages as ganttChartKorean,
-  type GanttChartMessages,
-} from "./gantt-chart-messages";
-import {
-  enMessages as transferListEnglish,
-  koMessages as transferListKorean,
-  type TransferListMessages,
-} from "./transfer-list-messages";
-import {
-  enMessages as richTextEditorEnglish,
-  koMessages as richTextEditorKorean,
-  type RichTextEditorMessages,
-} from "./rich-text-editor-messages";
+import type { KanbanBoardMessages } from "./kanban-board-messages";
+import type { GanttChartMessages } from "./gantt-chart-messages";
+import type { TransferListMessages } from "./transfer-list-messages";
+import type { RichTextEditorMessages } from "./rich-text-editor-messages";
 
 export type {
   KanbanBoardMessages,
@@ -570,8 +554,11 @@ export type LanguageMessages = {
 };
 
 // Older app dictionaries may omit new labels and groups. Both built-in languages must supply them.
+// Large components import their own text, so it is not part of the dictionaries that every screen loads.
 type BuiltInMessages<T> = {
-  [Group in keyof T]-?: Required<NonNullable<T[Group]>>;
+  [Group in Exclude<keyof T, "kanbanBoard" | "ganttChart" | "transferList" | "richTextEditor">]-?: Required<
+    NonNullable<T[Group]>
+  >;
 };
 
 export const koreanMessages: BuiltInMessages<LocaleMessages> = {
@@ -954,10 +941,6 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     rotated: (degrees) => `회전 각도 ${degrees}°`,
     resetDone: "처음 상태로 되돌렸습니다.",
   },
-  kanbanBoard: kanbanBoardKorean,
-  ganttChart: ganttChartKorean,
-  transferList: transferListKorean,
-  richTextEditor: richTextEditorKorean,
 };
 
 export const englishMessages: BuiltInMessages<LanguageMessages> = {
@@ -1337,8 +1320,4 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     rotated: (degrees) => `Rotated ${degrees}°`,
     resetDone: "View reset.",
   },
-  kanbanBoard: kanbanBoardEnglish,
-  ganttChart: ganttChartEnglish,
-  transferList: transferListEnglish,
-  richTextEditor: richTextEditorEnglish,
 };

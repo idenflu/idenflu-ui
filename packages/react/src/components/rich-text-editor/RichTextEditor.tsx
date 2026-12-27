@@ -12,7 +12,8 @@ import { IconButton } from "../icon-button/IconButton";
 import { useLocale } from "../locale/LocaleProvider";
 import { Spinner } from "../spinner/Spinner";
 import { EditorController } from "./controller";
-import { koMessages } from "../locale/rich-text-editor-messages";
+import { useGroupMessages } from "../locale/locale-context";
+import { enMessages, koMessages } from "../locale/rich-text-editor-messages";
 import { isRichTextEmpty, normalizeDocument, type RichTextDocument } from "./model";
 import { chunkBlocks, chunkTree, toReact } from "./render";
 import { RichTextToolbar, type OpenTool } from "./RichTextToolbar";
@@ -208,8 +209,8 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
     },
     ref
   ) {
-    const { locale, messages } = useLocale();
-    const text = messages.richTextEditor ?? koMessages;
+    const { locale } = useLocale();
+    const text = useGroupMessages("richTextEditor", koMessages, enMessages);
     const generated = React.useId();
     const id = providedId ?? generated;
     const [, update] = React.useReducer((count: number) => count + 1, 0);

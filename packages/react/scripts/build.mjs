@@ -5,6 +5,7 @@ import { build } from 'tsup';
 import { execFileSync } from 'node:child_process';
 import { componentStyles, documentStyleFiles } from './styles.mjs';
 import { checkPackageStyles } from './check-styles.mjs';
+import { buildModules } from './esm-modules.mjs';
 import { pureCallsPlugin } from './pure-calls.mjs';
 import { syncTokenJson, tokenJsonPath } from './generate-tokens.mjs';
 
@@ -19,7 +20,7 @@ execFileSync(process.execPath, [resolve(root, 'scripts/generate-icons.mjs'), '--
 await checkPackageStyles();
 // tokens.json is generated from the styles.css inputs and committed; a stale file stops the build.
 await syncTokenJson({ check: true });
-await build({
+const entries = {
   // Icon names are data that servers read too, so they stay apart from the components and React.
   entry: {
     index: resolve(root, 'src/index.ts'),
@@ -28,25 +29,33 @@ await build({
     'icons/dynamic': resolve(root, 'src/icons/dynamic.tsx'),
     'icons/names': resolve(root, 'src/icons/names.ts'),
   },
-  format: ['esm', 'cjs'],
-  dts: true,
-  clean: true,
   outDir: output,
+};
+// Mark module-level forwardRef/memo/createContext/cva calls as pure so an app
+// importing Button does not keep every other component's initialisation.
+const pure = pureCallsPlugin({ include: path => path.startsWith(sources), onFile: (_, count) => { pureCalls += count; } });
+await build({
+  ...entries,
+  format: ['cjs'],
+  clean: true,
   external: ['react', 'react-dom'],
-  // CommonJS needs the ESM-only grammars bundled. Keep them separate in ESM so
-  // bundlers can omit all grammar initialization when CodeBlock is unused.
+  // CommonJS needs the ESM-only grammars bundled.
   noExternal: ['refractor'],
-  esbuildPlugins: [{
-    name: 'code-block-highlight',
-    setup(plugin) {
-      if (plugin.initialOptions.format !== 'esm') return;
-      plugin.onResolve({ filter: /^\.\/highlight-code$/ }, () => ({ path: './highlight-code.js', external: true }));
-    },
-  },
-  // Mark module-level forwardRef/memo/createContext/cva calls as pure so an app
-  // importing Button does not keep every other component's initialisation.
-  pureCallsPlugin({ include: path => path.startsWith(sources), onFile: (_, count) => { pureCalls += count; } })],
-  outExtension: ({ format }) => ({ js: format === 'cjs' ? '.cjs' : '.js' }),
+  esbuildPlugins: [pure],
+  outExtension: () => ({ js: '.cjs' }),
+});
+await build({ ...entries, format: ['esm', 'cjs'], dts: { only: true } });
+const { dependencies, peerDependencies } = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+await buildModules({
+  source: resolve(root, 'src'),
+  output,
+  entries: ['index.ts', 'theme.ts', 'icons/index.ts', 'icons/dynamic.tsx', 'icons/names.ts'],
+  packages: Object.keys({ ...dependencies, ...peerDependencies }),
+  // Built below with its grammars, so bundlers can omit all grammar initialization when CodeBlock is unused.
+  external: { [sources + ['components', 'code-block', 'highlight-code.tsx'].join(sep)]: 'highlight-code.js' },
+  plugins: [pure],
+  target: 'es2020',
+  tsconfig: resolve(root, 'tsconfig.json'),
 });
 if (!pureCalls) throw new Error('No module-level component factories were marked as pure.');
 await build({

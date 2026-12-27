@@ -25,6 +25,8 @@ import { useValue } from "../../shared/use-value";
 import { Button } from "../button/Button";
 import { IconButton } from "../icon-button/IconButton";
 import { useLocale } from "../locale/LocaleProvider";
+import { useGroupMessages } from "../locale/locale-context";
+import { enMessages, koMessages } from "../locale/transfer-list-messages";
 import { NativeSelect } from "../select/NativeSelect";
 import {
   activeIndexOf,
@@ -255,7 +257,8 @@ export const TransferList = React.forwardRef<
   ref
 ) {
   const size = useControlSize(sizeProp);
-  const { transferList: text, field: fieldText } = useLocale().messages;
+  const text = useGroupMessages("transferList", koMessages, enMessages);
+  const { field: fieldText } = useLocale().messages;
   const generatedId = React.useId();
   const id = idProp ?? generatedId;
   const root = React.useRef<HTMLFieldSetElement>(null);

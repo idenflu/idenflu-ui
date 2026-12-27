@@ -4,7 +4,8 @@ import { PlusIcon } from "../../icons";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
 import { Avatar } from "../avatar/Avatar";
-import { useLocale } from "../locale/LocaleProvider";
+import { useGroupMessages } from "../locale/locale-context";
+import { enMessages, koMessages } from "../locale/kanban-board-messages";
 import { KanbanCard, type CardActions, type MenuTarget } from "./KanbanCard";
 import { KanbanColumnHeader, limitState, type ColumnCommand } from "./KanbanColumnHeader";
 import { KanbanComposer } from "./KanbanComposer";
@@ -340,7 +341,7 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
     },
     ref
   ) {
-    const text = useLocale().messages.kanbanBoard;
+    const text = useGroupMessages("kanbanBoard", koMessages, enMessages);
     const id = React.useId();
     const board = React.useRef<HTMLDivElement>(null);
     const preview = React.useRef<HTMLDivElement>(null);

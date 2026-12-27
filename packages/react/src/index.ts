@@ -39,6 +39,8 @@ export * from "./components/filter-bar/FilterBar";
 export * from "./components/toast/Toast";
 export * from "./components/toast/ToastProvider";
 export * from "./components/locale/LocaleProvider";
+// Wins over the name above: apps read the text of every component.
+export { useLocale } from "./components/locale/use-locale";
 export * from "./components/slides/Slides";
 export * from "./components/select/Select";
 export * from "./components/tabs/Tabs";

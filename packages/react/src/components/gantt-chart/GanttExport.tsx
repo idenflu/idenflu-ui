@@ -4,7 +4,8 @@ import { downloadFile } from "../../shared/download-file";
 import { safeFileName } from "../../shared/file-name";
 import { Button } from "../button/Button";
 import { DropdownMenu, DropdownMenuItem } from "../dropdown-menu/DropdownMenu";
-import { useLocale } from "../locale/LocaleProvider";
+import { useGroupMessages } from "../locale/locale-context";
+import { enMessages, koMessages } from "../locale/gantt-chart-messages";
 import type { GanttExportSource } from "./gantt-export";
 import { exportTools } from "./gantt-export-tools";
 import type { GanttChartExportFormat } from "./gantt-types";
@@ -30,7 +31,7 @@ export function GanttExport({ label, formats: given = allFormats, fileName = "ga
   /** Read when a file is asked for, so later changes do not get into it. */
   source: () => Omit<GanttExportSource, "tools">;
 }) {
-  const { messages: { ganttChart: text } } = useLocale();
+  const text = useGroupMessages("ganttChart", koMessages, enMessages);
   const place = React.useRef<HTMLDivElement>(null);
   const [saving, setSaving] = React.useState(false);
   const [message, setMessage] = React.useState("");

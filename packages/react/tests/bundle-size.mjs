@@ -18,6 +18,9 @@ globalThis.app = [${components.map(component => `createElement(${component}, nul
 `;
 }
 
+// Large components that only a lazily loaded route uses. The first screen keeps the size of the form sample.
+export const sizeRoutes = { 'gantt-route': 'GanttChart', 'kanban-route': 'KanbanBoard', 'editor-route': 'RichTextEditor' };
+
 // Icon entries on their own, so drawings or name lists cannot leak from one into another unnoticed.
 function iconFiles({ icons, dynamic, names }) {
   const list = `import {iconNames, fillIconNames} from '${names}';\n`;
@@ -39,6 +42,10 @@ function sampleFiles({ js, css, icons = `${js}/icons`, dynamic = `${icons}/dynam
       'entry.js': `${render(['Button'], js)}globalThis.route = () => import('./page.js');\n`,
       'page.js': render(['CodeBlock'], js),
     },
+    ...Object.fromEntries(Object.entries(sizeRoutes).map(([name, component]) => [name, {
+      'entry.js': `${render(sizeApps.form, js)}globalThis.route = () => import('./page.js');\n`,
+      'page.js': render([component], js),
+    }])),
     // styles.css is shared by every app, so CSS and fonts are measured once.
     styles: { 'entry.js': `import '${css}';\n` },
   };
@@ -51,9 +58,11 @@ function moduleName(file) {
   if (offset < 0 && rest[0] !== 'dist') return '(app)';
   const pkg = scope.startsWith('@') ? `${scope}/${name}` : scope;
   if (pkg !== '@idenflu/idf-ui-react') return pkg;
-  // The package ships one bundled file per entry, so its file name is the most useful unit.
-  // Shared chunk names carry a content hash and are grouped.
-  return `${pkg}/${rest.join('/').replace(/chunk-[A-Z0-9]+\.js$/, 'chunk-*.js')}`;
+  // The package ships one file per module. A folder, such as one component, is the most useful unit;
+  // files at the top and the icon entries stand for themselves.
+  const [dist, area, folder] = rest;
+  if (rest.length === 2 || (area === 'icons' && rest.length === 3)) return `${pkg}/${rest.join('/')}`;
+  return `${pkg}/${dist}/${area}${rest.length > 3 ? `/${folder}` : ''}`;
 }
 
 /**
@@ -136,7 +145,8 @@ export async function readSizeBudget() {
 export async function writeSizeBudget(results) {
   const budget = await readSizeBudget().catch(() => ({ samples: {} }));
   const samples = Object.fromEntries(Object.entries(results).map(([name, { gzip, deferredGzip, modules, classes, fonts }]) => [name, {
-    allowance: budget.samples[name]?.allowance ?? 0,
+    // A new route starts with the allowance of the form screen it extends.
+    allowance: budget.samples[name]?.allowance ?? (name in sizeRoutes ? budget.samples.form?.allowance ?? 0 : 0),
     gzip, deferredGzip, ...(fonts && { fonts }), modules, classes,
   }]));
   await writeFile(budgetFile, JSON.stringify({ ...budget, samples }, null, 2) + '\n');

@@ -2,11 +2,14 @@ import * as React from "react";
 
 import { RequiredMarkContext } from "../../shared/required-mark-context";
 import {
-  englishMessages,
-  koreanMessages,
-  type LocaleMessages,
-  type PartialLocaleMessages,
-} from "./messages";
+  LocaleContext,
+  languageOf,
+  mergeGroup,
+  type LocaleValue,
+  type SeparateGroup,
+  type SharedMessages,
+} from "./locale-context";
+import { englishMessages, koreanMessages, type PartialLocaleMessages } from "./messages";
 
 export type * from "./messages";
 
@@ -64,10 +67,8 @@ function intlDates(locale: string) {
   };
 }
 
-type ResolvedMessages = typeof koreanMessages;
-
-function builtIn(locale: string): ResolvedMessages {
-  const language = locale.toLowerCase().split(/[-_]/)[0];
+function builtIn(locale: string): SharedMessages {
+  const language = languageOf(locale);
   if (language === "ko") return koreanMessages;
   // Other languages keep the Korean text until `messages` supplies it.
   const text = language === "en" ? englishMessages : koreanMessages;
@@ -77,30 +78,21 @@ function builtIn(locale: string): ResolvedMessages {
   };
 }
 
-const merge = (
-  base: ResolvedMessages,
-  messages?: PartialLocaleMessages
-): ResolvedMessages => {
-  if (!messages) return base;
-  // A partial dictionary can contain explicit undefined values. Keep the
-  // inherited translations for those entries, including formatter functions.
-  const result = { ...base };
+const merge = (base: LocaleValue, changes?: PartialLocaleMessages): LocaleValue => {
+  if (!changes) return base;
+  const messages = { ...base.messages }, overrides = { ...base.overrides };
   // Enumerate only when merging. A top-level Object.keys call retains the whole
   // dictionary in bundles that never use a translated control or a provider.
-  const groups = Object.keys(koreanMessages) as (keyof LocaleMessages)[];
-  for (const group of groups) {
-    const overrides = messages[group];
-    if (!overrides) continue;
-    const entries = Object.entries(overrides).filter(([, value]) => value !== undefined);
-    Object.assign(result, { [group]: { ...base[group], ...Object.fromEntries(entries) } });
-  }
-  return result;
+  const groups = Object.keys(koreanMessages) as (keyof SharedMessages)[];
+  for (const group of groups)
+    Object.assign(messages, { [group]: mergeGroup(base.messages[group], changes[group]) });
+  // Large components add these to their own text.
+  const separate: SeparateGroup[] = ["kanbanBoard", "ganttChart", "transferList", "richTextEditor"];
+  for (const group of separate)
+    if (changes[group])
+      Object.assign(overrides, { [group]: mergeGroup(base.overrides[group] ?? {}, changes[group]) });
+  return { ...base, messages, overrides };
 };
-
-const LocaleContext = React.createContext({
-  locale: "ko",
-  messages: koreanMessages,
-});
 
 /**
  * Sets the language of built-in labels and date display for its descendants.
@@ -117,16 +109,13 @@ export function LocaleProvider({
 }: LocaleProviderProps) {
   const parent = React.useContext(LocaleContext);
   const outerMark = React.useContext(RequiredMarkContext);
-  const language = locale ?? parent.locale;
   const value = React.useMemo(
-    () => ({
-      locale: language,
-      messages: merge(
-        locale === undefined ? parent.messages : builtIn(language),
+    () =>
+      merge(
+        locale === undefined ? parent : { locale, messages: builtIn(locale), overrides: {} },
         messages
       ),
-    }),
-    [parent, language, locale === undefined, messages]
+    [parent, locale, messages]
   );
   return (
     <LocaleContext.Provider value={value}>
@@ -139,7 +128,10 @@ export function LocaleProvider({
   );
 }
 
-/** Current locale and resolved messages. */
-export function useLocale(): { locale: string; messages: ResolvedMessages } {
+/**
+ * Current locale and the text that components share. The package entry exports `useLocale` of
+ * use-locale.ts under this name, which adds the text of large components.
+ */
+export function useLocale(): { locale: string; messages: SharedMessages } {
   return React.useContext(LocaleContext);
 }

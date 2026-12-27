@@ -10,7 +10,7 @@ HTMLElement.prototype.getBoundingClientRect = () => ({ top:100, bottom:138, left
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot, hydrateRoot } = await import('react-dom/client');
-const { LocaleProvider, DatePicker, DateRangePicker, Toast, TextField, NumberField, Select, MultiSelect, FileUpload, Pagination, Tabs, Table, CodeBlock, Spinner, Chip, Slides, DataGrid, DataState, TimePicker, DateTimePicker, DateTimeRangePicker } = await import('../dist/index.js');
+const { LocaleProvider, useLocale, KanbanBoard, TransferList, DatePicker, DateRangePicker, Toast, TextField, NumberField, Select, MultiSelect, FileUpload, Pagination, Tabs, Table, CodeBlock, Spinner, Chip, Slides, DataGrid, DataState, TimePicker, DateTimePicker, DateTimeRangePicker } = await import('../dist/index.js');
 const { act, createElement:h } = React;
 after(() => dom.window.close());
 
@@ -257,5 +257,40 @@ test('English time and date-time popups use the provider text and calendar names
     const dateTime = await popupText(1);
     for (const label of ['February 2024', 'Sun', 'Sat', 'Hour', 'Minute']) assert.ok(dateTime.includes(label), label);
     assert.deepEqual(`${time}${dateTime}`.match(/[\uac00-\ud7a3]+/g), null, 'no Korean text remains');
+  } finally { await f.dispose(); }
+});
+
+test('useLocale and large components share one text through nested providers', async () => {
+  const seen = {};
+  const Probe = ({ name }) => { seen[name] = useLocale(); return null; };
+  const list = h(TransferList, { label:'권한', items:[] });
+  const f = fixture();
+  const tree = () => h('div', null, h(Probe, { name:'none' }),
+    h(LocaleProvider, { locale:'en-US', messages:{ transferList:{ source:'Unused', target:undefined }, ganttChart:{ today:'Now' } } },
+      h(Probe, { name:'outer' }), h('section', { id:'outer' }, list),
+      h(LocaleProvider, { messages:{ transferList:{ target:'Used' }, richTextEditor:{ undo:'Back' } } },
+        h(Probe, { name:'inner' }), h('section', { id:'inner' }, list)),
+      h(LocaleProvider, { locale:'ko' }, h(Probe, { name:'korean' }))),
+    h(LocaleProvider, { locale:'ja' }, h(Probe, { name:'other' })));
+  try {
+    await f.render(tree());
+    const { none, outer, inner, korean, other } = seen;
+    for (const { messages } of [none, outer, inner, korean, other])
+      for (const group of ['select', 'dataGrid', 'imageViewer', 'kanbanBoard', 'ganttChart', 'transferList', 'richTextEditor']) assert.ok(messages[group], group);
+    assert.deepEqual([none.locale, outer.locale, inner.locale, korean.locale, other.locale], ['ko', 'en-US', 'en-US', 'ko', 'ja']);
+    assert.deepEqual([outer.messages.transferList.source, outer.messages.ganttChart.today, outer.messages.richTextEditor.undo], ['Unused', 'Now', 'Undo']);
+    assert.notEqual(outer.messages.transferList.target, undefined, 'an undefined entry keeps the built-in text');
+    // Without a locale the outer changes stay; another locale starts over.
+    assert.deepEqual([inner.messages.transferList.source, inner.messages.transferList.target, inner.messages.ganttChart.today, inner.messages.richTextEditor.undo], ['Unused', 'Used', 'Now', 'Back']);
+    assert.deepEqual(korean.messages.ganttChart, none.messages.ganttChart);
+    assert.deepEqual([korean.messages.richTextEditor.undo, other.messages.richTextEditor.undo], ['실행 취소', '실행 취소']);
+    const shown = id => f.node.querySelector(`#${id}`).textContent;
+    assert.match(shown('outer'), /Unused/);
+    assert.match(shown('inner'), /Unused/);
+    assert.match(shown('inner'), /Used/);
+    assert.equal(renderToString(h(LocaleProvider, { locale:'en' }, h(KanbanBoard, { label:'Work', columns:[{ id:'todo', title:'To do' }], cards:[], getColumnId:card => card.columnId, onCardMove() {} }))).match(/[가-힣]/), null);
+    // The object stays the same while nothing changes, so apps can depend on it.
+    await f.render(tree());
+    assert.equal(seen.none, none);
   } finally { await f.dispose(); }
 });

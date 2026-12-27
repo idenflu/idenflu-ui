@@ -4,7 +4,8 @@ import { searchKey } from "../../shared/search-key";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useSearchText } from "../../shared/use-search-text";
 import { useTypeahead } from "../../shared/use-typeahead";
-import { useLocale } from "../locale/LocaleProvider";
+import { useGroupMessages } from "../locale/locale-context";
+import { enMessages, koMessages } from "../locale/transfer-list-messages";
 import { Checkbox } from "../selection";
 import { TextField } from "../text-field/TextField";
 import type { TransferListClassNames, TransferListItem } from "./TransferList";
@@ -107,7 +108,7 @@ export function TransferPanel({
   onMove,
   onReorder,
 }: TransferPanelProps) {
-  const text = useLocale().messages.transferList;
+  const text = useGroupMessages("transferList", koMessages, enMessages);
   const filtering = search.needle !== "";
   const typeahead = useTypeahead();
   // A fieldset around the component disables its buttons but not the list itself.

@@ -8,7 +8,7 @@ import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { annotatePureCalls } from '../scripts/pure-calls.mjs';
-import { compareSizeBudget, measureSizeSamples, readSizeBudget, sizeBudgetHint, writeSizeBudget } from './bundle-size.mjs';
+import { compareSizeBudget, measureSizeSamples, readSizeBudget, sizeBudgetHint, sizeRoutes, writeSizeBudget } from './bundle-size.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -104,6 +104,26 @@ test('published ESM lets apps drop unused components', async () => {
   assert.ok(form.gzip < grid.gzip && grid.gzip < all.gzip);
 });
 
+test('the text of large components stays out of screens without them', async () => {
+  const text = { GanttChart: '작업 연결을 바꾸지 않았습니다.', KanbanBoard: '카드는 원래 위치에 있습니다.', RichTextEditor: '서식 도구 모음' };
+  const form = await bundle(app(['Button', 'TextField', 'Select', 'LocaleProvider']), { charset: 'utf8' });
+  assert.ok(form.code.includes('검색어를 입력하세요.'), 'shared text is still built in');
+  for (const [name, sentence] of Object.entries(text)) {
+    assert.ok(!form.code.includes(sentence), `${name} text stays out of a form app`);
+    const own = await bundle(app([name]), { charset: 'utf8' });
+    assert.ok(own.code.includes(sentence), `${name} brings its text`);
+  }
+});
+
+test('ESM and CommonJS export the same names, and server entries stay apart', async () => {
+  const esm = await import('../dist/index.js');
+  assert.deepEqual(Object.keys(esm).sort(), Object.keys(require('../dist/index.cjs')).sort());
+  assert.match(await readFile(resolve(root, 'dist/index.js'), 'utf8'), /^"use client";/);
+  // Both entries draw icons with the same module, so the package has one copy of its state.
+  const shared = await bundle(`import { CheckIcon } from './dist/icons/index.js'; import { Checkbox } from './dist/index.js'; globalThis.app = [CheckIcon, Checkbox];`);
+  assert.equal(shared.kept.filter(file => file.endsWith('svg-icon.js')).length, 1);
+});
+
 test('a tree-shaken Button app still renders the component and icon', async () => {
   const { code } = await bundle(`import { Button } from './dist/index.js';
 import { SearchIcon } from './dist/icons/index.js';
@@ -134,6 +154,13 @@ test('sample apps stay within their bundle size budget', async () => {
   assert.ok(!kept('icon-dynamic').includes('dist/icons/names.js'));
   assert.ok(results['icon-static'].gzip < 1000, `one icon stays small: ${results['icon-static'].gzip} B gzip`);
   assert.ok(results['icon-picker'].gzip <= 10_000, `names with the dynamic Icon stay under 10 KB: ${results['icon-picker'].gzip} B gzip`);
+  for (const [name, component] of Object.entries(sizeRoutes)) {
+    const { gzip, deferredGzip, classes } = results[name];
+    assert.ok(!classes.includes(`ids${component}`), `${name}: ${component} loads with its route`);
+    // Helpers that both screens use may move to the first one, the component itself may not.
+    assert.ok(gzip < results.form.gzip * 1.2, `${name}: the first screen grows from ${results.form.gzip} B to ${gzip} B gzip`);
+    assert.ok(deferredGzip > 15_000, `${name}: ${component} is in the deferred files: ${deferredGzip} B gzip`);
+  }
   if (process.env.UPDATE_BUNDLE_SIZE === '1') {
     await writeSizeBudget(results);
     return;
