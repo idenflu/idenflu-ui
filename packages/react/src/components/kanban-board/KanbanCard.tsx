@@ -22,9 +22,6 @@ export interface MenuTarget {
 /** Kept in one object that never changes, so a drag does not render every card. */
 export interface CardActions {
   press: (event: React.PointerEvent<HTMLElement>, card: KanbanBoardCard) => void;
-  drag: (event: React.PointerEvent<HTMLElement>) => void;
-  release: (event: React.PointerEvent<HTMLElement>) => void;
-  interrupt: (event: React.PointerEvent<HTMLElement>) => void;
   click: (event: React.MouseEvent) => void;
   toggle: (card: KanbanBoardCard) => void;
   leave: (card: KanbanBoardCard) => void;
@@ -87,14 +84,6 @@ export const KanbanCard = React.memo(function KanbanCard({
       aria-busy={busy || undefined}
       onPointerDown={(event) => {
         if (movable) actions.press(event, card);
-      }}
-      onPointerMove={actions.drag}
-      onPointerUp={actions.release}
-      onPointerCancel={actions.interrupt}
-      onLostPointerCapture={(event) => {
-        // A touched icon can lose its implicit capture to the handle.
-        if (event.target === event.currentTarget || (event.target as Element).matches('[data-kanban-part="handle"]'))
-          actions.interrupt(event);
       }}
       onClickCapture={actions.click}
       onDragStart={(event) => {

@@ -257,9 +257,6 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
     const latest = React.useRef<CardActions>(null!);
     latest.current = {
       press: mover.press,
-      drag: mover.drag,
-      release: mover.release,
-      interrupt: mover.interrupt,
       click: mover.click,
       toggle: mover.toggle,
       leave: mover.leave,
@@ -328,9 +325,6 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
     const actions = React.useMemo<CardActions>(
       () => ({
         press: (event, card) => latest.current.press(event, card),
-        drag: (event) => latest.current.drag(event),
-        release: (event) => latest.current.release(event),
-        interrupt: (event) => latest.current.interrupt(event),
         click: (event) => latest.current.click(event),
         toggle: (card) => latest.current.toggle(card),
         leave: (card) => latest.current.leave(card),

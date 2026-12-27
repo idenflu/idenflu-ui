@@ -28,7 +28,7 @@ interface Move {
 
 interface Press {
   cardId: string;
-  pointer: number;
+  events: AbortController;
   startX: number;
   startY: number;
   x: number;
@@ -37,7 +37,7 @@ interface Press {
   offsetX: number;
   offsetY: number;
   width: number;
-  moving: boolean;
+  move: Move | null;
 }
 
 export const cardElement = (root: Element | null, id: string) =>
@@ -94,27 +94,36 @@ export function useKanbanMove({
   const reason =
     found && move?.to && !same(move.to, move.from) ? blocked(found.card, move.to) : undefined;
 
-  const cancel = () => {
+  const endPress = () => {
+    press.current?.events.abort();
     press.current = null;
-    if (!move) return;
+  };
+  useClientLayoutEffect(() => endPress, []);
+
+  const cancel = () => {
+    endPress();
     if (found) announce(text.kept(found.card.title));
     setMove(null);
   };
-  const drop = () => {
-    press.current = null;
-    if (!move || !found) return;
-    if (!move.to || same(move.to, move.from)) {
+  const drop = (target = move) => {
+    const item = target && locate(target.cardId);
+    if (
+      !target || !item || !canMove(item.card) || !same(item.place, target.from) ||
+      !target.to || !groups.has(target.to.columnId) || same(target.to, target.from)
+    ) {
       cancel();
       return;
     }
-    if (reason) {
-      announce(reason);
+    endPress();
+    const refusal = target === move ? reason : blocked(item.card, target.to);
+    if (refusal) {
+      announce(refusal);
       // The keyboard user keeps the card and can choose another place.
-      if (!move.keyboard) setMove(null);
+      if (!target.keyboard) setMove(null);
       return;
     }
     setMove(null);
-    commit(found.card, move.to, move.keyboard);
+    commit(item.card, target.to, target.keyboard);
   };
 
   /** Marks a place chosen with the keyboard and reads it out. */
@@ -166,11 +175,12 @@ export function useKanbanMove({
         }).length,
       };
     }
-    setMove((previous) =>
-      previous && same(previous.to, to)
-        ? previous
-        : { cardId: start.cardId, from: previous?.from ?? current.place, to, keyboard: false }
-    );
+    // A release can arrive before React has rendered the last pointer move.
+    if (start.move && same(start.move.to, to)) return;
+    start.move = {
+      cardId: start.cardId, from: start.move?.from ?? current.place, to, keyboard: false,
+    };
+    setMove(start.move);
   };
 
   /** A transformed ancestor moves a fixed element, so its own origin is measured first. */
@@ -192,8 +202,8 @@ export function useKanbanMove({
       !same(found.place, move.from) ||
       (!!move.to && !groups.has(move.to.columnId)));
   // Handlers of the document and of animation frames see the latest render.
-  const latest = React.useRef({ follow, cancel });
-  latest.current = { follow, cancel };
+  const latest = React.useRef({ follow, cancel, drop });
+  latest.current = { follow, cancel, drop };
   React.useEffect(() => {
     if (lost) latest.current.cancel();
   }, [lost]);
@@ -260,7 +270,7 @@ export function useKanbanMove({
       const element = event.currentTarget;
       ignoreClick.current = false;
       // React also delivers presses from a dialog that the card content opened elsewhere.
-      if (event.button !== 0 || press.current?.moving || !element.contains(target)) return;
+      if (event.button !== 0 || press.current || !element.contains(target)) return;
       const handle = target.closest('[data-kanban-part="handle"]');
       const control = target.closest(controls);
       if (!handle && control && element.contains(control)) return;
@@ -269,11 +279,15 @@ export function useKanbanMove({
       // The first move can already be over an empty column or outside the board.
       // Keep a plain click on the handle, and don't let text selection take the drag.
       if (!handle) event.preventDefault();
-      (handle ?? element).setPointerCapture?.(event.pointerId);
+      const owner = handle ?? element;
+      const { pointerId } = event;
+      owner.setPointerCapture?.(pointerId);
+      const doc = element.ownerDocument;
+      const events = new (doc.defaultView?.AbortController ?? AbortController)();
       const box = element.getBoundingClientRect();
-      press.current = {
+      const start: Press = {
         cardId: card.id,
-        pointer: event.pointerId,
+        events,
         startX: event.clientX,
         startY: event.clientY,
         x: event.clientX,
@@ -281,46 +295,51 @@ export function useKanbanMove({
         offsetX: event.clientX - box.left,
         offsetY: event.clientY - box.top,
         width: box.width,
-        moving: false,
+        move: null,
       };
-    },
-    drag(event: React.PointerEvent<HTMLElement>) {
-      const start = press.current;
-      if (start?.pointer !== event.pointerId) return;
-      start.x = event.clientX;
-      start.y = event.clientY;
-      if (!start.moving) {
-        // The release can happen outside the window before the drag starts.
-        if (event.pointerType === "mouse" && event.buttons === 0) {
-          press.current = null;
+      press.current = start;
+
+      // Capture is not always granted. Track the initiating pointer even over empty
+      // columns or outside the board, and remove every listener when this press ends.
+      const options = { capture: true, signal: events.signal };
+      const interrupt = () => {
+        if (start.move) latest.current.cancel();
+        else endPress();
+      };
+      doc.addEventListener("pointermove", (next) => {
+        if (next.pointerId !== pointerId) return;
+        if (next.pointerType === "mouse" && next.buttons === 0) {
+          interrupt();
           return;
         }
-        if (Math.hypot(start.x - start.startX, start.y - start.startY) < dragThreshold) return;
-        start.moving = true;
-      }
-      placePreview();
-      follow();
-    },
-    release(event: React.PointerEvent<HTMLElement>) {
-      if (press.current?.pointer !== event.pointerId) return;
-      if (press.current?.moving) {
+        start.x = next.clientX;
+        start.y = next.clientY;
+        const distance = Math.hypot(start.x - start.startX, start.y - start.startY);
+        if (!start.move && distance < dragThreshold) return;
+        placePreview();
+        latest.current.follow();
+      }, options);
+      doc.addEventListener("pointerup", (next) => {
+        if (next.pointerId !== pointerId) return;
+        if (!start.move) {
+          endPress();
+          return;
+        }
         ignoreClick.current = true;
-        drop();
-      }
-      press.current = null;
-      // The click of this press follows at once. A later one comes from the keyboard.
-      if (ignoreClick.current)
-        setTimeout(() => {
-          ignoreClick.current = false;
-        });
-    },
-    interrupt(event: React.PointerEvent<HTMLElement>) {
-      if (press.current?.pointer !== event.pointerId) return;
-      if (press.current?.moving) cancel();
-      press.current = null;
+        latest.current.drop(start.move);
+        // The click of this press follows at once. A later one comes from the keyboard.
+        setTimeout(() => { ignoreClick.current = false; });
+      }, options);
+      doc.addEventListener("pointercancel", (next) => {
+        if (next.pointerId === pointerId) interrupt();
+      }, options);
+      doc.addEventListener("lostpointercapture", (next) => {
+        if (next.pointerId === pointerId && next.target === owner) interrupt();
+      }, options);
+      doc.defaultView?.addEventListener("blur", interrupt, { signal: events.signal });
     },
     click(event: React.MouseEvent) {
-      if (!ignoreClick.current) return;
+      if (!ignoreClick.current || event.detail === 0) return;
       event.preventDefault();
       event.stopPropagation();
     },

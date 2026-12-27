@@ -87,6 +87,29 @@ test('a fast drag reaches an empty column and can be cancelled outside the board
   expect(await changes(page)).toEqual([['t1', 'done', 0]]);
 });
 
+test('without pointer capture, leaving the board cancels a drag and the next drop works', async ({ page }) => {
+  await mountPackage(page, app(), { width: '960px' });
+  const source = card(page, 't1');
+  // Some browsers accept the capture request but keep targeting the element under the mouse.
+  await source.evaluate(node => { node.setPointerCapture = () => {}; });
+  const board = await page.getByRole('group', { name: '작업 보드' }).boundingBox();
+  await grab(page, source, [20, 20]);
+  await over(page, card(page, 'd1'), 0.9);
+  await expect(page.locator('[data-over]')).toHaveCount(1);
+  await page.mouse.move(board.x + 20, board.y + board.height + 80, { steps: 4 });
+  await expect(page.locator('[data-over]')).toHaveCount(0);
+  await page.mouse.up();
+  await expect(page.locator('[data-moving]')).toHaveCount(0);
+  expect(await changes(page)).toEqual([]);
+
+  const empty = await page.getByRole('group', { name: '완료' }).boundingBox();
+  await grab(page, source, [20, 20]);
+  await page.mouse.move(empty.x + 60, empty.y + 80, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(() => order(page)).toEqual(['t2 t3', 'd1', 't1']);
+  expect(await changes(page)).toEqual([['t1', 'done', 0]]);
+});
+
 test('capturing the pointer keeps a click on the handle and does not move the card', async ({ page }) => {
   await mountPackage(page, app(), { width: '960px' });
   const tool = handle(page, '입고 수량 확인');
