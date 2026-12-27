@@ -31,7 +31,7 @@ const buttonProps: readonly (APIPropertyRow | SourceDocumentedRow)[] = [
   [
     "aria-pressed",
     "undefined",
-    "켜고 끄는 버튼의 상태입니다. true이면 variant와 color에 관계없이 선택 배경과 강조 테두리로 표시합니다. 일반 버튼에서는 생략합니다.",
+    "켜고 끄는 버튼의 상태입니다. true이면 선택 배경과 강조 테두리로 표시합니다. text 버튼은 배경 없이 2px 밑줄로 표시합니다. 일반 버튼에서는 생략합니다.",
   ],
   [
     "aria-label",

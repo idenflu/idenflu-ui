@@ -60,7 +60,7 @@ const specs: Record<ComponentKey, ComponentSpec> = {
     name: "Button",
     defaultLabel: "저장",
     axes: ["size", "variant", "color", "theme"],
-    variants: ["default", "soft", "outline", "ghost"],
+    variants: ["default", "soft", "outline", "ghost", "text"],
     states: ["rest", "hover", "pressed", "focus", "disabled", "loading"],
   },
   "button-group": {

@@ -465,7 +465,7 @@
 .idsButton-link,
 .idsButton-link:is(:hover, :visited):where([data-ids-link-base="true"]) {
   color: var(--_ids-button-link-ink);
-  text-decoration: none;
+  text-decoration: var(--_ids-button-link-decoration, none);
 }
 
 /* Use the system link color for both the label and the focus edge. */
@@ -585,7 +585,7 @@
 }
 
 .idsButton-root:where([data-ids-dismiss="on-color"]),
-:where([data-ids-action="on-color"]) .idsButton-ghost {
+:where([data-ids-action="on-color"]) :is(.idsButton-ghost, .idsButton-text) {
   --_ids-button-text: var(--ids-button-text, var(--_ids-action-ink));
   --_ids-button-text-pressed: var(--ids-button-text-pressed, var(--_ids-button-text));
   --_ids-button-tint-hover: var(--ids-button-tint-hover, transparent);
@@ -601,4 +601,84 @@
 :where([data-ids-action="on-color"]) .idsButton-ghost:where(:hover:not(:disabled)) {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/*
+ * Text
+ *
+ * A short action inside a sentence or a list. It takes the surrounding type size,
+ * adds no side padding or fill, and underlines on hover. These rules come last so
+ * that host action contexts above do not put the box back.
+ */
+.idsButton-text {
+  background: transparent;
+  color: var(--_ids-button-text);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  min-height: 0;
+  padding: 0;
+  position: relative;
+  text-underline-offset: 0.2em;
+
+  /* The pointer target stays 24px tall without making the line taller. */
+  &::after {
+    content: "";
+    inset: min(0px, 50% - 12px) 0;
+    position: absolute;
+  }
+
+  &:where(:active:not(:disabled)) {
+    color: var(--_ids-button-text-pressed);
+  }
+
+  /* Forced colors give the label the same ink as text, so the underline stays. */
+  @media (forced-colors: active) {
+    outline: none;
+    text-decoration-line: underline;
+  }
+}
+
+:where([data-ids-action]) .idsButton-text {
+  min-height: 0;
+  padding: 0;
+}
+
+.idsButton-text:where(:hover:not(:disabled)) {
+  --_ids-button-link-decoration: underline;
+  text-decoration-line: underline;
+}
+
+/* A ring around the label would touch the letters, so it sits outside the box. */
+.idsButton-text:focus-visible {
+  box-shadow: none;
+  outline: var(--_ids-focus-width) solid var(--ids-focus);
+  outline-offset: 2px;
+
+  @media (forced-colors: active) {
+    outline-color: Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* A pressed toggle keeps no fill here; a heavier underline marks the state. */
+.idsButton-text[aria-pressed="true"] {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+
+  @media (forced-colors: none) {
+    background: transparent;
+    box-shadow: none;
+
+    &:where(:focus-visible) {
+      box-shadow: none;
+    }
+  }
+}
+
+/* Anchors drop underlines while hovered or visited, so link labels restate them. */
+@media (forced-colors: active) {
+  .idsButton-text:where(:any-link) {
+    --_ids-button-link-decoration: underline;
+  }
 }
