@@ -344,6 +344,8 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     React.useEffect(() => () => clearTimeout(timer.current), []);
     useEscapeLayer(hint !== null && !drag, root, () => {
       clearTimeout(timer.current);
+      // Removing the tooltip under the pointer need not fire pointerleave.
+      setHovered(null);
       setHint(null);
     });
     const leaveHint = () => later(() => setHint(focused ? { key: focused, focus: true } : null), leaveDelay);
@@ -409,6 +411,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
         // A finger on a bar scrolls the chart until its row was tapped once.
         if (event.pointerType === "touch" && keys[index] !== activeKey) return;
         clearTimeout(timer.current);
+        setHovered(null);
         setHint(null);
         begin(event, keys[index], part);
       },
@@ -458,8 +461,14 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
           {...props}
           lines={lines}
           problems={problems.messages.get(at) ?? noMessages}
-          onPointerEnter={() => clearTimeout(timer.current)}
-          onPointerLeave={leaveHint}
+          onPointerEnter={() => {
+            clearTimeout(timer.current);
+            setHovered(plan.key);
+          }}
+          onPointerLeave={() => {
+            setHovered(null);
+            leaveHint();
+          }}
         />
       );
     };

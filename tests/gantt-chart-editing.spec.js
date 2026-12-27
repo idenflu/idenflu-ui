@@ -195,10 +195,16 @@ test('a finger scrolls the chart and pulls a bar only after its row was tapped',
   const left = () => scroller(page).evaluate(node => node.scrollLeft);
   let at = await place();
   const start = await left();
+  // Wait for this swipe's momentum to end before positioning the next gesture.
+  const settled = await scroller(page).evaluateHandle(node => {
+    const done = new Promise(resolve => node.addEventListener('scrollend', () => resolve(true), { once: true }));
+    return { done };
+  });
   await swipe(at.x + 40, at.y, -70);
   await expect.poll(left).toBeGreaterThan(start);
+  await settled.evaluate(({ done }) => done);
+  await settled.dispose();
   expect(await changes(page)).toEqual([]);
-  await page.waitForTimeout(400);
   // The whole bar from January 11, a week after the first day with a week of room.
   await scroller(page).evaluate((node, unit) => { node.scrollLeft = 13 * unit; }, await dayWidth(page));
   at = await place();
@@ -206,12 +212,19 @@ test('a finger scrolls the chart and pulls a bar only after its row was tapped',
   await expect(page.getByRole('tooltip')).toContainText('업무 흐름 정리');
   const held = await left(), unit = await dayWidth(page);
   await swipe(at.x, at.y, unit);
+  await cdp.detach();
   await expect.poll(() => changes(page)).toEqual(['move']);
   expect(await kept(page, 'b')).toEqual(['2027-01-12', '2027-01-16', 60]);
   expect(await left()).toBe(held);
-  // Without a drag the button of the row does the same.
-  await page.getByRole('button', { name: '업무 흐름 정리 일정 수정' }).tap();
-  await expect(page.getByRole('dialog', { name: '일정 수정' })).toBeVisible();
+  // A new tap after the committed drag opens the editor with the updated dates.
+  await expect(page.getByRole('status')).toContainText('업무 흐름 정리 변경: 1월 12일 ~ 1월 16일');
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+  const edit = page.getByRole('button', { name: '업무 흐름 정리 일정 수정' });
+  await expect(edit).toBeInViewport({ ratio: 1 });
+  await edit.tap();
+  const dialog = page.getByRole('dialog', { name: '일정 수정' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('업무 흐름 정리');
 });
 
 test('the handle beside the names follows the pointer and keys and keeps the names in place', { tag: '@mobile' }, async ({ page, isMobile }) => {
@@ -222,39 +235,45 @@ test('the handle beside the names follows the pointer and keys and keeps the nam
     }`);
   const separator = page.getByRole('separator', { name: '작업 이름 칸 너비' });
   const width = async () => (await row(page, '화면 설계').locator('.idsGanttChart-name').boundingBox()).width;
+  const expectWidth = async expected => {
+    await expect(page.locator('output')).toHaveText(String(expected));
+    await expect(separator).toHaveAttribute('aria-valuenow', String(expected));
+    await expect.poll(async () => Math.abs(await width() - expected)).toBeLessThanOrEqual(1.5);
+  };
   const view = await scroller(page).evaluate(node => node.clientWidth);
-  near(await width(), 180);
-  await expect(separator).toHaveAttribute('aria-valuenow', '180');
+  await expectWidth(180);
   await expect(separator).toHaveAttribute('aria-valuemax', String(Math.floor(view * 0.7)));
   const box = await separator.boundingBox(), x = box.x + box.width / 2, y = box.y + 90;
   if (!isMobile) {
     await page.mouse.move(x, y);
     await page.mouse.down();
+    await expect(separator).toHaveAttribute('data-dragging', 'true');
     await page.mouse.move(x + 60, y, { steps: 3 });
-    near(await width(), 240);
+    await expectWidth(240);
     await page.keyboard.press('Escape');
-    near(await width(), 180);
+    await expectWidth(180);
     await page.mouse.up();
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x - 40, y, { steps: 3 });
     await page.mouse.up();
-    near(await width(), 140);
+    await expectWidth(140);
     await separator.dblclick({ position: { x: 12, y: 90 } });
-    near(await width(), 150);
+    await expectWidth(150);
   }
   // The names keep clear of the handle.
   await expect(row(page, '화면 설계').locator('.idsGanttChart-name')).toHaveCSS('padding-right', isMobile ? '16px' : '24px');
   await separator.focus();
   await page.keyboard.press('Enter');
-  near(await width(), 150);
+  await expectWidth(150);
   await page.keyboard.press('ArrowRight');
-  near(await width(), 158);
+  await expectWidth(158);
   await page.keyboard.press('Home');
-  near(await width(), 96);
+  await expectWidth(96);
   await page.keyboard.press('End');
-  near(await width(), Math.floor(view * 0.7));
+  await expectWidth(Math.floor(view * 0.7));
   await page.keyboard.press('Enter');
+  await expectWidth(150);
   // The column and its handle stay while the axis scrolls.
   await scroller(page).evaluate(node => { node.scrollLeft = 300; });
   const area = await scroller(page).boundingBox(), name = await row(page, '화면 설계').locator('.idsGanttChart-name').boundingBox();
@@ -328,9 +347,13 @@ test('pointing at a task shows its details and fades the other arrows', async ({
   await tip.hover();
   await page.waitForTimeout(250);
   await expect(tip).toBeVisible();
+  await expect(links.locator('[data-active]')).toHaveCount(2);
   await page.keyboard.press('Escape');
   await expect(tip).toHaveCount(0);
-  await page.mouse.move(0, 0);
+  await expect(links).not.toHaveAttribute('data-dimmed', 'true');
+  await handle(page, '화면 설계', 'move').hover();
+  await expect(links).toHaveAttribute('data-dimmed', 'true');
+  await row(page, '화면 설계').locator('.idsGanttChart-name').hover();
   await expect(links).not.toHaveAttribute('data-dimmed', 'true');
 });
 
@@ -385,13 +408,15 @@ test('a virtual chart draws the visible rows of thousands and keeps focus and co
   expect(await rows.count()).toBeLessThan(45);
   // An arrow between rows that are both out of sight passes through, the far ones are left out.
   await scroller(page).evaluate(node => { node.scrollTop = node.scrollHeight / 3; });
-  await expect.poll(() => page.locator('.idsGanttChart-links g').count()).toBeGreaterThan(3);
-  expect(await page.locator('.idsGanttChart-links g').count()).toBeLessThan(80);
-  const joined = await page.evaluate(() => {
+  // The previous window also contains several arrows. Wait for this one to be drawn.
+  const crossesView = () => page.evaluate(() => {
     const box = document.querySelector('.idsGanttChart-scroll').getBoundingClientRect(), svg = document.querySelector('.idsGanttChart-links').getBoundingClientRect();
     const long = [...document.querySelectorAll('.idsGanttChart-link')].map(node => node.getBBox()).find(item => item.height > 20000);
     return !!long && svg.top + long.y < box.top && svg.top + long.y + long.height > box.bottom;
   });
-  expect(joined, 'the arrow from task 1 to task 4000 crosses the view').toBe(true);
+  await expect.poll(crossesView, { message: 'the arrow from task 1 to task 4000 crosses the view' }).toBe(true);
+  const count = await page.locator('.idsGanttChart-links g').count();
+  expect(count).toBeGreaterThan(3);
+  expect(count).toBeLessThan(80);
   expect(errors).toEqual([]);
 });
