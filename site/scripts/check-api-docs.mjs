@@ -147,6 +147,7 @@ const contracts = {
   KanbanBoardAssigneeChange: 'UI.KanbanBoardAssigneeChange',
   GanttChart: 'ComponentProps<typeof UI.GanttChart>',
   GanttChartTask: 'UI.GanttChartTask',
+  GanttChartDependency: 'UI.GanttChartDependency',
   GanttChartCalendar: 'UI.GanttChartCalendar',
   GanttChartHoliday: 'UI.GanttChartHoliday',
   GanttChartTaskChange: 'UI.GanttChartTaskChange',

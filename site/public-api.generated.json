@@ -4269,6 +4269,18 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "exportable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "exportFileName": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "exportFormats": {
+        "type": "readonly GanttChartExportFormat[] | undefined",
+        "optional": true
+      },
       "id": {
         "type": "string | undefined",
         "optional": true
@@ -4293,6 +4305,10 @@
         "type": "((taskIds: string[]) => void) | undefined",
         "optional": true
       },
+      "onDependenciesChange": {
+        "type": "((tasks: GanttChartTask[]) => void) | undefined",
+        "optional": true
+      },
       "onFocus": {
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
@@ -4311,6 +4327,10 @@
       },
       "onTaskEdit": {
         "type": "((task: GanttChartTask) => void) | undefined",
+        "optional": true
+      },
+      "onTaskListChange": {
+        "type": "((tasks: GanttChartTask[]) => void) | undefined",
         "optional": true
       },
       "onTasksChange": {
@@ -4395,6 +4415,10 @@
         "type": "null | string | undefined",
         "optional": true
       },
+      "dependencies": {
+        "type": "readonly GanttChartDependency[] | undefined",
+        "optional": true
+      },
       "dependsOn": {
         "type": "readonly string[] | undefined",
         "optional": true
@@ -4438,6 +4462,16 @@
       "status": {
         "type": "GanttChartTaskStatus | null | undefined",
         "optional": true
+      }
+    },
+    "GanttChartDependency": {
+      "taskId": {
+        "type": "string",
+        "optional": false
+      },
+      "type": {
+        "type": "GanttChartDependencyType",
+        "optional": false
       }
     },
     "GanttChartCalendar": {

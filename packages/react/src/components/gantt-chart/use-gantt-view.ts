@@ -42,11 +42,21 @@ export function useGanttView({ ready, range, scale, today, virtual, refs }: {
   const first = range?.start ?? 0, days = range ? range.end - range.start + 1 : 1;
   const center = React.useRef<number | null>(null);
   const written = React.useRef<number | null>(null);
+  // The drawn part of the axis in px. It moves in steps, because most scrolling stays inside.
+  const [span, setSpan] = React.useState<readonly [number, number]>([0, 0]);
+  const spanRef = React.useRef(span);
 
   const view = () => {
     const box = scroller.current!, width = axis.current!.offsetWidth;
     const { direction } = box.ownerDocument.defaultView?.getComputedStyle(box) ?? {};
     return { box, width, visible: Math.max(0, box.clientWidth - (box.scrollWidth - width)), sign: direction === "rtl" ? -1 : 1 };
+  };
+  const look = () => {
+    if (!virtual || !scroller.current || !axis.current) return;
+    const { box, visible, sign } = view(), at = Math.max(0, sign * box.scrollLeft), [left, right] = spanRef.current;
+    if (at >= left && at + visible <= right && right - left <= visible * 4) return;
+    spanRef.current = [at - visible, at + visible * 2];
+    setSpan(spanRef.current);
   };
   const scrollToCenter = () => {
     if (!scroller.current || !axis.current || !range) return;
@@ -59,6 +69,7 @@ export function useGanttView({ ready, range, scale, today, virtual, refs }: {
     }
     box.scrollLeft = sign * Math.max(0, ((center.current - first) / days) * width - visible / 2);
     written.current = box.scrollLeft;
+    look();
   };
   const measure = () => {
     if (!scroller.current || !axis.current || !body.current) return;
@@ -69,6 +80,7 @@ export function useGanttView({ ready, range, scale, today, virtual, refs }: {
       viewHeight: scroller.current.clientHeight, viewWidth: scroller.current.clientWidth, rows,
     };
     setLayout((current) => (same(current, next) ? current : next));
+    look();
   };
   const latest = React.useRef({ measure, scrollToCenter });
   useClientLayoutEffect(() => {
@@ -96,6 +108,8 @@ export function useGanttView({ ready, range, scale, today, virtual, refs }: {
   return {
     layout,
     view,
+    /** Part of the axis around the one in view, in px from its first day. Without virtual scrolling everything is drawn. */
+    span: virtual ? span : null,
     /** Scrolls the time axis by whole px. */
     scrollBy(pixels: number) {
       const { box, sign } = view();
@@ -106,6 +120,7 @@ export function useGanttView({ ready, range, scale, today, virtual, refs }: {
       scrollToCenter();
     },
     onScroll() {
+      look();
       const { box, width, visible, sign } = view();
       // Its own scrolling may stop at an edge and must not move the kept day.
       if (box.scrollLeft === written.current || !width) return;

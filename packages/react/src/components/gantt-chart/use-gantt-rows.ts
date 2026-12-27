@@ -58,7 +58,7 @@ export function useGanttRows({ keys, options, compact, scroller, headHeight, max
     if (enabled) virtualizer.measure();
   }, [enabled, estimate, virtualizer]);
 
-  if (!enabled) return { enabled, rows: keys.map((_, index) => ({ index, space: 0 })), space: 0, visible: [0, count - 1] as const };
+  if (!enabled) return { enabled, rows: keys.map((_, index) => ({ index, space: 0 })), space: 0, visible: [0, count - 1] as const, sizes: undefined };
   let offset = 0;
   const rows = virtualizer.getVirtualItems().map(({ index, start, end }) => {
     const top = start - headHeight, space = Math.max(0, top - offset);
@@ -74,6 +74,8 @@ export function useGanttRows({ keys, options, compact, scroller, headHeight, max
     rows,
     space: Math.max(0, virtualizer.getTotalSize() - offset),
     measure: virtualizer.measureElement,
+    /** Another object whenever a row changed its place. */
+    sizes: virtualizer.measurementsCache as unknown,
     position: (index: number): RowPosition => {
       const item = virtualizer.measurementsCache[index];
       return item ? { top: item.start - headHeight, height: item.size } : { top: index * estimate, height: estimate };

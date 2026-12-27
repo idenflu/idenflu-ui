@@ -5,10 +5,13 @@ import { APIReference, KeyboardReference } from "./api-reference";
 import { EquipmentSchedule } from "./baseline.example";
 import { AuditSchedule } from "./calendar.example";
 import { IncompleteSchedule } from "./dates.example";
+import { DependencySchedule } from "./dependencies.example";
 import { PipeSchedule } from "./editing.example";
 import { EmptySchedule } from "./empty.example";
+import { ExportSchedule } from "./export.example";
 import { EventSchedule } from "./hierarchy.example";
 import { PackagingSchedule } from "./issues.example";
+import { StoreSchedule } from "./management.example";
 import { TrainingSchedule } from "./name-width.example";
 import { GanttChartPlaygroundDemos } from "./playground-demo";
 import { ProjectSchedule } from "./project.example";
@@ -45,6 +48,7 @@ export function GanttChartPage() {
           <li>기간을 비교할 필요 없이 정렬하고 필터링하거나 값을 고칠 때는 <Link href="#/components/data-grid">DataGrid</Link>를 사용합니다.</li>
           <li>하루 단위의 일정만 표시합니다. 시간 단위 일정은 <Link href="#/patterns/calendar">일정 관리</Link>를 참고하세요.</li>
           <li>작업의 날짜를 바꿔도 후속 작업의 날짜는 따라 바뀌지 않습니다. 충돌을 표시할 뿐이므로 함께 옮겨야 하면 앱에서 계산해 새 tasks를 전달하세요.</li>
+          <li>작업을 추가하고 삭제하는 버튼, 작업을 잇는 버튼과 내보내기 버튼은 각각 onTaskListChange, onDependenciesChange, exportable을 지정할 때만 나옵니다. 필요한 것만 켜세요.</li>
           <li>같은 작업을 간트 차트, 칸반 보드와 표로 전환하고 PNG, SVG, CSV로 저장하는 화면은 <Link href="#/patterns/project-planning">프로젝트 일정 관리</Link>를 참고하세요.</li>
         </ul>
       </Section>
@@ -62,6 +66,42 @@ export function GanttChartPage() {
           <li>onTasksChange는 손을 뗄 때 한 번 호출합니다. 저장에 실패하면 이전 tasks를 다시 전달해 되돌리세요.</li>
         </ul>
         <CodeBlock language="tsx" copy maxHeight={320} aria-label="일정과 진행률 수정 코드" code={sources["gantt-chart/editing"]} />
+      </Section>
+      <Section
+        id="gantt-chart-management"
+        title="작업 추가와 삭제"
+        description="onTaskListChange를 전달하면 배율 옆에 ‘작업 추가’와 ‘작업 관리’가 나옵니다. 작업을 누른 뒤 ‘작업 관리’를 열어 하위 작업을 추가하거나 수정, 복제, 삭제해 보세요."
+      >
+        <StoreSchedule />
+        <ul>
+          <li>‘작업 관리’는 마지막으로 누르거나 키보드로 이동한 작업에 적용합니다. 이 작업의 왼쪽에 선을 표시하고, 메뉴의 맨 위에 이름을 표시합니다.</li>
+          <li>삭제하면 확인을 거쳐 하위 작업을 모두 삭제하고, 다른 작업에 남은 선후 관계도 지웁니다. 상위 작업을 복제하면 하위 작업과 그 사이의 선후 관계까지 새 ID로 복제합니다.</li>
+          <li>readOnly인 작업은 수정하거나 삭제하고 하위 작업을 추가할 수 없습니다. 이 작업의 선행 작업과 이 작업을 포함한 상위 작업도 삭제할 수 없으며, 메뉴에 이유를 표시합니다. 복제한 작업은 readOnly가 아닙니다.</li>
+          <li>새 작업의 ID는 차트에서 만듭니다. 서버에서 ID를 정하면 저장한 뒤 그 ID를 넣은 tasks를 전달하고, parentId와 선후 관계의 ID도 함께 바꾸세요.</li>
+          <li>작업 수정 창에서 날짜나 진행률을 바꾸면 validateTaskChange도 확인합니다. 작업을 추가하거나 삭제할 때의 업무 규칙은 onTaskListChange에서 확인하고, 허용하지 않으면 tasks를 그대로 두세요.</li>
+        </ul>
+        <CodeBlock language="tsx" copy maxHeight={320} aria-label="작업 추가와 삭제 코드" code={sources["gantt-chart/management"]} />
+      </Section>
+      <Section
+        id="gantt-chart-dependencies"
+        title="작업 연결"
+        description="막대의 시작이나 끝에 있는 연결점을 끌어 다른 막대의 시작이나 끝에 놓으세요. 키보드와 터치에서는 ‘작업 연결’을 눌러 선행 작업과 연결 방식을 고르거나 지웁니다."
+      >
+        <DependencySchedule />
+        <p>선행 작업이 1월 11일에 시작해 1월 15일에 끝나면 연결 방식에 따라 다음 날짜부터 충돌로 표시하지 않습니다.</p>
+        <ul>
+          <li>종료 후 시작(FS): 1월 16일부터 시작할 수 있습니다. 종료일도 하루를 모두 쓰므로 다음 날부터입니다.</li>
+          <li>시작 후 시작(SS): 1월 11일부터 시작할 수 있습니다.</li>
+          <li>종료 후 종료(FF): 1월 15일부터 끝낼 수 있습니다.</li>
+          <li>시작 후 종료(SF): 1월 10일부터 끝낼 수 있습니다. 앞 근무가 10일에 끝나고 다음 근무가 11일에 시작하는 교대처럼 두 날짜가 맞닿습니다.</li>
+          <li>마일스톤은 하루를 쓰지 않습니다. FS에서 둘 중 하나라도 마일스톤이면 1월 15일부터 시작할 수 있고, SF에서 이 작업이 마일스톤이면 1월 11일부터 끝낼 수 있습니다.</li>
+        </ul>
+        <ul>
+          <li>날짜는 자동으로 옮기지 않습니다. 기준보다 빠른 작업은 showIssues를 켜면 표시합니다.</li>
+          <li>같은 작업, 이미 연결한 작업, 상위 작업과 하위 작업 사이, 순환하게 되는 연결은 막고 이유를 표시합니다. readOnly인 작업의 선행 작업은 바꿀 수 없습니다.</li>
+          <li>dependsOn은 모두 FS로 표시합니다. 연결을 바꾼 작업은 dependencies에 적고 dependsOn은 지우므로, 서버에 저장할 때 dependencies를 먼저 확인하세요.</li>
+        </ul>
+        <CodeBlock language="tsx" copy maxHeight={320} aria-label="작업 연결 코드" code={sources["gantt-chart/dependencies"]} />
       </Section>
       <Section
         id="gantt-chart-issues"
@@ -175,9 +215,22 @@ export function GanttChartPage() {
         <CodeBlock language="tsx" copy maxHeight={320} aria-label="작업이 없을 때 코드" code={sources["gantt-chart/empty"]} />
       </Section>
       <Section
+        id="gantt-chart-export"
+        title="Excel, PDF, PNG로 내보내기"
+        description="‘내보내기’를 눌러 파일 형식을 고르세요. 스크롤 밖에 있거나 가상 스크롤로 그리지 않은 작업도 파일에 넣습니다."
+      >
+        <ExportSchedule />
+        <ul>
+          <li>Excel에는 접힌 하위 작업과 표시 기간 밖의 날짜까지 모두 넣습니다. PDF와 PNG에는 펼친 작업을 현재 배율과 표시 기간으로 그립니다.</li>
+          <li>파일은 브라우저에서 만들며 서버로 보내지 않습니다. 내보내기 권한은 앱에서 확인하고, 권한이 없으면 exportable을 생략하세요.</li>
+          <li>형식을 줄이려면 exportFormats에 xlsx, pdf, png 가운데 필요한 값만 전달합니다. 파일 이름은 exportFileName으로 정하고 확장자는 적지 않습니다.</li>
+        </ul>
+        <CodeBlock language="tsx" copy maxHeight={320} aria-label="Excel, PDF, PNG로 내보내기 코드" code={sources["gantt-chart/export"]} />
+      </Section>
+      <Section
         id="gantt-chart-virtual"
         title="많은 작업"
-        description="작업 1,000건 가운데 보이는 행과 앞뒤 일부만 그립니다. 아래로 스크롤하거나 작업에서 End를 눌러 마지막 작업으로 이동해 보세요."
+        description="작업 10,000건 가운데 보이는 행과 앞뒤 일부만 그립니다. 아래로 스크롤하거나 작업에서 End를 눌러 마지막 작업으로 이동해 보세요. 일정 수정과 작업 연결도 그대로 사용할 수 있습니다."
       >
         <InspectionSchedule />
         <ul>

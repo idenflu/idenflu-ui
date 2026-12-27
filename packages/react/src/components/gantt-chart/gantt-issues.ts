@@ -3,13 +3,15 @@ import { workCalendar } from "./gantt-calendar";
 import { parseDay } from "./gantt-dates";
 import { dependencyCircles } from "./gantt-graph";
 import { isDone, isSummary, planTasks, taskLinks, type TaskLink, type TaskPlan } from "./gantt-model";
-import type { GanttChartIssue, GanttChartIssueOptions, GanttChartIssueType, GanttChartTask } from "./gantt-types";
+import type { GanttChartDependencyType, GanttChartIssue, GanttChartIssueOptions, GanttChartIssueType, GanttChartTask } from "./gantt-types";
 
 export interface PlanIssue {
   type: GanttChartIssueType;
   row: number;
   related: number[];
   days?: number;
+  /** How each of the related tasks is linked, and how many days this one is too early for it. */
+  links?: { from: number; type: GanttChartDependencyType; days: number }[];
 }
 
 export const issueTypes: readonly GanttChartIssueType[] = [
@@ -17,48 +19,57 @@ export const issueTypes: readonly GanttChartIssueType[] = [
 ];
 
 /**
- * How many days too early the next task starts, or 0. The end date is a working day, so the
- * next task starts the day after. A milestone takes no time and may share the day.
+ * How many days too early the next task starts, or ends with FF and SF. 0 without a conflict.
+ * The end date is a working day, so the next task starts the day after and may end the day
+ * before a start. A milestone takes no time and may share the day.
  */
-export function daysTooEarly(before: TaskPlan, after: TaskPlan) {
-  if (before.end === null || after.start === null) return 0;
-  return Math.max(0, before.end + (before.milestone || after.milestone ? 0 : 1) - after.start);
+export function daysTooEarly(before: TaskPlan, after: TaskPlan, type: GanttChartDependencyType = "FS") {
+  const from = type[0] === "F" ? before.end : before.start, to = type[1] === "F" ? after.end : after.start;
+  if (from === null || to === null) return 0;
+  const room = type === "FS" ? Number(!before.milestone && !after.milestone) : type === "SF" ? -Number(!after.milestone) : 0;
+  return Math.max(0, from + room - to);
 }
 
 /** Known to be unfinished. A task that says nothing about it is not reported. */
 const isUnfinished = (plan: TaskPlan) => !isDone(plan) && (plan.progress !== null || !!plan.task.status);
+/** Known to have no progress yet. */
+const isUnstarted = (plan: TaskPlan) => !isDone(plan) && plan.progress === 0;
 
 export function findIssues(
   plans: readonly TaskPlan[], links: readonly TaskLink[], calendar: WorkCalendar, today: number | null,
-  types: readonly GanttChartIssueType[] = issueTypes
+  types: readonly GanttChartIssueType[] = issueTypes, circle: ArrayLike<number> = dependencyCircles(plans, links)
 ): PlanIssue[] {
   const issues: PlanIssue[] = [];
   const wanted = new Set(types);
-  const circle = dependencyCircles(plans, links);
   if (wanted.has("dependencyCycle")) {
     const waits = new Map<number, number[]>();
-    circle.forEach((number, row) => { if (number >= 0) waits.set(row, []); });
+    plans.forEach((_, row) => { if (circle[row] >= 0) waits.set(row, []); });
     for (const { from, to } of links) if (circle[from] >= 0 && circle[from] === circle[to]) waits.get(to)!.push(from);
     // Naming the whole circle on each of its tasks would grow with the square of its size.
     for (const [row, related] of waits) issues.push({ type: "dependencyCycle", row, related });
   }
 
   const early = new Map<number, PlanIssue>(), unfinished = new Map<number, PlanIssue>();
-  const add = (map: Map<number, PlanIssue>, type: GanttChartIssueType, { from, to }: TaskLink, days?: number) => {
-    const issue = map.get(to) ?? { type, row: to, related: [] };
+  const add = (map: Map<number, PlanIssue>, type: GanttChartIssueType, { from, to, type: kind }: TaskLink, days = 0) => {
+    const issue = map.get(to) ?? { type, row: to, related: [], links: [] };
     issue.related.push(from);
+    issue.links!.push({ from, type: kind, days });
     if (days) issue.days = Math.max(issue.days ?? 0, days);
     map.set(to, issue);
   };
   for (const link of links) {
     const before = plans[link.from], after = plans[link.to];
     if (circle[link.from] >= 0 && circle[link.from] === circle[link.to]) continue;
-    const days = daysTooEarly(before, after), done = isDone(after);
+    const days = daysTooEarly(before, after, link.type), done = isDone(after);
     // The dates of finished work can no longer be planned.
     if (days && !done) add(early, "dateConflict", link, days);
-    const started = done || (after.progress ?? 0) > 0;
-    const due = today !== null && after.start !== null && after.start <= today && after.task.status !== "onHold";
-    if (isUnfinished(before) && (started || (due && !days))) add(unfinished, "predecessorIncomplete", link);
+    // FF and SF hold back only the end. A start on the same day is not late yet.
+    const begun = done || (link.type[1] === "S" && (after.progress ?? 0) > 0);
+    const at = link.type[1] === "S" ? after.start : after.end;
+    const latest = link.type === "FS" ? today : today === null ? null : today - (link.type === "SF" ? 2 : 1);
+    const due = latest !== null && at !== null && at <= latest && after.task.status !== "onHold";
+    const open = link.type[0] === "F" ? isUnfinished(before) : isUnstarted(before);
+    if (open && (begun || (due && !days))) add(unfinished, "predecessorIncomplete", link);
   }
   if (wanted.has("dateConflict")) issues.push(...early.values());
   if (wanted.has("predecessorIncomplete")) issues.push(...unfinished.values());

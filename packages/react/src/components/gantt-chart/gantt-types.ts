@@ -10,6 +10,21 @@ export type GanttChartScale = "day" | "week" | "month" | "quarter" | "fit";
 /** 작업의 상태입니다. normal은 정상 진행, delayed는 지연, done은 완료, onHold는 보류입니다. */
 export type GanttChartTaskStatus = "normal" | "delayed" | "done" | "onHold";
 
+/**
+ * 두 작업을 잇는 방식입니다. 앞 글자는 선행 작업, 뒤 글자는 이 작업의 시작(S)과 종료(F)입니다. FS는 선행 작업이
+ * 끝난 뒤 시작, SS는 선행 작업이 시작한 뒤 시작, FF는 선행 작업이 끝난 뒤 종료, SF는 선행 작업이 시작한 뒤
+ * 종료합니다.
+ */
+export type GanttChartDependencyType = "FS" | "SS" | "FF" | "SF";
+
+/** 작업이 기다리는 선행 작업 하나입니다. */
+export interface GanttChartDependency {
+  /** 선행 작업의 ID입니다. */
+  taskId: string;
+  /** 두 작업을 잇는 방식입니다. */
+  type: GanttChartDependencyType;
+}
+
 /** GanttChart에 한 행으로 표시하는 작업입니다. */
 export interface GanttChartTask {
   /** 작업의 고유 ID입니다. 데이터를 갱신해도 같아야 합니다. */
@@ -32,10 +47,17 @@ export interface GanttChartTask {
    */
   progress?: number | null;
   /**
-   * 먼저 끝나야 하는 작업의 ID 목록입니다. 목록에 없는 ID와 자기 자신은 무시합니다.
+   * 먼저 끝나야 하는 작업의 ID 목록입니다. 목록에 없는 ID와 자기 자신은 무시합니다. dependencies를 지정하면
+   * 사용하지 않습니다.
    * @defaultValue undefined
    */
   dependsOn?: readonly string[];
+  /**
+   * 선행 작업과 잇는 방식의 목록입니다. 지정하면 빈 배열이어도 dependsOn 대신 사용합니다. 목록에 없는 ID와 자기
+   * 자신은 무시하고, 같은 선행 작업을 여러 번 적으면 처음 것만 사용합니다.
+   * @defaultValue undefined
+   */
+  dependencies?: readonly GanttChartDependency[];
   /**
    * 담당자나 상태처럼 이름 아래에 표시할 짧은 설명입니다.
    * @defaultValue undefined
@@ -74,7 +96,9 @@ export interface GanttChartTask {
    */
   baselineEnd?: string | null;
   /**
-   * editable인 차트에서 이 작업의 일정과 진행률을 바꿀 수 없게 합니다.
+   * editable인 차트에서 이 작업의 일정과 진행률을 바꿀 수 없게 합니다. 작업 관리에서도 이 작업을 수정하거나
+   * 삭제하고 하위 작업을 추가할 수 없습니다. 복제한 작업에는 이 값을 넣지 않습니다. 선행 작업의 연결도 바꿀 수
+   * 없으므로 선행 작업을 삭제할 수 없지만, 다른 작업의 선행 작업으로는 연결할 수 있습니다.
    * @defaultValue false
    */
   readOnly?: boolean;
@@ -106,8 +130,8 @@ export interface GanttChartCalendar {
 }
 
 /**
- * 확인할 문제의 종류입니다. dateConflict는 선행 작업이 끝나기 전의 시작, predecessorIncomplete는 끝나지 않은
- * 선행 작업, assigneeOverlap은 같은 담당자의 겹친 기간, dependencyCycle은 서로 기다리는 선후 관계입니다.
+ * 확인할 문제의 종류입니다. dateConflict는 선행 작업이 끝나기 전의 시작처럼 연결과 맞지 않는 날짜,
+ * predecessorIncomplete는 끝나지 않았거나 SS와 SF에서 시작하지 않은 선행 작업, assigneeOverlap은 같은 담당자의 겹친 기간, dependencyCycle은 서로 기다리는 선후 관계입니다.
  */
 export type GanttChartIssueType =
   | "dateConflict"
@@ -127,7 +151,8 @@ export interface GanttChartIssue {
    */
   relatedTaskIds: string[];
   /**
-   * dateConflict에서 시작일을 늦춰야 하는 일수입니다. 선행 작업이 여러 개면 가장 큰 값입니다.
+   * dateConflict에서 시작일을 늦춰야 하는 일수입니다. FF와 SF 연결에서는 종료일을 늦춰야 하는 일수입니다. 선행
+   * 작업이 여러 개면 가장 큰 값입니다.
    * @defaultValue undefined
    */
   days?: number;
@@ -188,6 +213,9 @@ export interface GanttChartVirtualizationOptions {
    */
   overscan?: number;
 }
+
+/** 일정을 내보낼 파일 형식입니다. xlsx는 Excel 파일입니다. */
+export type GanttChartExportFormat = "xlsx" | "pdf" | "png";
 
 /** GanttChart 내부 요소에 추가할 클래스입니다. */
 export interface GanttChartClassNames {
@@ -335,6 +363,19 @@ export interface GanttChartProps extends FocusWithinProps {
    */
   onTaskEdit?: (task: GanttChartTask) => void;
   /**
+   * 작업을 추가, 수정, 복제하거나 삭제하면 새 작업 목록을 전달합니다. 전달하면 도구 모음에 작업 관리 버튼을
+   * 표시합니다. 앱이 tasks를 갱신해야 변경이 남으며, onTasksChange와 같은 함수를 전달할 수 있습니다.
+   * @defaultValue undefined
+   */
+  onTaskListChange?: (tasks: GanttChartTask[]) => void;
+  /**
+   * 작업 연결을 추가, 수정하거나 삭제하면 새 작업 목록을 전달합니다. 전달하면 막대 끝을 끌어 연결할 수 있고 도구
+   * 모음에 작업 연결 버튼을 표시합니다. 바뀐 작업의 선행 작업은 dependencies에 적고 dependsOn은 지웁니다. 앱이
+   * tasks를 갱신해야 변경이 남습니다.
+   * @defaultValue undefined
+   */
+  onDependenciesChange?: (tasks: GanttChartTask[]) => void;
+  /**
    * 작업 선택 방식입니다. single은 한 작업을 선택하고, 다시 누르면 해제합니다.
    * @defaultValue 'none'
    */
@@ -366,6 +407,23 @@ export interface GanttChartProps extends FocusWithinProps {
    * @defaultValue undefined, 가상 스크롤에서는 480
    */
   maxHeight?: number | string;
+  /**
+   * 도구 모음에 내보내기 버튼을 표시합니다. 스크롤 밖에 있거나 가상 스크롤로 렌더링하지 않은 작업도 모두 저장합니다.
+   * Excel에는 접힌 하위 작업과 표시 기간 밖의 날짜까지, PDF와 PNG에는 펼친 작업을 현재 배율과 표시 기간으로 저장합니다.
+   * showToolbar가 false이거나 작업이 없으면 표시하지 않습니다.
+   * @defaultValue false
+   */
+  exportable?: boolean;
+  /**
+   * 선택할 수 있는 파일 형식입니다. 배열 순서대로 표시하며, 빈 배열이면 버튼을 표시하지 않습니다.
+   * @defaultValue ['xlsx', 'pdf', 'png']
+   */
+  exportFormats?: readonly GanttChartExportFormat[];
+  /**
+   * 저장할 파일 이름입니다. 형식에 맞는 확장자를 붙이고 파일 이름에 쓸 수 없는 문자는 _로 바꿉니다.
+   * @defaultValue 'gantt-chart'
+   */
+  exportFileName?: string;
   /**
    * 작업이 없을 때 표시할 내용입니다.
    * @defaultValue LocaleProvider의 ganttChart.empty · '등록된 작업이 없습니다.'

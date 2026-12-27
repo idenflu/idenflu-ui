@@ -76,9 +76,107 @@ export interface GanttChartMessages {
   changed: (task: string, value: string) => string;
   /** Read out when a change was cancelled or refused. */
   kept: (task: string) => string;
+  /** Task management. These came after the first dictionaries, so an app may leave them out. */
+  addTask?: string;
+  /** Button and menu of the current task. */
+  manageTask?: string;
+  /** Accessible name of the same button once a row is current. */
+  manageTaskOf?: (task: string) => string;
+  editTask?: string;
+  addSubtask?: string;
+  /** Title of the dialog for a task below another one. */
+  addSubtaskTo?: (task: string) => string;
+  duplicateTask?: string;
+  deleteTask?: string;
+  deleteTaskTitle?: (task: string) => string;
+  /** What else goes with the task: the tasks below it and the links of the others. */
+  deleteTaskDescription?: (subtasks: number, links: number) => string;
+  /** Reason that a task stays. */
+  taskLocked?: string;
+  subtaskLocked?: string;
+  parentLocked?: string;
+  successorLocked?: string;
+  taskName?: string;
+  taskNameRequired?: string;
+  parentTask?: string;
+  noParent?: string;
+  /** Reason that a task cannot move below the chosen parent. */
+  parentCycle?: string;
+  /** The two tasks are linked with each other. */
+  parentLinked?: string;
+  statusField?: string;
+  noStatus?: string;
+  assigneeField?: string;
+  descriptionField?: string;
+  /** Shown instead of the dates of a task with subtasks. */
+  computedDates?: string;
+  /** Name of a copy. */
+  copyOf?: (task: string) => string;
+  /** Read out once the app kept the change. */
+  taskAdded?: (task: string) => string;
+  taskDuplicated?: (task: string) => string;
+  taskDeleted?: (task: string) => string;
+  taskUpdated?: (task: string) => string;
+  /** Export. An app may leave these out too. */
+  exportLabel?: string;
+  /** Accessible name of the export button. */
+  exportChart?: (chart: string) => string;
+  /** Read out while a file is made and once it was handed to the browser. */
+  exporting?: (format: string) => string;
+  exported?: (format: string) => string;
+  exportFailed?: (format: string) => string;
+  /** The chart has too many tasks for a file of this format. */
+  exportTooLarge?: (format: string) => string;
+  /** Sheet name when the name of the chart has no usable character. */
+  sheetName?: string;
+  /** Headers of the Excel columns that no other text covers. */
+  wbs?: string;
+  taskType?: string;
+  summaryTask?: string;
+  workdaysHeader?: string;
+  predecessorsHeader?: string;
+  baselineStart?: string;
+  baselineEnd?: string;
+  issuesHeader?: string;
+  /** Position of a PDF page. */
+  pageOf?: (page: number, pages: number) => string;
+  /** Links between tasks. An app may leave these out too. */
+  linkTasks?: string;
+  /** The task that waits. */
+  linkTask?: string;
+  linkPredecessor?: string;
+  linkTypeField?: string;
+  /** FS, SS, FF or SF written out. */
+  linkType?: (type: "FS" | "SS" | "FF" | "SF") => string;
+  /** Accessible name of the fields of one link, counted from 1. */
+  linkNumber?: (number: number) => string;
+  addPredecessor?: string;
+  removePredecessor?: (number: number) => string;
+  noPredecessors?: string;
+  /** Tasks left out of a list that is long. */
+  moreTasks?: (count: number) => string;
+  /** Tells the kind of link apart where only the names are listed. */
+  linkedName?: (name: string, type: string) => string;
+  /** Two tasks while a link is pulled from one to the other. */
+  linkPair?: (from: string, to: string) => string;
+  /** Shown while no bar is under the pointer. */
+  linkDrop?: string;
+  /** Reasons that two tasks cannot be linked. */
+  linkSelf?: string;
+  linkRepeated?: string;
+  linkFamily?: string;
+  linkCircle?: string;
+  linkLocked?: string;
+  /** Read out once the app kept the links of a task. */
+  linksChanged?: (task: string, names: string) => string;
+  linksRemoved?: (task: string) => string;
+  linksKept?: string;
+  /** Issue of a link that is not FS. */
+  linkConflict?: (names: string, days: number) => string;
+  predecessorNotStarted?: (names: string) => string;
 }
 
-export const koMessages: GanttChartMessages = {
+export const koMessages: Required<GanttChartMessages> = {
   task: "작업",
   schedule: "일정",
   scale: "기간 배율",
@@ -137,12 +235,84 @@ export const koMessages: GanttChartMessages = {
   cancel: "취소",
   changed: (task, value) => `${task} 변경: ${value}`,
   kept: (task) => `${task} 일정을 바꾸지 않았습니다.`,
+  addTask: "작업 추가",
+  manageTask: "작업 관리",
+  manageTaskOf: (task) => `${task} 작업 관리`,
+  editTask: "작업 수정",
+  addSubtask: "하위 작업 추가",
+  addSubtaskTo: (task) => `${task}의 하위 작업 추가`,
+  duplicateTask: "작업 복제",
+  deleteTask: "작업 삭제",
+  deleteTaskTitle: (task) => `${task} 작업을 삭제할까요?`,
+  deleteTaskDescription: (subtasks, links) =>
+    [subtasks > 0 && `하위 작업 ${subtasks}개도 함께 삭제합니다.`, links > 0 && `다른 작업과 이어진 선후 관계 ${links}개도 지웁니다.`]
+      .filter(Boolean).join(" ") || "이 작업만 목록에서 삭제합니다.",
+  taskLocked: "읽기 전용 작업입니다.",
+  subtaskLocked: "읽기 전용 하위 작업이 있습니다.",
+  parentLocked: "상위 작업이 읽기 전용입니다.",
+  successorLocked: "읽기 전용 작업의 선행 작업입니다.",
+  taskName: "작업 이름",
+  taskNameRequired: "작업 이름을 입력하세요.",
+  parentTask: "상위 작업",
+  noParent: "없음",
+  parentLinked: "선후 관계로 이어진 작업은 상위 작업으로 지정할 수 없습니다. 연결을 먼저 지우세요.",
+  parentCycle: "선후 관계가 순환하게 되어 이 작업을 상위 작업으로 지정할 수 없습니다.",
+  statusField: "상태",
+  noStatus: "지정 안 함",
+  assigneeField: "담당자",
+  descriptionField: "설명",
+  computedDates: "기간과 진행률은 하위 작업에서 계산합니다.",
+  copyOf: (task) => `${task} 복사본`,
+  taskAdded: (task) => `${task} 작업을 추가했습니다.`,
+  taskDuplicated: (task) => `${task} 작업을 복제해 추가했습니다.`,
+  taskDeleted: (task) => `${task} 작업을 삭제했습니다.`,
+  taskUpdated: (task) => `${task} 작업을 수정했습니다.`,
+  exportLabel: "내보내기",
+  exportChart: (chart) => `${chart} 내보내기`,
+  exporting: (format) => `${format} 파일을 만드는 중입니다.`,
+  exported: (format) => `${format} 파일을 내보냈습니다.`,
+  exportFailed: (format) => `${format} 파일을 만들지 못했습니다. 다시 시도하세요.`,
+  exportTooLarge: (format) => `작업이 너무 많아 ${format} 파일에 담을 수 없습니다. 상위 작업을 접거나 다른 형식으로 내보내세요.`,
+  sheetName: "일정",
+  wbs: "번호",
+  taskType: "구분",
+  summaryTask: "상위 작업",
+  workdaysHeader: "영업일",
+  predecessorsHeader: "선행 작업",
+  baselineStart: "기준 시작일",
+  baselineEnd: "기준 종료일",
+  issuesHeader: "확인할 내용",
+  pageOf: (page, pages) => `${page} / ${pages}쪽`,
+  linkTasks: "작업 연결",
+  linkTask: "연결할 작업",
+  linkPredecessor: "선행 작업",
+  linkTypeField: "연결 방식",
+  linkType: (type) =>
+    ({ FS: "종료 후 시작(FS)", SS: "시작 후 시작(SS)", FF: "종료 후 종료(FF)", SF: "시작 후 종료(SF)" })[type],
+  linkNumber: (number) => `선행 작업 ${number}`,
+  addPredecessor: "선행 작업 추가",
+  removePredecessor: (number) => `선행 작업 ${number} 연결 삭제`,
+  noPredecessors: "연결한 선행 작업이 없습니다.",
+  moreTasks: (count) => `${count}개가 더 있습니다. 이름으로 검색하세요.`,
+  linkedName: (name, type) => `${name}(${type})`,
+  linkPair: (from, to) => `${from} → ${to}`,
+  linkDrop: "연결할 막대의 시작이나 끝에 놓으세요.",
+  linkSelf: "같은 작업은 연결할 수 없습니다.",
+  linkRepeated: "이미 연결한 선행 작업입니다.",
+  linkFamily: "상위 작업과 하위 작업은 연결할 수 없습니다.",
+  linkCircle: "선후 관계가 순환하게 되어 연결할 수 없습니다.",
+  linkLocked: "읽기 전용 작업의 선행 작업은 바꿀 수 없습니다.",
+  linksChanged: (task, names) => `${task}의 선행 작업 변경: ${names}`,
+  linksRemoved: (task) => `${task}의 선행 작업 연결을 모두 삭제했습니다.`,
+  linksKept: "작업 연결을 바꾸지 않았습니다.",
+  linkConflict: (names, days) => `연결 기준보다 ${days}일 빠름: ${names}`,
+  predecessorNotStarted: (names) => `선행 작업 미시작: ${names}`,
 };
 
 const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
 const tasks = (count: number) => `${count} ${count === 1 ? "task" : "tasks"}`;
 
-export const enMessages: GanttChartMessages = {
+export const enMessages: Required<GanttChartMessages> = {
   task: "Task",
   schedule: "Schedule",
   scale: "Time scale",
@@ -202,4 +372,78 @@ export const enMessages: GanttChartMessages = {
   cancel: "Cancel",
   changed: (task, value) => `${task} changed: ${value}`,
   kept: (task) => `The schedule of ${task} did not change.`,
+  addTask: "Add task",
+  manageTask: "Manage task",
+  manageTaskOf: (task) => `Manage ${task}`,
+  editTask: "Edit task",
+  addSubtask: "Add subtask",
+  addSubtaskTo: (task) => `Add a subtask to ${task}`,
+  duplicateTask: "Duplicate task",
+  deleteTask: "Delete task",
+  deleteTaskTitle: (task) => `Delete ${task}?`,
+  deleteTaskDescription: (subtasks, links) =>
+    [
+      subtasks > 0 && `This also deletes ${subtasks} ${subtasks === 1 ? "subtask" : "subtasks"}.`,
+      links > 0 && `${links} ${links === 1 ? "dependency" : "dependencies"} of other tasks will be removed.`,
+    ].filter(Boolean).join(" ") || "Only this task is deleted.",
+  taskLocked: "This task is read-only.",
+  subtaskLocked: "A subtask is read-only.",
+  parentLocked: "The parent task is read-only.",
+  successorLocked: "A read-only task depends on this one.",
+  taskName: "Task name",
+  taskNameRequired: "Enter a task name.",
+  parentTask: "Parent task",
+  noParent: "None",
+  parentLinked: "A task cannot go below one it is linked with. Remove the link first.",
+  parentCycle: "This parent would make the tasks wait for each other.",
+  statusField: "Status",
+  noStatus: "Not set",
+  assigneeField: "Assignee",
+  descriptionField: "Description",
+  computedDates: "The dates and progress come from the subtasks.",
+  copyOf: (task) => `${task} copy`,
+  taskAdded: (task) => `${task} was added.`,
+  taskDuplicated: (task) => `${task} was added as a copy.`,
+  taskDeleted: (task) => `${task} was deleted.`,
+  taskUpdated: (task) => `${task} was updated.`,
+  exportLabel: "Export",
+  exportChart: (chart) => `Export ${chart}`,
+  exporting: (format) => `Preparing the ${format} file.`,
+  exported: (format) => `The ${format} file was exported.`,
+  exportFailed: (format) => `The ${format} file could not be created. Try again.`,
+  exportTooLarge: (format) => `There are too many tasks for one ${format} file. Collapse parent tasks or export another format.`,
+  sheetName: "Schedule",
+  wbs: "No.",
+  taskType: "Type",
+  summaryTask: "Summary",
+  workdaysHeader: "Working days",
+  predecessorsHeader: "Predecessors",
+  baselineStart: "Baseline start",
+  baselineEnd: "Baseline end",
+  issuesHeader: "To check",
+  pageOf: (page, pages) => `Page ${page} of ${pages}`,
+  linkTasks: "Link tasks",
+  linkTask: "Task to link",
+  linkPredecessor: "Predecessor",
+  linkTypeField: "Link type",
+  linkType: (type) =>
+    ({ FS: "Finish to start (FS)", SS: "Start to start (SS)", FF: "Finish to finish (FF)", SF: "Start to finish (SF)" })[type],
+  linkNumber: (number) => `Predecessor ${number}`,
+  addPredecessor: "Add predecessor",
+  removePredecessor: (number) => `Remove predecessor ${number}`,
+  noPredecessors: "No predecessors linked.",
+  moreTasks: (count) => `${count} more. Search by name.`,
+  linkedName: (name, type) => `${name} (${type})`,
+  linkPair: (from, to) => `${from} → ${to}`,
+  linkDrop: "Drop on the start or end of the bar to link.",
+  linkSelf: "A task cannot be linked to itself.",
+  linkRepeated: "This predecessor is already linked.",
+  linkFamily: "A parent and its subtask cannot be linked.",
+  linkCircle: "This link would make the tasks wait for each other.",
+  linkLocked: "The predecessors of a read-only task cannot change.",
+  linksChanged: (task, names) => `Predecessors of ${task} changed: ${names}`,
+  linksRemoved: (task) => `All predecessors of ${task} were removed.`,
+  linksKept: "The links did not change.",
+  linkConflict: (names, count) => `${days(count)} earlier than the link allows: ${names}`,
+  predecessorNotStarted: (names) => `Predecessor not started: ${names}`,
 };

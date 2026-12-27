@@ -1,5 +1,5 @@
 import { dayDate, monthStart, parseDay, quarterStart, weekday } from "./gantt-dates";
-import type { GanttChartScale, GanttChartTask } from "./gantt-types";
+import type { GanttChartDependency, GanttChartDependencyType, GanttChartScale, GanttChartTask } from "./gantt-types";
 
 /** Three years. One mistyped year must not draw a million days. */
 export const maxDays = 1096;
@@ -240,16 +240,34 @@ export function taskBar({ start, end }: Pick<TaskValues, "start" | "end">, range
   return { start: first, days: last - first + 1, cutStart: from < range.start, cutEnd: to > range.end };
 }
 
-export interface TaskLink { from: number; to: number }
+export interface TaskLink {
+  from: number;
+  to: number;
+  type: GanttChartDependencyType;
+}
 
-/** Finish-to-start pairs by row. Unknown IDs, repeats and a task that names itself are left out. */
+const isLinkType = (type: unknown): type is GanttChartDependencyType =>
+  type === "FS" || type === "SS" || type === "FF" || type === "SF";
+
+/** The predecessors as the task names them. IDs in `dependsOn` and unknown types are finish-to-start. */
+export function dependenciesOf({ dependencies, dependsOn }: GanttChartTask): GanttChartDependency[] {
+  return dependencies
+    ? dependencies.map(({ taskId, type }) => ({ taskId, type: isLinkType(type) ? type : "FS" }))
+    : (dependsOn ?? []).map((taskId) => ({ taskId, type: "FS" }));
+}
+
+/** Links by row. Unknown IDs, repeated predecessors and a task that names itself are left out. */
 export function taskLinks(plans: readonly TaskPlan[]): TaskLink[] {
-  const rows = new Map<string, number>();
+  const rows = new Map<string, number>(), links: TaskLink[] = [];
   plans.forEach(({ task }, index) => { if (!rows.has(task.id)) rows.set(task.id, index); });
-  return plans.flatMap(({ task }, to) =>
-    [...new Set(task.dependsOn ?? [])].flatMap((id) => {
-      const from = rows.get(id);
-      return from === undefined || id === task.id ? [] : [{ from, to }];
-    })
-  );
+  plans.forEach(({ task }, to) => {
+    const seen = new Set<number>();
+    for (const { taskId, type } of dependenciesOf(task)) {
+      const from = rows.get(taskId);
+      if (from === undefined || taskId === task.id || seen.has(from)) continue;
+      seen.add(from);
+      links.push({ from, to, type });
+    }
+  });
+  return links;
 }

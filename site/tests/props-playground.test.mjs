@@ -74,6 +74,10 @@ const combinations={
   Alert:[{icon:'custom'},{icon:'none'}],
   IconButton:[{icon:'bell'},{icon:'trash',color:'danger'},{icon:'download',disabled:true}],
   Checkbox:[{selection:'indeterminate'}],
+  GanttChart:[
+    {onTaskListChange:true,editable:false},{onDependenciesChange:true,showCriticalPath:true},{exportable:true},
+    {exportable:true,exportFormats:'pdf',editable:false},{amount:'1000',onTaskListChange:true,onDependenciesChange:true,exportable:true},
+  ],
   DateRangePicker:[{rangeLayout:'stacked',variant:'fill'}],
   DataGrid:[{sortable:false},{pagination:false}],
   NumberField:[{decimals:'2',grouping:true,unit:true,range:true},{variant:'fill',size:'sm',error:true},{readOnly:true,alignment:'start'}],
@@ -264,6 +268,18 @@ test('chart code writes only changed options and the data they read',()=>{
   const visible=['auto','top','bottom','right'];
   assert.deepEqual(LineChart.controls.filter(control=>control.belongsTo).map(({name,belongsTo})=>[name,belongsTo.values]),[['area',['1']],['emphasizedKey',['4']],['legendAlign',visible],['legendToggle',visible]]);
   for(const code of [bar,line]) assert.match(code({legendToggle:true}),/^ {8}legendToggle$/m);
+});
+
+test('each tool of the Gantt chart is written on its own and many tasks bring virtual scrolling',()=>{
+  const {code,defaults}=playgrounds.GanttChart, chart=change=>code({...defaults,...change});
+  assert.doesNotMatch(chart({}),/onTaskListChange|onDependenciesChange|export(?:able|Formats)|virtualized|maxHeight/);
+  assert.doesNotMatch(chart({editable:false}),/useState|setTasks/);
+  assert.match(chart({editable:false,onTaskListChange:true}),/useState\(initialTasks\);[\s\S]+^ {8}onTaskListChange=\{setTasks\}$/m);
+  assert.match(chart({onDependenciesChange:true}),/^ {8}onDependenciesChange=\{setTasks\}$/m);
+  assert.match(chart({exportable:true}),/^ {8}exportable$/m);
+  assert.doesNotMatch(chart({exportable:true}),/exportFormats/);
+  assert.match(chart({exportable:true,exportFormats:'png'}),/^ {8}exportFormats=\{\["png"\]\}$/m);
+  assert.match(chart({amount:'10000'}),/length: 2000 \}[\s\S]+^ {8}virtualized\n {8}maxHeight=\{420\}$/m);
 });
 
 test('the code of the combined, confirming, searching and uploading editors has only what the values need',()=>{

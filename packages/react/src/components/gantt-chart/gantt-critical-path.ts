@@ -9,39 +9,58 @@ import type { GanttChartCalendar, GanttChartCriticalPath, GanttChartTask } from 
  * Going back from the last end, each task gets the latest end that keeps its successors on
  * time, in working days. A task without days to spare is critical.
  */
-export function criticalRows(plans: readonly TaskPlan[], links: readonly TaskLink[], calendar: WorkCalendar) {
-  const circle = dependencyCircles(plans, links);
-  const skipped = new Set<number>(), critical = new Set<number>();
+export function criticalRows(
+  plans: readonly TaskPlan[], links: readonly TaskLink[], calendar: WorkCalendar, circle: ArrayLike<number> = dependencyCircles(plans, links)
+) {
+  const skipped = new Set<number>(), critical = new Set<number>(), count = plans.length;
   plans.forEach(({ start, end }, at) => {
     if (start === null || end === null || circle[at] >= 0) skipped.add(at);
   });
-  const next = scheduleGraph(plans, links, (at) => !skipped.has(at));
-  const incoming = new Int32Array(next.length);
-  for (const targets of next) for (const to of targets) incoming[to] += 1;
-  const order: number[] = [];
-  incoming.forEach((count, node) => { if (!count) order.push(node); });
-  for (let at = 0; at < order.length; at += 1) for (const to of next[order[at]]) if (!--incoming[to]) order.push(to);
+  const settle = (drivers: boolean) => {
+    const graph = scheduleGraph(plans, links, { keep: (at) => !skipped.has(at), drivers }), { size, first, following, target } = graph;
+    const incoming = new Int32Array(size), order: number[] = [];
+    for (let node = 0; node < size; node += 1)
+      for (let edge = first[node]; edge >= 0; edge = following[edge]) incoming[target[edge]] += 1;
+    incoming.forEach((waits, node) => { if (!waits) order.push(node); });
+    for (let at = 0; at < order.length; at += 1)
+      for (let edge = first[order[at]]; edge >= 0; edge = following[edge]) if (!--incoming[target[edge]]) order.push(target[edge]);
+    return { ...graph, order };
+  };
+  let graph = settle(true);
+  // A child that starts its parent may wait for work that waits for that start.
+  if (graph.order.length < graph.size) graph = settle(false);
+  const { order, size, first, following, target, sides } = graph;
+  const isTask = (node: number) => node < count * 2 && node % 2 === 0 && !isSummary(plans[node >> 1]) && !skipped.has(node >> 1);
 
   // A milestone stands at the beginning of its day, or at the end when it waits for work of that day.
   const before = new Map<number, number[]>();
-  for (const { from, to } of links)
-    if (plans[to].milestone && plans[from].end === plans[to].end && !skipped.has(from)) before.set(to, [...(before.get(to) ?? []), from]);
+  for (const { from, to, type } of links)
+    if (type[0] === "F" && plans[to].milestone && plans[from].end === plans[to].end && !skipped.has(from)) before.set(to, [...(before.get(to) ?? []), from]);
   const closesDay = new Set<number>();
-  for (const node of order)
-    if (node % 2 === 0 && before.get(node >> 1)?.some((from) => !plans[from].milestone || closesDay.has(from))) closesDay.add(node >> 1);
+  if (before.size) for (const node of order)
+    if (isTask(node) && before.get(node >> 1)?.some((from) => !plans[from].milestone || closesDay.has(from))) closesDay.add(node >> 1);
   const begins = (at: number) => calendar.index(plans[at].start! + (closesDay.has(at) ? 1 : 0));
   const ends = (at: number) => (plans[at].milestone ? begins(at) : calendar.index(plans[at].end! + 1));
 
   let finish = -Infinity;
   plans.forEach((plan, at) => { if (!skipped.has(at) && !isSummary(plan)) finish = Math.max(finish, ends(at)); });
-  const latest = new Float64Array(next.length).fill(finish);
+  const latestStart = new Float64Array(size).fill(finish), latestEnd = new Float64Array(size).fill(finish);
   for (const node of order.reverse()) {
-    for (const to of next[node]) latest[node] = Math.min(latest[node], latest[to]);
-    const at = node >> 1, plan = plans[at];
-    if (node % 2 || skipped.has(at) || isSummary(plan)) continue;
-    const spare = latest[node + 1] - ends(at);
-    if (spare <= 0) critical.add(at);
-    latest[node] = begins(at) + spare;
+    let start = finish, end = finish;
+    for (let edge = first[node]; edge >= 0; edge = following[edge]) {
+      const limit = (sides[edge] & 2 ? latestEnd : latestStart)[target[edge]];
+      if (sides[edge] & 1) end = Math.min(end, limit);
+      else start = Math.min(start, limit);
+    }
+    if (isTask(node)) {
+      // The start and the end move together.
+      const at = node >> 1, spare = Math.min(end - ends(at), start - begins(at));
+      if (spare <= 0) critical.add(at);
+      start = begins(at) + spare;
+      end = ends(at) + spare;
+    }
+    latestStart[node] = start;
+    latestEnd[node] = end;
   }
   return { critical, skipped };
 }

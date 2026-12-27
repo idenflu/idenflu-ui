@@ -4,9 +4,14 @@ const DAY = 86_400_000;
 /** Day number of a real `YYYY-MM-DD` date, or null. */
 export function parseDay(value: unknown): number | null {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const time = Date.parse(`${value}T00:00:00Z`);
-  // Some engines roll February 30 over to March.
-  return Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== value ? null : time / DAY;
+  // Thousands of tasks bring several dates each, so they are counted without a Date.
+  const year = +value.slice(0, 4), month = +value.slice(5, 7), date = +value.slice(8);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  if (month < 1 || month > 12 || date < 1 || date > (month === 2 ? 28 + Number(leap) : 30 + ((month + (month >> 3)) % 2))) return null;
+  // Years that begin in March have their leap day at the end.
+  const from = month < 3 ? year - 1 : year, months = (month + 9) % 12;
+  return from * 365 + Math.floor(from / 4) - Math.floor(from / 100) + Math.floor(from / 400) +
+    Math.floor((months * 153 + 2) / 5) + date - 1 - 719468;
 }
 export const dayDate = (day: number) => new Date(day * DAY);
 /** Date.UTC reads the years 0 to 99 as 1900 to 1999, so the year is set on its own. */

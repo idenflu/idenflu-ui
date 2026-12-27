@@ -416,13 +416,24 @@ test('a virtual chart draws the visible rows of thousands and keeps focus and co
   expect(await rows.count()).toBeLessThan(45);
   // An arrow between rows that are both out of sight passes through, the far ones are left out.
   await scroller(page).evaluate(node => { node.scrollTop = node.scrollHeight / 3; });
-  // The previous window also contains several arrows. Wait for this one to be drawn.
-  const crossesView = () => page.evaluate(() => {
-    const box = document.querySelector('.idsGanttChart-scroll').getBoundingClientRect(), svg = document.querySelector('.idsGanttChart-links').getBoundingClientRect();
-    const long = [...document.querySelectorAll('.idsGanttChart-link')].map(node => node.getBBox()).find(item => item.height > 20000);
-    return !!long && svg.top + long.y < box.top && svg.top + long.y + long.height > box.bottom;
+  // It goes down where task 4000 begins, 101 days after the first one. The arrow keys left the axis around day 200.
+  const showDay = day => scroller(page).evaluate((node, at) => {
+    const axis = node.querySelector('.idsGanttChart-axis'), days = 7 * node.querySelectorAll('.idsGanttChart-tick').length;
+    node.scrollLeft = (at / days) * axis.offsetWidth - (node.clientWidth - node.querySelector('.idsGanttChart-name').offsetWidth) / 2;
+  }, day);
+  const longArrow = () => page.evaluate(() => {
+    const box = document.querySelector('.idsGanttChart-scroll').getBoundingClientRect(), names = document.querySelector('.idsGanttChart-name').getBoundingClientRect();
+    const long = [...document.querySelectorAll('.idsGanttChart-link')].map(node => node.getBoundingClientRect()).find(item => item.height > 20000);
+    if (!long) return 'not drawn';
+    return long.top < box.top && long.bottom > box.bottom && long.right > names.right && long.right < box.right ? 'crosses the view' : 'out of view';
   });
-  await expect.poll(crossesView, { message: 'the arrow from task 1 to task 4000 crosses the view' }).toBe(true);
+  await showDay(101);
+  await expect.poll(longArrow, { message: 'the arrow from task 1 to task 4000' }).toBe('crosses the view');
+  // Sideways it is left out as well, and it comes back.
+  await showDay(290);
+  await expect.poll(longArrow).toBe('not drawn');
+  await showDay(101);
+  await expect.poll(longArrow).toBe('crosses the view');
   const count = await page.locator('.idsGanttChart-links g').count();
   expect(count).toBeGreaterThan(3);
   expect(count).toBeLessThan(80);

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Box, GanttChart, type GanttChartScale, type GanttChartTask } from "@idenflu/idf-ui-react";
+import { Box, GanttChart, type GanttChartExportFormat, type GanttChartScale, type GanttChartTask } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { PropsPlayground, jsxAttributes, type PlaygroundControl } from "../../../components/PropsPlayground";
 
@@ -13,6 +13,13 @@ export type GanttChartPlaygroundValues = {
   showWeekdays: boolean;
   /** Not a prop of its own: the handle comes with defaultNameWidth. */
   resizable: boolean;
+  /** The next two are callbacks. Passing one turns its tools on. */
+  onTaskListChange: boolean;
+  onDependenciesChange: boolean;
+  exportable: boolean;
+  exportFormats: string;
+  /** How many tasks there are. More than a few come with virtualized. */
+  amount: string;
 };
 
 export const ganttChartPlaygroundDefaults: GanttChartPlaygroundValues = {
@@ -24,6 +31,11 @@ export const ganttChartPlaygroundDefaults: GanttChartPlaygroundValues = {
   showBaseline: true,
   showWeekdays: false,
   resizable: false,
+  onTaskListChange: false,
+  onDependenciesChange: false,
+  exportable: false,
+  exportFormats: "all",
+  amount: "6",
 };
 
 export const ganttChartPlaygroundControls: readonly PlaygroundControl<GanttChartPlaygroundValues>[] = [
@@ -45,6 +57,21 @@ export const ganttChartPlaygroundControls: readonly PlaygroundControl<GanttChart
   { name: "showIssues", label: "문제 표시" },
   { name: "showBaseline", label: "기준 일정" },
   { name: "showCriticalPath", label: "핵심 경로" },
+  { name: "onTaskListChange", label: "작업 관리" },
+  { name: "onDependenciesChange", label: "작업 연결" },
+  { name: "exportable", label: "내보내기" },
+  {
+    name: "exportFormats",
+    label: "파일 형식",
+    options: [
+      { value: "all", label: "모두" },
+      { value: "xlsx", label: "Excel" },
+      { value: "pdf", label: "PDF" },
+      { value: "png", label: "PNG" },
+    ],
+    belongsTo: { name: "exportable", values: ["true"] },
+  },
+  { name: "amount", label: "작업 수", options: [{ value: "6", label: "6건" }, { value: "1000", label: "1,000건" }, { value: "10000", label: "10,000건" }] },
 ];
 
 // The copied code writes the same tasks.
@@ -62,7 +89,42 @@ const nameWidth = 200;
 const taskSource = (task: GanttChartTask) =>
   `  { ${Object.entries(task).map(([name, value]) => `${name}: ${JSON.stringify(value)}`).join(", ")} },`;
 
-function chartProps({ scale, density, editable, showIssues, showCriticalPath, showBaseline, showWeekdays, resizable }: GanttChartPlaygroundValues) {
+const day = (offset: number) => new Date(Date.UTC(2027, 3, 5 + offset)).toISOString().slice(0, 10);
+const steps = ["준비", "점검", "보수", "확인"];
+/** One parent and four steps for every five tasks. manyTasksSource writes the same function. */
+const manyTasks = (count: number): GanttChartTask[] =>
+  Array.from({ length: count / 5 }, (_, at) => [
+    { id: `g${at}`, name: `${at + 1}구역` },
+    ...steps.map((name, step) => ({
+      id: `g${at}-${step}`,
+      parentId: `g${at}`,
+      name,
+      start: day((at % 90) + step * 3),
+      end: day((at % 90) + step * 3 + 2),
+      progress: at < 4 ? 100 : 0,
+      dependsOn: step ? [`g${at}-${step - 1}`] : [],
+    })),
+  ]).flat();
+const manyTasksSource = (count: number, name: string) => [
+  "const day = (offset: number) => new Date(Date.UTC(2027, 3, 5 + offset)).toISOString().slice(0, 10);",
+  `const steps = ${JSON.stringify(steps)};`,
+  `// 구역 ${(count / 5).toLocaleString("ko")}곳에 작업을 네 개씩 만듭니다.`,
+  `const ${name}: GanttChartTask[] = Array.from({ length: ${count / 5} }, (_, at) => [`,
+  "  { id: `g${at}`, name: `${at + 1}구역` },",
+  "  ...steps.map((name, step) => ({",
+  "    id: `g${at}-${step}`,",
+  "    parentId: `g${at}`,",
+  "    name,",
+  "    start: day((at % 90) + step * 3),",
+  "    end: day((at % 90) + step * 3 + 2),",
+  "    progress: at < 4 ? 100 : 0,",
+  "    dependsOn: step ? [`g${at}-${step - 1}`] : [],",
+  "  })),",
+  "]).flat();",
+];
+const labelOf = (many: boolean) => (many ? "시설 점검 일정" : "예약 화면 개편 일정");
+
+function chartProps({ scale, density, editable, showIssues, showCriticalPath, showBaseline, showWeekdays, resizable, exportable, exportFormats, amount }: GanttChartPlaygroundValues) {
   return {
     defaultScale: scale === "day" ? undefined : (scale as GanttChartScale),
     showWeekdays: (scale === "day" && showWeekdays) || undefined,
@@ -71,47 +133,67 @@ function chartProps({ scale, density, editable, showIssues, showCriticalPath, sh
     showIssues: showIssues || undefined,
     showBaseline: showBaseline ? undefined : false,
     showCriticalPath: showCriticalPath || undefined,
+    virtualized: amount !== "6" || undefined,
+    maxHeight: amount !== "6" ? 420 : undefined,
+    exportable: exportable || undefined,
+    exportFormats: exportable && exportFormats !== "all" ? [exportFormats as GanttChartExportFormat] : undefined,
     editable: editable || undefined,
   };
 }
 
 function EditableChart({ values }: { values: GanttChartPlaygroundValues }) {
-  const [current, setCurrent] = React.useState(tasks);
+  const many = values.amount !== "6";
+  const [current, setCurrent] = React.useState(() => (many ? manyTasks(Number(values.amount)) : tasks));
   return (
     <Box width="100%" minWidth={0}>
-      <GanttChart label="예약 화면 개편 일정" tasks={current} today="2027-04-15" onTasksChange={setCurrent} {...chartProps(values)} />
+      <GanttChart
+        // The first scale and width are read once, so a new choice draws the same tasks in a new chart.
+        key={`${values.scale} ${values.resizable}`}
+        label={labelOf(many)}
+        tasks={current}
+        today="2027-04-15"
+        onTasksChange={setCurrent}
+        onTaskListChange={values.onTaskListChange ? setCurrent : undefined}
+        onDependenciesChange={values.onDependenciesChange ? setCurrent : undefined}
+        {...chartProps(values)}
+      />
     </Box>
   );
 }
 
 /** The preview. ganttChartPlaygroundCode writes the same component for the same values. */
 export function GanttChartPlaygroundExample({ values }: { values: GanttChartPlaygroundValues }) {
-  // The first scale and width are read once, so a new choice starts over.
-  return <EditableChart key={`${values.scale} ${values.resizable}`} values={values} />;
+  // Only another number of tasks brings other tasks. Every other setting keeps the ones being edited.
+  return <EditableChart key={values.amount} values={values} />;
 }
 
 // Lines are kept apart so the generator is not read as one copied module of this page.
 export function ganttChartPlaygroundCode(values: GanttChartPlaygroundValues) {
-  const { editable, ...props } = chartProps(values);
+  const { editable, exportFormats, ...props } = chartProps(values);
+  const callbacks = [
+    ...(editable ? ["        editable", "        onTasksChange={setTasks}"] : []),
+    ...(values.onTaskListChange ? ["        onTaskListChange={setTasks}"] : []),
+    ...(values.onDependenciesChange ? ["        onDependenciesChange={setTasks}"] : []),
+  ];
+  const stateful = callbacks.length > 0, many = values.amount !== "6", name = stateful ? "initialTasks" : "tasks";
   return [
-    ...(editable ? ["import * as React from 'react';"] : []),
+    ...(stateful ? ["import * as React from 'react';"] : []),
     "import { Box, GanttChart, type GanttChartTask } from '@idenflu/idf-ui-react';",
     "import '@idenflu/idf-ui-react/styles.css';",
     "",
-    `const ${editable ? "initialTasks" : "tasks"}: GanttChartTask[] = [`,
-    ...tasks.map(taskSource),
-    "];",
+    ...(many ? manyTasksSource(Number(values.amount), name) : [`const ${name}: GanttChartTask[] = [`, ...tasks.map(taskSource), "];"]),
     "",
     "export function GanttChartExample() {",
-    ...(editable ? ["  const [tasks, setTasks] = React.useState(initialTasks);"] : []),
+    ...(stateful ? ["  const [tasks, setTasks] = React.useState(initialTasks);"] : []),
     "  return (",
     '    <Box width="100%" minWidth={0}>',
     "      <GanttChart",
-    '        label="예약 화면 개편 일정"',
+    `        label="${labelOf(many)}"`,
     "        tasks={tasks}",
     '        today="2027-04-15"',
     ...Object.entries(props).flatMap(([name, value]) => (value === undefined ? [] : [`       ${jsxAttributes({ [name]: value })}`])),
-    ...(editable ? ["        editable", "        onTasksChange={setTasks}"] : []),
+    ...(exportFormats ? [`        exportFormats={${JSON.stringify(exportFormats)}}`] : []),
+    ...callbacks,
     "      />",
     "    </Box>",
     "  );",
@@ -126,7 +208,7 @@ export function GanttChartPlaygroundDemos() {
       id="gantt-chart-playground"
       numbered={false}
       title="GanttChart 조합 편집기"
-      description="처음 배율은 defaultScale입니다. 차트 위의 버튼으로 바꾼 배율은 코드에 반영하지 않습니다. 이름 칸 손잡이는 defaultNameWidth를 지정하면 나타납니다. 일정 수정을 켜고 막대를 끌거나 작업에서 F2를 눌러 보세요. 코드 직접 수정을 누르면 작업을 바꿔 볼 수 있습니다."
+      description="처음 배율은 defaultScale입니다. 차트 위의 버튼으로 바꾼 배율은 코드에 반영하지 않습니다. 이름 칸 손잡이는 defaultNameWidth를 지정하면 나타납니다. 일정 수정, 작업 관리와 작업 연결은 따로 켤 수 있습니다. 작업 수를 1,000건이나 10,000건으로 바꾸면 virtualized로 보이는 행만 그립니다. 코드 직접 수정을 누르면 작업을 바꿔 볼 수 있습니다."
     >
       <PropsPlayground
         label="GanttChart"

@@ -19,7 +19,7 @@ export function APIReference() {
           ["scale", "undefined", "앱에서 관리하는 시간 축의 배율입니다. day, week, month, quarter와 표시 기간 전체를 너비에 맞추는 fit이 있습니다. onScaleChange와 함께 사용합니다."],
           ["defaultScale", "'day'", "scale을 생략했을 때 처음 적용할 배율입니다."],
           ["onScaleChange", "undefined", "사용자가 배율을 바꾸면 새 배율을 전달합니다."],
-          ["showToolbar", "true", "배율 전환, 확인할 작업, 모두 접기와 오늘 버튼을 차트 위에 표시합니다. 버튼은 문제, 상위 작업이나 오늘이 차트에 있을 때만 나오고, 오늘 버튼은 fit에서 숨깁니다."],
+          ["showToolbar", "true", "배율 전환, 확인할 작업, 모두 접기와 오늘 버튼을 차트 위에 표시합니다. 작업 관리, 작업 연결과 내보내기 버튼도 여기에 나오므로 false이면 함께 숨깁니다. 그 밖의 버튼은 문제, 상위 작업이나 오늘이 차트에 있을 때만 나오고, 오늘 버튼은 fit에서 숨깁니다."],
           ["rangeStart", "가장 이른 작업이 있는 주의 월요일", "표시할 기간의 첫날입니다. YYYY-MM-DD 형식이 아니면 기본값을 사용합니다. month와 quarter 배율은 그 달과 분기의 첫날부터 표시합니다. editable이면 일·주 배율에서 막대를 옮길 여유를 7일 더합니다."],
           ["rangeEnd", "가장 늦은 작업이 있는 주의 일요일", "표시할 기간의 마지막 날입니다. rangeStart보다 빠르면 두 값을 모두 무시합니다. 생략했을 때 기간이 짧으면 일 배율은 2주, 주 배율은 8주, 월 배율은 6개월, 분기 배율은 1년까지 늘려 표시합니다."],
           ["today", "브라우저의 오늘 날짜", "오늘로 표시할 날짜입니다. 서버의 업무일을 기준으로 할 때 지정합니다. null이면 표시선과 버튼을 숨깁니다. 기본값은 화면을 열 때 한 번 읽습니다."],
@@ -37,9 +37,14 @@ export function APIReference() {
           ["defaultNameWidth", "차트 너비의 38%, 약 112~256px", "nameWidth를 생략했을 때 처음 적용할 너비(px)이며, 지정하면 손잡이를 표시합니다. 손잡이에서 Enter를 누르거나 더블클릭하면 이 너비로 돌아갑니다. 상위 작업이 있으면 생략했을 때 최소 너비가 136px입니다."],
           ["onNameWidthChange", "undefined", "너비를 바꾸면 새 너비(px)를 전달합니다. 끄는 동안에도 호출합니다. 지정하면 손잡이를 표시합니다."],
           ["editable", "false", "막대를 끌거나 수정 창을 열어 일정과 진행률을 바꿀 수 있게 합니다. onTasksChange와 함께 사용합니다."],
-          ["onTasksChange", "undefined", "일정이나 진행률을 바꾸면 새 작업 목록과 바뀐 내용을 전달합니다. 끄는 동안에는 호출하지 않습니다. 앱이 tasks를 갱신해야 변경이 남습니다."],
-          ["validateTaskChange", "undefined", "바꿀 수 없는 이유를 반환하면 변경을 막고 그 문구를 표시합니다. 끄는 동안 여러 번 호출하므로 계산만 합니다."],
+          ["onTasksChange", "undefined", "막대나 일정 수정 창에서 일정이나 진행률을 바꾸면 새 작업 목록과 바뀐 내용을 전달합니다. 끄는 동안에는 호출하지 않습니다. 앱이 tasks를 갱신해야 변경이 남습니다."],
+          ["validateTaskChange", "undefined", "바꿀 수 없는 이유를 반환하면 변경을 막고 그 문구를 표시합니다. 작업 수정 창에서 날짜나 진행률을 바꿀 때도 호출합니다. 끄는 동안 여러 번 호출하므로 계산만 합니다."],
           ["onTaskEdit", "undefined", "수정 버튼이나 F2를 누르면 기본 수정 창 대신 호출합니다."],
+          ["onTaskListChange", "undefined", "작업을 추가, 수정, 복제하거나 삭제하면 새 작업 목록을 전달합니다. 전달하면 작업 관리 버튼을 표시하며, 작업이 없을 때도 첫 작업을 추가할 수 있습니다. onTasksChange와 같은 함수를 전달할 수 있습니다."],
+          ["onDependenciesChange", "undefined", "작업 연결을 추가, 수정하거나 삭제하면 새 작업 목록을 전달합니다. 전달하면 막대의 연결점과 작업 연결 버튼을 표시합니다. 바뀐 작업의 선행 작업은 dependencies에 적고 dependsOn은 지웁니다."],
+          ["exportable", "false", "내보내기 버튼을 표시합니다. 작업이 없으면 표시하지 않습니다."],
+          ["exportFormats", "['xlsx', 'pdf', 'png']", "선택할 수 있는 파일 형식입니다. 배열 순서대로 표시하며, 빈 배열이면 버튼을 표시하지 않습니다."],
+          ["exportFileName", "'gantt-chart'", "저장할 파일 이름입니다. 확장자는 형식에 맞춰 붙이고 파일 이름에 쓸 수 없는 문자는 _로 바꿉니다."],
           ["selectionMode", "'none'", "single이면 행을 누르거나 Enter, Space로 작업 하나를 선택합니다. 다시 누르면 해제합니다."],
           ["selectedTaskId", "undefined", "앱에서 관리하는 선택한 작업의 ID입니다. null이면 선택하지 않은 상태입니다."],
           ["defaultSelectedTaskId", "null", "selectedTaskId를 생략했을 때 처음 선택할 작업의 ID입니다."],
@@ -63,7 +68,8 @@ export function APIReference() {
           ["start", "undefined", "시작일입니다. YYYY-MM-DD로 적습니다."],
           ["end", "undefined", "종료일입니다. YYYY-MM-DD로 적으며 이 날까지 기간에 포함합니다."],
           ["progress", "undefined", "진행률(%)입니다. 0~100을 벗어나면 가까운 값으로 맞추고 소수는 반올림합니다."],
-          ["dependsOn", "undefined", "먼저 끝나야 하는 작업의 ID 목록입니다. 목록에 없는 ID와 자기 자신은 무시합니다."],
+          ["dependsOn", "undefined", "먼저 끝나야 하는 작업의 ID 목록입니다. 목록에 없는 ID와 자기 자신은 무시합니다. dependencies를 지정하면 사용하지 않습니다."],
+          ["dependencies", "undefined", "선행 작업과 잇는 방식의 목록입니다. 지정하면 빈 배열이어도 dependsOn 대신 사용합니다. 같은 선행 작업을 여러 번 적으면 처음 것만 사용합니다."],
           ["description", "undefined", "담당자나 상태처럼 이름 아래에 표시할 짧은 설명입니다."],
           ["parentId", "undefined", "상위 작업의 ID입니다. 목록에 없는 ID이거나 순환하면 최상위 작업으로 표시합니다."],
           ["milestone", "false", "기간 대신 하루를 다이아몬드로 표시합니다. end를 사용하고, end가 없으면 start를 사용합니다."],
@@ -71,7 +77,15 @@ export function APIReference() {
           ["assignee", "undefined", "담당자입니다. 겹친 기간을 확인하고 툴팁에 표시합니다. 행에도 표시하려면 description에 적습니다."],
           ["baselineStart", "undefined", "처음 계획한 시작일입니다. baselineEnd와 함께 지정해야 표시합니다."],
           ["baselineEnd", "undefined", "처음 계획한 종료일입니다. 이 날까지 기간에 포함합니다."],
-          ["readOnly", "false", "editable인 차트에서 이 작업을 바꿀 수 없게 합니다."],
+          ["readOnly", "false", "일정과 진행률, 작업 정보와 선행 작업을 바꿀 수 없게 합니다. 이 작업이나 이 작업의 선행 작업을 삭제할 수 없고 하위 작업도 추가할 수 없습니다. 복제한 작업에는 이 값을 넣지 않습니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="GanttChartDependency 항목"
+        contracts="GanttChartDependency"
+        rows={[
+          ["taskId", "필수", "선행 작업의 ID입니다."],
+          ["type", "필수", "두 작업을 잇는 방식입니다. FS는 선행 작업이 끝난 뒤 시작, SS는 시작한 뒤 시작, FF는 끝난 뒤 종료, SF는 시작한 뒤 종료합니다."],
         ]}
       />
       <ReferenceTable
@@ -123,7 +137,7 @@ export function APIReference() {
           ["type", "필수", "dateConflict, predecessorIncomplete, assigneeOverlap, dependencyCycle 가운데 하나입니다."],
           ["taskId", "필수", "문제를 표시할 작업의 ID입니다."],
           ["relatedTaskIds", "필수", "원인이 된 다른 작업의 ID 목록입니다. dependencyCycle에서는 순환 안의 선행 작업만 넣습니다."],
-          ["days", "undefined", "dateConflict에서 시작일을 늦춰야 하는 일수입니다."],
+          ["days", "undefined", "dateConflict에서 시작일을 늦춰야 하는 일수입니다. FF와 SF 연결에서는 종료일을 늦춰야 하는 일수입니다."],
         ]}
       />
       <ReferenceTable
@@ -157,6 +171,7 @@ export function APIReference() {
           ["row", 'aria-selected="true"', "선택한 작업", 'selectionMode가 single이면 "false", none이면 속성을 생략합니다.'],
           ["row", 'data-selected="true"', "선택한 작업", "속성을 생략합니다."],
           ["row", 'aria-expanded="true"', "펼친 상위 작업", '접으면 "false", 하위 작업이 없으면 속성을 생략합니다.'],
+          ["row", 'data-target="true"', "onTaskListChange를 지정했을 때 ‘작업 관리’를 적용할 작업", "속성을 생략합니다."],
           ["bar", 'data-status="delayed"', "status를 지정한 작업", "normal, delayed, done, onHold 가운데 지정한 값이며 없으면 속성을 생략합니다."],
           ["bar", 'data-summary="true"', "하위 작업이 있는 작업", "속성을 생략합니다."],
           ["bar", 'data-milestone="true"', "마일스톤", "속성을 생략합니다."],
@@ -190,6 +205,8 @@ export function KeyboardReference() {
           ["ArrowLeft / ArrowRight", "그 밖의 작업 행", "시간 축 스크롤", "보이는 기간의 절반만큼 왼쪽이나 오른쪽으로 스크롤합니다."],
           ["Enter / Space", "작업 행", "선택", "selectionMode가 single일 때 작업을 선택하거나 해제합니다."],
           ["F2", "수정할 수 있는 작업 행", "일정 수정", "수정 창을 엽니다. 닫으면 작업으로 포커스가 돌아옵니다."],
+          ["F2", "일정을 바꿀 수 없는 작업 행", "작업 수정", "onTaskListChange를 지정했을 때 작업 수정 창을 엽니다. editable이 아닌 차트의 작업과 상위 작업에 적용하며 readOnly인 작업은 제외합니다."],
+          ["Delete / Backspace", "작업 행", "작업 삭제", "onTaskListChange를 지정했을 때 삭제할지 확인합니다. 삭제하면 그 자리에 온 작업으로, 취소하면 원래 작업으로 이동합니다."],
           ["Escape", "막대를 끄는 중", "취소", "바꾸기 전의 일정으로 돌아갑니다. 끄지 않을 때는 열린 툴팁을 닫습니다."],
           ["ArrowLeft / ArrowRight", "이름 칸 손잡이", "너비 조절", "8px씩 바꿉니다."],
           ["Home / End", "이름 칸 손잡이", "너비 조절", "가장 좁은 너비와 가장 넓은 너비로 바꿉니다."],

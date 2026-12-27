@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority";
 import { CheckCircleIcon, ClockIcon, EditIcon, KeyboardArrowRightIcon, PauseCircleIcon, WarningFillIcon } from "../../icons";
 import { placeDay, placeDays } from "./GanttAxis";
 import type { BarPart } from "./gantt-changes";
+import type { BarSide } from "./gantt-links";
 import { isSummary, taskBar, type DayRange, type TaskPlan, type TaskValues } from "./gantt-model";
 import type { TaskText } from "./gantt-text";
 
@@ -23,6 +24,9 @@ export interface RowActions {
   edit: (index: number) => void;
   hover: (key: string | null) => void;
   press: (event: React.PointerEvent<HTMLElement>, index: number, part: BarPart) => void;
+  /** Pulls a link out of one side of the bar, or opens the links of the task without pulling. */
+  link: (event: React.PointerEvent<HTMLElement>, index: number, side: BarSide) => void;
+  openLinks: (index: number) => void;
 }
 
 export interface GanttRowProps {
@@ -47,6 +51,12 @@ export interface GanttRowProps {
   /** The row had the focus last, so touch may pull its bar. */
   current: boolean;
   editable: boolean;
+  /** Links can be pulled out of both sides of the bar. */
+  linkable?: boolean;
+  /** Keys that the row takes, for assistive technology. */
+  shortcuts?: string;
+  /** The task that the commands above the chart work on. */
+  target?: boolean;
   dayWidth: number;
   /** Values of a drag that is still going on. */
   preview?: TaskValues;
@@ -61,7 +71,7 @@ export interface GanttRowProps {
 
 export const GanttRow = React.memo(function GanttRow({
   plan, index, range, texts, names, issues, critical, showBaseline, tree, open, selecting, chosen, stop, current,
-  editable, dayWidth, preview, blocked, ariaRowIndex, rowClass, nameClass, barClass, actions, measure,
+  editable, linkable, shortcuts, target, dayWidth, preview, blocked, ariaRowIndex, rowClass, nameClass, barClass, actions, measure,
 }: GanttRowProps) {
   const { task, issue } = plan, { text } = texts;
   const shown = preview ?? plan, { progress } = shown;
@@ -84,10 +94,11 @@ export const GanttRow = React.memo(function GanttRow({
       aria-level={tree ? plan.level : undefined}
       aria-expanded={open}
       aria-selected={selecting ? chosen : undefined}
-      aria-keyshortcuts={editable ? "F2" : undefined}
+      aria-keyshortcuts={shortcuts ?? (editable ? "F2" : undefined)}
       data-selected={chosen || undefined}
       data-interactive={selecting || undefined}
-      data-current={(editable && current) || undefined}
+      data-current={((editable || linkable) && current) || undefined}
+      data-target={target || undefined}
       tabIndex={stop ? 0 : -1}
       className={rowClasses({ className: rowClass })}
       onFocus={(event) => actions.focus(event, plan.key)}
@@ -197,6 +208,17 @@ export const GanttRow = React.memo(function GanttRow({
             hover={actions.hover}
           />
         )}
+        {drawn && linkable && (
+          <LinkDots
+            style={barStyle!}
+            milestone={plan.milestone}
+            wide={editable}
+            cutStart={drawn.cutStart}
+            cutEnd={drawn.cutEnd}
+            pull={(event, side) => actions.link(event, index, side)}
+            open={() => actions.openLinks(index)}
+          />
+        )}
       </div>
     </div>
   );
@@ -235,6 +257,37 @@ function BarHandles({ plan, style, progress, cutStart, cutEnd, press, hover }: {
       {!plan.milestone && !cutStart && handle("start", "idsGanttChart-edgeHandle")}
       {!plan.milestone && !cutEnd && handle("end", "idsGanttChart-edgeHandle")}
       {progress !== null && handle("progress", "idsGanttChart-progressHandle", { insetInlineStart: `${progress}%` })}
+    </div>
+  );
+}
+
+/** Dots beside a bar where a link begins. Keys and assistive technology use the dialog of the toolbar instead. */
+function LinkDots({ style, milestone, wide, cutStart, cutEnd, pull, open }: {
+  style: React.CSSProperties;
+  milestone: boolean;
+  /** Leaves room for the handles that pull the ends of the bar. */
+  wide: boolean;
+  cutStart: boolean;
+  cutEnd: boolean;
+  pull: (event: React.PointerEvent<HTMLElement>, side: BarSide) => void;
+  open: () => void;
+}) {
+  const dot = (side: BarSide) => (
+    <span
+      className="idsGanttChart-linkDot"
+      data-side={side}
+      onPointerDown={(event) => pull(event, side)}
+      onClick={(event) => {
+        // The row is not selected with it.
+        event.stopPropagation();
+        open();
+      }}
+    />
+  );
+  return (
+    <div aria-hidden="true" className="idsGanttChart-linkDots" data-milestone={milestone || undefined} data-wide={(wide && !milestone) || undefined} style={style}>
+      {!cutStart && dot("S")}
+      {!cutEnd && dot("F")}
     </div>
   );
 }

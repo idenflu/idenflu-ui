@@ -84,6 +84,9 @@ export function ProjectField() {
 [프로젝트 일정 관리](https://idenflu.github.io/idenflu-ui/#/patterns/project-planning) 예제처럼 작업 목록을 한 곳에서 관리합니다. 작업의 `id`는 카드를 옮기거나 목록을 정렬한 뒤에도 같아야 합니다.
 
 - `GanttChart`에 `editable`을 켜고 `onTasksChange`에서 바뀐 작업의 시작일, 종료일, 진행률을 원본에 반영합니다. 종료일도 작업 기간에 포함합니다.
+- 작업 추가·수정·복제·삭제는 `onTaskListChange`, 선후 관계 편집은 `onDependenciesChange`를 전달하면 켜집니다. 둘 다 새 작업 목록을 받으므로 `setTasks`를 그대로 전달할 수 있습니다. 새 작업의 ID를 서버에서 정하면 `parentId`, `dependsOn`, `dependencies`에 적힌 ID도 함께 바꿉니다.
+- 종료 후 시작이 아닌 관계는 `dependsOn` 대신 `dependencies`에 `{ taskId, type }`으로 적습니다. `dependencies`가 있으면 `dependsOn`은 사용하지 않으므로 저장할 때 `dependencies`를 먼저 확인합니다.
+- 간트 차트를 파일로 저장하려면 `exportable`을 켭니다. `exportFormats`로 `xlsx`, `pdf`, `png` 가운데 필요한 형식만 고릅니다. 이 세 기능의 버튼은 도구 모음에 있어 `showToolbar={false}`이면 표시하지 않습니다.
 - `KanbanBoard`의 `onCardsChange`에서는 같은 ID의 상태와 담당자, 순서를 갱신합니다. 검색으로 카드를 숨길 때는 전체 목록을 `cards`로 넘기고 `filterCard`를 사용하면 숨긴 카드도 열의 한도에 포함됩니다.
 - 작업이 많으면 두 컴포넌트에 `virtualized`를 켭니다. 간트 차트는 `maxHeight`로, 칸반 보드는 `className`이나 `style`로 높이를 정합니다. 파일로 저장할 때는 화면 밖 작업도 포함하도록 필터를 적용한 데이터를 사용합니다.
 
