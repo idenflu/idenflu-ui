@@ -795,6 +795,14 @@
         "type": "string | undefined",
         "optional": true
       },
+      "collapsed": {
+        "type": "null | SplitterPanel | undefined",
+        "optional": true
+      },
+      "defaultCollapsed": {
+        "type": "null | SplitterPanel | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "number | undefined",
         "optional": true
@@ -823,6 +831,10 @@
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
+      "onCollapsedChange": {
+        "type": "((collapsed: null | SplitterPanel) => void) | undefined",
+        "optional": true
+      },
       "onFocus": {
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
@@ -841,6 +853,10 @@
       },
       "step": {
         "type": "number | undefined",
+        "optional": true
+      },
+      "storageKey": {
+        "type": "string | undefined",
         "optional": true
       },
       "value": {

@@ -42,10 +42,10 @@ export function ProjectPanels({ navBackground = false }: { navBackground?: boole
           font-weight: var(--ids-font-weight-medium);
         }
         ${navBackground ? `
-        /* 왼쪽 패널부터 24px 손잡이 가운데의 세로선까지 배경을 채웁니다. */
+        /* 왼쪽 패널부터 24px 손잡이 시작 쪽의 점선까지 배경을 채웁니다. */
         .projectPanels {
           background: linear-gradient(to right,
-            var(--ids-surface) calc((100% - 24px) * ${width / 100} + 12px), transparent 0);
+            var(--ids-surface) calc((100% - 24px) * ${width / 100}), transparent 0);
           border-end-start-radius: max(0px, var(--ids-control-radius) - 1px);
         }` : ""}
         @media (forced-colors: active) {

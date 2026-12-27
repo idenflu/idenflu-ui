@@ -506,8 +506,8 @@
     "route": "components/splitter",
     "title": "Splitter",
     "group": "Components / 이동과 배치",
-    "description": "가운데 손잡이를 끌거나 키보드로 좌우 패널의 너비를 조절합니다.",
-    "searchTerms": "스플리터 패널 너비 조절 분할 창 분할선 드래그 리사이즈 Splitter resize separator"
+    "description": "손잡이나 키보드로 좌우 패널의 너비를 조절하고, 한쪽을 접거나 이전 배치로 복원합니다.",
+    "searchTerms": "스플리터 스플릿터 패널 너비 조절 분할 창 분할선 드래그 리사이즈 접기 최대화 복원 배치 저장 Splitter resize separator collapse maximize"
   },
   {
     "route": "components/stepper",
