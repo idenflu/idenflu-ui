@@ -10,7 +10,7 @@ test('account menu stays above the tabs toolbar',async({page,isMobile})=>{
   await page.getByRole('button',{name:/사용자 메뉴/}).click();
   const target=await page.evaluate(()=>{
     const item=document.querySelector('.layout-account-menu [role="menuitem"]');
-    const toolbar=document.querySelector('.layout-tabs-toolbar');
+    const toolbar=document.querySelector('.layout-workspace-all');
     const a=item.getBoundingClientRect(),b=toolbar.getBoundingClientRect();
     const left=Math.max(a.left,b.left),right=Math.min(a.right,b.right);
     const top=Math.max(a.top,b.top),bottom=Math.min(a.bottom,b.bottom);

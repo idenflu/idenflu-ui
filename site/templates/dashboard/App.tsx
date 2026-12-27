@@ -1,0 +1,31 @@
+import * as React from "react";
+import { AppFrame } from "../shared/AppFrame";
+import { useExample, useLoad, useView } from "../shared/hooks";
+import { createDashboardApi, type DashboardApi } from "./api";
+import { Overview } from "./Overview";
+import { Tasks } from "./Tasks";
+
+const views = [{ value: "overview", label: "현황" }, { value: "tasks", label: "승인 요청" }] as const;
+type View = (typeof views)[number]["value"];
+
+/** 승인 요청은 현황과 목록이 함께 보여 주므로 여기서 한 번만 조회합니다. */
+function Dashboard({ api, view, onViewChange }: { api: DashboardApi; view: View; onViewChange: (view: View) => void }) {
+  const tasks = useLoad(api.tasks);
+  // 메뉴를 옮겨도 조회 조건을 유지합니다.
+  const [days, setDays] = React.useState(7);
+  const [branch, setBranch] = React.useState("all");
+  return view === "overview"
+    ? <Overview api={api} tasks={tasks} days={days} onDaysChange={setDays} branch={branch} onBranchChange={setBranch}
+        onOpenTasks={() => onViewChange("tasks")} />
+    : <Tasks api={api} tasks={tasks} />;
+}
+
+export function App() {
+  const [view, setView] = useView<View>(views);
+  const { api, key, situations } = useExample(createDashboardApi);
+  return (
+    <AppFrame service="오늘커피 본사" views={views} view={view} onViewChange={setView} situations={situations}>
+      <Dashboard key={key} api={api} view={view} onViewChange={setView} />
+    </AppFrame>
+  );
+}

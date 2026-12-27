@@ -359,3 +359,58 @@ test('disabled fields ignore drops and removal and are excluded from FormData',a
     assert.deepEqual(selected(f.input),[],'external clearing still applies while disabled');
   }finally{await f.dispose();}
 });
+
+test('a disabled fieldset locks drag and drop like the disabled prop',async()=>{
+  const f=fixture(),changes=[];
+  try{
+    await f.render(h('form',null,h('fieldset',{disabled:true},h(FileUpload,{label:'첨부',name:'attachments',onFilesChange:files=>changes.push(files)}))));
+    const over=new Event('dragover',{bubbles:true,cancelable:true});
+    Object.defineProperty(over,'dataTransfer',{value:{types:['Files']}});
+    await act(async()=>f.node.querySelector('.idsFileUpload-dropzone').dispatchEvent(over));
+    assert.equal(over.defaultPrevented,false,'the area does not offer a drop');
+    await drop(f.node,[pdf('a.pdf')]);
+    assert.deepEqual(changes,[]);
+    assert.deepEqual(listed(f.node),[]);
+    f.node.querySelector('fieldset').disabled=false;
+    await drop(f.node,[pdf('a.pdf')]);
+    assert.deepEqual(listed(f.node),['a.pdf']);
+  }finally{await f.dispose();}
+});
+
+test('opening the dialog empties the input so an edited file with the same path is read again',async()=>{
+  const f=fixture(),changes=[],clicks=[];
+  const open=()=>act(async()=>f.input.click());
+  try{
+    await f.render(inForm({onClick:()=>clicks.push(1),onFilesChange:files=>changes.push(files.map(file=>file.lastModified))}));
+    await choose(f.input,[stamped('a.pdf',1)]);
+    await open();
+    assert.deepEqual(selected(f.input),[],'the next pick of the same path reports a change');
+    assert.equal(clicks.length,1,'the app onClick still runs');
+    // Closing the dialog without a pick gives the listed file back.
+    await act(async()=>f.input.dispatchEvent(new Event('cancel',{bubbles:true})));
+    assertSelection(f,['a.pdf']);
+    await open();
+    await choose(f.input,[stamped('a.pdf',1)]);
+    assert.deepEqual(changes,[[1]],'an unchanged file is not reported again');
+    assertSelection(f,['a.pdf']);
+    await open();
+    await choose(f.input,[stamped('a.pdf',2)]);
+    assert.deepEqual(changes,[[1],[2]]);
+    assertSelection(f,['a.pdf']);
+  }finally{await f.dispose();}
+});
+
+test('a render while the dialog is open keeps the input empty, and a prevented click leaves it',async()=>{
+  const f=fixture();
+  try{
+    await f.render(inForm({}));
+    await choose(f.input,[pdf('a.pdf')]);
+    await act(async()=>f.input.click());
+    await f.render(inForm({helperText:'다시 그림'}));
+    assert.deepEqual(selected(f.input),[]);
+    await act(async()=>f.input.dispatchEvent(new Event('cancel',{bubbles:true})));
+    await f.render(inForm({onClick:event=>event.preventDefault()}));
+    await act(async()=>f.input.click());
+    assert.deepEqual(selected(f.input),['a.pdf']);
+  }finally{await f.dispose();}
+});

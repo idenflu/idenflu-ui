@@ -12,7 +12,8 @@ const tab=(page,name)=>tabList(page).getByRole('tab',{name,exact:true,includeHid
 const selectedTab=page=>tabList(page).getByRole('tab',{selected:true});
 const openDialogs=page=>page.locator('dialog[open]');
 const dialog=(page,name)=>page.getByRole('dialog',{name,exact:true});
-const tabMenu=page=>page.getByRole('button',{name:'열린 탭 메뉴',exact:true});
+const tabMenu=page=>page.getByRole('button',{name:'전체 탭',exact:true});
+const tabList_=page=>page.getByRole('dialog',{name:'전체 탭',exact:true});
 const equipmentName=page=>panel(page).getByRole('textbox',{name:'설비 이름',exact:true});
 const currentStep=page=>panel(page).getByRole('list',{name:'컨베이어 등록 단계',exact:true}).locator('[aria-current="step"]');
 
@@ -26,7 +27,7 @@ async function workspaceState(page){
 
 async function chooseFromTabMenu(page,name){
   await tabMenu(page).click();
-  await page.getByRole('menu',{name:'열린 탭과 탭 관리',exact:true}).getByRole('menuitem',{name,exact:true}).click();
+  await tabList_(page).getByRole('button',{name:name==='대시보드'?'대시보드 (고정)':name,exact:true}).click();
 }
 
 async function openFromMenu(page,isMobile,name){
@@ -139,7 +140,7 @@ test('closing other or all work tabs asks before discarding a registration in th
   const before=await workspaceState(page);
 
   const others=dialog(page,'다른 작업 탭을 닫을까요?');
-  await chooseFromTabMenu(page,'다른 작업 탭 닫기');
+  await chooseFromTabMenu(page,'다른 탭 닫기');
   await expect(others).toBeVisible();
   await expect(openDialogs(page)).toHaveCount(1);
   await others.getByRole('button',{name:'계속 작성',exact:true}).click();
@@ -148,7 +149,7 @@ test('closing other or all work tabs asks before discarding a registration in th
   await expect.poll(()=>workspaceState(page)).toEqual(before);
 
   const all=dialog(page,'작업 탭을 모두 닫을까요?');
-  await chooseFromTabMenu(page,'작업 탭 모두 닫기');
+  await chooseFromTabMenu(page,'모두 닫기');
   await expect(all).toBeVisible();
   await expect(openDialogs(page)).toHaveCount(1);
   await all.getByRole('button',{name:'확인 창 닫기',exact:true}).click();
@@ -159,11 +160,11 @@ test('closing other or all work tabs asks before discarding a registration in th
   await expect(page).toHaveURL(/#\/equipment\/conveyors\/new$/);
   await expect(equipmentName(page)).toHaveValue('일괄 닫기 전 초안');
   // The selected registration stays open when the other tabs close, so nothing is discarded.
-  await chooseFromTabMenu(page,'다른 작업 탭 닫기');
+  await chooseFromTabMenu(page,'다른 탭 닫기');
   await expect(openDialogs(page)).toHaveCount(0);
   await expect.poll(()=>tabs(page).allTextContents()).toEqual(['대시보드 (고정)','컨베이어 등록']);
 
-  await chooseFromTabMenu(page,'작업 탭 모두 닫기');
+  await chooseFromTabMenu(page,'모두 닫기');
   await expect(all).toBeVisible();
   await all.getByRole('button',{name:'저장하지 않고 닫기',exact:true}).click();
   await expect(openDialogs(page)).toHaveCount(0);
@@ -179,10 +180,11 @@ test('confirming close-others from the keyboard discards a background registrati
   await chooseFromTabMenu(page,'전체 프로젝트');
   await expect(selectedTab(page)).toHaveText('전체 프로젝트');
   await tabMenu(page).focus();
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(tabList_(page)).toBeVisible();
   await page.keyboard.press('End');
   await page.keyboard.press('ArrowUp');
-  await expect(page.getByRole('menuitem',{name:'다른 작업 탭 닫기',exact:true})).toBeFocused();
+  await expect(tabList_(page).getByRole('button',{name:'다른 탭 닫기',exact:true})).toBeFocused();
   await page.keyboard.press('Enter');
   const others=dialog(page,'다른 작업 탭을 닫을까요?');
   await expect(others).toBeVisible();
@@ -195,6 +197,23 @@ test('confirming close-others from the keyboard discards a background registrati
   await expect(selectedTab(page)).toHaveText('전체 프로젝트');
   await expect(selectedTab(page)).toBeFocused();
   await expect(page).toHaveURL(/#\/projects$/);
+});
+
+// The dialog is modal, so a tab that appears while it waits is opened by script, as an app event would.
+test('confirming closes only the listed tabs and keeps one opened while waiting, with its address',async({page,isMobile})=>{
+  test.skip(isMobile);
+  await page.goto(registrationURL);
+  await equipmentName(page).fill('대기 중 새 탭 확인용 초안');
+  await chooseFromTabMenu(page,'전체 프로젝트');
+  await chooseFromTabMenu(page,'모두 닫기');
+  const all=dialog(page,'작업 탭을 모두 닫을까요?');
+  await expect(all).toBeVisible();
+  await page.locator('.layout-tree-navigation:visible [role="treeitem"]').filter({hasText:/^멤버 관리$/}).evaluate(element=>element.click());
+  await expect(selectedTab(page)).toHaveText('멤버 관리');
+  await all.getByRole('button',{name:'저장하지 않고 닫기',exact:true}).click();
+  await expect.poll(()=>tabs(page).allTextContents()).toEqual(['대시보드 (고정)','멤버 관리']);
+  await expect(selectedTab(page)).toHaveText('멤버 관리');
+  await expect(page).toHaveURL(/#\/members$/);
 });
 
 test('switching tabs and browser history keep a changed registration without asking',{tag:'@mobile'},async({page,isMobile})=>{
@@ -250,7 +269,7 @@ test('a registered conveyor leaves no draft to confirm when the work tabs close'
   await detail.getByRole('button',{name:'닫기',exact:true}).click();
   await expect(openDialogs(page)).toHaveCount(0);
   await expect(tab(page,'컨베이어 등록')).toHaveCount(0);
-  await chooseFromTabMenu(page,'작업 탭 모두 닫기');
+  await chooseFromTabMenu(page,'모두 닫기');
   await expect(openDialogs(page)).toHaveCount(0);
   await expect(tabs(page)).toHaveCount(1);
   await expect(page).toHaveURL(/#\/dashboard$/);

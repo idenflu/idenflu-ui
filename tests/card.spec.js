@@ -72,3 +72,34 @@ test('card variants use the public stylesheet, shared radius and style overrides
     expect(end.x + end.width).toBeLessThanOrEqual(page.viewportSize().width);
   }
 });
+
+test('cards inherit the nearest surface, respect individual overrides and stay visible in forced colors', {tag: ['@theme', '@mobile']}, async ({page}, testInfo) => {
+  const { Card } = require('../packages/react/dist/index.cjs');
+  const h = React.createElement;
+  const markup = renderToStaticMarkup(h('main', {'data-surface-style': 'shadow', 'data-shadow-strength': 'strong'},
+    h(Card, {id: 'global'}),
+    h(Card, {id: 'weak', shadowStrength: 'weak'}),
+    h(Card, {id: 'medium', shadowStrength: 'medium'}),
+    h(Card, {id: 'pinned', variant: 'outline'}),
+    h(Card, {id: 'fill', variant: 'fill'}),
+    h('section', {'data-surface-style': 'flat', 'data-shadow-strength': 'medium'},
+      h(Card, {id: 'local'}),
+      h(Card, {id: 'shadow', variant: 'shadow'}),
+      h('div', {'data-surface-style': 'outline'}, h(Card, {id: 'reset'})))));
+  await page.goto('/tests/fixtures/blank.html');
+  await page.setContent(`<!doctype html><html data-theme="${testInfo.project.use.colorScheme}"><body>${markup}</body></html>`);
+  await addPackageStyles(page);
+  const style = (id, name) => page.locator('#' + id).evaluate((node, property) => getComputedStyle(node)[property], name);
+  await expect(page.locator('#global')).toHaveCSS('box-shadow', /8px 20px/);
+  await expect(page.locator('#weak')).toHaveCSS('box-shadow', /1px 4px/);
+  await expect(page.locator('#medium')).toHaveCSS('box-shadow', /6px 16px/);
+  expect(await style('shadow', 'boxShadow')).toBe(await style('medium', 'boxShadow'));
+  expect(await style('local', 'backgroundColor')).toBe(await style('fill', 'backgroundColor'));
+  for (const id of ['local', 'fill', 'reset', 'pinned']) {
+    expect(await style(id, 'boxShadow')).toBe('none');
+    expect(await style(id, 'borderColor') === 'rgba(0, 0, 0, 0)').toBe(['local', 'fill'].includes(id));
+  }
+  await page.emulateMedia({forcedColors: 'active'});
+  await expect(page.locator('#global')).toHaveCSS('box-shadow', 'none');
+  await expect(page.locator('#global')).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
+});

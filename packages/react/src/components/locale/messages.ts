@@ -1,3 +1,15 @@
+import type { KanbanBoardMessages } from "./kanban-board-messages";
+import type { GanttChartMessages } from "./gantt-chart-messages";
+import type { TransferListMessages } from "./transfer-list-messages";
+import type { RichTextEditorMessages } from "./rich-text-editor-messages";
+
+export type {
+  KanbanBoardMessages,
+  GanttChartMessages,
+  TransferListMessages,
+  RichTextEditorMessages,
+};
+
 /** Text and date labels of DatePicker and DateRangePicker. Months are 1-12. */
 export interface DatePickerMessages {
   openCalendar: string;
@@ -130,6 +142,8 @@ export interface SelectMessages {
   retry?: string;
   /** Server search list without results while the search text is empty. */
   searchPrompt?: string;
+  /** List without any item to choose and without search text. */
+  noOptions?: string;
   /** List item that uses the typed text as a value (allowCustomValue). */
   customValue?: (text: string) => string;
   /** Field message for selected values that are disabled, so the form does not submit them. */
@@ -174,6 +188,17 @@ export interface FileUploadMessages {
   countUsage?: (count: number, max: number) => string;
   /** maxTotalSizeBytes usage from two formatted sizes, such as "650 B/1,000 B". */
   sizeUsage?: (size: string, max: string) => string;
+  /** Name of the FileUpload list when it takes saved attachments. */
+  attachmentList?: string;
+  /** Marks a saved attachment. */
+  savedFile?: string;
+  /** Marks a newly picked file next to saved attachments. */
+  newFile?: string;
+  /** Delete button of a saved attachment. remove stays for new files. */
+  removeAttachment?: (name: string) => string;
+  unknownSize?: string;
+  /** Saved attachments that the total size leaves out. */
+  unknownSizes?: (count: number) => string;
 }
 
 export interface PaginationMessages {
@@ -192,6 +217,9 @@ export interface TabsMessages {
   allTabs?: string;
   previousTabs?: string;
   nextTabs?: string;
+  menuActions?: string;
+  closeOthers?: string;
+  closeAll?: string;
   close: (label: string) => string;
   closeUnnamed: string;
   closeGroup: (label: string) => string;
@@ -249,6 +277,47 @@ export interface StepperMessages {
   completed: string;
 }
 
+/** Buttons and states of ConfirmDialog. */
+export interface DialogMessages {
+  confirm: string;
+  cancel: string;
+  /** Confirm button after an error. */
+  retry: string;
+  /** Announced while the request is pending. */
+  pending: string;
+}
+
+/** Tools, states and announcements of ImageViewer. */
+export interface ImageViewerMessages {
+  /** Name of the viewer when it has no image to be named after. */
+  viewer: string;
+  close: string;
+  download: string;
+  previous: string;
+  next: string;
+  /** Group name of the zoom and turn buttons. */
+  tools: string;
+  zoomIn: string;
+  zoomOut: string;
+  fit: string;
+  actualSize: string;
+  rotate: string;
+  reset: string;
+  loading: string;
+  loadFailed: string;
+  loadFailedHint: string;
+  retry: string;
+  empty: string;
+  downloadFailed: string;
+  /** Read aloud when another image is shown. index starts at 1. */
+  position: (name: string, index: number, count: number) => string;
+  /** Read aloud after a zoom button or key. */
+  zoomed: (percent: number) => string;
+  /** Read aloud after a turn. 0, 90, 180 or 270 clockwise from the original. */
+  rotated: (degrees: number) => string;
+  resetDone: string;
+}
+
 export interface DescriptionListMessages {
   /** Read in place of the dash that stands for an empty value. */
   noValue: string;
@@ -268,6 +337,8 @@ export interface DataGridMessages {
   retry: string;
   resetFilters: string;
   itemCount: (count: number) => string;
+  /** Beside the title while a new query runs or after it failed. */
+  previousItemCount?: (count: number) => string;
   pageRange: (start: number, end: number, count: number) => string;
   selectedCount: (count: number) => string;
   table: (label: string) => string;
@@ -289,6 +360,12 @@ export interface DataGridMessages {
   exportSelectedTooltip: (format: string) => string;
   exportAll: (format: string) => string;
   exportAllTooltip: (format: string) => string;
+  /** With rows from the server: selected rows on this page, and selected rows outside it. */
+  selectedElsewhere?: (page: number, elsewhere: number) => string;
+  exportPage?: (format: string) => string;
+  exportPageTooltip?: (format: string) => string;
+  exportPageSelected?: (format: string) => string;
+  exportPageSelectedTooltip?: (format: string) => string;
   exportFailed: (format: string) => string;
   columnFilters: string;
   showColumnFilters: string;
@@ -328,6 +405,12 @@ export interface DataGridMessages {
   columnWidth: (column: string) => string;
   resizeHelp: string;
   resizeHint: string;
+  /** Moving a column. Positions count the visible columns. */
+  moveColumn?: (column: string) => string;
+  moveHelp?: string;
+  movePosition?: (column: string, position: number, count: number) => string;
+  moved?: (column: string, position: number, count: number) => string;
+  moveKept?: (column: string) => string;
   editCell: (row: string, column: string) => string;
   editor: (label: string) => string;
   save: (label: string) => string;
@@ -335,6 +418,13 @@ export interface DataGridMessages {
   invalidNumber: string;
   /** Shown in the cell editor when an unsaved draft keeps the grid from moving on. */
   unsavedEdit?: string;
+  /** Saving a cell on a server. */
+  saving?: string;
+  saveFailed?: string;
+  saveRefused?: (reason: string) => string;
+  cellSaving?: (row: string, column: string) => string;
+  cellSaved?: (row: string, column: string) => string;
+  cellSaveFailed?: (row: string, column: string) => string;
   sheetName: string;
   fileType: (format: string) => string;
   fileNamePrompt: (format: string) => string;
@@ -354,8 +444,10 @@ export interface DataStateMessages {
   refresh: string;
 }
 
-/** BarChart, LineChart, Sparkline and ProportionBar text. */
+/** Chart labels, controls and summaries. */
 export interface ChartMessages {
+  leftAxis?: string;
+  rightAxis?: string;
   /** Accessible name of the plot from the chart label. */
   plot: (label: string) => string;
   /** Read for the item in focus before one is chosen. */
@@ -374,6 +466,24 @@ export interface ChartMessages {
   total?: string;
   zeroTotal: string;
   invalidShare: string;
+  /** Accessible name of the interactive legend. */
+  seriesGroup?: (label: string) => string;
+  showAllSeries?: string;
+  allSeriesHidden?: string;
+  /** Accessible name of the controls for selecting a category range. */
+  rangeGroup?: (label: string) => string;
+  rangeStart?: string;
+  rangeEnd?: string;
+  showFullRange?: string;
+  rangeStatus?: (start: string, end: string, shown: number, total: number) => string;
+  /** Button that opens the file formats. */
+  exportLabel?: string;
+  /** Accessible name of that button. Contains the text of `exportLabel`. */
+  exportChart?: (label: string) => string;
+  exportFailed?: (format: string) => string;
+  /** Headers of a CSV file: the categories, and the values of a PieChart. */
+  categoryColumn?: string;
+  valueColumn?: string;
 }
 
 export interface LocaleMessages {
@@ -393,11 +503,38 @@ export interface LocaleMessages {
   chip: ChipMessages;
   slides: SlidesMessages;
   dataGrid: DataGridMessages;
+  treeGrid?: {
+    expand: (row: string) => string;
+    collapse: (row: string) => string;
+    /** Name of the control that selects a row. */
+    selectRow?: (row: string) => string;
+    /** Description of a row that isRowSelectable excludes. */
+    notSelectable?: string;
+    /** Description of a header that sorts. null keeps the order of the data. */
+    sortState?: (direction: "asc" | "desc" | null) => string;
+    /** States of rows that are loaded when their parent opens, shown below it. */
+    loadingChildRows?: string;
+    loadFailed?: string;
+    noChildRows?: string;
+    /** Read aloud when the rows arrive. */
+    childRowsLoaded?: (count: number) => string;
+    /** One of the states above with the name of its parent, for screen readers. */
+    childRowsStatus?: (row: string, status: string) => string;
+    retry?: string;
+    /** Accessible name of the retry button. Contains the text of `retry`. */
+    retryRow?: (row: string) => string;
+  };
   dataState: DataStateMessages;
   chart: ChartMessages;
   stepper?: StepperMessages;
   link?: LinkMessages;
   descriptionList?: DescriptionListMessages;
+  dialog?: DialogMessages;
+  imageViewer?: ImageViewerMessages;
+  kanbanBoard?: KanbanBoardMessages;
+  ganttChart?: GanttChartMessages;
+  transferList?: TransferListMessages;
+  richTextEditor?: RichTextEditorMessages;
 }
 
 /** Any subset of messages. Missing entries keep the inherited or built-in value. */
@@ -419,8 +556,11 @@ export type LanguageMessages = {
 };
 
 // Older app dictionaries may omit new labels and groups. Both built-in languages must supply them.
+// Large components import their own text, so it is not part of the dictionaries that every screen loads.
 type BuiltInMessages<T> = {
-  [Group in keyof T]-?: Required<NonNullable<T[Group]>>;
+  [Group in Exclude<keyof T, "kanbanBoard" | "ganttChart" | "transferList" | "richTextEditor">]-?: Required<
+    NonNullable<T[Group]>
+  >;
 };
 
 export const koreanMessages: BuiltInMessages<LocaleMessages> = {
@@ -520,6 +660,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     searchFailed: "검색 결과를 불러오지 못했습니다.",
     retry: "다시 시도",
     searchPrompt: "검색어를 입력하세요.",
+    noOptions: "선택할 항목이 없습니다.",
     customValue: (text) => `‘${text}’ 직접 입력`,
     unavailableSelected: (labels) => `제출에서 제외된 항목(${labels.join(", ")})`,
     selectedGroup: (label) => `${label} 선택 항목`,
@@ -554,6 +695,12 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     totalTooLarge: (max) => `파일 크기 합계가 허용 범위(최대 ${max})를 초과합니다.`,
     countUsage: (count, max) => `${count}/${max}개`,
     sizeUsage: (size, max) => `${size}/${max}`,
+    attachmentList: "첨부 목록",
+    savedFile: "저장됨",
+    newFile: "새 파일",
+    removeAttachment: (name) => `저장된 ${name} 삭제`,
+    unknownSize: "크기 알 수 없음",
+    unknownSizes: (count) => `크기를 알 수 없는 ${count}개 제외`,
   },
   pagination: {
     navigation: "페이지 탐색",
@@ -571,6 +718,9 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     allTabs: "전체 탭",
     previousTabs: "이전 탭 보기",
     nextTabs: "다음 탭 보기",
+    menuActions: "탭 작업",
+    closeOthers: "다른 탭 닫기",
+    closeAll: "모두 닫기",
     closeUnnamed: "탭 닫기",
     closeGroup: (label) => `${label} 탭 닫기`,
     closeHint: "Delete 키로 탭을 닫을 수 있습니다.",
@@ -608,6 +758,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     retry: "다시 시도",
     resetFilters: "필터 초기화",
     itemCount: (count) => `${count}개 항목`,
+    previousItemCount: (count) => `이전 조회 ${count}개 항목`,
     pageRange: (start, end, count) => `${start}–${end} / ${count}개 항목`,
     selectedCount: (count) => `${count}개 선택됨`,
     table: (label) => `${label} 표`,
@@ -633,6 +784,15 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     exportAll: (format) => `${format} 내보내기`,
     exportAllTooltip: (format) =>
       `검색 결과 전체 ${format === "Excel" ? "Excel (.xlsx)" : format} 내보내기`,
+    selectedElsewhere: (page, elsewhere) =>
+      `현재 페이지 ${page}건, 현재 페이지 밖 ${elsewhere}건 선택됨`,
+    exportPage: (format) => `현재 페이지 ${format} 내보내기`,
+    exportPageTooltip: (format) =>
+      `현재 페이지만 ${format === "Excel" ? "Excel (.xlsx)" : format} 내보내기`,
+    exportPageSelected: (format) =>
+      `현재 페이지에서 선택한 행 ${format} 내보내기`,
+    exportPageSelectedTooltip: (format) =>
+      `현재 페이지에서 선택한 행만 ${format === "Excel" ? "Excel (.xlsx)" : format} 내보내기`,
     exportFailed: (format) =>
       `${format} 파일을 저장하지 못했습니다. 다시 시도해주세요.`,
     columnFilters: "컬럼 필터",
@@ -674,12 +834,26 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     resizeHelp:
       "방향키로 10px, Shift와 함께 1px 조절합니다. Home과 End로 최소·최대 너비를 선택하고 Enter 또는 더블클릭으로 원래 너비 설정을 복구합니다.",
     resizeHint: "드래그·방향키로 조절 · 더블클릭·Enter로 원래 너비 복구",
+    moveColumn: (column) => `${column} 열 이동`,
+    moveHelp:
+      "Space나 Enter로 열을 잡고 좌우 방향키로 위치를 고른 뒤 Space나 Enter로 놓습니다. Escape를 누르면 취소합니다.",
+    movePosition: (column, position, count) =>
+      `${column} 열, ${count}개 중 ${position}번째 위치`,
+    moved: (column, position, count) =>
+      `${column} 열을 ${count}개 중 ${position}번째로 옮겼습니다.`,
+    moveKept: (column) => `${column} 열의 위치를 바꾸지 않았습니다.`,
     editCell: (row, column) => `${row} ${column} 편집`,
     editor: (label) => `${label} 편집`,
     save: (label) => `${label} 저장`,
     cancel: (label) => `${label} 취소`,
     invalidNumber: "올바른 숫자를 입력해주세요.",
     unsavedEdit: "바꾼 값을 저장하거나 취소한 뒤 계속해주세요.",
+    saving: "저장하고 있습니다.",
+    saveFailed: "저장하지 못했습니다. 잠시 후 다시 저장해주세요.",
+    saveRefused: (reason) => `저장하지 못했습니다. ${reason}`,
+    cellSaving: (row, column) => `${row} ${column} 저장 중`,
+    cellSaved: (row, column) => `${row} ${column} 저장 완료`,
+    cellSaveFailed: (row, column) => `${row} ${column} 저장 실패, 다시 편집`,
     sheetName: "데이터",
     fileType: (format) => `${format} 파일`,
     fileNamePrompt: (format) =>
@@ -698,6 +872,21 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     clearSearch: "검색 초기화",
     refresh: "새로고침",
   },
+  treeGrid: {
+    expand: (row) => `${row} 펼치기`,
+    collapse: (row) => `${row} 접기`,
+    selectRow: (row) => `${row} 선택`,
+    notSelectable: "선택할 수 없는 행",
+    sortState: (direction) =>
+      direction === "asc" ? "오름차순" : direction === "desc" ? "내림차순" : "정렬 안 함",
+    loadingChildRows: "하위 항목을 불러오는 중입니다.",
+    loadFailed: "불러오지 못했습니다.",
+    noChildRows: "하위 항목이 없습니다.",
+    childRowsLoaded: (count) => `하위 항목 ${count}개를 불러왔습니다.`,
+    childRowsStatus: (row, status) => `${row}: ${status}`,
+    retry: "다시 시도",
+    retryRow: (row) => `${row} 다시 시도`,
+  },
   chart: {
     plot: (label) => `${label}, 확인할 항목`,
     firstItem: (item) => `첫 항목 ${item}`,
@@ -711,10 +900,50 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     total: "합계",
     zeroTotal: "합계가 0이라 비중을 표시할 수 없습니다.",
     invalidShare: "비중을 계산할 수 없는 값이 있습니다.",
+    seriesGroup: (label) => `${label}, 표시할 계열`,
+    showAllSeries: "모두 표시",
+    allSeriesHidden: "모든 계열을 숨겼습니다.",
+    rangeGroup: (label) => `${label}, 표시할 구간`,
+    rangeStart: "시작",
+    leftAxis: "왼쪽 축",
+    rightAxis: "오른쪽 축",
+    rangeEnd: "끝",
+    showFullRange: "전체 보기",
+    rangeStatus: (start, end, shown, total) => `${start}부터 ${end}까지, 전체 ${total}개 중 ${shown}개 표시`,
+    exportLabel: "내보내기",
+    exportChart: (label) => `${label}, 내보내기`,
+    exportFailed: (format) => `${format} 파일을 저장하지 못했습니다. 다시 시도해주세요.`,
+    categoryColumn: "항목",
+    valueColumn: "값",
   },
   stepper: { completed: "완료" },
   link: { opensInNewTab: "새 탭에서 열림" },
   descriptionList: { noValue: "값 없음" },
+  dialog: { confirm: "확인", cancel: "취소", retry: "다시 시도", pending: "처리하고 있습니다." },
+  imageViewer: {
+    viewer: "이미지 보기",
+    close: "닫기",
+    download: "원본 다운로드",
+    previous: "이전 이미지",
+    next: "다음 이미지",
+    tools: "보기 조절",
+    zoomIn: "확대",
+    zoomOut: "축소",
+    fit: "화면에 맞춤",
+    actualSize: "실제 크기 1:1",
+    rotate: "오른쪽으로 90° 회전",
+    reset: "처음 상태로",
+    loading: "이미지를 불러오고 있습니다.",
+    loadFailed: "이미지를 표시할 수 없습니다.",
+    loadFailedHint: "파일이 손상되었거나 지원하지 않는 형식일 수 있습니다.",
+    retry: "다시 시도",
+    empty: "표시할 이미지가 없습니다.",
+    downloadFailed: "원본을 다운로드하지 못했습니다. 네트워크 연결과 접근 권한을 확인해주세요.",
+    position: (name, index, count) => `${count}개 중 ${index}번째 이미지, ${name}`,
+    zoomed: (percent) => `배율 ${percent}%`,
+    rotated: (degrees) => `회전 각도 ${degrees}°`,
+    resetDone: "처음 상태로 되돌렸습니다.",
+  },
 };
 
 export const englishMessages: BuiltInMessages<LanguageMessages> = {
@@ -809,6 +1038,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     searchFailed: "Couldn't load results.",
     retry: "Try again",
     searchPrompt: "Type to search.",
+    noOptions: "No options to choose from.",
     customValue: (text) => `Use “${text}”`,
     unavailableSelected: (labels) => `Excluded from submission (${labels.join(", ")})`,
     selectedGroup: (label) => `Selected ${label}`,
@@ -845,6 +1075,12 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     totalTooLarge: (max) => `The files add up to more than ${max}.`,
     countUsage: (count, max) => `${count}/${max} file${max === 1 ? "" : "s"}`,
     sizeUsage: (size, max) => `${size}/${max}`,
+    attachmentList: "Attachments",
+    savedFile: "Saved",
+    newFile: "New",
+    removeAttachment: (name) => `Delete saved ${name}`,
+    unknownSize: "Unknown size",
+    unknownSizes: (count) => `${count} of unknown size not included`,
   },
   pagination: {
     navigation: "Pagination",
@@ -862,6 +1098,9 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     allTabs: "All tabs",
     previousTabs: "Show previous tabs",
     nextTabs: "Show next tabs",
+    menuActions: "Tab actions",
+    closeOthers: "Close other tabs",
+    closeAll: "Close all tabs",
     closeUnnamed: "Close tab",
     closeGroup: (label) => `Close ${label} tabs`,
     closeHint: "Press Delete to close the tab.",
@@ -899,6 +1138,8 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     retry: "Try again",
     resetFilters: "Reset filters",
     itemCount: (count) => `${count} item${count === 1 ? "" : "s"}`,
+    previousItemCount: (count) =>
+      `Previous query: ${count} item${count === 1 ? "" : "s"}`,
     pageRange: (start, end, count) => `${start}–${end} of ${count}`,
     selectedCount: (count) => `${count} selected`,
     table: (label) => `${label} table`,
@@ -923,6 +1164,15 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     exportAll: (format) => `Export as ${format}`,
     exportAllTooltip: (format) =>
       `Export all results as ${format === "Excel" ? "Excel (.xlsx)" : format}`,
+    selectedElsewhere: (page, elsewhere) =>
+      `${page} selected on this page, ${elsewhere} outside it`,
+    exportPage: (format) => `Export this page as ${format}`,
+    exportPageTooltip: (format) =>
+      `Export only this page as ${format === "Excel" ? "Excel (.xlsx)" : format}`,
+    exportPageSelected: (format) =>
+      `Export selected rows on this page as ${format}`,
+    exportPageSelectedTooltip: (format) =>
+      `Export only selected rows on this page as ${format === "Excel" ? "Excel (.xlsx)" : format}`,
     exportFailed: (format) => `Couldn't save the ${format} file. Try again.`,
     columnFilters: "Column filters",
     showColumnFilters: "Show column filters",
@@ -963,12 +1213,27 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     resizeHelp:
       "Arrow keys resize by 10px, or 1px with Shift. Home and End choose the minimum and maximum width, and Enter or a double click restores the original width.",
     resizeHint: "Drag or use arrow keys to resize · Double-click or Enter to restore",
+    moveColumn: (column) => `Move ${column} column`,
+    moveHelp:
+      "Press Space or Enter to pick up the column, use the left and right arrow keys to choose a position, then press Space or Enter to drop it. Press Escape to cancel.",
+    movePosition: (column, position, count) =>
+      `${column} column, position ${position} of ${count}`,
+    moved: (column, position, count) =>
+      `${column} column moved to position ${position} of ${count}.`,
+    moveKept: (column) => `${column} column was not moved.`,
     editCell: (row, column) => `Edit ${column} of ${row}`,
     editor: (label) => `Edit ${label}`,
     save: (label) => `Save ${label}`,
     cancel: (label) => `Cancel editing ${label}`,
     invalidNumber: "Enter a valid number.",
     unsavedEdit: "Save or cancel your change before you continue.",
+    saving: "Saving.",
+    saveFailed: "Couldn't save. Try again in a moment.",
+    saveRefused: (reason) => `Couldn't save. ${reason}`,
+    cellSaving: (row, column) => `Saving ${column} of ${row}`,
+    cellSaved: (row, column) => `Saved ${column} of ${row}`,
+    cellSaveFailed: (row, column) =>
+      `Couldn't save ${column} of ${row}. Edit again`,
     sheetName: "Data",
     fileType: (format) => `${format} file`,
     fileNamePrompt: (format) =>
@@ -987,6 +1252,21 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     clearSearch: "Clear search",
     refresh: "Refresh",
   },
+  treeGrid: {
+    expand: (row) => `Expand ${row}`,
+    collapse: (row) => `Collapse ${row}`,
+    selectRow: (row) => `Select ${row}`,
+    notSelectable: "Row cannot be selected",
+    sortState: (direction) =>
+      direction === "asc" ? "Ascending" : direction === "desc" ? "Descending" : "Not sorted",
+    loadingChildRows: "Loading rows.",
+    loadFailed: "Couldn't load.",
+    noChildRows: "No rows inside.",
+    childRowsLoaded: (count) => `${count} ${count === 1 ? "row" : "rows"} loaded.`,
+    childRowsStatus: (row, status) => `${row}: ${status}`,
+    retry: "Try again",
+    retryRow: (row) => `${row}: Try again`,
+  },
   chart: {
     plot: (label) => `${label}, item to read`,
     firstItem: (item) => `First item ${item}`,
@@ -1000,8 +1280,48 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     total: "Total",
     zeroTotal: "The total is 0, so there are no shares to show.",
     invalidShare: "Some values cannot be shown as shares.",
+    seriesGroup: (label) => `${label}, series to show`,
+    showAllSeries: "Show all",
+    allSeriesHidden: "Every series is hidden.",
+    rangeGroup: (label) => `${label}, range to show`,
+    rangeStart: "From",
+    leftAxis: "Left axis",
+    rightAxis: "Right axis",
+    rangeEnd: "To",
+    showFullRange: "Show full range",
+    rangeStatus: (start, end, shown, total) => `${start} to ${end}, showing ${shown} of ${total}`,
+    exportLabel: "Export",
+    exportChart: (label) => `${label}, Export`,
+    exportFailed: (format) => `Couldn't save the ${format} file. Try again.`,
+    categoryColumn: "Item",
+    valueColumn: "Value",
   },
   stepper: { completed: "Completed" },
   link: { opensInNewTab: "opens in a new tab" },
   descriptionList: { noValue: "No value" },
+  dialog: { confirm: "Confirm", cancel: "Cancel", retry: "Try again", pending: "Working…" },
+  imageViewer: {
+    viewer: "Image viewer",
+    close: "Close",
+    download: "Download original",
+    previous: "Previous image",
+    next: "Next image",
+    tools: "View controls",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    fit: "Fit to screen",
+    actualSize: "Actual size 1:1",
+    rotate: "Rotate 90° clockwise",
+    reset: "Reset view",
+    loading: "Loading image",
+    loadFailed: "This image cannot be shown.",
+    loadFailedHint: "The file may be damaged or in a format that is not supported.",
+    retry: "Try again",
+    empty: "There are no images to show.",
+    downloadFailed: "The original could not be downloaded. Check your connection and access.",
+    position: (name, index, count) => `Image ${index} of ${count}, ${name}`,
+    zoomed: (percent) => `Zoom ${percent}%`,
+    rotated: (degrees) => `Rotated ${degrees}°`,
+    resetDone: "View reset.",
+  },
 };

@@ -67,7 +67,7 @@ function engine({ stored, values = new Map(), blocked = {}, forced = false } = {
   run();
   return {
     get api() { return window.IdenfluPreferences; },
-    head, styles, storage, events, calls, run,
+    head, styles, storage, events, calls, run, dataset: document.documentElement.dataset,
     theme(theme) { document.documentElement.dataset.theme = theme; themeObserver(); },
     storageEvent(event) { (listeners.get('storage') || []).forEach((listener) => listener(event)); },
   };
@@ -189,6 +189,38 @@ test('ranges snap to permitted steps and enforce font-linked line and control mi
   assert.deepEqual(plain(app.api.set({ fontSize: 15.4, lineHeight: 18.2, spacing: 111, controlHeight: 33, radius: 2.6 })), {
     ...defaults, fontSize: 15, lineHeight: 19, spacing: 110, controlHeight: 34, radius: 3,
   });
+});
+
+test('densities match the package presets and leave type, color and storage format alone', async () => {
+  const source = await readFile(new URL('../packages/react/src/theme.ts', import.meta.url), 'utf8');
+  const presets = source.slice(source.indexOf('export const densityPresets'), source.indexOf('};', source.indexOf('export const densityPresets')));
+  const published = Object.fromEntries([...presets.matchAll(/(\w+): \{ "--ids-control-base-height": "(\d+)px", "--ids-space-unit": "([\d.]+)rem" \}/g)]
+    .map(([, name, height, unit]) => [name, { controlHeight: Number(height), spacing: Number(unit) * 400 }]));
+  assert.equal(Object.keys(published).length, 3);
+  assert.deepEqual(plain(engine().api.densities), published);
+
+  const colors = {light:{'--ids-primary':'#2255aa'}};
+  const app = engine();
+  assert.equal(app.api.density(), 'default');
+  app.api.set({radius:4, colors});
+  assert.deepEqual(plain(app.api.setDensity('compact')), {...defaults, radius:4, controlHeight:32, spacing:75, colors});
+  assert.equal(app.styles.get('--ids-space-unit'), '3px');
+  assert.equal(engine({stored:app.storage.get(storageKey)}).api.density(), 'compact');
+  for (const name of ['dense', '__proto__', 'toString', null]) assert.equal(app.api.setDensity(name).controlHeight, 32);
+  app.api.set({controlHeight:44});
+  assert.equal(app.api.density(), null);
+  app.api.reset();
+  assert.equal(app.api.density(), 'default');
+});
+
+test('a density stays chosen while larger type raises its control height', () => {
+  const app = engine();
+  app.api.setDensity('compact');
+  assert.equal(app.api.set({fontSize:18, lineHeight:28}).controlHeight, 36);
+  assert.equal(app.api.density(), 'compact');
+  assert.equal(engine({stored:app.storage.get(storageKey)}).api.density(), 'compact');
+  assert.equal(app.api.set({fontSize:14}).controlHeight, 32);
+  assert.equal(app.api.density(), 'compact');
 });
 
 test('successful updates apply CSS, persist exact state and return exportable current CSS', () => {
@@ -822,4 +854,40 @@ test('code highlighting validates values, persists off and restores the docs sit
   app.storageEvent({key:storageKey, newValue:JSON.stringify({codeHighlight:'vivid'})});
   assert.equal(app.api.get().codeHighlight, 'vivid');
   assert.equal(app.api.reset().codeHighlight, 'default');
+});
+
+test('surface preferences restore before rendering, ignore unknown choices and reset separately from density', () => {
+  const view = engine({ stored: JSON.stringify({ surfaceStyle: 'shadow', shadowStrength: 'strong' }) });
+  assert.deepEqual(view.dataset, { theme: 'light', surfaceStyle: 'shadow', shadowStrength: 'strong' });
+  view.api.set({ shadowStrength: 'unknown', surfaceStyle: 'constructor' });
+  assert.equal(view.dataset.shadowStrength, 'strong');
+  view.api.setDensity('compact');
+  assert.equal(view.dataset.surfaceStyle, 'shadow');
+  view.api.set({ surfaceStyle: 'flat' });
+  assert.equal(view.api.density(), 'compact');
+  assert.match(view.api.cssText(), /data-surface-style="flat"/);
+  const restored = engine({ stored: view.storage.get(storageKey) });
+  assert.equal(restored.dataset.surfaceStyle, 'flat');
+  restored.api.set({ surfaceStyle: 'shadow' });
+  assert.equal(restored.dataset.shadowStrength, 'strong');
+  restored.api.reset();
+  assert.deepEqual(restored.dataset, { theme: 'light' });
+  assert.doesNotMatch(restored.api.cssText(), /data-surface-style/);
+});
+
+test('motion is optional, persistent and independent of density and surfaces', () => {
+  const view = engine({stored: JSON.stringify({motion:'quick', surfaceStyle:'flat'})});
+  assert.equal(view.dataset.motion, 'quick');
+  view.api.setDensity('compact');
+  view.api.set({motion:'constructor'});
+  assert.equal(view.api.get().motion, 'quick');
+  view.api.set({motion:'none'});
+  const other = engine({stored:view.storage.get(storageKey)});
+  assert.deepEqual(other.dataset, {theme:'light', surfaceStyle:'flat', motion:'none'});
+  assert.match(other.api.cssText(), /data-motion="none"/);
+  other.storageEvent({key:storageKey, newValue:JSON.stringify({motion:'smooth'})});
+  assert.equal(other.dataset.motion, 'smooth');
+  other.api.reset();
+  assert.equal(other.dataset.motion, undefined);
+  assert.doesNotMatch(other.api.cssText(), /data-motion/);
 });

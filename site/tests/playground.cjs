@@ -62,4 +62,32 @@ async function open(page, context, route, name) {
   return editor(page, name);
 }
 
-module.exports = {editor, open, noOverflow, views};
+/** What the preview shows, whatever ids React gave it. */
+const markup = preview => preview.evaluate(element => {
+  // Scroll measurements can write style and data-native-scrollbars in either order.
+  // Sort on a detached copy so the comparison still covers every attribute and child.
+  const copy = element.cloneNode(true);
+  for (const child of copy.querySelectorAll('*')) {
+    // A live element keeps the order its declarations were written in; a new one gets that of the component.
+    const style = child.getAttribute('style');
+    if (style) child.setAttribute('style', style.split(/;\s*/).filter(Boolean).sort().join('; '));
+    for (const name of child.getAttributeNames().sort()) {
+      const attribute = child.removeAttributeNode(child.getAttributeNode(name));
+      child.setAttributeNodeNS(attribute);
+    }
+  }
+  return copy.innerHTML.replace(/_r_\w+_/g, 'id');
+});
+
+/** Replaces the whole text, as pasting over it does. */
+const write = async (page, editor, code) => {
+  await editor.focus();
+  await page.keyboard.press('ControlOrMeta+A');
+  await editor.evaluate((node, text) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', text);
+    node.dispatchEvent(new ClipboardEvent('paste', {clipboardData: data, bubbles: true, cancelable: true}));
+  }, code);
+};
+
+module.exports = {editor, markup, open, noOverflow, views, write};

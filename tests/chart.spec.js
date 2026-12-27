@@ -263,7 +263,7 @@ test('the nearest theme sets the palette and donut gap unless the app overrides 
     };
   });
   const light = ['rgb(67, 138, 245)', 'rgb(0, 132, 102)', 'rgb(228, 105, 32)', 'rgb(149, 81, 189)'];
-  const dark = ['rgb(127, 171, 238)', 'rgb(16, 195, 123)', 'rgb(244, 117, 11)', 'rgb(185, 94, 242)'];
+  const dark = ['rgb(143, 189, 255)', 'rgb(16, 195, 123)', 'rgb(244, 117, 11)', 'rgb(185, 94, 242)'];
   const check = async (colors, spaced) => {
     await expect.poll(read).toMatchObject({
       colors, strokes:colors, first:colors[0], gap:[spaced ? '0px' : '1px', '1px', '0px'],

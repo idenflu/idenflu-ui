@@ -3,6 +3,7 @@ import completeExamples from "../../../dist/complete-examples.json";
 import { NumberFieldAPIReference } from "./api-reference";
 import { TemporalFieldFormExample } from "../../../temporal-field-form-example";
 import { NumberBindingExample } from "./binding-example";
+import { NumberFieldPlaygroundDemos } from "./playground-demo";
 import { NumberFieldVariantDemo } from "./variant-demo";
 import * as React from "react";
 import { CodeBlock, Grid, NumberField, Switch } from "@idenflu/idf-ui-react";
@@ -73,12 +74,14 @@ export function NumberDemos() {
       >
         <ul className="site-stack">
           <li>NumberField는 수량·금액·비율처럼 크기를 비교하거나 증감하는 값에 사용합니다. 값은 문자열 또는 null로 주고받아 큰 수와 소수의 정밀도를 유지합니다.</li>
+          <li>증감 버튼을 누르고 있으면 방향키를 누르고 있을 때처럼 단계마다 onValueChange를 호출하며, 오래 누르면 초당 20번까지 빨라집니다. 값이 바뀔 때마다 서버에 요청하는 화면은 요청을 모아 보내거나 마지막 값만 보냅니다.</li>
           <li>증감 버튼에서 Enter나 Space를 눌러 최댓값이나 최솟값에 도달하면 포커스가 입력칸으로 돌아옵니다. 위·아래 방향키로 값을 계속 조정할 수 있습니다.</li>
           <li>전화번호·우편번호·코드처럼 계산하지 않는 숫자 문자열은 TextField를 사용합니다. 앞자리 0과 구분 기호를 입력한 그대로 유지합니다.</li>
           <li>정확한 값보다 범위 안의 대략적인 위치를 끌어서 조정할 때는 Slider를 사용합니다.</li>
           <li>인원 1~5명처럼 고를 수 있는 숫자가 몇 개로 정해져 있으면 Select나 Segmented로 제공합니다.</li>
         </ul>
       </Section>
+      <NumberFieldPlaygroundDemos />
       <Section
         title="천 단위 구분"
         description="입력하는 동안 쉼표를 세 자리마다 다시 맞추고 커서는 입력하던 자리에 둡니다. 끝에 0을 더하거나 가운데 숫자를 지워 확인하세요."
@@ -207,7 +210,10 @@ export function NumberDemos() {
           aria-label="좌측 라벨 숫자 입력 코드"
         />
       </Section>
-      <Section title="증감 단위">
+      <Section
+        title="증감 단위"
+        description="증감 버튼을 짧게 누르면 step만큼 한 번, 누르고 있으면 0.4초 뒤부터 계속 바뀌며 오래 누를수록 빨라집니다. 손을 떼거나 포인터가 버튼을 벗어나면 그때의 값에서 멈춥니다."
+      >
         <Grid
           container
           columns={{ xs: 1, sm: 2 }}

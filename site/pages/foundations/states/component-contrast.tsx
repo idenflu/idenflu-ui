@@ -15,23 +15,13 @@ import {
   type ContrastResult,
   type Rgba,
 } from "./contrast";
+import { paintedBackground } from "./painted";
 
 type Theme = "light" | "dark";
 export type ComponentContrastReport = { theme: Theme; forcedColors: boolean; results: ContrastResult[] };
 
 const themeNames: Record<Theme, string> = { light: "라이트", dark: "다크" };
 const disabledReason = "WCAG 1.4.3은 비활성 컨트롤의 글자를 대비 기준에서 제외합니다.";
-
-/** The background painted behind an element: its own color over its ancestors' until an opaque one. */
-function paintedBackground(element: Element | null): Rgba | null {
-  const layers: (Rgba | null)[] = [];
-  for (let node = element; node; node = node.parentElement) {
-    const layer = parseColor(getComputedStyle(node).backgroundColor);
-    layers.push(layer);
-    if (!layer || layer[3] >= 1) break;
-  }
-  return composite(layers);
-}
 
 /**
  * A color custom property as the element resolves it. The computed value already has its var()

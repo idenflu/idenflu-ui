@@ -47,6 +47,7 @@ function monthRows(value: string) {
   const day = `${parseInt(short, 10)}/`;
   return weekIndexes.map((week) => ({
     id: `${value}-${week + 1}`,
+    weekOfMonth: String(week + 1),
     label: `${short} ${week + 1}주`,
     // The first week names its month, so eight short names are not read as one month.
     tick: week ? `${week + 1}주` : `${short} 1주`,

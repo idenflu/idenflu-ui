@@ -7,6 +7,13 @@ const route='/index.html#/components/data-grid';
 const grid=page=>page.getByRole('group',{name:'프로젝트 데이터그리드',exact:true});
 const mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
+// The page draws dozens of grids at once, which takes longer than the default wait on a slow machine.
+async function openGrid(page){
+  await page.goto(route);
+  await expect(grid(page)).toBeVisible({timeout:20000});
+  await page.evaluate(()=>{window.showSaveFilePicker=undefined;});
+}
+
 function workbookParts(bytes){
   expect(bytes.subarray(0,4)).toEqual(Buffer.from([0x50,0x4b,0x03,0x04]));
   let end=bytes.length-22;
@@ -51,8 +58,7 @@ async function workbookRows(page,bytes){
 }
 
 test('Excel fallback downloads actual filtered sorted XLSX rows across pages using visible columns',async({page},testInfo)=>{
-  await page.goto(route);
-  await page.evaluate(()=>{window.showSaveFilePicker=undefined;});
+  await openGrid(page);
   const projectGrid=grid(page),excel=projectGrid.getByRole('button',{name:'Excel 내보내기',exact:true});
   await expectIcon(excel, 'excel');
   await expect(projectGrid.getByRole('button',{name:'CSV 내보내기',exact:true})).toBeVisible();
@@ -83,8 +89,7 @@ test('Excel fallback downloads actual filtered sorted XLSX rows across pages usi
 });
 
 test('selected Excel export includes chosen records outside current results and confirms a new filename',async({page})=>{
-  await page.goto(route);
-  await page.evaluate(()=>{window.showSaveFilePicker=undefined;});
+  await openGrid(page);
   const projectGrid=grid(page);
   const titles=projectGrid.locator('tbody tr[data-grid-row-id] .site-grid-project strong');
   await expect(titles).toHaveCount(5);

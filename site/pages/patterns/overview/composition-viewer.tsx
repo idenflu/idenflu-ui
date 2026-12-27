@@ -28,6 +28,10 @@ function CompositionSource({ composition }: { composition: Composition }) {
           <a href={composition.pattern.href}>{composition.pattern.title}</a> 문서에 있습니다.
         </p>
       )}
+      {composition.rules && <>
+        <h3>{composition.rules.title}</h3>
+        <ul className="composition-note">{composition.rules.items.map((rule) => <li key={rule}>{rule}</li>)}</ul>
+      </>}
       <h3>React 코드</h3>
       <p className="composition-note">
         데이터와 상태, 이벤트가 모두 들어 있습니다. 앱에 붙여 넣고 내보낸 컴포넌트를 렌더링하세요.

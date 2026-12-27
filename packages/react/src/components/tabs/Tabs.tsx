@@ -24,7 +24,8 @@ export interface TabOption {
    */
   disabled?: boolean;
   /**
-   * 닫기 버튼을 표시하고 Delete 키로 닫게 합니다. Tabs에 onClose를 지정해야 동작합니다.
+   * 닫을 수 있는 탭인지 정합니다. Tabs의 onClose와 함께 쓰면 닫기 버튼과 Delete 키를
+   * 제공하고, onCloseMany와 함께 쓰면 일괄 닫기 대상에 포함합니다.
    * @defaultValue false
    */
   closable?: boolean;
@@ -34,6 +35,39 @@ export interface TabOption {
    */
   closeLabel?: string;
 }
+
+/**
+ * 별도 영역에서 패널을 렌더링하는 탭입니다. 앱은 panelId를 패널의 id로,
+ * tabId를 패널의 aria-labelledby로 지정하고 선택 상태에 맞춰 패널을 표시합니다.
+ */
+export interface ExternalTabOption extends Omit<TabOption, 'content'> {
+  /** 탭 버튼의 고유한 id입니다. */
+  tabId: string;
+  /** 버튼의 aria-controls가 가리키는 외부 패널의 id입니다. */
+  panelId: string;
+  content?: never;
+}
+
+/** 전체 탭 메뉴에 추가하는 작업입니다. */
+export interface TabsMenuItem {
+  /** 작업을 구분하는 고유한 값입니다. */
+  value: string;
+  /** 메뉴에 표시할 작업 이름입니다. */
+  label: React.ReactNode;
+  /**
+   * 작업을 실행할 수 없게 하고 메뉴의 키보드 이동에서 제외합니다.
+   * @defaultValue false
+   */
+  disabled?: boolean;
+  /**
+   * 작업을 실행하면 메뉴를 닫고 현재 선택한 탭의 값을 전달합니다. 선택한 탭이 없으면
+   * null입니다. 탭 선택은 바꾸지 않습니다.
+   */
+  onSelect: (selectedTab: string | null) => void;
+}
+
+/** 일괄 닫기의 종류입니다. others는 선택한 탭을 남기고, all은 선택한 탭도 포함합니다. */
+export type TabsCloseScope = 'others' | 'all';
 
 export interface TabsClassNames {
   /** 탭 목록입니다. */
@@ -46,19 +80,21 @@ export interface TabsClassNames {
   closeButton?: string;
   /** 탭 목록 양 끝의 이전·다음 이동 버튼입니다. */
   scrollButton?: string;
+  /** 탭 목록 끝에서 전체 탭을 여는 버튼입니다. */
+  allTabsButton?: string;
 }
 
 export interface TabsProps extends FocusWithinProps {
-  /** 탭과 패널 목록입니다. */
-  items: readonly TabOption[];
+  /** content가 있는 탭은 패널을 만들고, tabId와 panelId가 있는 탭은 외부 패널에 연결합니다. */
+  items: readonly (TabOption | ExternalTabOption)[];
   /** 탭 목록의 접근 가능한 이름입니다. */
   label: string;
   /**
    * 앱이 관리하는 선택된 탭의 값입니다. 목록에 없거나 비활성인 값이면 첫 번째 활성 탭을
-   * 표시합니다.
+   * 표시합니다. null이면 선택을 비우고 첫 번째 활성 탭에 키보드로 진입할 수 있습니다.
    * @defaultValue undefined
    */
-  value?: string;
+  value?: string | null;
   /**
    * value를 생략했을 때 처음 선택할 탭의 값입니다.
    * @defaultValue 첫 번째 활성 탭의 값
@@ -77,6 +113,18 @@ export interface TabsProps extends FocusWithinProps {
    */
   onClose?: (value: string) => void;
   /**
+   * 전체 탭 메뉴에 ‘다른 탭 닫기’와 ‘모두 닫기’를 추가합니다. 실행하면 닫을 탭의 값을 items
+   * 순서로 모아 한 번 전달하며 onClose는 호출하지 않습니다. closable이 아니거나 비활성인
+   * 탭은 제외합니다. 닫으려면 앱이 items에서 탭을 제거합니다.
+   * @defaultValue undefined
+   */
+  onCloseMany?: (values: string[], scope: TabsCloseScope) => void;
+  /**
+   * 전체 탭 메뉴의 탭 목록 아래에 추가할 작업입니다. 세로 탭에는 메뉴를 표시하지 않습니다.
+   * @defaultValue undefined
+   */
+  menuItems?: readonly TabsMenuItem[];
+  /**
    * 탭 목록의 방향입니다. 가로는 왼쪽·오른쪽, 세로는 위·아래 방향키로 이동합니다.
    * @defaultValue 'horizontal'
    */
@@ -87,7 +135,8 @@ export interface TabsProps extends FocusWithinProps {
    */
   showScrollButtons?: boolean;
   /**
-   * 가로 탭이 넘칠 때 전체 탭 목록을 여는 버튼을 표시합니다.
+   * 가로 탭이 넘칠 때 전체 탭 메뉴를 여는 버튼을 표시합니다. menuItems에 작업이 있거나
+   * onCloseMany를 지정하면 탭이 모두 보여도 표시합니다. false이면 항상 숨깁니다.
    * @defaultValue true
    */
   showAllTabsButton?: boolean;
@@ -136,27 +185,36 @@ function placeIndicator(indicator: HTMLElement, tab: HTMLElement) {
   if (style) indicator.style.borderRadius = style.borderRadius;
 }
 
-export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({items, label, value, defaultValue, onValueChange, onClose, orientation = 'horizontal', size = 'md', showScrollButtons = true, showAllTabsButton = true, id: idProp, className, classNames, onFocus, onBlur, ...rest}, ref) {
+export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({items, label, value, defaultValue, onValueChange, onClose, onCloseMany, menuItems, orientation = 'horizontal', size = 'md', showScrollButtons = true, showAllTabsButton = true, id: idProp, className, classNames, onFocus, onBlur, ...rest}, ref) {
   const first = items.find(item => !item.disabled)?.value ?? '';
-  const [current, setCurrent] = useValue(value, defaultValue ?? first, onValueChange);
+  const [current, setCurrent] = useValue(value, defaultValue ?? first, next => {
+    if (next !== null) onValueChange?.(next);
+  });
   const id = React.useId();
   const visit = focusWithin({ onFocus, onBlur });
   const refs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const list = React.useRef<HTMLDivElement>(null);
   const closeLayer = React.useRef<HTMLDivElement>(null);
   const closeRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
-  const pendingClose = React.useRef<string | null>(null);
-  const pendingKeyboardFocus = React.useRef<string | null>(null);
+  // Tabs the app was asked to remove, and whether the all-tabs menu asked.
+  const pendingClose = React.useRef<{ values: string[]; fromMenu: boolean } | null>(null);
+  const pendingSelectionFocus = React.useRef<string | null>(null);
   // Content updates alone should not undo a user's manual tab-list scroll.
   const itemStructure = JSON.stringify(items.map(item => [item.value, Boolean(item.disabled)]));
-  const selected = items.some(item => item.value === current && !item.disabled) ? current : first;
+  const selected = current === null || items.some(item => item.value === current && !item.disabled) ? current : first;
+  const entry = selected ?? first;
   const allTabs = React.useRef<HTMLDivElement>(null);
-  const allList = React.useRef<HTMLDivElement>(null);
+  const allMenu = React.useRef<HTMLDivElement>(null);
+  const allButton = React.useRef<HTMLButtonElement>(null);
   const [overflow, setOverflow] = React.useState(false);
   const [allOpen, setAllOpen] = React.useState(false);
   const overflowing = orientation === 'horizontal' && overflow;
   const showScroll = overflowing && showScrollButtons;
-  const showAll = overflowing && showAllTabsButton;
+  // Actions stay within reach when every tab fits. The button waits for the first layout, which
+  // makes room for it, so server markup never shows it over the tabs.
+  const hasActions = orientation === 'horizontal' && (!!menuItems?.length || !!onCloseMany);
+  const [actionsReady, setActionsReady] = React.useState(false);
+  const showAll = showAllTabsButton && (overflowing || (hasActions && actionsReady));
   if (allOpen && !showAll) setAllOpen(false);
   const previousLayer = React.useRef<HTMLDivElement>(null);
   const nextLayer = React.useRef<HTMLDivElement>(null);
@@ -176,14 +234,15 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   };
   // Horizontal tabs that do not fit get a scroll button at each end and an all-tabs button after
   // them. The list gives up their widths as margins, so the tabs count as fitting exactly when they
-  // would fit without the buttons, and the buttons never flicker at the boundary. A button hidden
-  // by CSS has no width and takes no room.
+  // would fit without the buttons, and the buttons never flicker at the boundary. An all-tabs button
+  // kept for its actions is always there, so tabs have to fit beside it. A button hidden by CSS has
+  // no width and takes no room.
   const fit = React.useRef(() => {});
   fit.current = () => {
     const container = list.current, view = container?.ownerDocument.defaultView;
     if (!container || !view) return;
     const start = previousLayer.current?.offsetWidth ?? 0, next = nextLayer.current?.offsetWidth ?? 0;
-    const end = next + (allTabs.current?.offsetWidth ?? 0);
+    const all = allTabs.current?.offsetWidth ?? 0, end = next + all;
     const reserve = (side: 'Start' | 'End', width: number) => {
       const space = reserved.current[side], margin = `marginInline${side}` as const;
       if (space.width === width) return;
@@ -203,7 +262,8 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
       place(nextLayer.current, rtl ? left - next : right);
       place(allTabs.current, rtl ? left - end : right + next);
     }
-    setOverflow(orientation === 'horizontal' && container.scrollWidth > container.clientWidth + start + end + 1);
+    setOverflow(orientation === 'horizontal' && container.scrollWidth > container.clientWidth + start + next + (hasActions ? 0 : all) + 1);
+    setActionsReady(hasActions);
     trackHidden.current();
   };
   const indicator = React.useRef<HTMLSpanElement>(null);
@@ -251,7 +311,9 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
     const left = rtl ? -scrolled : scrolled;
     heading.current = left;
     waitForRest();
-    container.scrollTo({ left, behavior: view.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    const still = container.closest('[data-motion]')?.getAttribute('data-motion') === 'none'
+      || view.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    container.scrollTo({ left, behavior: still ? 'instant' : 'smooth' });
   };
   React.useEffect(() => {
     const container = list.current;
@@ -269,17 +331,24 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
     listFocus.current = false;
     controlFocus.current = null;
     const doc = list.current?.ownerDocument, active = doc?.activeElement;
-    if (chosen || !active || active === doc?.body || !active.isConnected) refs.current[items.findIndex(item => item.value === selected)]?.focus();
+    if (chosen || !active || active === doc?.body || !active.isConnected) refs.current[items.findIndex(item => item.value === entry)]?.focus();
   });
   useClientLayoutEffect(() => {
     if (!allOpen) return;
-    const options = [...(allList.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])];
+    const options = [...(allMenu.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])];
     (options.find(option => option.getAttribute('aria-current') === 'true') ?? options[0])?.focus();
   }, [allOpen]);
   const chooseFromList = (value: string) => {
     listFocus.current = true;
+    pendingSelectionFocus.current = value === selected ? null : value;
     setAllOpen(false);
     if (value !== selected) setCurrent(value);
+  };
+  // Focus is back on the button before the app runs, so a dialog it opens returns focus there.
+  const runMenuItem = (item: TabsMenuItem) => {
+    allButton.current?.focus();
+    setAllOpen(false);
+    item.onSelect(items.some(tab => tab.value === selected) ? selected : null);
   };
   const moveInList = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
@@ -291,26 +360,39 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
     const target = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : index < 0 ? 0 : (index + step + options.length) % options.length;
     options[target].focus();
   };
+  // A router can render new items before it commits the requested selection.
+  // Keep focus in the list until then, but never take it back from another control.
   useClientLayoutEffect(() => {
-    if (!pendingKeyboardFocus.current) return;
-    if (pendingKeyboardFocus.current === selected) refs.current[items.findIndex(item => item.value === selected)]?.focus();
-    pendingKeyboardFocus.current = null;
-  }, [items, selected]);
+    const requested = pendingSelectionFocus.current, container = list.current;
+    pendingSelectionFocus.current = null;
+    if (requested === null || requested !== selected || !container) return;
+    const { activeElement, body } = container.ownerDocument;
+    if (activeElement && activeElement !== body && !container.contains(activeElement)) return;
+    refs.current[items.findIndex(item => item.value === selected)]?.focus();
+  }, [selected]);
   const requestClose = (index: number) => {
     const item = items[index];
     if (!item.closable || item.disabled || !onClose) return;
-    pendingClose.current = item.value;
+    pendingClose.current = { values: [item.value], fromMenu: false };
     onClose(item.value);
+  };
+  const requestCloseMany = (values: string[], scope: TabsCloseScope) => {
+    pendingClose.current = { values, fromMenu: true };
+    onCloseMany?.([...values], scope);
   };
   React.useEffect(() => {
     const container = list.current;
     if (!container) return;
-    if (pendingClose.current !== null && !items.some(item => item.value === pendingClose.current)) {
-      pendingClose.current = null;
-      // A delayed removal must not take focus from a control the user moved to.
+    const pending = pendingClose.current;
+    const waiting = pending?.values.filter(value => items.some(item => item.value === value)) ?? [];
+    if (pending && waiting.length < pending.values.length) {
+      pendingClose.current = waiting.length ? { ...pending, values: waiting } : null;
+      // A delayed removal must not take focus from a control the user moved to. The menu leaves
+      // focus on its button, which counts as still waiting unless the menu is open again.
       const { activeElement: active, body } = container.ownerDocument;
-      if (!active || active === body || container.contains(active) || active.closest('dialog:not([open])') || active.checkVisibility?.() === false) {
-        refs.current[items.findIndex(item => item.value === selected)]?.focus();
+      const onMenuButton = pending.fromMenu && !allOpen && active === allButton.current;
+      if (!active || active === body || onMenuButton || container.contains(active) || active.closest('dialog:not([open])') || active.checkVisibility?.() === false) {
+        refs.current[items.findIndex(item => item.value === entry)]?.focus();
       }
     }
     const reveal = () => {
@@ -335,7 +417,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
     refs.current.forEach(element => { if (element) observer?.observe(element); });
     win?.addEventListener('resize', update);
     return () => { observer?.disconnect(); win?.removeEventListener('resize', update); };
-  }, [itemStructure, selected, orientation]);
+  }, [itemStructure, selected, entry, orientation]);
   const onKeyDown = (event: React.KeyboardEvent, index: number) => {
     if (event.key === 'Delete' && items[index].closable && onClose) { event.preventDefault(); requestClose(index); return; }
     const nextKey = orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown';
@@ -347,14 +429,23 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
     const position = enabled.indexOf(index);
     const target = event.key === 'Home' ? enabled[0] : event.key === 'End' ? enabled[enabled.length - 1] : enabled[(position + (event.key === nextKey ? 1 : -1) + enabled.length) % enabled.length];
     if (items[target].value === selected) { refs.current[target]?.focus(); return; }
-    pendingKeyboardFocus.current = items[target].value;
+    // With no selected panel, keyboard focus can move before a router accepts the selection.
+    if (selected === null) refs.current[target]?.focus();
+    pendingSelectionFocus.current = items[target].value;
     setCurrent(items[target].value);
   };
   const text = useLocale().messages.tabs;
-  const closeName = (item: TabOption) => item.closeLabel || (typeof item.label === 'string' ? text.close(item.label) : text.closeUnnamed);
+  const closeName = (item: TabOption | ExternalTabOption) => item.closeLabel || (typeof item.label === 'string' ? text.close(item.label) : text.closeUnnamed);
   const closeHint = `${id}-close-hint`;
   const closableItems = onClose ? items.flatMap((item, index) => item.closable ? [{ item, index }] : []) : [];
   const closeKeys = JSON.stringify(closableItems.map(({ item }) => item.value));
+  const closableValues = items.flatMap(item => item.closable && !item.disabled ? [item.value] : []);
+  const closeManyItem = (scope: TabsCloseScope, label: string): TabsMenuItem => {
+    // Without a selected tab there is no tab to keep, so there are no others either.
+    const values = scope === 'all' ? closableValues : selected === null ? [] : closableValues.filter(value => value !== selected);
+    return { value: scope, label, disabled: !values.length, onSelect: () => requestCloseMany(values, scope) };
+  };
+  const menuButton = (key: string, item: TabsMenuItem) => <button key={key} type="button" className="idsControl idsTabs-allItem" data-size={size} disabled={item.disabled} onClick={() => runMenuItem(item)}><span className="idsTabs-allLabel">{item.label}</span></button>;
   const placeCloses = React.useRef(() => {});
   // Each slot follows its tab so the close button sits at the tab's end while staying outside the tablist.
   useClientLayoutEffect(() => {
@@ -456,7 +547,9 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   return <div {...dataAttributes(rest)} ref={ref} id={idProp} className={tabsClasses({ orientation, className })} data-orientation={orientation} {...visit}><div ref={list} className={`idsTabs-list${classNames?.list ? ` ${classNames.list}` : ''}`} role="tablist" aria-label={label} aria-orientation={orientation} data-scroll-start={overflowing && hidden.before ? true : undefined} data-scroll-end={overflowing && hidden.after ? true : undefined}>
     {items.map((item, index) => {
       const closable = item.closable && !!onClose;
-      const tab = <button ref={node => { refs.current[index] = node; }} type="button" role="tab" className={`idsControl idsTabs-tab${classNames?.tab ? ` ${classNames.tab}` : ''}`} data-size={size} id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={item.value === selected} aria-keyshortcuts={closable ? 'Delete' : undefined} aria-describedby={closable && !item.disabled ? closeHint : undefined} tabIndex={item.value === selected ? 0 : -1} disabled={item.disabled} onClick={() => setCurrent(item.value)} onKeyDown={event => onKeyDown(event, index)} onPointerEnter={closable ? () => hoverClose(index, true) : undefined} onPointerLeave={closable ? () => hoverClose(index, false) : undefined}>{item.label}</button>;
+      const tabId = 'tabId' in item ? item.tabId : `${id}-tab-${index}`;
+      const panelId = 'panelId' in item ? item.panelId : `${id}-panel-${index}`;
+      const tab = <button ref={node => { refs.current[index] = node; }} type="button" role="tab" className={`idsControl idsTabs-tab${classNames?.tab ? ` ${classNames.tab}` : ''}`} data-size={size} id={tabId} aria-controls={panelId} aria-selected={item.value === selected} aria-keyshortcuts={closable ? 'Delete' : undefined} aria-describedby={closable && !item.disabled ? closeHint : undefined} tabIndex={item.value === entry ? 0 : -1} disabled={item.disabled} onClick={() => setCurrent(item.value)} onKeyDown={event => onKeyDown(event, index)} onPointerEnter={closable ? () => hoverClose(index, true) : undefined} onPointerLeave={closable ? () => hoverClose(index, false) : undefined}>{item.label}</button>;
       return closable ? <div className="idsTabs-item" key={item.value}>{tab}</div> : <React.Fragment key={item.value}>{tab}</React.Fragment>;
     })}
     <span ref={indicator} className="idsTabs-indicator" aria-hidden="true" hidden />
@@ -466,10 +559,15 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
       <button ref={node => { closeRefs.current[index] = node; }} type="button" className={`idsTabs-close${classNames?.closeButton ? ` ${classNames.closeButton}` : ''}`} tabIndex={-1} disabled={item.disabled} aria-label={closeName(item)} data-selected={item.value === selected ? true : undefined} onMouseDown={event => event.preventDefault()} onClick={() => requestClose(index)}><XIcon /></button>
     </span>)}
   </div>}{showScroll && scrollButton(-1)}{showScroll && scrollButton(1)}{showAll && <div ref={allTabs} className="idsTabs-allTabs" {...trackFocus}>
-    <Popover label={text.allTabs} placement="bottom-end" open={allOpen} onOpenChange={setAllOpen} trigger={<IconButton size={size} label={text.allTabs!} tooltip><MenuIcon /></IconButton>}>
-      {allOpen && <div ref={allList} className="idsTabs-allList" onKeyDown={moveInList}>
-        {items.map(item => <button key={item.value} type="button" className="idsControl idsTabs-allItem" data-size={size} aria-current={item.value === selected ? 'true' : undefined} disabled={item.disabled} onClick={() => chooseFromList(item.value)}><span className="idsTabs-allLabel">{item.label}</span>{item.value === selected && <CheckIcon />}</button>)}
+    <Popover label={text.allTabs} placement="bottom-end" open={allOpen} onOpenChange={setAllOpen} trigger={<IconButton ref={allButton} size={size} className={classNames?.allTabsButton} label={text.allTabs!} tooltip><MenuIcon /></IconButton>}>
+      {allOpen && <div ref={allMenu} onKeyDown={moveInList}>
+        {items.length > 0 && <div className="idsTabs-allList">{items.map(item => <button key={item.value} type="button" className="idsControl idsTabs-allItem" data-size={size} aria-current={item.value === selected ? 'true' : undefined} disabled={item.disabled} onClick={() => chooseFromList(item.value)}><span className="idsTabs-allLabel">{item.label}</span>{item.value === selected && <CheckIcon />}</button>)}</div>}
+        {hasActions && <div className="idsTabs-allActions" role="group" aria-label={text.menuActions}>
+          {menuItems?.map(item => menuButton(`item:${item.value}`, item))}
+          {onCloseMany && menuButton('close:others', closeManyItem('others', text.closeOthers!))}
+          {onCloseMany && menuButton('close:all', closeManyItem('all', text.closeAll!))}
+        </div>}
       </div>}
     </Popover>
-  </div>}{items.map((item, index) => <div key={item.value} className={`idsTabs-panel${classNames?.panel ? ` ${classNames.panel}` : ''}`} role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={item.value !== selected} tabIndex={0}>{item.content}</div>)}</div>;
+  </div>}{items.map((item, index) => 'panelId' in item ? null : <div key={item.value} className={`idsTabs-panel${classNames?.panel ? ` ${classNames.panel}` : ''}`} role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={item.value !== selected} tabIndex={0}>{item.content}</div>)}</div>;
 });

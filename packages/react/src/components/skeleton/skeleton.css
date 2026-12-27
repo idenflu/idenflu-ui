@@ -51,6 +51,17 @@
   }
 }
 
+@scope ([data-motion="none"]) to ([data-motion]) {
+  .idsSkeleton-motion-pulse {
+    animation: none;
+  }
+
+  .idsSkeleton-motion-wave::after {
+    display: none;
+    animation: none;
+  }
+}
+
 @keyframes ids-motion-skeleton-pulse {
   50% {
     opacity: 0.55;

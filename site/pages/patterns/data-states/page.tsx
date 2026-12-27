@@ -6,6 +6,7 @@ import { projects } from "../projects";
 import { DataStateComponentDemo } from "./data-state-component-demo";
 import { DataStateQueryDemo } from "./data-state-query-demo";
 import { LatestRequestDemo } from "./latest-request-demo";
+import { RequestFeedback } from "./request-feedback";
 import { APIReference } from "./api-reference";
 
 export function DataStatesPattern() {
@@ -48,14 +49,15 @@ export function DataStatesPattern() {
       <div className="react-pattern-state" aria-busy={state.status === 'loading'} data-state={state.status}>
         <TextField ref={search} label="프로젝트 검색" type="search" prefix={<SearchIcon />} prefixDecorative placeholder="프로젝트 또는 팀 검색" value={state.query} onChange={event => state.setQuery(event.target.value)} />
         <p className="component-helper" role="status">{statusText}</p>
-        {state.status === 'loading' && <div className="data-state-panel react-pattern-state"><Spinner label="프로젝트 조회 중" /></div>}
-        {state.status === 'error' && <div className="data-state-panel react-pattern-state" role="alert"><h3 className="site-example-title">조회하지 못했습니다</h3><p>일시적인 오류가 발생했습니다. 다시 시도해주세요.</p><div><Button ref={stateAction} onClick={recover}>다시 시도</Button></div></div>}
+        {state.status === 'loading' && <div className="data-state-panel react-pattern-state" aria-hidden="true"><Spinner /></div>}
+        {state.status === 'error' && <div className="data-state-panel react-pattern-state"><h3 className="site-example-title">조회하지 못했습니다</h3><p>일시적인 오류가 발생했습니다. 다시 시도해주세요.</p><div><Button ref={stateAction} onClick={recover}>다시 시도</Button></div></div>}
         {state.status === 'empty' && <div className="data-state-panel react-pattern-state"><h3 className="site-example-title">등록된 프로젝트가 없습니다</h3><p>첫 프로젝트를 등록하면 여기에 표시됩니다.</p><div><Button ref={stateAction} variant="outline" onClick={recover}>예제 데이터 불러오기</Button></div></div>}
         {state.status === 'no-results' && <div className="data-state-panel react-pattern-state"><h3 className="site-example-title">검색 결과가 없습니다</h3><p>검색어를 바꾸거나 초기화하세요.</p><div><Button ref={stateAction} variant="outline" onClick={clearSearch}>검색 초기화</Button></div></div>}
         {state.status === 'success' && <TableContainer ref={results} label="프로젝트 조회 결과"><Table><caption className="sr-only">프로젝트 조회 결과</caption><TableHeader><TableRow><TableHeaderCell scope="col">프로젝트</TableHeaderCell><TableHeaderCell scope="col">담당 팀</TableHeaderCell><TableHeaderCell scope="col">상태</TableHeaderCell></TableRow></TableHeader><TableBody>{state.visibleItems.map(item => <TableRow key={item.id}><TableCell>{item.name}</TableCell><TableCell>{item.team}</TableCell><TableCell><Chip color={item.status === '진행 중' || item.status === '검토 중' ? 'info' : 'neutral'}>{item.status}</Chip></TableCell></TableRow>)}</TableBody></Table></TableContainer>}
       </div>
     </Section>
-    <Section title="적용 기준" description="최초 데이터 없음에는 등록 행동을, 검색 결과 없음에는 검색 초기화를 제공합니다."><p>오류를 빈 목록과 구분하고 재시도할 수 있게 안내합니다. 조회 중에는 상태 문구와 aria-busy를 함께 갱신하고, 새 요청이 시작되면 이전 요청을 취소합니다.</p><p>빈 화면의 문구와 버튼, 크기를 정하는 기준은 <a href="#/components/empty-state">EmptyState</a>에서 확인합니다.</p></Section>
+    <Section title="적용 기준" description="최초 데이터 없음에는 등록 행동을, 검색 결과 없음에는 검색 초기화를 제공합니다."><p>오류를 빈 목록과 구분하고 재시도할 수 있게 안내합니다. 조회 중에는 상태 문구와 aria-busy를 함께 갱신하고, 새 요청이 시작되면 이전 요청을 취소합니다. 상태는 문구 하나로만 알립니다. 스피너와 오류 안내까지 따로 알리면 같은 상태를 여러 번 읽습니다.</p><p>빈 화면의 문구와 버튼, 크기를 정하는 기준은 <a href="#/components/empty-state">EmptyState</a>에서 확인합니다.</p></Section>
+    <RequestFeedback />
     <DataStateComponentDemo />
     <DataStateQueryDemo />
     <LatestRequestDemo />

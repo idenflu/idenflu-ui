@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { message, notify } from '../scripts/notify-google-chat.mjs';
 
@@ -13,6 +14,48 @@ const release = { version: '0.22.0', previous: '0.21.0', source: sha, changes: [
 const react = { ...env, PUBLISH_RESULT: 'success', RELEASE_SUMMARY: JSON.stringify(release) };
 const links = payload => payload.cardsV2[0].card.sections.at(-1).widgets.at(-1).buttonList.buttons
   .map(item => item.onClick.openLink.url);
+
+test('the quality workflow reports failed main checks once, without running the notifier on PRs', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/quality.yml', import.meta.url), 'utf8');
+  const job = workflow.split('\n  notify:\n')[1];
+  assert.match(job, /needs: \[verify, visual\]/);
+  assert.match(job, /github\.repository == 'idenflu\/idenflu-ui' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(job, /github\.event_name == 'push' \|\| github\.event_name == 'workflow_dispatch'/);
+  assert.match(job, /!cancelled\(\) && \(needs\.verify\.result == 'failure' \|\| needs\.visual\.result == 'failure'\)/);
+  assert.match(job, /VERIFY_RESULT: .*needs\.verify\.result/);
+  assert.match(job, /VISUAL_RESULT: .*needs\.visual\.result/);
+  assert.match(job, /node scripts\/notify-google-chat\.mjs quality/);
+});
+
+test('a quality failure links the blocked commit and the quality run, even when Pages never starts', async () => {
+  for (const [verify, visual, failed] of [
+    ['failure', 'success', ['verify']], ['success', 'failure', ['visual']],
+    ['failure', 'failure', ['verify', 'visual']], ['failure', 'skipped', ['verify']],
+  ]) {
+    const sent = [];
+    await notify('quality', { ...env, GITHUB_SHA: sha, VERIFY_RESULT: verify, VISUAL_RESULT: visual }, async (_, options) => {
+      sent.push(JSON.parse(options.body));
+      return new Response();
+    });
+    assert.equal(sent.length, 1);
+    const [card] = sent;
+    assert.match(card.fallbackText, /품질 검사.*실패.*Pages 배포 중단/);
+    assert.deepEqual(card.fallbackText.match(/verify|visual/g), failed);
+    assert.ok(JSON.stringify(card).includes(`https://github.com/idenflu/idenflu-ui/commit/${sha}`));
+    assert.deepEqual(links(card), ['https://github.com/idenflu/idenflu-ui/actions/runs/54321']);
+  }
+});
+
+test('quality success, cancellation and skips send nothing, and a missing webhook is visible in Actions', async () => {
+  for (const result of ['success', 'skipped', 'cancelled']) {
+    await notify('quality', { ...env, VERIFY_RESULT: result, VISUAL_RESULT: 'success' }, () => assert.fail());
+  }
+  const result = spawnSync(process.execPath, ['scripts/notify-google-chat.mjs', 'quality'], {
+    env: { VERIFY_RESULT: 'failure' }, encoding: 'utf8',
+  });
+  assert.equal(result.status, 0);
+  assert.match(result.stderr, /::warning::GOOGLE_CHAT_WEBHOOK_URL/);
+});
 
 test('Pages shows one compact, numbered row per commit below the status section', () => {
   const commits = [...'abcde'].map((letter, i) => [letter.repeat(40), '작성자', `변경 ${i + 1}`]);

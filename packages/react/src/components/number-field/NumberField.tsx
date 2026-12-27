@@ -15,6 +15,7 @@ import { KeyboardArrowDownIcon, KeyboardArrowUpIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 import { koreanMessages, type NumberFieldMessages } from "../locale/messages";
 import { groupedAmount, useGroupedEdit } from "./use-grouped-edit";
+import { usePressRepeat } from "./use-press-repeat";
 
 type Parsed = {
   value?: bigint;
@@ -164,7 +165,7 @@ export interface NumberFieldProps extends BaseField {
   /**
    * Enter, 포커스 이탈, 증감으로 확정한 10진 문자열이나 null을 받습니다. 천 단위
    * 쉼표는 포함하지 않습니다. 형식이나 범위가 잘못되었거나 확정된 값과 숫자가 같으면
-   * 호출하지 않습니다.
+   * 호출하지 않습니다. 증감 버튼이나 방향키를 누르고 있으면 단계마다 호출합니다.
    * @defaultValue undefined
    */
   onValueChange?: (value: string | null) => void;
@@ -181,7 +182,8 @@ export interface NumberFieldProps extends BaseField {
    */
   max?: string;
   /**
-   * 증감 버튼과 방향키로 바꾸는 단위입니다. PageUp과 PageDown은 10배씩 바꿉니다.
+   * 증감 버튼과 방향키로 바꾸는 단위입니다. 누르고 있으면 이 단위만큼 계속 바뀌며
+   * 버튼은 오래 누를수록 빨라집니다. PageUp과 PageDown은 10배씩 바꿉니다.
    * decimals 안에서 표현할 수 있는 양수가 아니면 RangeError가 발생합니다. 직접 입력한
    * 값이 이 단위에 맞는지는 검사하지 않습니다.
    * @defaultValue '1'
@@ -420,12 +422,13 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       );
       publish(next);
     };
+    // False when the value cannot be stepped, which ends a held step button.
     const adjust = (direction: number, multiplier = 1) => {
-      if (disabled || readOnly || composing.current) return;
+      if (disabled || readOnly || composing.current) return false;
       const result = readNumber(draft, places, grouping, marks, text);
       if (result.error) {
         setError(result.error);
-        return;
+        return false;
       }
       let next =
         (result.value ?? 0n) +
@@ -441,6 +444,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       );
       setError("");
       publish(formatNumber(next, places));
+      return true;
     };
     // A focused step button that reaches a bound disables itself, which would drop
     // keyboard focus to the body. The input takes focus back so arrow keys keep
@@ -456,14 +460,21 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       if (active === button || active === null || active === owner.body)
         inputRef.current?.focus();
     });
+    // Pointer presses keep focus where it was, so only a focused button is tracked.
+    const stepFrom = (button: HTMLButtonElement, direction: number) => {
+      if (button.ownerDocument.activeElement === button)
+        stepFocus.current = button;
+      return adjust(direction);
+    };
+    const press = usePressRepeat(stepFrom);
     const stepProps = (direction: number) => ({
       onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
+      onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) =>
+        press.start(event, direction),
+      onPointerLeave: press.leave,
       onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
-        const button = event.currentTarget;
-        // Pointer presses keep focus where it was, so only a focused button is tracked.
-        if (button.ownerDocument.activeElement === button)
-          stepFocus.current = button;
-        adjust(direction);
+        if (!press.isRepeatRelease(event))
+          stepFrom(event.currentTarget, direction);
       },
       onBlur: (event: React.FocusEvent<HTMLButtonElement>) => {
         if (!event.currentTarget.disabled && stepFocus.current === event.currentTarget)
@@ -647,7 +658,10 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
                 {unit}
               </span>
             )}
-            <div className="idsNumberField-stepper">
+            <div
+              className="idsNumberField-stepper"
+              onContextMenu={press.preventTouchMenu}
+            >
               <button
                 type="button"
                 className="idsNumberField-step"

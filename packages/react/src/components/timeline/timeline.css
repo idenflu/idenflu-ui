@@ -1,0 +1,118 @@
+.idsTimeline-root {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.idsTimeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: var(--ids-space-03);
+  padding-bottom: var(--ids-space-05);
+  color: var(--ids-text);
+
+  &:where(:last-child) {
+    padding-bottom: 0;
+  }
+
+  /* 다음 기록의 표시점까지 잇습니다. 마지막 기록에는 선이 없습니다. */
+  &:where(:not(:last-child))::before {
+    content: "";
+    position: absolute;
+    top: 24px;
+    bottom: 0;
+    inset-inline-start: 11px;
+    width: 2px;
+    background: var(--ids-border);
+
+    @media (forced-colors: active) {
+      background: CanvasText;
+    }
+  }
+}
+
+.idsTimeline-marker {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--ids-border);
+  border-radius: 50%;
+  color: var(--ids-text-secondary);
+
+  & > :where(svg) {
+    width: 14px;
+    height: 14px;
+  }
+
+  :where(.idsTimeline-neutral) > & {
+    border-color: var(--ids-border);
+  }
+
+  :where(.idsTimeline-primary) > & {
+    border-color: var(--ids-primary);
+    color: var(--ids-primary);
+  }
+
+  :where(.idsTimeline-info) > & {
+    border-color: var(--ids-info);
+    color: var(--ids-info);
+  }
+
+  :where(.idsTimeline-success) > & {
+    border-color: var(--ids-success);
+    color: var(--ids-success);
+  }
+
+  :where(.idsTimeline-warning) > & {
+    border-color: var(--ids-warning);
+    color: var(--ids-warning);
+  }
+
+  :where(.idsTimeline-danger) > & {
+    border-color: var(--ids-danger);
+    color: var(--ids-danger);
+  }
+}
+
+.idsTimeline-content {
+  display: grid;
+  gap: var(--ids-space-01);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-body);
+}
+
+.idsTimeline-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-02);
+  min-height: 24px;
+}
+
+.idsTimeline-title {
+  min-width: 0;
+  font-weight: var(--ids-font-weight-semibold);
+}
+
+.idsTimeline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--ids-space-03);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.idsTimeline-description {
+  white-space: pre-line;
+}
+
+.idsTimeline-action {
+  justify-self: start;
+}

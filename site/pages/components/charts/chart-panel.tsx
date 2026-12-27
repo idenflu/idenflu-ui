@@ -34,7 +34,8 @@ export function ChartPanel({ title, meta, icon, action, chart, table }: {
 }
 
 /**
- * The chosen week belongs to the app, so it survives the table view.
+ * The chosen week belongs to the app, so the keyboard takes it to the table and back. A press on the view
+ * switch is outside the chart and releases it, like any other.
  * A week that left the period is not chosen again when it comes back.
  */
 export function useChosenWeek(weeks: readonly WeekRow[]) {
@@ -43,7 +44,7 @@ export function useChosenWeek(weeks: readonly WeekRow[]) {
   return [chosen, setChosen] as const;
 }
 
-/** The values behind a chart. The week chosen in the chart stays marked here. */
+/** The values behind a chart. A week that is still chosen is marked here too. */
 export function WeekTable({ label, weeks, columns, chosen }: {
   label: string;
   weeks: readonly WeekRow[];

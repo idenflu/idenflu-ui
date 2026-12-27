@@ -123,3 +123,29 @@
 .idsFileUpload-remove {
   flex: none;
 }
+
+/* attachments를 지정한 목록은 행마다 출처와 크기를 파일명 아래에 적습니다. */
+.idsFileUpload-fileInfo {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.idsFileUpload-fileMeta {
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+/* 좁은 화면에서는 파일명과 출처를 읽을 수 있도록 목록을 선택 버튼 아래에 둡니다. */
+@media (max-width: 600px) {
+  .idsFileUpload-dropzone:where(:has(> .idsFileUpload-attachments)) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--ids-space-04);
+  }
+
+  /* Divider의 display 규칙이 뒤에 오므로 Divider가 정하지 않는 속성으로 감춥니다. */
+  :where(.idsFileUpload-dropzone:has(> .idsFileUpload-attachments)) > .idsFileUpload-divider {
+    position: absolute;
+    visibility: hidden;
+  }
+}

@@ -33,6 +33,9 @@
 }
 .inspection-day-button:focus-visible { outline:2px solid var(--ids-focus); outline-offset:1px; }
 .inspection-day-button small { color:var(--ids-primary); font-size:var(--ids-font-size-caption); }
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  .inspection-month-day[data-selected="true"] .inspection-mobile-count { color:var(--ids-color-neutral-300); }
+}
 .inspection-day-button[aria-current="date"] > span:first-child { display:flex; align-items:center; justify-content:center; min-width:24px; min-height:24px; padding-inline:var(--ids-space-01); color:var(--ids-text-on-primary, var(--ids-text-on-color)); background:var(--ids-primary-control, var(--ids-primary)); border-radius:var(--ids-control-radius); }
 .inspection-month-day[data-outside="true"] .inspection-day-button { color:var(--ids-text-secondary); }
 .inspection-day-events { display:grid; gap:var(--ids-space-01); }

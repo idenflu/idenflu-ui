@@ -1,0 +1,227 @@
+/* Column widths are minimums. The table shares what is left and scrolls when they do not fit. */
+.idsTreeGrid-table {
+  table-layout: fixed;
+}
+
+/* maxHeight. Table pins the header; the area closes the frame that the last visible row may not reach. */
+.idsTreeGrid-root:where([data-scroll-vertically="true"]) {
+  box-sizing: border-box;
+  border-block-end: 1px solid var(--ids-border);
+
+  :where(&) > .idsTreeGrid-table {
+    & > :where(tbody) > :where(tr:last-child) > :where(td) {
+      border-bottom-color: transparent;
+    }
+  }
+}
+
+/*
+ * The first column stays while there is room for it and the widest other column. Percentages here
+ * are of the scroll area: with less room the offset turns far negative, so the column scrolls away.
+ */
+.idsTreeGrid-stickyFirstColumn {
+  /* TreeGrid writes both from the column widths. */
+  --_ids-tree-grid-first-width: 0px;
+  --_ids-tree-grid-widest-width: 0px;
+  --_ids-tree-grid-spare: calc((100% - var(--_ids-tree-grid-first-width) - var(--_ids-tree-grid-widest-width) + 1px) * 9999);
+  --_ids-pinned-inset: clamp(0px, var(--_ids-tree-grid-spare), var(--_ids-tree-grid-first-width));
+
+  /* The focused cell is scrolled clear of the column in TreeGrid. The column itself needs no scrolling. */
+  scroll-padding-inline-start: 0;
+
+  :where(&) > .idsTreeGrid-table {
+    /* Collapsed borders do not move with a sticky cell. */
+    border-collapse: separate;
+    border-spacing: 0;
+
+    /* With maxHeight the header is pinned too and stands above the first column. */
+    & > :where(thead) {
+      z-index: 2;
+    }
+
+    /* Opaque, so the pinned cell takes the color of its row and hides what passes below. */
+    & > :where(tbody) > :where(tr:not([data-selected="true"])) {
+      background: var(--ids-canvas);
+    }
+
+    & :where([data-pinned="start"]) {
+      position: sticky;
+      inset-inline-start: min(0px, var(--_ids-tree-grid-spare));
+      z-index: 1;
+      border-inline-end: 1px solid var(--ids-border-subtle);
+    }
+
+    & :where(td[data-pinned="start"]) {
+      background: inherit;
+    }
+
+    /* The state of the rows below stays beside the pinned names. */
+    & :where(tr[data-status] .idsTreeGrid-node) {
+      position: sticky;
+      inset-inline-start: var(--ids-space-04);
+      box-sizing: border-box;
+      width: fit-content;
+      max-width: calc(var(--_ids-tree-grid-first-width) + var(--_ids-tree-grid-widest-width) - 2 * var(--ids-space-04));
+    }
+  }
+}
+
+.idsTreeGrid-cell:focus-visible {
+  /* Inside the cell, so the scroll area does not cut the ring. */
+  outline: var(--_ids-focus-width) solid var(--ids-focus);
+  outline-offset: calc(-1 * var(--_ids-focus-width));
+}
+
+/* The first column keeps room for the button, so names of one level line up. */
+.idsTreeGrid-node {
+  display: grid;
+  grid-template-columns: calc(var(--ids-space-unit) * 6) minmax(0, 1fr);
+  column-gap: var(--ids-space-01);
+}
+
+.idsTreeGrid-name {
+  grid-column: 2;
+}
+
+/* The mark stands between the button and the name, also in rows without a button. */
+.idsTreeGrid-node:where([data-selecting="true"]) {
+  grid-template-columns: calc(var(--ids-space-unit) * 6) auto minmax(0, 1fr);
+
+  :where(&) > .idsTreeGrid-select {
+    grid-column: 2;
+    grid-row: 1;
+    margin-inline-end: var(--ids-space-01);
+    vertical-align: top;
+  }
+
+  :where(&) > .idsTreeGrid-name {
+    grid-column: 3;
+  }
+}
+
+/* As high as the other rows in every state, so a retry moves none of them. */
+.idsTreeGrid-state {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-01) var(--ids-space-02);
+  min-height: var(--_ids-row-label-height, calc(var(--ids-space-unit) * 6));
+  color: var(--ids-text-secondary);
+}
+
+/* Reaches into the cell padding instead of making the row higher. */
+.idsTreeGrid-retry {
+  min-height: calc(var(--ids-space-unit) * 7);
+  margin-block: calc((var(--_ids-row-label-height, calc(var(--ids-space-unit) * 6)) - var(--ids-space-unit) * 7) / 2);
+  padding-inline: var(--ids-space-02);
+}
+
+.idsTreeGrid-sort {
+  display: flex;
+  align-items: center;
+  gap: var(--ids-space-02);
+  width: 100%;
+  min-height: calc(var(--ids-space-unit) * 6);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ids-control-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+
+  /* The title lines up with its values, so the arrow of a right-aligned one stands before it. */
+  &:where([data-align="end"]) {
+    flex-direction: row-reverse;
+  }
+
+  &:where([data-align="center"]) {
+    justify-content: center;
+  }
+
+  &:where(:hover) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: 2px;
+  }
+}
+
+.idsTreeGrid-sortIcon {
+  display: inline-flex;
+  flex: none;
+  color: var(--ids-primary);
+
+  :where(&) .idsIcon-root {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.idsTreeGrid-visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.idsTreeGrid-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: calc(var(--ids-space-unit) * 6);
+  height: var(--_ids-row-label-height, calc(var(--ids-space-unit) * 6));
+  padding: 0;
+  border: 0;
+  border-radius: var(--ids-control-radius);
+  background: transparent;
+  color: var(--ids-text-secondary);
+  cursor: pointer;
+
+  /* The press area reaches over the cell padding. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--ids-space-02));
+    inset-inline-end: 0;
+  }
+
+  &:where(:hover) {
+    background: var(--ids-surface-hover);
+    color: var(--ids-text);
+  }
+}
+
+.idsTreeGrid-indicator {
+  transition: transform var(--ids-motion-fast) var(--ids-motion-easing);
+
+  &:where(:dir(rtl)) {
+    transform: scaleX(-1);
+  }
+
+  &:where(tr[aria-expanded="true"] > td > div > button > *) {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.idsTreeGrid-empty {
+  color: var(--ids-text-secondary);
+}
+
+.idsTreeGrid-message {
+  padding-block: var(--ids-space-08);
+  color: var(--ids-text-secondary);
+  text-align: center;
+}

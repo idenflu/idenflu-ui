@@ -1,0 +1,154 @@
+.adv-user {
+  width: 160px;
+}
+
+.adv-conditions {
+  display: grid;
+  gap: var(--ids-space-03);
+}
+
+.adv-group {
+  padding: var(--ids-space-04);
+  border: 1px solid var(--ids-border-subtle);
+  border-radius: var(--ids-control-radius);
+}
+
+.adv-between {
+  margin: 0;
+  font-weight: var(--ids-font-weight-semibold);
+}
+
+.adv-condition {
+  display: grid;
+  grid-template-columns: 48px 140px 100px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--ids-space-02);
+}
+
+.adv-joiner {
+  display: grid;
+  align-content: center;
+  min-height: var(--ids-control-base-height);
+  color: var(--ids-text-secondary);
+}
+
+.adv-value {
+  min-width: 0;
+  max-width: 520px;
+}
+
+.adv-range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--ids-space-02);
+}
+
+.adv-range-mark {
+  display: grid;
+  align-content: center;
+  height: var(--ids-control-base-height);
+  color: var(--ids-text-secondary);
+}
+
+.adv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-03) var(--ids-space-04);
+}
+
+.adv-changed {
+  flex: 1 1 0;
+  min-height: var(--ids-line-height-body);
+  margin: 0;
+  color: var(--ids-text-secondary);
+  text-align: end;
+}
+
+.adv-applied,
+.adv-applied-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-02);
+  min-width: 0;
+}
+
+.adv-applied-box {
+  padding: var(--ids-space-01) var(--ids-space-02);
+  border: 1px solid var(--ids-border-subtle);
+  border-radius: var(--ids-control-radius);
+}
+
+.adv-applied-label {
+  color: var(--ids-text-secondary);
+}
+
+.adv-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--ids-space-03);
+}
+
+.adv-summary {
+  margin: 0;
+}
+
+.adv-saved {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ids-border);
+}
+
+.adv-saved li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: var(--ids-space-01);
+  padding-block: var(--ids-space-03);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+@media (max-width: 720px) {
+  .adv-user {
+    width: 100%;
+  }
+
+  .adv-conditions {
+    gap: 0;
+  }
+
+  .adv-group {
+    padding: var(--ids-space-03);
+  }
+
+  /* 이어 주는 말과 삭제, 항목과 비교 방법, 값을 세 줄로 놓습니다. */
+  .adv-condition {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    padding-block: var(--ids-space-03) var(--ids-space-04);
+    border-top: 1px solid var(--ids-border-subtle);
+  }
+
+  .adv-remove {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .adv-value {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+
+  .adv-changed {
+    flex-basis: 100%;
+    order: -1;
+    text-align: start;
+  }
+
+  .adv-actions > .app-row {
+    margin-inline-start: auto;
+  }
+}

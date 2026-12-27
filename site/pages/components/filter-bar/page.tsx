@@ -9,6 +9,7 @@ import {
 } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
+import { FilterBarPlaygroundDemos } from "./playground-demo";
 import { ProjectFilterDemos } from "./project-filter-demos";
 import { LiveFilterDemo } from "./live-demo";
 import { teamOptions } from "./sample-data";
@@ -155,6 +156,7 @@ export function FilterBarPage() {
           <li>조회 버튼과 적용한 조건을 함께 쓰는 목록은 <a className="foundation-token-link" href="#/patterns/project-list">조회와 목록</a>에서 확인합니다.</li>
         </ul>
       </Section>
+      <FilterBarPlaygroundDemos />
       <LiveFilterDemo />
       <NarrowFilterDemo />
       <ProjectFilterDemos />

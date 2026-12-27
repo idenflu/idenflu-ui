@@ -1,3 +1,5 @@
+import { downloadFile } from '../../shared/download-file';
+
 /** 내보낼 파일 형식입니다. xlsx는 Excel 파일입니다. */
 export type DataGridExportFormat = 'csv' | 'xlsx';
 
@@ -70,11 +72,5 @@ export async function saveDataGridFile({format,fileName,createBlob,messages}:{fo
   const name=view?.prompt(text.fileNamePrompt(label),suggestedName);
   if(name==null)return;
   if(typeof URL==='undefined'||typeof URL.createObjectURL!=='function')throw new Error(`이 브라우저에서는 ${label} 파일을 다운로드할 수 없습니다.`);
-  const url=URL.createObjectURL(createBlob());
-  const anchor=document.createElement('a');
-  anchor.href=url;
-  anchor.download=dataGridFileName(name.trim()||suggestedName,format);
-  anchor.hidden=true;
-  try {(document.body||document.documentElement).appendChild(anchor);anchor.click();}
-  finally {anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  downloadFile(document,createBlob(),dataGridFileName(name.trim()||suggestedName,format));
 }

@@ -7,15 +7,10 @@ test.beforeEach(async ({page}) => {
 
 const separator = page => page.getByRole('separator', {name:'프로젝트 탐색 너비'});
 const transparent = 'rgba(0, 0, 0, 0)';
-// The painted line above and below the grip, the dots and the grip fill.
+// The dashed line on the start side and the bar in the middle.
 const paint = handle => handle.evaluate(element => {
-  const before = getComputedStyle(element, '::before'), after = getComputedStyle(element, '::after');
-  const grip = element.querySelector('.idsSplitter-grip');
-  return {
-    line:[before.backgroundColor, after.backgroundColor],
-    dot:getComputedStyle(grip, '::before').backgroundImage.match(/(?:rgba?|color)\([^)]*\)/)[0],
-    fill:getComputedStyle(grip).backgroundColor,
-  };
+  const style = getComputedStyle(element);
+  return {line:style.borderInlineStartColor, bar:getComputedStyle(element, '::before').backgroundColor};
 });
 const token = (page, name) => page.evaluate(name => {
   const probe = document.createElement('span');
@@ -26,18 +21,23 @@ const token = (page, name) => page.evaluate(name => {
   return color;
 }, name);
 async function looks(page) {
-  const colors = {};
-  for (const name of ['--ids-border', '--_ids-field-border', '--ids-primary', '--ids-primary-lightest', '--ids-primary-lighter']) colors[name] = await token(page, name);
-  const line = color => [color, color];
-  return {
-    rest:{line:line(colors['--ids-border']), dot:colors['--_ids-field-border'], fill:transparent},
-    hover:{line:line(colors['--ids-border']), dot:colors['--ids-primary'], fill:colors['--ids-primary-lightest']},
-    drag:{line:line(colors['--ids-primary']), dot:colors['--ids-primary'], fill:colors['--ids-primary-lighter']},
-  };
+  const line = await token(page, '--ids-border-strong');
+  const active = {line, bar:await token(page, '--ids-primary')};
+  return {rest:{line, bar:await token(page, '--ids-text-secondary')}, hover:active, drag:active};
 }
+// Everything that draws the handle, to compare it with the width handle of the Playground.
+const appearance = handle => handle.evaluate(element => {
+  const pick = (style, names) => Object.fromEntries(names.map(name => [name, style[name]]));
+  return {
+    handle:pick(getComputedStyle(element), ['width','display','alignItems','justifyContent','boxSizing','backgroundColor','cursor','touchAction',
+      'borderInlineStartWidth','borderInlineStartStyle','borderInlineStartColor','borderInlineEndWidth','borderTopWidth','borderBottomWidth','boxShadow']),
+    bar:pick(getComputedStyle(element, '::before'), ['content','width','height','borderRadius','backgroundColor','backgroundImage','boxShadow']),
+    after:getComputedStyle(element, '::after').content, children:element.childElementCount,
+  };
+});
 // Panel and content boxes, to show that a state change moves nothing.
 const geometry = page => page.locator('#splitter-project .projectPanels').evaluate(root =>
-  [...root.children, ...root.querySelectorAll('button, input, .idsSplitter-grip')].map(element => {
+  [...root.children, ...root.querySelectorAll('button, input')].map(element => {
     const {x, width, height} = element.getBoundingClientRect();
     return [x, width, height];
   }));
@@ -55,9 +55,27 @@ async function expectRatio(page, value) {
   expect(actual).toBeCloseTo(value, 1);
 }
 
-test('a full-height line and eight centered dots mark the boundary under an unbroken toolbar line',
+test('the handle looks the same as the width handle of the Playground', {tag:['@mobile','@theme']}, async ({page, isMobile}) => {
+  const handle = separator(page);
+  await handle.scrollIntoViewIfNeeded();
+  const rest = await appearance(handle);
+  if (!isMobile) await handle.hover();
+  const hover = await appearance(handle);
+  await page.goto('/index.html#/playground');
+  const reference = page.locator('.preview-width-handle').first();
+  await reference.scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  expect(rest).toEqual(await appearance(reference));
+  expect(rest.handle).toMatchObject({width:'24px', cursor:'col-resize', touchAction:'none', borderInlineStartStyle:'dashed', borderInlineStartWidth:'1px'});
+  expect(rest.bar).toMatchObject({width:'4px', height:'32px', borderRadius:'2px'});
+  if (isMobile) return;
+  await reference.hover();
+  expect(hover).toEqual(await appearance(reference));
+  expect(hover.bar.backgroundColor).not.toBe(rest.bar.backgroundColor);
+});
+
+test('the handle fills the panel height under an unbroken toolbar line',
   {tag:['@mobile','@theme']}, async ({page}) => {
-    const handle = separator(page);
     const panels = page.locator('#splitter-project .projectPanels');
     const header = await panels.evaluate(root => {
       const toolbar = root.previousElementSibling;
@@ -74,33 +92,14 @@ test('a full-height line and eight centered dots mark the boundary under an unbr
     const nav = panels.getByRole('group', {name:'내용 선택'});
     await expect(nav).toHaveCSS('border-top-width','0px');
     await expect(nav.getByRole('button').first()).toHaveCSS('border-bottom-width','0px');
-    const grip = handle.locator('.idsSplitter-grip');
-    await expect(grip).toBeEmpty();
-    const target = await handle.boundingBox();
-    const box = await grip.boundingBox();
-    expect(target.width).toBe(24);
-    expect([box.width, box.height]).toEqual([12, 32]);
-    expect(box.x + box.width / 2).toBeCloseTo(target.x + target.width / 2, 1);
-    expect(box.y + box.height / 2).toBeCloseTo(target.y + target.height / 2, 1);
-    // Two 1px parts fill the height the grip leaves, so the line never crosses the dots.
-    const marks = await handle.evaluate(element => {
-      const read = (node, pseudo) => { const {width, height, backgroundSize} = getComputedStyle(node, pseudo); return {width:parseFloat(width), height:parseFloat(height), backgroundSize}; };
-      return {parts:[read(element, '::before'), read(element, '::after')], dots:read(element.querySelector('.idsSplitter-grip'), '::before')};
-    });
-    expect(marks.parts.map(part => part.width)).toEqual([1, 1]);
-    expect(marks.parts[0].height).toBeGreaterThan(0);
-    expect(marks.parts[0].height).toBeCloseTo(marks.parts[1].height, 1);
-    expect(marks.parts[0].height + marks.parts[1].height + box.height).toBeCloseTo(target.height, 1);
-    // The narrow grip has two columns and four rows inside the same 24px drag target.
-    expect(marks.dots).toEqual({width:8, height:28, backgroundSize:'4px 7px'});
-    expect(await paint(handle)).toEqual((await looks(page)).rest);
+    expect(await paint(separator(page))).toEqual((await looks(page)).rest);
   });
 
-test('hover, drag and keyboard focus look different and settle back without moving content', {tag:['@theme']}, async ({page}) => {
+test('hover, drag and keyboard focus are marked and settle back without moving content', {tag:['@theme']}, async ({page}) => {
   const handle = separator(page);
   await handle.scrollIntoViewIfNeeded();
   const look = await looks(page);
-  expect(new Set(Object.values(look).map(state => JSON.stringify(state))).size).toBe(3);
+  expect(look.hover).not.toEqual(look.rest);
   const before = await geometry(page);
   expect(await paint(handle)).toEqual(look.rest);
   await handle.hover();
@@ -110,7 +109,15 @@ test('hover, drag and keyboard focus look different and settle back without movi
   await expect(handle).toHaveAttribute('data-dragging','true');
   expect(await paint(handle)).toEqual(look.drag);
   expect(await geometry(page)).toEqual(before);
+  // The captured pointer keeps the mark and the cursor away from the handle.
+  await page.mouse.move(5, 5);
+  expect(await paint(handle)).toEqual(look.drag);
+  await expect(handle).toHaveCSS('cursor','col-resize');
+  await page.keyboard.press('Escape');
+  await expect(handle).not.toHaveAttribute('data-dragging');
+  await expectRatio(page,36);
   await page.mouse.up();
+  await handle.hover();
   await expect(handle).not.toHaveAttribute('data-dragging');
   expect(await paint(handle)).toEqual(look.hover);
   await page.mouse.move(0, 0);
@@ -125,7 +132,7 @@ test('hover, drag and keyboard focus look different and settle back without movi
   expect(await geometry(page)).toEqual(before);
 });
 
-test('forced colors keep the line, dots, drag and focus visible', {tag:['@theme']}, async ({page}) => {
+test('forced colors keep the line, bar, drag and focus visible', {tag:['@theme']}, async ({page}) => {
   await page.emulateMedia({forcedColors:'active'});
   const handle = separator(page);
   await handle.scrollIntoViewIfNeeded();
@@ -133,25 +140,25 @@ test('forced colors keep the line, dots, drag and focus visible', {tag:['@theme'
     const probe = document.createElement('span');
     probe.style.forcedColorAdjust = 'none';
     document.body.append(probe);
-    const values = Object.fromEntries(['Canvas','CanvasText','Highlight','HighlightText'].map(name => {
+    const values = Object.fromEntries(['Canvas','CanvasText','Highlight'].map(name => {
       probe.style.color = name;
       return [name, getComputedStyle(probe).color];
     }));
     probe.remove();
     return values;
   });
-  const text = [system.CanvasText, system.CanvasText];
-  expect(await paint(handle)).toEqual({line:text, dot:system.CanvasText, fill:system.Canvas});
+  expect(system.CanvasText).not.toBe(system.Canvas);
+  expect(await paint(handle)).toEqual({line:system.CanvasText, bar:system.CanvasText});
   await handle.hover();
-  expect(await paint(handle)).toEqual({line:text, dot:system.Highlight, fill:system.Canvas});
+  expect(await paint(handle)).toEqual({line:system.CanvasText, bar:system.Highlight});
   await page.mouse.down();
-  await expect.poll(() => paint(handle)).toEqual({line:[system.Highlight, system.Highlight], dot:system.HighlightText, fill:system.Highlight});
+  await expect.poll(() => paint(handle)).toEqual({line:system.CanvasText, bar:system.Highlight});
   await page.mouse.up();
   await page.mouse.move(0, 0);
   await page.getByLabel('메모',{exact:true}).focus();
   await page.keyboard.press('Shift+Tab');
   await expect(handle).toHaveCSS('outline-color', system.Highlight);
-  expect(await paint(handle)).toEqual({line:text, dot:system.CanvasText, fill:system.Canvas});
+  expect(await paint(handle)).toEqual({line:system.CanvasText, bar:system.CanvasText});
 });
 
 test('the example can tint the navigation up to the line and keeps the panels, ratio and draft',
@@ -271,4 +278,106 @@ test('the master-detail pattern shares the line and keeps its split', {tag:['@th
   await expect(handle).toHaveAttribute('aria-valuenow','45');
   await handle.dblclick();
   await expect(handle).toHaveAttribute('aria-valuenow','40');
+});
+
+test.describe('collapsing and maximizing panels', () => {
+  const key = 'splitter-example:orders';
+  const area = page => page.locator('#splitter-collapse');
+  const handleOf = page => page.getByRole('separator', {name:'주문 목록 너비'});
+  const button = (page, name) => area(page).getByRole('button', {name, exact:true});
+  const widths = page => handleOf(page).evaluate(handle => {
+    const root = handle.parentElement.getBoundingClientRect().width;
+    return [handle.previousElementSibling, handle.nextElementSibling].map(panel => Math.round(100 * panel.getBoundingClientRect().width / (root - 24)));
+  });
+  const saved = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
+
+  test('buttons collapse, maximize and restore the last width while the draft and focus survive', {tag:['@mobile','@theme']}, async ({page}) => {
+    const handle = handleOf(page);
+    await handle.press('ArrowRight');
+    const note = page.getByLabel('배송 메모', {exact:true});
+    await note.fill('오전 배송');
+    await button(page,'서해물류').click();
+
+    await button(page,'목록 접기').press('Enter');
+    expect(await widths(page)).toEqual([0,100]);
+    await expect(handle).toHaveAttribute('aria-valuenow','0');
+    await expect(handle).toBeFocused();
+    await expect(note).toHaveValue('오전 배송');
+    // Tab goes from the handle to the shown panel, back out before the hidden one.
+    await page.keyboard.press('Tab');
+    await expect(button(page,'원래 분할로')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+Tab');
+    await expect(button(page,'기본 배치')).toBeFocused();
+    await button(page,'원래 분할로').press('Enter');
+    expect(await widths(page)).toEqual([45,55]);
+    await expect(button(page,'서해물류')).toHaveAttribute('aria-pressed','true');
+    await expect(area(page).getByText('SO-102 · 서해물류')).toBeVisible();
+
+    // Maximizing keeps the pressed button in place and focused in both directions.
+    await button(page,'목록 최대화').press('Enter');
+    expect(await widths(page)).toEqual([100,0]);
+    await expect(note).toBeHidden();
+    await expect(button(page,'원래 분할로')).toBeFocused();
+    await page.keyboard.press('Enter');
+    expect(await widths(page)).toEqual([45,55]);
+    await expect(note).toHaveValue('오전 배송');
+
+    await button(page,'상세 접기').click();
+    expect(await widths(page)).toEqual([100,0]);
+    await handle.dblclick();
+    expect(await widths(page)).toEqual([45,55]);
+    await expect(handle).toHaveAttribute('aria-valuenow','45');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+  });
+
+  test('dragging the edge handle opens a collapsed panel', async ({page}) => {
+    const handle = handleOf(page);
+    await button(page,'상세 접기').click();
+    await handle.scrollIntoViewIfNeeded();
+    const box = await handle.boundingBox();
+    const root = await handle.evaluate(element => element.parentElement.getBoundingClientRect().width - 24);
+    const y = box.y + 20;
+    await page.mouse.move(box.x + 12, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 12 - root * .1, y);
+    await expect(handle).toHaveAttribute('aria-valuenow','100');
+    await page.mouse.move(box.x + 12 - root * .5, y, {steps:8});
+    await expect(handle).toHaveAttribute('aria-valuenow','50');
+    await page.mouse.up();
+    expect(await widths(page)).toEqual([50,50]);
+    expect(await saved(page)).toEqual({value:50,collapsed:null});
+  });
+
+  test('a reload restores the width and the collapsed panel, and bad values open the defaults', async ({page}) => {
+    await handleOf(page).press('End');
+    await button(page,'상세 최대화').click();
+    expect(await saved(page)).toEqual({value:70,collapsed:'start'});
+    await page.reload();
+    await expect(handleOf(page)).toHaveAttribute('aria-valuenow','0');
+    await button(page,'원래 분할로').click();
+    expect(await widths(page)).toEqual([70,30]);
+    await button(page,'기본 배치').click();
+    expect(await saved(page)).toEqual({value:40,collapsed:null});
+    await page.evaluate(key => localStorage.setItem(key, '{broken'), key);
+    await page.reload();
+    await expect(handleOf(page)).toHaveAttribute('aria-valuenow','40');
+  });
+
+  test('blocked storage keeps the panels usable', async ({page}) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.addInitScript(key => {
+      for (const name of ['getItem','setItem']) {
+        const original = Storage.prototype[name];
+        Storage.prototype[name] = function (...args) { if (args[0] === key) throw new DOMException('blocked','SecurityError'); return original.apply(this,args); };
+      }
+    }, key);
+    await page.reload();
+    await handleOf(page).press('ArrowRight');
+    await expect(handleOf(page)).toHaveAttribute('aria-valuenow','45');
+    await button(page,'목록 접기').click();
+    await expect(handleOf(page)).toHaveAttribute('aria-valuenow','0');
+    expect(errors).toEqual([]);
+  });
 });

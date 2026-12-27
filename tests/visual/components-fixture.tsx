@@ -3,7 +3,7 @@
 import { createRoot } from 'react-dom/client';
 import { BellCheckIcon, BellFillIcon } from '@idenflu/idf-ui-react/icons';
 import { Icon } from '@idenflu/idf-ui-react/icons/dynamic';
-import { Alert, AlertDescription, AlertTitle, Badge, Button, Card, CardDescription, CardFooter, CardLabel, CardTitle, DataGrid, DatePicker, NumberField, Popover, Select, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow, TextField, TimePicker, type AlertSeverity, type BadgeColor, type DataGridColumn } from '@idenflu/idf-ui-react';
+import { Alert, AlertDescription, AlertTitle, Badge, Button, Card, CardDescription, CardFooter, CardLabel, CardTitle, DataGrid, DatePicker, NumberField, Popover, Select, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow, TextField, TimePicker, GanttChart, KanbanBoard, RichTextEditor, type AlertSeverity, type BadgeColor, type DataGridColumn, type GanttChartTask, type KanbanBoardCard, type KanbanBoardColumn, type RichTextDocument } from '@idenflu/idf-ui-react';
 
 type Project = { id: string; name: string; status: string; owner: string };
 
@@ -124,4 +124,34 @@ createRoot(document.getElementById('lines')!).render(<main id="lines-sheet">
     </Table>
     <DataGrid label={`${title} 그리드`} columns={budgetColumns} rows={budgets} getRowId={row => row.id} pagination={false} searchable={false} defaultDensity="compact" {...lines} />
   </div></section>)}
+</main>);
+
+// Rendered only when the page has #boards, so the reviewed sheets above keep their size.
+const boards = document.getElementById('boards');
+const tasks: GanttChartTask[] = [
+  { id: 'design', name: '화면 설계', start: '2026-03-02', end: '2026-03-06', progress: 40, status: 'normal' },
+  { id: 'build', name: '컴포넌트 구현', start: '2026-03-09', end: '2026-03-18', status: 'delayed', dependsOn: ['design'] },
+  { id: 'review', name: '접근성 검수', start: '2026-03-19', end: '2026-03-20', status: 'done' },
+];
+const boardColumns: KanbanBoardColumn[] = [
+  { id: 'todo', title: '할 일', color: 'neutral' },
+  { id: 'doing', title: '진행 중', color: 'info' },
+  { id: 'done', title: '완료', color: 'success' },
+];
+const boardCards: KanbanBoardCard[] = [
+  { id: '1', columnId: 'todo', title: '점검 양식 정리' },
+  { id: '2', columnId: 'todo', title: '센서 교체 일정을 현장 담당자와 다시 확인하고 결과를 기록합니다' },
+  { id: '3', columnId: 'doing', title: '설비 데이터 연결' },
+  { id: '4', columnId: 'done', title: '권한 검토' },
+];
+const richDocument: RichTextDocument = { blocks: [
+  { type: 'heading', level: 2, content: [{ text: '점검 결과' }] },
+  { type: 'paragraph', content: [{ text: '센서를 교체하고 ' }, { text: '점검 기록', link: '#record' }, { text: '을 갱신했습니다.' }] },
+  { type: 'listItem', list: 'bullet', depth: 0, content: [{ text: '압력 정상' }] },
+] };
+if (boards) createRoot(boards).render(<main id="board-sheet">
+  <h1>업무 화면 시각 기준</h1>
+  <section id="gantt-sample"><GanttChart label="작업 일정" tasks={tasks} today={null} /></section>
+  <section id="kanban-sample"><KanbanBoard label="작업 현황" columns={boardColumns} defaultCards={boardCards} collapsible /></section>
+  <section id="rich-sample"><RichTextEditor label="작업 내용" defaultValue={richDocument} rows={5} /></section>
 </main>);

@@ -95,8 +95,12 @@ test('Button, field and Select resolve private values where they are drawn', () 
 });
 
 test('brand roles read the brand steps, and Info keeps the blue steps', () => {
-  for (let step = 100; step <= 900; step += 100) {
+  for (const step of [100, 200, 400, 500, 600, 700]) {
     assert.match(css, new RegExp(`--ids-color-brand-${step}: var\\(--ids-color-blue-${step}\\);`), `brand ${step} aliases blue ${step}`);
+  }
+  assert.match(css, /--ids-color-brand-350: var\(--ids-color-blue-300\);/);
+  for (const [step, hex] of [[300, '#8fbdff'], [800, '#21446e'], [900, '#1b3b65']]) {
+    assert.ok(css.includes(`--ids-color-brand-${step}: ${hex};`));
   }
   const values = name => [...css.matchAll(new RegExp(`(?<![\\w-])${name}:\\s*([^;]+);`, 'g'))].map(match => match[1]);
   const brand = ['--ids-primary', '--ids-primary-hover', '--ids-primary-pressed', '--ids-primary-light', '--ids-primary-lighter', '--ids-primary-lightest',
@@ -118,9 +122,15 @@ const scaleTokens = [
 ];
 
 test('layer, motion and shadow scales are root defaults, and shadows have a dark value', () => {
+  // The three duration tokens also follow the closest motion setting and reduced motion.
+  const motionScopes = [
+    ':where(:root), :where([data-motion="smooth"])', ':where([data-motion="quick"])',
+    ':where([data-motion="none"])', ':where(:root, [data-motion])',
+  ];
   for (const name of scaleTokens) {
     // :where() lets an app :root value win regardless of import order.
-    const expected = name.startsWith('--ids-shadow-') ? themeRoots : [':where(:root)'];
+    const expected = name.startsWith('--ids-shadow-') ? themeRoots :
+      /^--ids-motion-(fast|normal|slow)$/.test(name) ? motionScopes : [':where(:root)'];
     assert.deepEqual(selectorsOf(name), expected, `${name} is scoped to its roots`);
   }
 });

@@ -7,7 +7,7 @@ import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useLinkElement } from "../../shared/use-link-element";
 import { DecorativeRing } from "../spinner/SpinnerRing";
 
-export type ButtonVariant = "default" | "soft" | "outline" | "ghost";
+export type ButtonVariant = "default" | "soft" | "outline" | "ghost" | "text";
 export type ButtonColor = "primary" | "secondary" | "danger";
 export type ButtonSize = Size;
 
@@ -20,7 +20,9 @@ export interface ButtonProps
    * 테두리 버튼, ghost는 테두리 없는 버튼입니다. soft는 호버와 눌림에서 배경이
    * 단계적으로 진해지며 secondary에서는 default와 모양이 같습니다. outline과
    * ghost는 호버와 눌림에서만 color 계열의 옅은 배경을 표시하며 ghost가 더
-   * 은은합니다.
+   * 은은합니다. text는 문장이나 목록 안의 짧은 동작에 사용합니다. 좌우 여백과
+   * 배경이 없고 글자 크기와 줄 높이를 주변에서 물려받으며 호버하면 밑줄을
+   * 표시합니다. 아이콘 전용 버튼과 ButtonGroup 안에서는 ghost로 표시합니다.
    * @defaultValue 'default'
    */
   variant?: ButtonVariant;
@@ -34,6 +36,7 @@ export interface ButtonProps
    * 높이와 좌우 여백을 조정합니다. 값을 생략하면 DataGrid 상단 도구처럼 크기를
    * 정하는 상위 컨트롤의 크기를 따르고, 상위 크기가 없으면 md를 사용합니다.
    * 크기를 지정한 ButtonGroup 안에서는 그룹의 높이와 여백이 우선합니다.
+   * variant="text"에는 높이와 여백이 없어 영향을 주지 않습니다.
    * @defaultValue 상위 컨트롤 크기, 없으면 'md'
    * @example
    * ```tsx
@@ -111,6 +114,13 @@ function useLoadingFocus(
   }, [loading]);
 }
 
+/*
+ * A text action is read by its label and underline. An icon has no label to
+ * underline and a ButtonGroup draws its own cells, so both show it as ghost.
+ */
+const shownVariant = (variant: ButtonVariant, iconOnly: boolean, grouped: boolean) =>
+  variant === "text" && (iconOnly || grouped) ? "ghost" : variant;
+
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   function Button(
     {
@@ -150,7 +160,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         data-loading={loading || undefined}
         data-size={size}
         className={buttonClasses({
-          variant,
+          variant: shownVariant(variant, iconOnly, !!group),
           color,
           grouped: !!group,
           wrapped: group?.wrapped,
@@ -255,7 +265,7 @@ export const ButtonLink = React.forwardRef<HTMLAnchorElement, ButtonLinkProps>(
         ...props,
         "data-size": size,
         "data-ids-link-base": !(className || (render?.props as ButtonLinkBaseProps | undefined)?.className) || undefined,
-        className: `${buttonClasses({ variant, color, fullWidth, iconOnly, grouped: !!group, wrapped: group?.wrapped })} idsButton-link${
+        className: `${buttonClasses({ variant: shownVariant(variant, iconOnly, !!group), color, fullWidth, iconOnly, grouped: !!group, wrapped: group?.wrapped })} idsButton-link${
           className ? ` ${className}` : ""
         }`,
       },

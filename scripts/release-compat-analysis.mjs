@@ -125,8 +125,9 @@ export function normalizeTypeText(text) {
 const canonicalCache = new Map();
 
 /** Sort nested unions so "a" | "b" and "b" | "a" print the same. */
-function canonicalType(ts, text) {
-  if (canonicalCache.has(text)) return canonicalCache.get(text);
+function canonicalType(ts, text, lowerCaseReact) {
+  const key = lowerCaseReact ? 'react:' + text : text;
+  if (canonicalCache.has(key)) return canonicalCache.get(key);
   const file = ts.createSourceFile('compat-type.ts', `type T = ${text};`, ts.ScriptTarget.Latest, true);
   const statement = file.statements[0];
   let result = text;
@@ -135,6 +136,11 @@ function canonicalType(ts, text) {
     const print = node => printer.printNode(ts.EmitHint.Unspecified, node, file);
     const transformed = ts.transform(statement.type, [context => root => {
       const visit = node => {
+        // The declaration bundler chooses either React or react for the same namespace.
+        // Only rewrite qualified types, never user strings or unrelated identifiers.
+        if (lowerCaseReact && ts.isQualifiedName(node) && ts.isIdentifier(node.left) && node.left.text === 'react') {
+          return ts.factory.updateQualifiedName(node, ts.factory.createIdentifier('React'), node.right);
+        }
         const next = ts.visitEachChild(node, visit, context);
         if (!ts.isUnionTypeNode(next)) return next;
         const types = [...next.types].sort((left, right) => byName(print(left), print(right)));
@@ -145,7 +151,7 @@ function canonicalType(ts, text) {
     result = print(transformed.transformed[0]).replace(/\s+/g, ' ').trim();
     transformed.dispose();
   }
-  canonicalCache.set(text, result);
+  canonicalCache.set(key, result);
   return result;
 }
 
@@ -155,7 +161,7 @@ function typeReader(ts, program, exportedNames) {
     | ts.TypeFormatFlags.WriteArrowStyleSignature;
   const rendered = new Map();
   const described = new Map();
-  let location;
+  let location, lowerCaseReact;
 
   const isPackage = symbol => Boolean(symbol?.declarations?.some(declaration =>
     !toPosix(declaration.getSourceFile().fileName).includes('/node_modules/')));
@@ -165,7 +171,7 @@ function typeReader(ts, program, exportedNames) {
   function render(type) {
     if (rendered.has(type)) return rendered.get(type);
     const text = checker.typeToString(type, location, isPrivateAlias(type) ? flags | ts.TypeFormatFlags.InTypeAlias : flags);
-    const result = canonicalType(ts, normalizeTypeText(text));
+    const result = canonicalType(ts, normalizeTypeText(text), lowerCaseReact);
     rendered.set(type, result);
     return result;
   }
@@ -264,7 +270,7 @@ function typeReader(ts, program, exportedNames) {
     }
     return {
       kind: 'function',
-      signatures: signatures.map(signature => canonicalType(ts, normalizeTypeText(checker.signatureToString(signature, location, flags)))).sort(byName),
+      signatures: signatures.map(signature => canonicalType(ts, normalizeTypeText(checker.signatureToString(signature, location, flags)), lowerCaseReact)).sort(byName),
       required: Math.min(...signatures.map(requiredArguments)),
     };
   }
@@ -285,6 +291,11 @@ function typeReader(ts, program, exportedNames) {
     const module = location && checker.getSymbolAtLocation(location);
     const symbols = {};
     if (!module) return symbols;
+    lowerCaseReact = location.statements.some(node => {
+      if (!ts.isImportDeclaration(node) || node.moduleSpecifier.text !== 'react') return false;
+      const binding = node.importClause?.namedBindings;
+      return binding && ts.isNamespaceImport(binding) && binding.name.text === 'react';
+    });
     for (const exported of checker.getExportsOfModule(module)) {
       const target = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
       const entry = {};

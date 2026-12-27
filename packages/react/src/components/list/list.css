@@ -80,10 +80,11 @@
 
 /*
  * What follows the text of a row, such as a date or a state, stays as wide as its longest
- * word. The text itself gives up the width.
+ * word. The text itself gives up the width. The row is checked before the sibling, so
+ * the browser does not track siblings across the whole page, which made every insert
+ * into a long sibling list, such as Gantt rows, restyle all the rows after it.
  */
-:where(.idsList-item, .idsList-root li, .idsSelectableList-item)
-  > :where(:not(.idsIcon-root) ~ *) {
+:where(:where(.idsList-item, .idsList-root li, .idsSelectableList-item) > *):where(:not(.idsIcon-root) ~ *) {
   overflow-wrap: break-word;
 }
 

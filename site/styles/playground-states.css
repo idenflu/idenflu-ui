@@ -1,0 +1,228 @@
+/* 상태 비교 of the playground. See pages/getting-started/playground/states. */
+.playground-states {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-05);
+  min-width: 0;
+
+  & p {
+    margin: 0;
+  }
+
+  & a {
+    color: var(--ids-text-accent);
+    text-underline-offset: 0.2em;
+  }
+}
+
+.playground-states-back {
+  justify-self: start;
+}
+
+.playground-states-tools,
+.playground-states-axis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-02) var(--ids-space-04);
+  min-width: 0;
+}
+
+.playground-states-axis {
+  gap: var(--ids-space-02) var(--ids-space-03);
+
+  & > span {
+    color: var(--ids-text-secondary);
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+  }
+}
+
+.playground-states-about {
+  display: grid;
+  gap: var(--ids-space-01);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.playground-states-themes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-05);
+}
+
+.playground-states-theme {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--ids-space-03);
+  min-width: 0;
+
+  & > h3,
+  & h4 {
+    margin: 0;
+    font-size: var(--ids-font-size-body);
+    font-weight: var(--ids-font-weight-semibold);
+    line-height: var(--ids-line-height-body);
+  }
+}
+
+/* The area paints its own theme. Wide comparisons scroll inside it. */
+.playground-states-area {
+  /* Text only for assistive technology is positioned here, so it scrolls with the table. */
+  position: relative;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--ids-border);
+  background: var(--ids-canvas);
+  color: var(--ids-text);
+  color-scheme: light;
+
+  &[data-theme="dark"],
+  :root[data-theme="dark"] &:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ids-focus);
+    outline-offset: 2px;
+  }
+}
+
+.playground-states-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  /* Child selectors keep the lines out of the tables shown as samples. */
+  & > thead > tr > th,
+  & > tbody > tr > th,
+  & > tbody > tr > td {
+    padding: var(--ids-space-03);
+    border-bottom: 1px solid var(--ids-border-subtle);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  & > tbody > tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  & > thead > tr > th,
+  & > tbody > tr > th {
+    color: var(--ids-text-secondary);
+    font-size: var(--ids-font-size-caption);
+    font-weight: var(--ids-font-weight-medium);
+    line-height: var(--ids-line-height-caption);
+  }
+
+  & > tbody > tr > th {
+    min-width: 6rem;
+    max-width: 9rem;
+
+    & > span {
+      display: block;
+      font-weight: var(--ids-font-weight-regular);
+    }
+  }
+
+  & > tbody > tr > td:focus-visible {
+    outline: 2px solid var(--ids-focus);
+    outline-offset: -2px;
+  }
+}
+
+.playground-states-sample {
+  width: max-content;
+  max-width: 24rem;
+
+  &[data-fills] {
+    max-width: none;
+  }
+
+  /* A sample shows where a state ends up, and its colors are read right after it is put there. */
+  &[inert],
+  &[inert] *,
+  &[inert] *::before,
+  &[inert] *::after {
+    transition: none !important;
+  }
+}
+
+.playground-states-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ids-space-02);
+  min-height: var(--ids-line-height-caption);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ids-line-height-caption);
+
+  .playground-states & {
+    margin-top: var(--ids-space-02);
+  }
+
+  /* The words name the problem; the line under them only makes it easier to find. */
+  & > strong {
+    color: var(--ids-text);
+    font-weight: var(--ids-font-weight-semibold);
+    text-decoration: underline wavy var(--ids-danger);
+    text-underline-offset: 0.25em;
+  }
+}
+
+.playground-states-failures {
+  display: grid;
+  gap: var(--ids-space-02);
+
+  & > ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--ids-border);
+    list-style: none;
+  }
+
+  & li {
+    display: grid;
+    gap: var(--ids-space-02);
+    padding-block: var(--ids-space-03);
+    border-bottom: 1px solid var(--ids-border-subtle);
+    overflow-wrap: anywhere;
+  }
+
+  & li > p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--ids-space-01) var(--ids-space-03);
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+  }
+
+  & li > p > strong {
+    font-size: var(--ids-font-size-body);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.playground-states-failures .playground-states-places {
+  gap: var(--ids-space-02);
+}
+
+.playground-states-color > span {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: var(--ids-space-01);
+  border: 1px solid var(--ids-border-strong);
+  vertical-align: -0.125em;
+}
+
+@media (min-width: 1360px) {
+  .playground-states-themes[data-both] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

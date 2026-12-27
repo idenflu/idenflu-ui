@@ -1,0 +1,1671 @@
+/*
+ * Rows of a sticky name and a time axis. Bars, weeks and today are placed in percent of the
+ * axis, so the chart fills a wide screen and scrolls on a narrow one.
+ */
+.idsGanttChart-root {
+  --_ids-gantt-chart-name-width: clamp(calc(var(--ids-space-unit) * 28), 38cqi, calc(var(--ids-space-unit) * 64));
+  /* Half of these is halfHeights in gantt-links.ts, where the connectors end. */
+  --_ids-gantt-chart-bar-height: 20px;
+  --_ids-gantt-chart-diamond: 14px;
+  --_ids-gantt-chart-row-padding: var(--ids-space-02);
+  /* The chart sets the first four with its columns. The names give way to them, and the axis begins after all. */
+  --_ids-gantt-chart-id-width: 0px;
+  --_ids-gantt-chart-columns-width: 0px;
+  --_ids-gantt-chart-columns: none;
+  --_ids-gantt-chart-column-padding: var(--ids-space-02);
+  --_ids-gantt-chart-names: var(--_ids-gantt-chart-name-width);
+  --_ids-gantt-chart-names-end: calc(var(--_ids-gantt-chart-id-width) + var(--_ids-gantt-chart-names));
+  --_ids-gantt-chart-pane-width: calc(var(--_ids-gantt-chart-names-end) + var(--_ids-gantt-chart-columns-width));
+
+  display: grid;
+  gap: var(--ids-space-03);
+  width: 100%;
+  min-width: 0;
+  color: var(--ids-text);
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-body);
+
+  /* The button beside the names of a tree needs room on a phone too. */
+  &:where([data-tree="true"]) {
+    --_ids-gantt-chart-name-width: clamp(calc(var(--ids-space-unit) * 34), 38cqi, calc(var(--ids-space-unit) * 64));
+  }
+
+  /* And so does the handle that moves the rows. */
+  &:where([data-reorderable="true"]) {
+    --_ids-gantt-chart-name-width: clamp(calc(var(--ids-space-unit) * 38), 38cqi, calc(var(--ids-space-unit) * 68));
+  }
+
+  /* 70% is paneShare in gantt-columns.ts. */
+  &:where([data-columns="true"], [data-id-column="true"]) {
+    --_ids-gantt-chart-names: min(var(--_ids-gantt-chart-name-width), calc(70cqi - var(--_ids-gantt-chart-id-width) - var(--_ids-gantt-chart-columns-width)));
+  }
+
+  &:where([data-density="compact"]) {
+    --_ids-gantt-chart-bar-height: 16px;
+    --_ids-gantt-chart-diamond: 11px;
+    --_ids-gantt-chart-row-padding: var(--ids-space-01);
+  }
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: 2px;
+  }
+}
+
+.idsGanttChart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-02);
+}
+
+.idsGanttChart-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-02);
+}
+
+.idsGanttChart-exportButton[aria-disabled="true"] {
+  cursor: progress;
+  color: var(--ids-text-disabled);
+}
+
+/* A line of its own below the buttons. */
+.idsGanttChart-exportError {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ids-text-danger);
+}
+
+.idsGanttChart-scroll {
+  /* The width that the name column takes its share of. */
+  container-type: inline-size;
+  isolation: isolate;
+  min-width: 0;
+  box-sizing: border-box;
+  border-block: 1px solid var(--ids-border);
+  background: var(--ids-canvas);
+  overflow: auto;
+  /* Rows stop below the sticky axis when the keyboard moves to them. */
+  scroll-padding-block-start: calc(var(--ids-space-unit) * 19);
+}
+
+.idsGanttChart-canvas,
+.idsGanttChart-grid {
+  position: relative;
+}
+
+/* Sticks to the edge of the names without taking room above the grid. */
+.idsGanttChart-nameEdge {
+  position: sticky;
+  inset-block-start: 0;
+  inset-inline-start: var(--_ids-gantt-chart-names-end);
+  z-index: 5;
+  width: 0;
+  height: 0;
+}
+
+/* The dashed line and the bar of the Splitter handle, over the space the names leave free. */
+.idsGanttChart-nameHandle {
+  --_ids-gantt-chart-handle: var(--ids-text-secondary);
+
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 24px;
+  touch-action: none;
+  user-select: none;
+  cursor: col-resize;
+
+  &::before {
+    content: "";
+    width: 4px;
+    height: var(--ids-space-08);
+    border-radius: 2px;
+    background: var(--_ids-gantt-chart-handle);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:where(:hover) {
+      --_ids-gantt-chart-handle: var(--ids-primary);
+    }
+  }
+
+  /* Touch browsers drop :active once the finger moves, so the drag sets an attribute. */
+  &:where([data-dragging="true"]) {
+    --_ids-gantt-chart-handle: var(--ids-primary);
+  }
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: -2px;
+  }
+}
+
+.idsGanttChart-headRow,
+.idsGanttChart-row {
+  display: grid;
+  grid-template-columns: var(--_ids-gantt-chart-names) minmax(0, 1fr);
+
+  &:where([data-columns="true"] *) {
+    grid-template-columns: var(--_ids-gantt-chart-names) var(--_ids-gantt-chart-columns-width) minmax(0, 1fr);
+  }
+
+  &:where([data-id-column="true"] *) {
+    grid-template-columns: var(--_ids-gantt-chart-id-width) var(--_ids-gantt-chart-names) minmax(0, 1fr);
+  }
+
+  &:where([data-columns="true"][data-id-column="true"] *) {
+    grid-template-columns: var(--_ids-gantt-chart-id-width) var(--_ids-gantt-chart-names) var(--_ids-gantt-chart-columns-width) minmax(0, 1fr);
+  }
+}
+
+.idsGanttChart-head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
+  border-block-end: 1px solid var(--ids-border);
+  background: var(--ids-surface);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.idsGanttChart-corner {
+  position: sticky;
+  inset-inline-start: var(--_ids-gantt-chart-id-width);
+  z-index: 1;
+  display: flex;
+  align-items: end;
+  box-sizing: border-box;
+  padding: var(--ids-space-02) var(--ids-space-03);
+  border-inline-end: 1px solid var(--ids-border);
+  background: var(--ids-surface);
+  color: var(--ids-text);
+  font-weight: var(--ids-font-weight-semibold);
+}
+
+.idsGanttChart-axis {
+  position: relative;
+  min-width: 0;
+}
+
+.idsGanttChart-months,
+.idsGanttChart-ticks {
+  position: relative;
+  height: calc(var(--ids-space-unit) * 7);
+}
+
+.idsGanttChart-month,
+.idsGanttChart-tick {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.idsGanttChart-month {
+  border-inline-start: 1px solid var(--ids-border);
+  color: var(--ids-text);
+  font-weight: var(--ids-font-weight-semibold);
+  /* clip instead of hidden: the label below still sticks to the scrolling area. */
+  overflow: clip;
+
+  /* The month stays readable while its first day is scrolled away. */
+  & > :where(span) {
+    position: sticky;
+    inset-inline-start: var(--_ids-gantt-chart-pane-width);
+    padding-inline: var(--ids-space-02);
+  }
+
+  /* The name column already draws the line where the axis begins. */
+  &:where(:first-child) {
+    border-inline-start-style: none;
+  }
+}
+
+.idsGanttChart-tick {
+  justify-content: center;
+  border-block-start: 1px solid var(--ids-border-subtle);
+  font-variant-numeric: tabular-nums;
+
+  &:where([data-weekend="true"]) {
+    color: var(--ids-text-muted);
+  }
+
+  &:where([data-holiday="true"]) {
+    color: var(--ids-text-danger);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.idsGanttChart-ticks:where([data-weekdays="true"]) {
+  height: calc(var(--ids-space-unit) * 10);
+
+  & > :where(.idsGanttChart-tick) {
+    flex-direction: column;
+  }
+}
+
+.idsGanttChart-todayRow {
+  position: relative;
+  height: calc(var(--ids-space-unit) * 5);
+}
+
+.idsGanttChart-todayLabel {
+  position: absolute;
+  inset-block-end: 0;
+  padding-inline: var(--ids-space-01);
+  background: var(--ids-surface-inverse);
+  color: var(--ids-text-on-color);
+  font-weight: var(--ids-font-weight-semibold);
+  white-space: nowrap;
+  transform: translateX(-50%);
+
+  &:where(:dir(rtl)) {
+    transform: translateX(50%);
+  }
+}
+
+.idsGanttChart-body {
+  position: relative;
+}
+
+/* Over the row colors and under the bars. */
+.idsGanttChart-backdrop {
+  position: absolute;
+  inset: 0;
+  inset-inline-start: var(--_ids-gantt-chart-pane-width);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.idsGanttChart-weekLine,
+.idsGanttChart-weekend {
+  position: absolute;
+  inset-block: 0;
+}
+
+.idsGanttChart-weekLine {
+  box-sizing: border-box;
+  border-inline-start: 1px solid var(--ids-border-subtle);
+
+  &:where(:first-child) {
+    border-inline-start-style: none;
+  }
+}
+
+.idsGanttChart-weekend {
+  background: color-mix(in srgb, var(--ids-text) 4%, transparent);
+}
+
+.idsGanttChart-todayLine {
+  position: absolute;
+  inset-block: 0;
+  border-inline-start: 2px solid var(--ids-surface-inverse);
+  margin-inline-start: -1px;
+}
+
+/* From the days that a drag changes, on the axis and in the body, down to the bar. */
+.idsGanttChart-axisGuides,
+.idsGanttChart-guides {
+  position: absolute;
+  inset-inline: var(--_ids-gantt-chart-pane-width) 0;
+  pointer-events: none;
+}
+
+/* The two lower rows of the axis. */
+.idsGanttChart-axisGuides {
+  --_ids-gantt-chart-tick-height: calc(var(--ids-space-unit) * 7);
+
+  inset-block: calc(var(--ids-space-unit) * 7) 0;
+  overflow: clip;
+
+  &:where([data-weekdays="true"]) {
+    --_ids-gantt-chart-tick-height: calc(var(--ids-space-unit) * 10);
+  }
+}
+
+.idsGanttChart-guides {
+  /* Set by the chart. */
+  --_ids-gantt-chart-guide-middle: 0px;
+
+  inset-block-start: 0;
+  z-index: 2;
+  height: calc(var(--_ids-gantt-chart-guide-middle) - var(--_ids-gantt-chart-bar-height) / 2);
+
+  /* The tip of the diamond. */
+  &:where([data-milestone="true"]) {
+    height: calc(var(--_ids-gantt-chart-guide-middle) - var(--_ids-gantt-chart-diamond) * 0.707);
+  }
+}
+
+.idsGanttChart-guideDay {
+  position: absolute;
+  inset-block: 0;
+  box-sizing: border-box;
+
+  &:where([data-shaded="true"]) {
+    background: color-mix(in srgb, var(--ids-primary) 7%, transparent);
+  }
+
+  &:where([data-start="true"]) {
+    border-inline-start: 1px dashed var(--ids-primary);
+  }
+
+  &:where([data-end="true"]) {
+    border-inline-end: 1px dashed var(--ids-primary);
+  }
+
+  &:where([data-center="true"])::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(50% - 0.5px);
+    border-inline-start: 1px dashed var(--ids-primary);
+  }
+}
+
+.idsGanttChart-guideTick,
+.idsGanttChart-guideLabel {
+  position: absolute;
+  box-sizing: border-box;
+  border-block-end: 2px solid var(--ids-primary);
+  background: var(--ids-surface-selected);
+  color: var(--ids-text-accent);
+  font-weight: var(--ids-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Lies over the tick of its day. */
+.idsGanttChart-guideTick {
+  inset-block-start: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: var(--_ids-gantt-chart-tick-height);
+  padding-block-start: 3px;
+}
+
+.idsGanttChart-guideLabel {
+  inset-block-end: 0;
+  padding-inline: var(--ids-space-01);
+  transform: translateX(-50%);
+
+  &:where(:dir(rtl)) {
+    transform: translateX(50%);
+  }
+
+  /* Without room for its half the label stops at the end of the axis. */
+  &:where([data-align]) {
+    transform: none;
+  }
+
+  &:where([data-align="start"]) {
+    inset-inline-start: 0;
+  }
+
+  &:where([data-align="end"]) {
+    inset-inline-end: 0;
+  }
+}
+
+.idsGanttChart-row {
+  --_ids-gantt-chart-row-bg: var(--ids-canvas);
+
+  background: var(--_ids-gantt-chart-row-bg);
+  outline: none;
+
+  &:where(:not(:last-of-type)) {
+    border-block-end: 1px solid var(--ids-border-subtle);
+  }
+
+  &:where([data-interactive="true"]) {
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    &:where([data-interactive="true"]:hover) {
+      --_ids-gantt-chart-row-bg: var(--ids-surface-hover);
+    }
+  }
+
+  &[data-selected="true"] {
+    --_ids-gantt-chart-row-bg: var(--ids-surface-selected);
+
+    /* Repeated for the selection to win over a color of the app. */
+    background: var(--_ids-gantt-chart-row-bg);
+
+    @media (hover: hover) {
+      &:where(:hover) {
+        --_ids-gantt-chart-row-bg: var(--ids-surface-selected-hover);
+      }
+    }
+  }
+
+  /* The row is far wider than the screen, so its name and bar carry the ring. */
+  &:focus-visible > :where(.idsGanttChart-name) {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: calc(-1 * var(--_ids-focus-width));
+  }
+
+  &:focus-visible > :where(.idsGanttChart-cell) > :where(.idsGanttChart-bar) {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: 2px;
+  }
+}
+
+.idsGanttChart-name {
+  position: sticky;
+  inset-inline-start: var(--_ids-gantt-chart-id-width);
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--_ids-gantt-chart-row-padding) var(--ids-space-03);
+  border-inline-end: 1px solid var(--ids-border);
+  /* Covers the bars that scroll under it in the color of its row. */
+  background: inherit;
+
+  /* The buttons leave the lines of the name on a phone. */
+  @container (max-width: 480px) {
+    padding-inline: var(--ids-space-02);
+
+    &:where(.idsGanttChart-root:not([data-density="compact"]) *) {
+      flex-wrap: wrap;
+    }
+  }
+}
+
+/* The cells that stay while the bars scroll. */
+.idsGanttChart-idCell,
+.idsGanttChart-name,
+.idsGanttChart-columns {
+  /* The connectors would show through the line between two rows, which is outside the cells. */
+  :where(.idsGanttChart-row:not(:last-of-type)) > & {
+    box-shadow: 0 1px var(--ids-border-subtle), 0 1px var(--ids-canvas);
+  }
+
+  /* Which task the commands above the chart work on. The first cell of the row has the mark. */
+  :where([data-target="true"], [data-selected="true"]) > &:where(:first-child)::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 3px;
+    background: var(--ids-text-secondary);
+  }
+
+  /* The selection does not rest on the row color alone. */
+  :where([data-selected="true"]) > &:where(:first-child)::before {
+    background: var(--ids-primary);
+  }
+}
+
+/* Room for the handle beside the names. */
+.idsGanttChart-corner,
+.idsGanttChart-name {
+  :where([data-resizable="true"]) & {
+    padding-inline-end: calc(var(--ids-space-unit) * 6);
+    border-inline-end-style: dashed;
+    border-inline-end-color: var(--ids-border-strong);
+
+    @container (max-width: 480px) {
+      padding-inline-end: var(--ids-space-04);
+    }
+  }
+}
+
+/* Clips the bar inside it, which only tells how wide the chart has to be for its columns. */
+.idsGanttChart-columnProbe {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  visibility: hidden;
+
+  & > :where(span) {
+    display: block;
+  }
+}
+
+.idsGanttChart-columnsPopup {
+  width: calc(var(--ids-space-unit) * 60);
+}
+
+.idsGanttChart-idFormat {
+  margin-block-start: var(--ids-space-04);
+}
+
+/* The first column, at the edge that the names have without it. */
+.idsGanttChart-idHead,
+.idsGanttChart-idCell {
+  position: sticky;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  min-width: 0;
+  padding-block: var(--ids-space-02);
+  padding-inline: var(--ids-space-02) var(--ids-space-01);
+  border-inline-end: 1px solid var(--ids-border-subtle);
+}
+
+.idsGanttChart-idHead,
+.idsGanttChart-columnHeads {
+  z-index: 1;
+  background: var(--ids-surface);
+  color: var(--ids-text);
+  font-weight: var(--ids-font-weight-semibold);
+}
+
+.idsGanttChart-idHead,
+.idsGanttChart-columnHead {
+  align-content: end;
+}
+
+.idsGanttChart-idCell {
+  z-index: 3;
+  padding-block: var(--_ids-gantt-chart-row-padding);
+  background: inherit;
+}
+
+/* Text that copies itself. On its own line height it stands level with the name. */
+.idsGanttChart-taskId {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 24px;
+  margin: -1px -2px;
+  padding: 1px 2px;
+  border: 0;
+  border-radius: var(--ids-control-radius);
+  background: transparent;
+  color: var(--ids-text-secondary);
+  font: inherit;
+  font-size: var(--ids-font-size-caption);
+  font-weight: var(--ids-font-weight-regular);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: copy;
+
+  /* A small line of its own above the name, which keeps its whole width. The area to press stays 24px high. */
+  &:where(.idsGanttChart-content > *) {
+    margin-block: -3px;
+    line-height: var(--ids-line-height-caption);
+  }
+
+  @media (hover: hover) {
+    &:where(:hover) {
+      background: var(--ids-surface-pressed);
+      color: var(--ids-text);
+    }
+  }
+
+  /* Secondary text falls short of 4.5:1 on the dark selection. */
+  &:where([data-selected="true"] *) {
+    color: var(--ids-text);
+  }
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: -2px;
+  }
+}
+
+/* One sticky block beside the names, so no bar shows between two columns. */
+.idsGanttChart-columnHeads,
+.idsGanttChart-columns {
+  position: sticky;
+  inset-inline-start: var(--_ids-gantt-chart-names-end);
+  display: grid;
+  grid-template-columns: var(--_ids-gantt-chart-columns);
+  box-sizing: border-box;
+  min-width: 0;
+  border-inline-end: 1px solid var(--ids-border);
+}
+
+.idsGanttChart-columns {
+  z-index: 3;
+  background: inherit;
+  font-size: var(--ids-font-size-caption);
+  font-variant-numeric: tabular-nums;
+
+  &:where([data-summary="true"]) {
+    font-weight: var(--ids-font-weight-medium);
+  }
+}
+
+.idsGanttChart-columnHead,
+.idsGanttChart-column {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--ids-space-02) var(--_ids-gantt-chart-column-padding);
+
+  &:where(:not(:first-child)) {
+    border-inline-start: 1px solid var(--ids-border-subtle);
+  }
+
+  &:where([data-column="duration"]) {
+    text-align: end;
+  }
+
+  &:where([data-column="progress"]) {
+    text-align: center;
+  }
+}
+
+/* The line height of the name keeps a value on its first line. */
+.idsGanttChart-column {
+  position: relative;
+  padding-block: var(--_ids-gantt-chart-row-padding);
+
+  &:where([data-empty="true"]) {
+    color: var(--ids-text-secondary);
+  }
+
+  /* Secondary text falls short of 4.5:1 on the dark selection. */
+  &:where([data-selected="true"] *) {
+    color: var(--ids-text);
+  }
+}
+
+.idsGanttChart-columnValue {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.idsGanttChart-columnProgress {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  /* The tint alone is too faint to read the length from. */
+  border-block-end: 2px solid var(--_ids-gantt-chart-bar);
+  background: color-mix(in srgb, var(--_ids-gantt-chart-bar) 14%, transparent);
+}
+
+.idsGanttChart-content {
+  flex: 1;
+  min-width: 0;
+
+  /* Next to the button of a parent, with the edit button on a line of its own. */
+  @container (max-width: 480px) {
+    &:where(.idsGanttChart-root:not([data-density="compact"]) *) {
+      flex-basis: calc(100% - var(--ids-space-unit) * 12);
+    }
+  }
+}
+
+.idsGanttChart-heading {
+  --_ids-gantt-chart-status: var(--ids-text-secondary);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ids-space-01);
+
+  &:where([data-status="delayed"]) {
+    --_ids-gantt-chart-status: var(--ids-text-danger);
+  }
+
+  &:where([data-status="done"]) {
+    --_ids-gantt-chart-status: var(--ids-success);
+  }
+}
+
+.idsGanttChart-title {
+  min-width: 0;
+  font-weight: var(--ids-font-weight-medium);
+
+  /* The tooltip shows the whole name. */
+  :where(.idsGanttChart-root[data-density="compact"]) & {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.idsGanttChart-statusIcon,
+.idsGanttChart-issueIcon {
+  flex: none;
+  width: 16px;
+  height: 1lh;
+}
+
+.idsGanttChart-statusIcon {
+  color: var(--_ids-gantt-chart-status);
+}
+
+.idsGanttChart-issueIcon {
+  color: var(--ids-text-danger);
+
+  /* The messages below the name have the same meaning. */
+  :where(.idsGanttChart-root:not([data-density="compact"]) .idsGanttChart-heading) > & {
+    display: none;
+  }
+}
+
+/* Compact rows keep these for assistive technology. The tooltip shows them to everyone else. */
+.idsGanttChart-facts {
+  :where(.idsGanttChart-root[data-density="compact"]) & {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.idsGanttChart-issue {
+  color: var(--ids-text-danger);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+
+  :where([data-selected="true"] > .idsGanttChart-name) & {
+    color: var(--ids-text);
+  }
+
+  &::before {
+    content: "! ";
+    font-weight: var(--ids-font-weight-semibold);
+  }
+}
+
+/* Leaves the room of the button in rows without children, so names of one level line up. */
+.idsGanttChart-node {
+  /* Set by the row. */
+  --_ids-gantt-chart-level: 0;
+
+  flex: none;
+  display: flex;
+  width: calc(var(--ids-space-unit) * 6);
+  margin-inline-start: calc(var(--_ids-gantt-chart-level) * var(--ids-space-03));
+
+  @container (max-width: 480px) {
+    width: calc(var(--ids-space-unit) * 5);
+    margin-inline-start: calc(var(--_ids-gantt-chart-level) * var(--ids-space-01));
+  }
+}
+
+.idsGanttChart-toggle,
+.idsGanttChart-orderHandle,
+.idsGanttChart-edit {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ids-control-radius);
+  background: transparent;
+  color: var(--ids-text-secondary);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:where(:hover) {
+      background: var(--ids-surface-pressed);
+      color: var(--ids-text);
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: -2px;
+  }
+}
+
+/* A row that cannot move leaves the room, so all names begin at one edge. */
+.idsGanttChart-order {
+  flex: none;
+  width: 24px;
+  margin-inline: calc(var(--ids-space-unit) * -2) var(--ids-space-01);
+
+  @container (max-width: 480px) {
+    margin-inline: calc(var(--ids-space-unit) * -1.5) 0;
+  }
+}
+
+.idsGanttChart-orderHandle {
+  color: var(--ids-text-muted);
+  cursor: grab;
+  /* A finger on the handle moves the row and does not scroll. */
+  touch-action: none;
+
+  :where(.idsGanttChart-scroll[data-moving="true"]) & {
+    cursor: inherit;
+  }
+}
+
+.idsGanttChart-scroll:where([data-moving="true"]) {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.idsGanttChart-row {
+  &:where([data-moving="parent"]) {
+    --_ids-gantt-chart-row-bg: var(--ids-surface-hover);
+  }
+
+  &:where([data-moving="along"]) {
+    --_ids-gantt-chart-row-bg: var(--ids-surface-selected);
+  }
+}
+
+/* Where the task would go. It covers the names and stays below the axis. */
+.idsGanttChart-moveLine {
+  /* Set with the level of the task. */
+  --_ids-gantt-chart-level: 0;
+  --_ids-gantt-chart-move-color: var(--ids-primary);
+  /* Behind the handle, and indented like the names. */
+  --_ids-gantt-chart-move-start: calc(var(--_ids-gantt-chart-id-width) + var(--ids-space-08) + var(--_ids-gantt-chart-level) * var(--ids-space-03));
+
+  position: absolute;
+  inset-inline: 0;
+  z-index: 3;
+  display: block;
+  height: 0;
+  pointer-events: none;
+
+  &:where([data-refused="true"]) {
+    --_ids-gantt-chart-move-color: var(--ids-danger);
+  }
+}
+
+.idsGanttChart-moveMark {
+  position: sticky;
+  inset-inline-start: 0;
+  display: flex;
+  box-sizing: border-box;
+  align-items: flex-start;
+  width: 100cqi;
+  height: 0;
+  /* The label begins beside the names, so they stay readable. A phone has no room there. */
+  padding-inline-start: var(--_ids-gantt-chart-pane-width);
+
+  @container (max-width: 480px) {
+    padding-inline-start: var(--_ids-gantt-chart-move-start);
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline: var(--_ids-gantt-chart-move-start) 0;
+    height: 2px;
+    background: var(--_ids-gantt-chart-move-color);
+  }
+
+  :where([data-last="true"]) > &::before {
+    inset-block-start: -2px;
+  }
+}
+
+.idsGanttChart-moveLabel {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--ids-space-02);
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0 var(--ids-space-02);
+  border: 1px solid var(--_ids-gantt-chart-move-color);
+  background: var(--ids-canvas);
+  color: var(--ids-text);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+  overflow-wrap: anywhere;
+
+  /* Below the last row it would make the chart longer. */
+  :where([data-last="true"] > *) > & {
+    transform: translateY(-100%);
+  }
+
+  & > :where(:nth-child(2)) {
+    color: var(--ids-text-danger);
+  }
+}
+
+.idsGanttChart-toggle {
+  margin-inline-start: calc(var(--ids-space-unit) * -1);
+}
+
+.idsGanttChart-edit {
+  margin-inline: auto calc(var(--ids-space-unit) * -1);
+
+  /* A mouse finds the button on the row it points at. Touch always sees it. */
+  @media (hover: hover) and (pointer: fine) {
+    :where(.idsGanttChart-row:not(:hover, :focus-within)) & {
+      opacity: 0;
+    }
+  }
+}
+
+.idsGanttChart-indicator {
+  transition: transform var(--ids-motion-fast) var(--ids-motion-easing);
+
+  &:where(:dir(rtl)) {
+    transform: scaleX(-1);
+  }
+
+  &:where([data-open="true"]) {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.idsGanttChart-meta {
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+  font-variant-numeric: tabular-nums;
+
+  /* Secondary text falls short of 4.5:1 on the dark selection. */
+  :where([data-selected="true"] > .idsGanttChart-name) & {
+    color: var(--ids-text);
+  }
+}
+
+.idsGanttChart-percent {
+  white-space: nowrap;
+}
+
+.idsGanttChart-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.idsGanttChart-note {
+  position: sticky;
+  inset-inline-start: var(--_ids-gantt-chart-pane-width);
+  z-index: 1;
+  /* As wide as the part of the axis in view, so a long note wraps there. */
+  max-width: calc(100cqi - var(--_ids-gantt-chart-pane-width));
+  box-sizing: border-box;
+  padding: var(--ids-space-01) var(--ids-space-03);
+  /* Keeps the lines of the axis out of the text. */
+  background: var(--_ids-gantt-chart-row-bg);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+
+  &[data-invalid="true"] {
+    color: var(--ids-text-danger);
+  }
+}
+
+/* One color for the bar of a task and for its progress in the column. */
+.idsGanttChart-bar,
+.idsGanttChart-columnProgress {
+  --_ids-gantt-chart-bar: var(--ids-primary);
+
+  &:where([data-status="delayed"]) {
+    --_ids-gantt-chart-bar: var(--ids-danger);
+  }
+
+  &:where([data-status="done"]) {
+    --_ids-gantt-chart-bar: var(--ids-success);
+  }
+
+  &:where([data-status="onHold"]) {
+    --_ids-gantt-chart-bar: var(--ids-text-secondary);
+  }
+
+  &:where([data-summary="true"]) {
+    --_ids-gantt-chart-bar: var(--ids-surface-inverse);
+  }
+}
+
+/* A status changes the colors of a bar. Its icon and name stand beside the name of the task. */
+.idsGanttChart-bar {
+  --_ids-gantt-chart-bar-bg: var(--ids-surface-selected);
+
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  min-width: 2px;
+  height: var(--_ids-gantt-chart-bar-height);
+  border: 1px solid var(--_ids-gantt-chart-bar);
+  background: var(--_ids-gantt-chart-bar-bg);
+  overflow: hidden;
+
+  &:where([data-status="delayed"]) {
+    --_ids-gantt-chart-bar-bg: var(--ids-danger-lightest);
+  }
+
+  &:where([data-status="done"]) {
+    --_ids-gantt-chart-bar-bg: var(--ids-success-lightest);
+  }
+
+  &:where([data-status="onHold"]) {
+    --_ids-gantt-chart-bar-bg: repeating-linear-gradient(135deg, var(--ids-surface-hover) 0 4px, var(--ids-canvas) 4px 8px);
+  }
+
+  /* A parent sums up its children, so it is a thin line and not a piece of work. */
+  &:where([data-summary="true"]) {
+    --_ids-gantt-chart-bar-bg: var(--ids-surface-pressed);
+
+    height: 10px;
+  }
+
+  &:where([data-milestone="true"]) {
+    width: var(--_ids-gantt-chart-diamond);
+    height: var(--_ids-gantt-chart-diamond);
+    margin-inline-start: calc(var(--_ids-gantt-chart-diamond) / -2);
+    background: var(--_ids-gantt-chart-bar);
+    transform: rotate(45deg);
+  }
+
+  &:where([data-milestone="true"][data-status="onHold"]) {
+    background: var(--_ids-gantt-chart-bar-bg);
+  }
+
+  /* The thickness tells the critical path apart from the colors of the statuses. */
+  &:where([data-critical="true"]) {
+    border-width: 2px;
+    border-color: var(--ids-text);
+  }
+
+  /* A missing date leaves that side open. */
+  &:where([data-open="true"]) {
+    border-style: dashed;
+  }
+
+  /* The task goes on beyond the shown period. */
+  &:where([data-cut-start="true"]) {
+    border-inline-start-style: none;
+  }
+
+  &:where([data-cut-end="true"]) {
+    border-inline-end-style: none;
+  }
+
+  &:where([data-dragging="true"]) {
+    z-index: 2;
+    box-shadow: var(--ids-shadow-popup);
+  }
+
+  &:where([data-blocked="true"]) {
+    border: 2px dashed var(--ids-danger);
+  }
+}
+
+.idsGanttChart-done {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--_ids-gantt-chart-bar);
+}
+
+/* The first plan, under the bar that replaced it. */
+.idsGanttChart-baseline {
+  position: absolute;
+  inset-block-start: calc(50% + var(--_ids-gantt-chart-bar-height) / 2 + 2px);
+  z-index: 1;
+  box-sizing: border-box;
+  min-width: 2px;
+  height: 4px;
+  background: var(--ids-border-hover);
+}
+
+/* Lies over the bar and takes the pointer. */
+.idsGanttChart-handles {
+  position: absolute;
+  z-index: 2;
+  min-width: 8px;
+  height: var(--_ids-gantt-chart-bar-height);
+  user-select: none;
+
+  &:where([data-milestone="true"]) {
+    width: 24px;
+    margin-inline-start: -12px;
+  }
+
+  /* A finger scrolls the chart until its row was tapped. Then the bar follows the finger. */
+  :where([data-current="true"] > *) > & {
+    touch-action: none;
+  }
+}
+
+.idsGanttChart-moveHandle {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+
+  &:where(:active) {
+    cursor: grabbing;
+  }
+}
+
+.idsGanttChart-edgeHandle {
+  /* Stop at the link dot outside. On short bars leave the middle free to move. */
+  --_ids-gantt-chart-edge-offset: -6px;
+
+  position: absolute;
+  inset-block: 0;
+  width: clamp(8px, 50%, 16px);
+  cursor: ew-resize;
+
+  &:where([data-part="start"]) {
+    inset-inline-start: var(--_ids-gantt-chart-edge-offset);
+
+    &::before {
+      inset-inline-end: 2px;
+    }
+  }
+
+  &:where([data-part="end"]) {
+    inset-inline-end: var(--_ids-gantt-chart-edge-offset);
+
+    &::before {
+      inset-inline-start: 2px;
+    }
+  }
+
+  /* A pair of strokes with a light or dark backing over either part of the bar. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    margin-block: auto;
+    box-sizing: border-box;
+    width: 4px;
+    height: 8px;
+    border-inline: 1px solid var(--ids-text);
+    background: var(--ids-canvas);
+    box-shadow: 0 0 0 1px var(--ids-canvas);
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
+  &:where(:hover, [data-dragging="true"])::before {
+    width: 6px;
+    height: 12px;
+    border-inline-width: 2px;
+    opacity: 1;
+  }
+
+  @media (forced-colors: active) {
+    &::before {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background: Canvas;
+      box-shadow: 0 0 0 1px Canvas;
+      opacity: 1;
+    }
+  }
+}
+
+/* A knob on the border between the done and the open part. */
+.idsGanttChart-progressHandle {
+  position: absolute;
+  inset-block-start: calc(100% - 6px);
+  width: 14px;
+  height: 14px;
+  margin-inline-start: -7px;
+  cursor: ew-resize;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border: 2px solid var(--ids-canvas);
+    border-radius: 50%;
+    background: var(--ids-text);
+  }
+}
+
+.idsGanttChart-edgeHandle,
+.idsGanttChart-progressHandle {
+  opacity: 0;
+
+  &:where([data-dragging="true"]) {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    :where(.idsGanttChart-handles:hover) > & {
+      opacity: 1;
+    }
+  }
+
+  @media (pointer: coarse) {
+    :where([data-current="true"] > * > *) > & {
+      opacity: 1;
+    }
+  }
+}
+
+/* Only the handle in use stays while a bar is dragged, in every row. */
+.idsGanttChart-edgeHandle:where(:not([data-dragging="true"])),
+.idsGanttChart-progressHandle:where(:not([data-dragging="true"])),
+.idsGanttChart-linkDots,
+.idsGanttChart-linkLayer {
+  :where(.idsGanttChart-scroll[data-dragging="true"]) & {
+    visibility: hidden;
+  }
+}
+
+@media (pointer: coarse) {
+  .idsGanttChart-edgeHandle:where([data-current="true"] > * > * > *) {
+    --_ids-gantt-chart-edge-offset: -24px;
+
+    inset-block: -6px;
+    /* 24px outside the bar and the grip inside it. The middle third of a short bar stays free to move. */
+    width: calc(24px + clamp(4px, 34%, 14px));
+
+    /* The grip stays inside the bar, clear of the arrows, while both ends have room. */
+    &:where([data-part="start"])::before {
+      inset-inline: 26px auto;
+    }
+
+    &:where([data-part="end"])::before {
+      inset-inline: auto 26px;
+    }
+
+    &:where([data-part="start"]:where([data-short="true"] > *))::before {
+      inset-inline: 20px auto;
+    }
+
+    &:where([data-part="end"]:where([data-short="true"] > *))::before {
+      inset-inline: auto 20px;
+    }
+  }
+
+  .idsGanttChart-progressHandle:where([data-current="true"] > * > * > *) {
+    width: 28px;
+    height: 24px;
+    margin-inline-start: -14px;
+  }
+}
+
+/* Holds the tooltip in the top layer and takes no room itself. */
+.idsGanttChart-details {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.idsGanttChart-detailTitle,
+.idsGanttChart-detail {
+  display: block;
+}
+
+.idsGanttChart-detailDates {
+  white-space: nowrap;
+
+  &:where([data-current="true"]) {
+    font-weight: var(--ids-font-weight-semibold);
+  }
+}
+
+.idsGanttChart-detailTitle {
+  font-weight: var(--ids-font-weight-semibold);
+}
+
+.idsGanttChart-detail:where([data-copy="true"]) {
+  overflow-wrap: anywhere;
+}
+
+.idsGanttChart-detail:where([data-invalid="true"]) {
+  display: flex;
+  gap: var(--ids-space-01);
+  margin-block-start: var(--ids-space-01);
+
+  & > :where(svg) {
+    flex: none;
+    width: 14px;
+    height: 1lh;
+  }
+}
+
+.idsGanttChart-editor {
+  display: grid;
+  gap: var(--ids-space-04);
+}
+
+.idsGanttChart-editorTask {
+  font-weight: var(--ids-font-weight-medium);
+}
+
+/* Adding and changing tasks, right after the scale. */
+.idsGanttChart-manage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ids-space-02);
+  margin-inline-end: auto;
+}
+
+.idsGanttChart-emptyActions {
+  margin-block-start: var(--ids-space-03);
+}
+
+.idsGanttChart-menuTask {
+  max-width: calc(var(--ids-space-unit) * 60);
+  padding: var(--ids-space-01) var(--ids-space-03);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.idsGanttChart-menuNote {
+  display: block;
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.idsGanttChart-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ids-space-unit) * 52)), 1fr));
+  align-items: start;
+  gap: var(--ids-space-04);
+}
+
+.idsGanttChart-wideField {
+  grid-column: 1 / -1;
+}
+
+.idsGanttChart-formNote {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ids-text-secondary);
+}
+
+.idsGanttChart-links,
+.idsGanttChart-linkLayer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: var(--_ids-gantt-chart-pane-width) 0;
+  z-index: 2;
+  width: calc(100% - var(--_ids-gantt-chart-pane-width));
+  height: 100%;
+  color: var(--ids-border-hover);
+  overflow: hidden;
+  pointer-events: none;
+
+  &:where(:dir(rtl)) {
+    transform: scaleX(-1);
+  }
+}
+
+/* Over the rows and under the bars, so a line never takes a press meant for a bar. */
+.idsGanttChart-linkHits {
+  z-index: 0;
+}
+
+.idsGanttChart-linkHit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+/* The ends of the line under the pointer. They are pulled to another bar. */
+.idsGanttChart-linkKnob {
+  fill: var(--ids-canvas);
+  /* The clear outline makes the small dot easier to press. */
+  stroke: var(--ids-text);
+  stroke-width: 2;
+  pointer-events: all;
+  touch-action: none;
+  cursor: crosshair;
+
+  @media (hover: hover) {
+    &:where(:hover) {
+      fill: var(--ids-text);
+    }
+  }
+}
+
+.idsGanttChart-pulledLink {
+  z-index: 3;
+  color: var(--ids-primary);
+  fill: currentColor;
+
+  &[data-invalid="true"] {
+    color: var(--ids-text-danger);
+  }
+}
+
+/* Dots beside a bar where a link begins. */
+.idsGanttChart-linkDots {
+  position: absolute;
+  z-index: 2;
+  min-width: 8px;
+  height: var(--_ids-gantt-chart-bar-height);
+  pointer-events: none;
+
+  &:where([data-milestone="true"]) {
+    width: 24px;
+    margin-inline-start: -12px;
+  }
+}
+
+.idsGanttChart-linkDot {
+  --_ids-gantt-chart-dot-gap: 0px;
+
+  position: absolute;
+  inset-block-start: calc(50% - 10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  cursor: crosshair;
+  user-select: none;
+
+  &::before {
+    content: "";
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--ids-text);
+    border-radius: 50%;
+    background: var(--ids-canvas);
+  }
+
+  /* Beside the handle that pulls the end of the bar. */
+  &:where([data-wide="true"] > *) {
+    --_ids-gantt-chart-dot-gap: 6px;
+  }
+
+  &:where([data-side="S"]) {
+    inset-inline-end: calc(100% + var(--_ids-gantt-chart-dot-gap));
+  }
+
+  &:where([data-side="F"]) {
+    inset-inline-start: calc(100% + var(--_ids-gantt-chart-dot-gap));
+  }
+
+  /* A finger pulls a link once its row was tapped. */
+  &:where([data-current="true"] > * > * > *) {
+    opacity: 1;
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  @media (hover: hover) {
+    &:where(.idsGanttChart-row:hover *) {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    &:where(:hover)::before {
+      background: var(--ids-text);
+    }
+  }
+
+  @media (pointer: coarse) {
+    inset-block-start: calc(50% - 14px);
+    width: 28px;
+    height: 28px;
+
+    &:where([data-wide="true"] > *) {
+      --_ids-gantt-chart-dot-gap: 24px;
+    }
+  }
+}
+
+.idsGanttChart-linkFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 12rem) auto;
+  align-items: start;
+  gap: var(--ids-space-02);
+
+  /* In line with the fields, below their labels. */
+  & > :where(:last-child) {
+    margin-block-start: calc(var(--ids-line-height-body) + var(--ids-space-01));
+  }
+
+  @media (max-width: 480px) {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    & > :where(:first-child) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.idsGanttChart-addLink {
+  justify-self: start;
+}
+
+.idsGanttChart-noLinks {
+  color: var(--ids-text-secondary);
+}
+
+.idsGanttChart-links {
+
+  /* The arrows of the current task stay, the others step back. */
+  &:where([data-dimmed="true"]) > :where(:not([data-active="true"])) {
+    opacity: 0.35;
+  }
+
+  & > :where([data-critical="true"], [data-active="true"]) {
+    color: var(--ids-text);
+  }
+
+  & > :where([data-conflict="true"]) {
+    color: var(--ids-text-danger);
+  }
+}
+
+.idsGanttChart-link {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+
+  &:where([data-critical="true"] > *) {
+    stroke-width: 2.5;
+  }
+
+  &:where([data-conflict="true"] > *) {
+    stroke-dasharray: 4 3;
+  }
+}
+
+.idsGanttChart-arrow {
+  fill: currentColor;
+}
+
+.idsGanttChart-empty {
+  padding: var(--ids-space-08) var(--ids-space-04);
+  border-block: 1px solid var(--ids-border);
+  color: var(--ids-text-secondary);
+  text-align: center;
+}
+
+.idsGanttChart-visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Forced colors drop the fills that carry progress, selection and today. */
+@media (forced-colors: active) {
+  .idsGanttChart-bar {
+    border-color: CanvasText;
+  }
+
+  .idsGanttChart-done,
+  .idsGanttChart-baseline,
+  .idsGanttChart-bar:where([data-milestone="true"]),
+  .idsGanttChart-nameHandle::before,
+  .idsGanttChart-progressHandle::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .idsGanttChart-name:where([data-target="true"] > *)::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .idsGanttChart-idCell:where([data-selected="true"] > *)::before,
+  .idsGanttChart-name:where([data-selected="true"] > *)::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .idsGanttChart-todayLabel {
+    border: 1px solid CanvasText;
+  }
+
+  /* A line below the number, which stays readable in any color. */
+  .idsGanttChart-columnProgress {
+    forced-color-adjust: none;
+    border-block-end: 3px solid CanvasText;
+    background: transparent;
+  }
+
+  .idsGanttChart-moveMark::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .idsGanttChart-guideDay,
+  .idsGanttChart-guideDay::before,
+  .idsGanttChart-guideTick,
+  .idsGanttChart-guideLabel {
+    border-color: Highlight;
+  }
+
+  .idsGanttChart-links,
+  .idsGanttChart-pulledLink {
+    color: CanvasText;
+  }
+
+  .idsGanttChart-linkDot::before {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
+  }
+}

@@ -256,7 +256,7 @@ export function InstallationPage() {
       >
         <ul className="site-install-notes">
           <li>
-            <code>&lt;html&gt;</code>에 지정하면 화면 전체, 패널이나 미리보기 영역에 지정하면 그 영역만 다크가 됩니다. 속성이 없거나 다른 값이면 라이트 색상을 사용합니다. 다크 영역 안에 <code>data-theme="light"</code>로 라이트 영역을 다시 두는 중첩은 지원하지 않습니다.
+            <code>&lt;html&gt;</code>에 지정하면 화면 전체, 패널이나 미리보기 영역에 지정하면 그 영역만 다크가 됩니다. 속성이 없거나 다른 값이면 라이트 색상을 사용합니다. 다크 영역 안에 <code>data-theme="light"</code>로 라이트 영역을 다시 두거나 그 반대로 겹치면, 각 컴포넌트는 가장 가까운 <code>data-theme</code>의 색상을 사용합니다.
           </li>
           <li>
             패키지 CSS는 운영체제 설정(<code>prefers-color-scheme</code>)을 직접 따르지 않고 <code>color-scheme</code>도 지정하지 않습니다. 스크롤바와 기본 폼 컨트롤 같은 브라우저 UI가 테마와 맞도록 앱 CSS에서 같은 조건으로 <code>color-scheme</code>을 지정합니다.

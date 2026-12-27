@@ -114,7 +114,10 @@ function createControlSizes(inputs, tokens) {
     for (const { selectors, declarations } of topLevelRules(css)) {
       for (const selector of selectors) {
         // A public value outside the root would be missing from the document without a word.
-        const stray = rootSelectorNames.has(selector) ? undefined : [...declarations.keys()].find(name => !isPrivate(name));
+        // A motion scope may override the documented durations, never define a new token.
+        const motionScope = /^:where\(\[data-motion="(?:smooth|quick|none)"\]\)$/.test(selector);
+        const stray = rootSelectorNames.has(selector) ? undefined : [...declarations.keys()].find(name =>
+          !isPrivate(name) && !(motionScope && tokens.light.has(name) && /^--ids-motion-(fast|normal|slow)$/.test(name)));
         if (stray) throw new Error(`공개 토큰은 루트와 테마 영역에만 선언합니다: ${path}의 ${selector} → ${stray}`);
         const size = selector.match(controlSizeSelector)?.[1];
         if (!size) continue;

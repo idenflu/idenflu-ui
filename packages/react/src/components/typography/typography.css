@@ -122,6 +122,8 @@
 
 .idsTypography-tabularNums {
   font-variant-numeric: tabular-nums;
+  /* Keep fractional advances. Linux Chromium can round even tabular digits to different widths. */
+  text-rendering: geometricPrecision;
 }
 
 /* Line breaks */
@@ -141,6 +143,8 @@
   .idsCard-description,
   .idsCard-footer,
   .idsChart-legend,
+  .idsChart-range,
+  .idsChart-export,
   .idsChart-tooltip,
   .idsChart-note,
   .idsChart-empty,
@@ -166,6 +170,8 @@
   .idsField-label,
   .idsField-helper,
   .idsFileUpload-dropzone,
+  .idsGanttChart-root,
+  .idsKanbanBoard-root,
   .idsList-root,
   .idsSelectableList-root,
   .idsSegmented-item,
@@ -179,7 +185,9 @@
   .idsTimePicker-empty,
   .idsToast-message,
   .idsTooltip-content,
-  .idsTree-root
+  .idsTransferList-root,
+  .idsTree-root,
+  .idsTreeGrid-table
 ) {
   word-break: keep-all;
   overflow-wrap: anywhere;

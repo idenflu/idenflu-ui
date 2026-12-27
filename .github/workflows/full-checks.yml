@@ -1,0 +1,61 @@
+name: Full checks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            packages/react/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: packages/react
+      - run: npm run check:quality
+      - run: npm run check
+      - run: npm run typecheck
+        working-directory: packages/react
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:unit
+        working-directory: packages/react
+      - run: npm run site:check
+      - run: npm run test:site
+      - name: Compare public API and styles with the last release
+        continue-on-error: true
+        run: node scripts/release-compat.mjs
+      - run: npx playwright install --with-deps --only-shell chromium firefox webkit
+      - id: chromium
+        name: Run every package and site browser check, including smoke
+        run: node scripts/affected-tests.mjs --mode full --dir "$RUNNER_TEMP" --timeout-minutes 70
+      # The full Chromium run includes these interaction cases.
+      - run: npm run test:compat -- --project=firefox --project=webkit
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.chromium.outcome != 'skipped' }}
+        with:
+          name: full-browser-results
+          path: ${{ runner.temp }}/affected-tests.json
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: full-browser-failures
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -5,10 +5,35 @@ import { XIcon } from "../../icons";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type FieldClassNames } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
+import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useControlFormReset } from "../../shared/use-control-form-reset";
 import { Divider } from "../divider/Divider";
 import { IconButton } from "../icon-button/IconButton";
 import { useLocale } from "../locale/LocaleProvider";
+
+/** 서버에 저장된 첨부 한 건입니다. 새로 고른 File과 달리 앱이 저장과 삭제를 처리합니다. */
+export interface FileUploadAttachment {
+  /** 첨부를 구분하는 안정적인 식별자입니다. 파일명이 같은 첨부도 서로 달라야 합니다. */
+  id: string;
+  /** 화면에 표시하는 파일명입니다. */
+  name: string;
+  /**
+   * 바이트 수입니다. 생략하면 ‘크기 알 수 없음’으로 표시하고 합계 용량에서 제외합니다.
+   * @defaultValue undefined
+   */
+  size?: number;
+  /**
+   * 저장한 날짜나 올린 사람처럼 파일명 아래에 덧붙이는 정보입니다. 이름이 같은 첨부를
+   * 구분할 때 씁니다.
+   * @defaultValue undefined
+   */
+  description?: React.ReactNode;
+  /**
+   * false면 삭제 버튼을 표시하지 않습니다.
+   * @defaultValue true
+   */
+  removable?: boolean;
+}
 
 export interface FileUploadProps
   extends Omit<
@@ -70,6 +95,20 @@ export interface FileUploadProps
    * @defaultValue undefined
    */
   files?: readonly File[];
+  /**
+   * 서버에 저장된 첨부입니다. 새 파일 앞에 같은 목록으로 표시하고 개수와 합계 용량에
+   * 포함합니다. files, input.files, FormData와 onFilesChange에는 넣지 않습니다. 첨부가 하나라도
+   * 있으면 required를 채운 것으로 보고 파일 입력의 필수 검사를 끕니다.
+   * @defaultValue undefined
+   */
+  attachments?: readonly FileUploadAttachment[];
+  /**
+   * 저장된 첨부의 삭제 버튼을 누르면 그 첨부를 전달합니다. 목록은 바꾸지 않으므로 앱이
+   * attachments를 갱신합니다. 생략하면 첨부를 삭제할 수 없습니다. 뺀 첨부를 다시 전달했을 때
+   * 포커스가 파일 입력에 남아 있으면 그 삭제 버튼으로 옮깁니다.
+   * @defaultValue undefined
+   */
+  onAttachmentRemove?: (attachment: FileUploadAttachment) => void;
   /**
    * 파일을 고르거나 제거하면 현재 파일 전체를 전달합니다. append에서는 누적한 목록이며,
    * 목록이 그대로면 호출하지 않습니다.
@@ -145,6 +184,11 @@ function formatFileSize(bytes: number, locale: string) {
 const totalSize = (files: readonly File[]) =>
   files.reduce((sum, file) => sum + file.size, 0);
 
+const knownSize = (size: number | undefined): size is number =>
+  size != null && Number.isFinite(size) && size >= 0;
+
+const noAttachments: readonly FileUploadAttachment[] = [];
+
 /** Adds files after the current ones, skipping any that are already listed. */
 function appendFiles(current: readonly File[], added: readonly File[]) {
   const seen = new Set(current.map(fileKey));
@@ -193,6 +237,8 @@ export const FileUpload = React.forwardRef<
   maxTotalSizeBytes,
   append = false,
   invalidFileBehavior = "clear",
+  attachments,
+  onAttachmentRemove,
   disabled,
   required,
   requiredMark,
@@ -201,6 +247,7 @@ export const FileUpload = React.forwardRef<
   classNames,
   "aria-describedby": describedBy,
   "aria-invalid": ariaInvalid,
+  onClick,
   ...props
 }, ref) {
   const { locale, messages } = useLocale();
@@ -217,17 +264,39 @@ export const FileUpload = React.forwardRef<
   const [internalFiles, setInternalFiles] = React.useState<readonly File[]>([]);
   const controlled = controlledFiles !== undefined;
   const files = controlledFiles ?? internalFiles;
+  // Passing the prop, even empty, marks each row as saved or new.
+  const managed = attachments !== undefined;
+  const saved = attachments ?? noAttachments;
+  const listed = saved.length + files.length;
+  const savedBytes = saved.reduce(
+    (sum, item) => (knownSize(item.size) ? sum + item.size : sum),
+    0
+  );
+  const unknownSizes = saved.filter((item) => !knownSize(item.size)).length;
+  // Compared by value: apps often build the array again on every render.
+  const savedKey = saved.length ? JSON.stringify(saved.map(({ id, size }) => [id, size])) : "";
+  /** The count or total size limit the saved attachments and `next` break together. */
+  const limitError = (next: readonly File[]) =>
+    maxFiles != null && saved.length + next.length > maxFiles
+      ? text.tooManyFiles(maxFiles)
+      : maxTotalSizeBytes != null &&
+        savedBytes + totalSize(next) > maxTotalSizeBytes
+      ? text.totalTooLarge(formatFileSize(maxTotalSizeBytes, locale))
+      : "";
   // The trigger tells whether the next pick adds to the listed files or replaces them.
-  const adding = appending && files.length > 0;
+  const adding = appending && listed > 0;
   const triggerLabel = triggerLabelProp ?? (adding ? text.addFiles : text.trigger);
   // Usage follows the listed files, so removal, replacement and reset update it.
   const usage = [
-    maxFiles != null && text.countUsage(files.length, maxFiles),
+    maxFiles != null && text.countUsage(listed, maxFiles),
     maxTotalSizeBytes != null &&
       text.sizeUsage(
-        formatFileSize(totalSize(files), locale),
+        formatFileSize(savedBytes + totalSize(files), locale),
         formatFileSize(maxTotalSizeBytes, locale)
       ),
+    maxTotalSizeBytes != null &&
+      unknownSizes > 0 &&
+      text.unknownSizes(unknownSizes),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -238,14 +307,21 @@ export const FileUpload = React.forwardRef<
     message: string;
     keep: boolean;
     files: readonly File[];
+    savedKey: string;
   } | null>(null);
   const validation =
-    storedValidation && sameFiles(storedValidation.files, files)
+    storedValidation &&
+    storedValidation.savedKey === savedKey &&
+    sameFiles(storedValidation.files, files)
       ? storedValidation
       : null;
-  const message = validation?.message || error;
+  // A restored attachment can push files picked earlier over a limit.
+  const overLimit = managed && files.length > 0 ? limitError(files) : "";
+  const overLimitApplied = React.useRef(false);
+  const message = overLimit || validation?.message || error;
   const hasError = hasFieldError(message);
-  const invalid = (!!validation && !validation.keep) || hasFieldError(error);
+  const invalid =
+    !!overLimit || (!!validation && !validation.keep) || hasFieldError(error);
   const helperId = `${id}-help`;
   const errorId = `${id}-error`;
   const triggerId = `${id}-trigger`;
@@ -266,16 +342,65 @@ export const FileUpload = React.forwardRef<
     setInternalFiles(next);
     onFilesChange?.(next);
   };
+  // A browser reports no change when the same paths are picked again, even after the
+  // files were edited. The input is emptied while its dialog is open and gets the listed
+  // files back if nothing is picked.
+  const picking = React.useRef(false);
+  const listedFiles = React.useRef(files);
+  listedFiles.current = files;
+  React.useEffect(() => {
+    const element = input.current;
+    if (!element) return;
+    const cancel = () => {
+      picking.current = false;
+      setInputFiles(element, listedFiles.current);
+    };
+    element.addEventListener("cancel", cancel);
+    return () => element.removeEventListener("cancel", cancel);
+  }, []);
   // The submitted input.files, the list and the callbacks describe one selection.
   React.useEffect(() => {
     if (!input.current) return;
-    setInputFiles(input.current, files);
+    if (!picking.current) setInputFiles(input.current, files);
     if (storedValidation && !validation) {
       input.current.setCustomValidity("");
       setValidation(null);
     }
+    // Only undoes what it set, so an app's own setCustomValidity stays.
+    if (overLimit) input.current.setCustomValidity(overLimit);
+    else if (overLimitApplied.current)
+      input.current.setCustomValidity(
+        validation && !validation.keep ? validation.message : ""
+      );
+    overLimitApplied.current = !!overLimit;
+  });
+  const list = React.useRef<HTMLUListElement>(null);
+  const requestedRemoval = React.useRef<string | null>(null);
+  const removedAttachment = React.useRef<string | null>(null);
+  useClientLayoutEffect(() => {
+    const element = input.current;
+    if (!element) return;
+    const has = (id: string) => saved.some((item) => item.id === id);
+    const requested = requestedRemoval.current;
+    if (requested != null && !has(requested)) {
+      requestedRemoval.current = null;
+      removedAttachment.current = requested;
+      // The pressed button left with its row. A dialog that confirmed it still holds focus.
+      const { activeElement, body } = element.ownerDocument;
+      if (!activeElement || activeElement === body) element.focus();
+      return;
+    }
+    const restored = removedAttachment.current;
+    if (restored == null || !has(restored)) return;
+    removedAttachment.current = null;
+    if (element.ownerDocument.activeElement !== element) return;
+    // Saved rows come first, in the order of attachments.
+    list.current?.children[saved.findIndex((item) => item.id === restored)]
+      ?.querySelector("button")
+      ?.focus();
   });
   useControlFormReset(input, () => {
+    picking.current = false;
     input.current?.setCustomValidity("");
     setValidation(null);
     setInternalFiles([]);
@@ -283,7 +408,7 @@ export const FileUpload = React.forwardRef<
     if (controlled && files.length) onFilesChange?.([]);
   });
   /** Validates the picked or dropped files; in append mode they join the listed files. */
-  const validate = (selection: File[]) => {
+  const validate = (selection: File[], reopened = false) => {
     const accept = (props.accept || "")
       .split(",")
       .map((token) => token.trim().toLowerCase())
@@ -304,22 +429,23 @@ export const FileUpload = React.forwardRef<
       if (element) setInputFiles(element, files);
       return;
     }
+    // Emptying the input lets an unchanged pick through, which changes nothing.
+    const repeated =
+      !appending &&
+      selection.length === files.length &&
+      selection.every((file, index) => fileKey(file) === fileKey(files[index]));
     // Replacing checks the new files alone; append checks them with the listed files.
     const next = appending ? appendFiles(files, selection) : selection;
     // Picking only listed files adds nothing, so no change is reported and no
     // limit can newly be exceeded.
-    const changed = !appending || next.length > files.length;
+    const changed = appending ? next.length > files.length : !(reopened && repeated);
     const message = selection.some((file) => !matches(file))
       ? text.unsupportedType
       : maxSizeBytes != null &&
         selection.some((file) => file.size > maxSizeBytes)
       ? text.tooLarge
-      : changed && maxFiles != null && next.length > maxFiles
-      ? text.tooManyFiles(maxFiles)
-      : changed &&
-        maxTotalSizeBytes != null &&
-        totalSize(next) > maxTotalSizeBytes
-      ? text.totalTooLarge(formatFileSize(maxTotalSizeBytes, locale))
+      : changed
+      ? limitError(next)
       : "";
     if (!message) {
       setValidation(null);
@@ -337,25 +463,27 @@ export const FileUpload = React.forwardRef<
     ) {
       element?.setCustomValidity("");
       setValidation({
-        message: files.length
-          ? text.keepExisting(message, files.length)
-          : message,
+        message: listed ? text.keepExisting(message, listed) : message,
         keep: true,
         files,
+        savedKey,
       });
       onInvalidFiles?.(message);
       return;
     }
-    setValidation({ message, keep: false, files: [] });
+    setValidation({ message, keep: false, files: [], savedKey });
     element?.setCustomValidity(message);
     if (element) element.value = "";
     setInternalFiles([]);
     onInvalidFiles?.(message);
     onFilesChange?.([]);
   };
+  // A disabled fieldset locks the input without setting the disabled prop.
+  const locked = () => !input.current || input.current.matches(":disabled");
   const removeFile = (index: number) => {
     const element = input.current;
-    if (!element || disabled) return;
+    if (!element || locked()) return;
+    picking.current = false;
     const next = files.filter((_, fileIndex) => fileIndex !== index);
     setInputFiles(element, next);
     element.setCustomValidity("");
@@ -363,6 +491,17 @@ export const FileUpload = React.forwardRef<
     setValidation(null);
     commit(next);
   };
+
+  const sizeText = (size: number | undefined) =>
+    knownSize(size) ? formatFileSize(size, locale) : text.unknownSize;
+  const fileInfo = (name: string, metaId: string, meta: React.ReactNode) => (
+    <span className="idsFileUpload-fileInfo">
+      <strong className="idsFileUpload-fileName">{name}</strong>
+      <span className="idsFileUpload-fileMeta" id={metaId}>
+        {meta}
+      </span>
+    </span>
+  );
 
   return (
     <div
@@ -387,7 +526,7 @@ export const FileUpload = React.forwardRef<
           className="idsFileUpload-dropzone"
           data-dragging={showDragHint ? true : undefined}
           onDragOver={(event) => {
-            if (!disabled && event.dataTransfer.types.includes("Files")) {
+            if (!locked() && event.dataTransfer.types.includes("Files")) {
               event.preventDefault();
               setDragging(true);
             }
@@ -399,7 +538,8 @@ export const FileUpload = React.forwardRef<
           onDrop={(event) => {
             event.preventDefault();
             setDragging(false);
-            if (disabled || !input.current) return;
+            if (locked()) return;
+            picking.current = false;
             const dropped = Array.from(event.dataTransfer.files);
             if (dropped.length === 0) return;
             validate(props.multiple ? dropped : dropped.slice(0, 1));
@@ -418,16 +558,31 @@ export const FileUpload = React.forwardRef<
                 ref={input}
                 id={id}
                 type="file"
-                required={required}
+                required={required && saved.length === 0}
                 disabled={disabled}
                 className={`idsFileUpload-input${
                   classNames?.input ? ` ${classNames.input}` : ""
                 }`}
                 aria-describedby={described}
                 aria-invalid={invalid ? true : ariaInvalid}
-                onChange={(event) =>
-                  validate(Array.from(event.currentTarget.files || []))
-                }
+                onClick={(event) => {
+                  onClick?.(event);
+                  const element = event.currentTarget;
+                  // Without DataTransfer the listed files could not be put back.
+                  if (
+                    event.defaultPrevented ||
+                    !element.files?.length ||
+                    typeof DataTransfer !== "function"
+                  )
+                    return;
+                  picking.current = true;
+                  element.value = "";
+                }}
+                onChange={(event) => {
+                  const reopened = picking.current;
+                  picking.current = false;
+                  validate(Array.from(event.currentTarget.files || []), reopened);
+                }}
               />
             </span>
             <p className="idsFileUpload-dragHint" aria-live="polite">
@@ -439,28 +594,76 @@ export const FileUpload = React.forwardRef<
               </p>
             )}
           </div>
-          {files.length > 0 && (
+          {listed > 0 && (
             <>
               <Divider
+                className="idsFileUpload-divider"
                 orientation="vertical"
                 decorative
               />
               <ul
-                className="idsFileUpload-result"
-                aria-label={text.selectedFiles}
+                ref={list}
+                className={
+                  managed
+                    ? "idsFileUpload-result idsFileUpload-attachments"
+                    : "idsFileUpload-result"
+                }
+                aria-label={managed ? text.attachmentList : text.selectedFiles}
                 role="list"
               >
+                {saved.map((item, index) => {
+                  const metaId = `${id}-saved-${index}`;
+                  return (
+                    <li className="idsFileUpload-file" key={item.id}>
+                      {fileInfo(
+                        item.name,
+                        metaId,
+                        <>
+                          {text.savedFile} · {sizeText(item.size)}
+                          {item.description != null && <> · {item.description}</>}
+                        </>
+                      )}
+                      {onAttachmentRemove && item.removable !== false && (
+                        <IconButton
+                          className="idsFileUpload-remove"
+                          label={text.removeAttachment(item.name)}
+                          aria-describedby={metaId}
+                          color="danger"
+                          size="sm"
+                          disabled={disabled}
+                          onClick={() => {
+                            requestedRemoval.current = item.id;
+                            onAttachmentRemove(item);
+                          }}
+                        >
+                          <XIcon />
+                        </IconButton>
+                      )}
+                    </li>
+                  );
+                })}
                 {files.map((file, index) => (
                   <li
                     className="idsFileUpload-file"
                     key={`${file.name}-${index}`}
                   >
-                    <strong className="idsFileUpload-fileName">
-                      {file.name}
-                    </strong>
+                    {managed ? (
+                      fileInfo(
+                        file.name,
+                        `${id}-new-${index}`,
+                        <>
+                          {text.newFile} · {sizeText(file.size)}
+                        </>
+                      )
+                    ) : (
+                      <strong className="idsFileUpload-fileName">
+                        {file.name}
+                      </strong>
+                    )}
                     <IconButton
                       className="idsFileUpload-remove"
                       label={text.remove(file.name)}
+                      aria-describedby={managed ? `${id}-new-${index}` : undefined}
                       color="danger"
                       size="sm"
                       disabled={disabled}

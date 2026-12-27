@@ -184,9 +184,11 @@ test('each FilterBar workflow can be found by its heading', () => {
 // #129: examples without an explicit id are found at the address the contents link to.
 test('DataGrid examples are found by their contents title and numbered address', () => {
   const contents = documents.find(item => item.route === 'components/data-grid').contents;
-  for (const title of ['셀 편집과 값 바인딩', '가상 스크롤', '반응형 열 너비']) {
+  // Optional examples have their own address so existing numbered links do not move.
+  assert.equal(address(found('조건부 서식')[0]), 'components/data-grid?section=data-grid-conditional-format');
+  for (const [title, number] of [['셀 편집과 값 바인딩', 6], ['가상 스크롤', 7], ['반응형 열 너비', 9]]) {
     const heading = contents.find(item => item.title === title);
-    assert.match(heading.id, /^doc-components-data-grid-section-\d+$/, title);
+    assert.equal(heading.id, 'doc-components-data-grid-section-' + number, title);
     assert.equal(heading.section, heading.id, title);
     const [first] = found(title);
     assert.equal(address(first), `components/data-grid?section=${heading.id}`, title);
@@ -328,9 +330,9 @@ test('usage guidance is the second section of a component document, before its e
   assert.deepEqual(unguided, ['components/charts']);
 });
 
-test('서버 finds the DataGrid note that rows needs the whole data', () => {
+test('서버 takes readers to the server-side DataGrid example', () => {
   const result = found('서버').find(item => item.item.route === 'components/data-grid');
-  assert.equal(result && address(result), 'components/data-grid?section=data-grid-usage');
+  assert.equal(result && address(result), 'components/data-grid?section=data-grid-server');
 });
 
 test('each example of the joined form documents is found by its title and first by its section', () => {
@@ -355,4 +357,16 @@ test('each example of the joined form documents is found by its title and first 
     assert.equal(contents[1].title, '사용 기준', route);
     assert.ok(contents.every(item => !/코드/.test(item.title)), route);
   }
+});
+
+test('two words may sit in different fields of a section or in the title of its document', () => {
+  const sections = [
+    { route:'components/buttons', section:'loading', title:'로딩 상태', names:['loading'], keywords:['저장 버튼'] },
+    { route:'components/select', section:'api', title:'API', names:['loading'], keywords:[] },
+  ];
+  const titles = route => route === 'components/buttons' ? 'Button' : 'Select';
+  const ids = query => searchSections(sections, query, titles).map(result => result.item.section);
+  assert.deepEqual(ids('로딩 저장'), ['loading']);
+  assert.deepEqual(ids('Select loading'), ['api']);
+  assert.deepEqual(ids('Select 저장'), []);
 });

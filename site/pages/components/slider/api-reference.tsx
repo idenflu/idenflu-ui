@@ -20,6 +20,7 @@ export function APIReference() {
           ["min / max / step", "0 / 100 / 1", "선택할 수 있는 최솟값과 최댓값, 값의 증감 간격입니다."],
           ["onValueChange", "undefined", "조작으로 값이 변경되면 숫자를 전달합니다."],
           ["name / disabled", "undefined / false", "폼 제출 이름을 지정하거나 입력을 비활성화합니다."],
+          ["readOnly", "false", "키와 포인터로 값을 바꾸지 못하며 onValueChange를 호출하지 않습니다. 포커스와 폼 제출은 유지하고 입력에 aria-readonly를 지정합니다."],
           ["aria-label / aria-labelledby", "undefined", "label 없이 입력에 이름을 붙입니다. label과 함께 지정하면 이 값이 이름이 됩니다."],
           ["size", "md", "sm·md·lg 크기입니다."],
           ["ref", "undefined", "실제 range input을 가리킵니다."],

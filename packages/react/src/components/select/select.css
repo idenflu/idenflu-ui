@@ -161,7 +161,16 @@
   box-sizing: border-box;
   position: relative;
   width: 100%;
+  /* Tags follow the text size, so the control grows with them. */
+  height: auto;
+  min-height: var(--_ids-select-height);
   cursor: pointer;
+
+  :where(&) > .idsSelect-inlineTrigger,
+  :where(&) > .idsSelect-inlineClear {
+    align-self: stretch;
+    height: auto;
+  }
 
   &:has(> :where(.idsSelect-inlineTrigger):focus) {
     border-color: transparent;
@@ -601,6 +610,14 @@
     /* Secondary text moves toward the label on the pressed tone, where the dark theme drops it below 4.5:1. */
     :where(&:not([aria-selected="true"]):is([data-active="true"], :active)) .idsSelect-optionDescription {
       color: color-mix(in srgb, var(--ids-text-secondary) 70%, var(--ids-text));
+    }
+  }
+
+  /* Arrow keys move only the current option, which forced colors would leave unmarked. */
+  &:where([data-active="true"]) {
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
   }
 

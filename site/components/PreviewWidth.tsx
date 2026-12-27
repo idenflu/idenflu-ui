@@ -20,6 +20,8 @@ const px = (value: number) => `${Math.round(value * 100) / 100}px`;
 const sameReading = (a: Reading | null, b: Reading | null) =>
   a === b || (!!a && !!b && a.width === b.width && a.breakpoint === b.breakpoint && a.columns === b.columns && a.rem === b.rem);
 
+export type PreviewStage = { className?: string } & { [attribute: `data-${string}`]: string | undefined };
+
 /**
  * Documentation-only frame that resizes an example by pointer or keyboard and shows the width it
  * gives the example. When the example has a Grid container, it also reports what the first one
@@ -27,7 +29,7 @@ const sameReading = (a: Reading | null, b: Reading | null) =>
  * never includes this tool. Resizing only changes the frame's width: fields keep their
  * values and the focused element keeps focus.
  */
-export function PreviewWidth({ label, limit, minWidth = 160, region, className, areaClassName, children }: {
+export function PreviewWidth({ label, limit, minWidth = 160, region, className, areaClassName, stage: stageProps, children }: {
   /** Names the resize handle, such as "Grid 예제 너비". */
   label: string;
   /** The max width the example applies to its Grid, such as "640px" or "100%". */
@@ -38,6 +40,8 @@ export function PreviewWidth({ label, limit, minWidth = 160, region, className, 
   region?: string;
   className?: string;
   areaClassName?: string;
+  /** Attributes of the box around the example and the handle, such as the theme they are shown in. */
+  stage?: PreviewStage;
   children: React.ReactNode;
 }) {
   const stage = React.useRef<HTMLDivElement>(null);
@@ -141,7 +145,7 @@ export function PreviewWidth({ label, limit, minWidth = 160, region, className, 
           <Button size="sm" variant="outline" onClick={() => setWidth(null)}>원래 너비로</Button>
         </div>
       </div>
-      <div ref={stage} className="preview-width-stage">
+      <div ref={stage} {...stageProps} className={["preview-width-stage", stageProps?.className].filter(Boolean).join(" ")}>
         <div ref={area} id={areaId} role={region ? "region" : undefined} aria-label={region}
           className={["preview-width-area", areaClassName].filter(Boolean).join(" ")} data-resized={width == null ? undefined : ""}
           style={width == null ? undefined : { width: `${width}px` }}>

@@ -118,6 +118,39 @@ for (const mode of ['light', 'dark']) {
   });
 }
 
+test('차트의 테마별 색과 범례 강조는 다른 영역으로 번지지 않는다', async ({page}) => {
+  expect(await mountPackage(page, `
+    const data = [{id:'1', east:1, west:3}, {id:'2', east:3, west:2}];
+    const series = [{ key:'east', label:'동부' }, { key:'west', label:'서부' }];
+    const trend = label => <ui.LineChart data={data} series={series} categoryKey="id" label={label} legendToggle motion={false} />;
+    export default function () {
+      return <>
+        <div data-brand="ocean" data-theme="light">
+          <section>{trend('주간')}</section>
+          <section data-theme="dark">{trend('월간')}</section>
+        </div>
+        <section data-theme="dark">{trend('분기')}</section>
+      </>;
+    }
+  `)).toEqual([]);
+  await page.addStyleTag({content:rules([{
+    name:'ocean', light:{'--ids-chart-series-1':'#205ba8'}, dark:{'--ids-chart-series-2':'#ace'},
+  }])});
+  const [light, nested, base] = [0,1,2].map(i => page.locator('section').nth(i));
+  const line = (chart, key) => chart.locator('[data-series="' + key + '"] .idsLineChart-line');
+  const stroke = locator => locator.evaluate(node => getComputedStyle(node).stroke);
+  await expect(line(light, 'east')).toHaveCSS('stroke','rgb(32, 91, 168)');
+  await expect(line(nested, 'east')).toHaveCSS('stroke',await stroke(line(base, 'east')));
+  await expect(line(nested, 'west')).toHaveCSS('stroke','rgb(170, 204, 238)');
+  const west = await stroke(line(light, 'west'));
+  await light.getByRole('button',{name:/^동부/}).hover();
+  await expect(line(light, 'west')).not.toHaveCSS('stroke',west);
+  await expect(line(light, 'east')).toHaveCSS('stroke','rgb(32, 91, 168)');
+  await expect(line(nested, 'west')).toHaveCSS('stroke','rgb(170, 204, 238)');
+  await page.mouse.move(0,0);
+  await expect(line(light, 'west')).toHaveCSS('stroke',west);
+});
+
 test('라이트 전용값과 공통값이 다크의 생략한 상태 색에 영향을 주지 않는다', async ({page}) => {
   const cards = await setup(page);
   const ocean = cards.first(), forest = cards.nth(2), base = cards.last();

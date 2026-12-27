@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Pretendard Variable, Apple SD Gothic Neo, Malgun Gothic, sans-serif">
+  <title>물류센터 1층 배치도</title>
+  <rect x="0" y="0" width="1600" height="1000" fill="#f7f9fc"/>
+  <path d="M40 0V1000M80 0V1000M120 0V1000M160 0V1000M200 0V1000M240 0V1000M280 0V1000M320 0V1000M360 0V1000M400 0V1000M440 0V1000M480 0V1000M520 0V1000M560 0V1000M600 0V1000M640 0V1000M680 0V1000M720 0V1000M760 0V1000M800 0V1000M840 0V1000M880 0V1000M920 0V1000M960 0V1000M1000 0V1000M1040 0V1000M1080 0V1000M1120 0V1000M1160 0V1000M1200 0V1000M1240 0V1000M1280 0V1000M1320 0V1000M1360 0V1000M1400 0V1000M1440 0V1000M1480 0V1000M1520 0V1000M1560 0V1000M0 40H1600M0 80H1600M0 120H1600M0 160H1600M0 200H1600M0 240H1600M0 280H1600M0 320H1600M0 360H1600M0 400H1600M0 440H1600M0 480H1600M0 520H1600M0 560H1600M0 600H1600M0 640H1600M0 680H1600M0 720H1600M0 760H1600M0 800H1600M0 840H1600M0 880H1600M0 920H1600M0 960H1600" stroke="#e3e9f2" fill="none"/>
+  <text x="80" y="72" font-size="30" font-weight="700" fill="#2a3546" text-anchor="start">물류센터 1층 배치도</text>
+  <text x="1520" y="72" font-size="20" font-weight="500" fill="#506078" text-anchor="end">축척 1:200</text>
+  <rect x="80" y="110" width="1440" height="810" fill="#ffffff" stroke="#2a3546" stroke-width="10"/>
+  <rect x="85" y="115" width="335" height="240" fill="#e5efff"/>
+  <text x="252" y="245" font-size="28" font-weight="600" fill="#2a3546" text-anchor="middle">입고 검수</text>
+  <rect x="85" y="675" width="335" height="240" fill="#e0f5e6"/>
+  <text x="252" y="805" font-size="28" font-weight="600" fill="#2a3546" text-anchor="middle">출고 대기</text>
+  <rect x="1235" y="115" width="280" height="240" fill="#feeada"/>
+  <text x="1375" y="245" font-size="28" font-weight="600" fill="#2a3546" text-anchor="middle">포장</text>
+  <rect x="1235" y="675" width="280" height="240" fill="#eaeff5"/>
+  <text x="1375" y="805" font-size="28" font-weight="600" fill="#2a3546" text-anchor="middle">사무실</text>
+  <path d="M420 115V260M420 320V355H85M420 915V770M420 710V675H85M1235 115V260M1235 320V355H1515M1235 915V770M1235 710V675H1515" stroke="#2a3546" stroke-width="6" fill="none"/>
+  <rect x="500" y="170" width="78" height="290" fill="#c7d0dd" stroke="#506078" stroke-width="2"/>
+  <path d="M500 206.25h78M500 242.5h78M500 278.75h78M500 315h78M500 351.25h78M500 387.5h78M500 423.75h78M539 170v290" stroke="#506078" stroke-width="2" fill="none"/>
+  <text x="539" y="156" font-size="18" font-weight="600" fill="#3c4a5f" text-anchor="middle">A-01</text>
+  <rect x="500" y="570" width="78" height="290" fill="#c7d0dd" stroke="#506078" stroke-width="2"/>
+  <path d="M500 606.25h78M500 642.5h78M500 678.75h78M500 715h78M500 751.25h78M500 787.5h78M500 823.75h78M539 570v290" stroke="#506078" stroke-width="2" fill="none"/>
+  <text x="539" y="556" font-size="18" font-weight="600" fill="#3c4a5f" text-anchor="middle">B-01</text>
+  <rect x="635" y="170" width="78" height="290" fill="#c7d0dd" stroke="#506078" stroke-width="2"/>
+  <path d="M635 206.25h78M635 242.5h78M635 278.75h78M635 315h78M635 351.25h78M635 387.5h78M635 423.75h78M674 170v290" stroke="#506078" stroke-width="2" fill="none"/>
+  <text x="674" y="156" font-size="18" font-weight="600" fill="#3c4a5f" text-anchor="middle">A-02</text>
+  <rect x="635" y="570" width="78" height="290" fill="#c7d0dd" stroke="#506078" stroke-width="2"/>
+  <path d="M635 606.25h78M635 642.5h78M635 678.75h78M635 715h78M635 751.25h78M635 787.5h78M635 823.75h78M674 570v290" stroke="#506078" stroke-width="2" fill="none"/>
+  <text x="674" y="556" font-size="18" font-weight="600" fill="#3c4a5f" text-anchor="middle">B-02</text>
+  <rect x="770" y="170" width="78" height="290" fill="#c7d0dd" stroke="#506078" stroke-width="2"/>
+  <path d="M770 206.25h78M770 242.5h78M770 278.75h78M770 315h78M770 351.25h78M770 387.5h78M770 423.75h78M809 170v290" stroke="#506078" stroke-width="2" fill="none"/>
+  <text x="809" y="156" font-size="18" font-weight="600" fill="#3c4a5f" text-anchor="middle">A-03</text>
+  <rect x="770" y="570" width="78" height="290" fill="#c7d0dd" stroke="#506078" stroke-width="2"/>
+  <path d="M770 606.25h78M770 642.5h78M770 678.75h78M770 715h78M770 751.25h78M770 787.5h78M770 823.75h78M809 570v290" stroke="#506078" stroke-width="2" fill="none"/>
+  <text x="809" y="556" font-size="18" font-weight="600" fill="#3c4a5f" text-anchor="middle">B-03</text>
+  <rect x="905" y="170" width="78" height="290" fill="#c7d0dd" stroke="#506078" stroke-width="2"/>
+  <path d="M905 206.25h78M905 242.5h78M905 278.75h78M905 315h78M905 351.25h78M905 387.5h78M905 423.75h78M944 170v290" stroke="#506078" stroke-width="2" fill="none"/>
+  <text x="944" y="156" font-size="18" font-weight="600" fill="#3c4a5f" text-anchor="middle">A-04</text>
+  <rect x="905" y="570" width="78" height="290" fill="#c7d0dd" stroke="#506078" stroke-width="2"/>
+  <path d="M905 606.25h78M905 642.5h78M905 678.75h78M905 715h78M905 751.25h78M905 787.5h78M905 823.75h78M944 570v290" stroke="#506078" stroke-width="2" fill="none"/>
+  <text x="944" y="556" font-size="18" font-weight="600" fill="#3c4a5f" text-anchor="middle">B-04</text>
+  <rect x="1040" y="170" width="78" height="290" fill="#c7d0dd" stroke="#506078" stroke-width="2"/>
+  <path d="M1040 206.25h78M1040 242.5h78M1040 278.75h78M1040 315h78M1040 351.25h78M1040 387.5h78M1040 423.75h78M1079 170v290" stroke="#506078" stroke-width="2" fill="none"/>
+  <text x="1079" y="156" font-size="18" font-weight="600" fill="#3c4a5f" text-anchor="middle">A-05</text>
+  <rect x="1040" y="570" width="78" height="290" fill="#c7d0dd" stroke="#506078" stroke-width="2"/>
+  <path d="M1040 606.25h78M1040 642.5h78M1040 678.75h78M1040 715h78M1040 751.25h78M1040 787.5h78M1040 823.75h78M1079 570v290" stroke="#506078" stroke-width="2" fill="none"/>
+  <text x="1079" y="556" font-size="18" font-weight="600" fill="#3c4a5f" text-anchor="middle">B-05</text>
+  <path d="M130 515H1470" stroke="#ab6101" stroke-width="4" stroke-dasharray="18 12" fill="none"/>
+  <path d="M1452 503l22 12-22 12" stroke="#ab6101" stroke-width="4" fill="none"/>
+  <rect x="170" y="490" width="64" height="50" fill="#1062d3" rx="6"/>
+  <text x="202" y="522" font-size="16" font-weight="600" fill="#fff" text-anchor="middle">AGV</text>
+  <rect x="1130" y="490" width="64" height="50" fill="#1062d3" rx="6"/>
+  <text x="1162" y="522" font-size="16" font-weight="600" fill="#fff" text-anchor="middle">AGV</text>
+  <text x="1520" y="965" font-size="18" font-weight="500" fill="#506078" text-anchor="end">점선은 AGV 이동 경로입니다.</text>
+</svg>

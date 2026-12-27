@@ -1,0 +1,163 @@
+/*
+ * A Dialog that covers the screen. The image area takes what the header and the tools leave,
+ * and nothing is drawn over the image.
+ */
+.idsImageViewer-root {
+  /* A full screen has no edge to rise from, so it only fades. */
+  --_ids-panel-enter-distance: 0px;
+
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  background: var(--ids-canvas);
+  overflow: hidden;
+}
+
+.idsImageViewer-body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  height: 100%;
+  outline: none;
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: -2px;
+  }
+}
+
+.idsImageViewer-header {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--ids-space-01);
+  min-width: 0;
+  padding-block: max(var(--ids-space-02), env(safe-area-inset-top, 0px)) var(--ids-space-02);
+  padding-left: max(var(--ids-space-04), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--ids-space-02), env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid var(--ids-border);
+
+  /* A long file name must not squeeze the buttons. */
+  & > * {
+    flex: none;
+  }
+}
+
+.idsImageViewer-title {
+  /* Two lines keep the extension of a long file name in view. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-body);
+  overflow: hidden;
+}
+
+.idsImageViewer-stage {
+  grid-row: 2;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: var(--ids-space-04);
+  background: var(--ids-surface);
+  overflow: hidden;
+  /* Fingers pan, pinch and swipe the image instead of the page. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+
+  &:where([data-pannable="true"]) {
+    cursor: grab;
+
+    &:where([data-dragging="true"]) {
+      cursor: grabbing;
+    }
+  }
+}
+
+/* The transform holds the scale, so the box keeps the original size whatever the app sets for img. */
+.idsImageViewer-image {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  visibility: hidden;
+  -webkit-touch-callout: none;
+
+  &:where([data-ready="true"]) {
+    visibility: visible;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:where([data-animated="true"]) {
+      transition: transform var(--ids-motion-normal) var(--ids-motion-easing-out);
+    }
+  }
+}
+
+.idsImageViewer-notice {
+  position: relative;
+}
+
+.idsImageViewer-alert {
+  grid-row: 3;
+  margin: var(--ids-space-02);
+}
+
+.idsImageViewer-footer {
+  grid-row: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ids-space-01) var(--ids-space-08);
+  padding-block: var(--ids-space-02) max(var(--ids-space-02), env(safe-area-inset-bottom, 0px));
+  padding-inline: var(--ids-space-02);
+  border-top: 1px solid var(--ids-border);
+}
+
+.idsImageViewer-group {
+  display: flex;
+  align-items: center;
+  gap: var(--ids-space-01);
+}
+
+.idsImageViewer-count,
+.idsImageViewer-scale {
+  min-width: 3.25em;
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.idsImageViewer-actual {
+  font-size: var(--ids-font-size-caption);
+  font-weight: var(--ids-font-weight-regular);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+/* Announced when a key, a swipe or a button changes the view. */
+.idsImageViewer-status {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -29,3 +29,23 @@ test('the selected Segmented item keeps system selection colors in forced colors
   assert.match(block, /&\[aria-pressed="true"\]:where\(:focus-visible\) \{\s*outline-color: HighlightText;\s*outline-offset: -4px;\s*\}/);
   assert.match(block, /&\[aria-pressed="true"\]:where\(:disabled\) \{\s*outline: 2px solid GrayText;\s*outline-offset: -2px;\s*\}/);
 });
+
+// Browser rendering of these rules is checked with the built stylesheet; these keep them from drifting.
+const source = async name => (await read(`../src/components/${name}.css`)).replace(/\/\*[\s\S]*?\*\//g, '');
+
+test('selected tabs draw a system color bar in forced colors, also without the moving indicator', async () => {
+  const css = await source('tabs/tabs');
+  const block = css.slice(css.indexOf('@media (forced-colors: active) {\n  .idsTabs-indicator'));
+  assert.match(block, /\.idsTabs-indicator \{\s*display: none;/);
+  assert.match(block, /\.idsTabs-tab\[aria-selected="true"\]::after \{\s*content: "";\s*position: absolute;\s*background: Highlight;/);
+  assert.match(block, /\.idsTabs-vertical > \.idsTabs-list/);
+  assert.match(block, /:disabled::after \{\s*background: GrayText;/);
+});
+
+test('the selected time and the current Select option stay visible in forced colors', async () => {
+  const time = await source('time-picker/time-picker');
+  assert.match(time, /forced-color-adjust: none;\s*outline: 1px solid Highlight;/);
+  assert.match(time, /\.idsTimePicker-option:where\(\[aria-selected="true"\]\):focus-visible \{\s*outline: var\(--_ids-focus-width\) solid HighlightText;/);
+  assert.doesNotMatch(time, /outline: none/);
+  assert.match(await source('select/select'), /&:where\(\[data-active="true"\]\) \{\s*@media \(forced-colors: active\) \{\s*outline: 2px solid Highlight;/);
+});

@@ -157,7 +157,7 @@ for (const layout of newLayouts) {
   test(`${layout}: starts without work tabs and the menu moves the page, the address and the current mark together`, () => within(layout, '', async sample => {
     assert.equal(sample.node.querySelector('.layout-sample-app').dataset.workTabs, 'off');
     assert.equal(sample.tabsSwitch().checked, false);
-    assert.equal(sample.node.querySelector('.layout-tabs-toolbar'), null);
+    assert.equal(sample.node.querySelector('.layout-workspace-all'), null);
     assert.equal(sample.title(), '전체 프로젝트');
     await sample.choose(equipment, '점검 일정');
     assert.equal(sample.title(), '점검 일정');

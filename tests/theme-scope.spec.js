@@ -80,6 +80,30 @@ test('app overrides on data-theme="dark" reach dark areas and re-derive their ro
   expect(area.controlBorder).toBe('#8a8a8a');
 });
 
+test('dark selection colors follow the nearest theme and only brighten secondary text on selected rows', async ({page}) => {
+  const table = renderToStaticMarkup(h(C.Table, {interactive:true},
+    h(C.TableBody, null, ...[true, false].map(selected =>
+      h(C.TableRow, {key:String(selected), 'data-selected': selected},
+        h(C.TableCell, null, h('span', {style:{color:'var(--ids-text-secondary)'}}, '집계 완료')))))));
+  await page.goto('/tests/fixtures/blank.html');
+  await page.setContent(`<!doctype html><html lang="ko" data-theme="dark"><head>${head}</head><body>
+    <section id="outer">${table}</section>
+    <section data-theme="light"><div id="light">${table}</div>
+      <div data-theme="dark" id="inner">${table}</div>
+    </section></body></html>`);
+  await addPackageStyles(page);
+  const row = id => page.locator(`#${id} tr[data-selected="true"]`);
+  await expect(row('light')).toHaveCSS('background-color', 'rgb(229, 239, 255)');
+  await expect(row('light').locator('span')).toHaveCSS('color', 'rgb(93, 93, 93)');
+  for (const id of ['outer', 'inner']) {
+    await expect(row(id)).toHaveCSS('background-color', 'rgb(27, 59, 101)');
+    await expect(row(id).locator('span')).toHaveCSS('color', 'rgb(183, 183, 183)');
+    await expect(page.locator(`#${id} tr[data-selected="false"] span`)).toHaveCSS('color', 'rgb(159, 159, 159)');
+    await row(id).hover();
+    await expect(row(id)).toHaveCSS('background-color', 'rgb(33, 68, 110)');
+  }
+});
+
 test('brand steps on the root recolor primary, focus and selection in every theme scope while Info stays blue', async ({page}) => {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head>${head}</head><body>

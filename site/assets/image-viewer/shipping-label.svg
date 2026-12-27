@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1300" viewBox="0 0 900 1300" font-family="Pretendard Variable, Apple SD Gothic Neo, Malgun Gothic, sans-serif">
+  <title>출하 라벨</title>
+  <rect x="0" y="0" width="900" height="1300" fill="#ffffff"/>
+  <rect x="30" y="30" width="840" height="1240" fill="none" stroke="#1c1c1c" stroke-width="6"/>
+  <text x="70" y="120" font-size="48" font-weight="700" fill="#1c1c1c" text-anchor="start">출하 라벨</text>
+  <text x="830" y="120" font-size="36" font-weight="700" fill="#1c1c1c" text-anchor="end">3 / 5</text>
+  <path d="M30 170H870M30 470H870M30 640H870M450 470V640M30 1010H870" stroke="#1c1c1c" stroke-width="4"/>
+  <text x="70" y="230" font-size="26" font-weight="500" fill="#5d5d5d" text-anchor="start">받는 곳</text>
+  <text x="70" y="300" font-size="46" font-weight="700" fill="#1c1c1c" text-anchor="start">2공장 조립 3라인</text>
+  <text x="70" y="360" font-size="32" font-weight="500" fill="#1c1c1c" text-anchor="start">자재 창고 B동 2층 하역장</text>
+  <text x="70" y="415" font-size="28" font-weight="600" fill="#c1332f" text-anchor="start">취급 주의 · 위로 쌓지 마세요</text>
+  <text x="70" y="525" font-size="26" font-weight="500" fill="#5d5d5d" text-anchor="start">품번</text>
+  <text x="70" y="595" font-size="44" font-weight="700" fill="#1c1c1c" text-anchor="start">MTR-2048</text>
+  <text x="490" y="525" font-size="26" font-weight="500" fill="#5d5d5d" text-anchor="start">수량</text>
+  <text x="490" y="595" font-size="44" font-weight="700" fill="#1c1c1c" text-anchor="start">24 EA</text>
+  <path d="M90 690h8v220h-8zM102 690h12v220h-12zM124 690h4v220h-4zM132 690h4v220h-4zM142 690h4v220h-4zM156 690h4v220h-4zM164 690h4v220h-4zM174 690h12v220h-12zM190 690h4v220h-4zM198 690h12v220h-12zM214 690h4v220h-4zM222 690h4v220h-4zM236 690h12v220h-12zM252 690h4v220h-4zM260 690h4v220h-4zM270 690h12v220h-12zM286 690h4v220h-4zM300 690h8v220h-8zM318 690h4v220h-4zM326 690h4v220h-4zM336 690h4v220h-4zM350 690h4v220h-4zM364 690h4v220h-4zM378 690h4v220h-4zM388 690h12v220h-12zM406 690h12v220h-12zM428 690h12v220h-12zM446 690h8v220h-8zM458 690h4v220h-4zM472 690h4v220h-4zM480 690h8v220h-8zM498 690h12v220h-12zM516 690h12v220h-12zM534 690h4v220h-4zM542 690h12v220h-12zM558 690h8v220h-8zM570 690h12v220h-12zM588 690h4v220h-4zM602 690h4v220h-4zM616 690h8v220h-8zM630 690h8v220h-8zM648 690h12v220h-12zM670 690h12v220h-12zM686 690h4v220h-4zM696 690h12v220h-12zM718 690h4v220h-4zM726 690h8v220h-8zM744 690h12v220h-12zM762 690h12v220h-12zM784 690h8v220h-8zM796 690h12v220h-12z" fill="#1c1c1c"/>
+  <text x="450" y="965" font-size="34" font-weight="500" fill="#1c1c1c" text-anchor="middle">8 801234 567893</text>
+  <g stroke="#1c1c1c" stroke-width="10" fill="none">
+    <path d="M130 1200V1080M95 1115l35-35 35 35M230 1200V1080M195 1115l35-35 35 35M80 1220H280"/>
+    <path d="M360 1070h90c0 60-15 80-45 80s-45-20-45-80zM405 1150v55M370 1215h70"/>
+  </g>
+  <text x="830" y="1120" font-size="28" font-weight="600" fill="#1c1c1c" text-anchor="end">총중량 18.4 kg</text>
+  <text x="830" y="1170" font-size="28" font-weight="600" fill="#1c1c1c" text-anchor="end">2026-12-24 출하</text>
+</svg>

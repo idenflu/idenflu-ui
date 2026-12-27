@@ -28,7 +28,7 @@ test.beforeAll(async () => {
 // headings, a 1080 × 1000 viewport at DPR 1 (playwright.visual.config.cjs) and
 // disabled animations keep runs comparable. No text falls back to system fonts,
 // which differ between macOS and Linux.
-async function mount(page, theme) {
+async function mount(page, theme, { boards = false } = {}) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/tests/fixtures/blank.html');
@@ -40,6 +40,7 @@ async function mount(page, theme) {
       @font-face {font-family:VisualPretendard;src:url('/packages/react/assets/fonts/PretendardVariable.woff2');font-weight:400}
       @font-face {font-family:VisualPretendard;src:url('/packages/react/assets/fonts/PretendardVariable.woff2');font-weight:600}
       :root {--ids-font-family-body:VisualPretendard,sans-serif}
+      #board-sheet {width:1000px;padding:28px;background:var(--ids-canvas);color:var(--ids-text);font-family:var(--ids-font-family-body)}
       #sheet, #state-sheet, #lines-sheet, #icons {width:1000px;padding:28px;background:var(--ids-canvas);color:var(--ids-text);font-family:var(--ids-font-family-body)}
       h1 {font-size:24px;line-height:32px;margin:0 0 24px} h2 {font-size:16px;line-height:24px;margin:0 0 16px}
       .sheet-header {display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
@@ -50,7 +51,7 @@ async function mount(page, theme) {
       .surface-row {display:flex;gap:24px;align-items:flex-start;min-height:180px} .surface-row > .idsCard-root {width:360px}
       .popover-copy {margin:0}
       .line-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
-    </style></head><body><div id="fixture"></div><div id="states"></div><div id="lines"></div><div id="icons"></div></body></html>`);
+    </style></head><body><div id="fixture"></div><div id="states"></div><div id="lines"></div><div id="icons"></div>${boards ? '<div id="boards"></div>' : ''}</body></html>`);
   await page.addScriptTag({ content: script });
   await expect(page.getByRole('heading', {name:'컴포넌트 시각 기준'})).toBeVisible();
   await expect(page.getByRole('heading', {name:'상태 시각 기준'})).toBeVisible();
@@ -237,3 +238,130 @@ for (const mode of visionModes) {
     await testInfo.attach(`status-cues-${mode.name}.png`, { body: await section.screenshot({ animations: 'disabled', caret: 'hide' }), contentType: 'image/png' });
   });
 }
+
+// Gantt, kanban and the rich text editor have no reviewed baseline. These checks measure
+// positions and painted pixels in both themes and attach the captures for review.
+const rectsOf = locator => locator.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+const overlaps = (a, b) => a.x < b.right - 0.5 && b.x < a.right - 0.5 && a.y < b.bottom - 0.5 && b.y < a.bottom - 0.5;
+const inside = (inner, outer) => inner.x >= outer.x - 0.5 && inner.y >= outer.y - 0.5 && inner.right <= outer.right + 0.5 && inner.bottom <= outer.bottom + 0.5;
+function expectApart(rects, context) {
+  rects.forEach((a, i) => rects.slice(i + 1).forEach((b, j) => expect(overlaps(a, b), `${context} ${i} and ${i + j + 1} overlap`).toBe(false)));
+}
+// The middle of a box, away from its border and rounded corners.
+const core = ({ x, y, width, height }, size = 6) => ({ x: x + width / 2 - size / 2, y: y + height / 2 - size / 2, width: size, height: size });
+async function mountBoards(page, theme) {
+  const errors = await mount(page, theme, { boards: true });
+  await expect(page.getByRole('heading', { name: '업무 화면 시각 기준' })).toBeVisible();
+  return errors;
+}
+const capture = async (testInfo, name, locator) => testInfo.attach(`${name}-${testInfo.project.name}.png`,
+  { body: await locator.screenshot({ animations: 'disabled', caret: 'hide' }), contentType: 'image/png' });
+
+test('Gantt rows, bars and status colors keep their positions', async ({ page }, testInfo) => {
+  const errors = await mountBoards(page, testInfo.project.name);
+  const sample = page.locator('#gantt-sample');
+  await sample.scrollIntoViewIfNeeded();
+  const rows = sample.locator('.idsGanttChart-row');
+  await expect(rows).toHaveCount(3);
+  expectApart(await rectsOf(rows), 'rows');
+  const bars = sample.locator('.idsGanttChart-bar');
+  await expect(bars).toHaveCount(3);
+  const [first, second, third] = await rectsOf(bars);
+  const rowRects = await rectsOf(rows);
+  [first, second, third].forEach((bar, index) => {
+    expect(inside(bar, rowRects[index]), `bar ${index} stays in its row`).toBe(true);
+    expect(bar.width, `bar ${index} is drawn`).toBeGreaterThan(2);
+  });
+  // March 2, 9 and 19 with 5, 10 and 2 days: one day width places and sizes every bar.
+  const day = (second.x - first.x) / 7;
+  expect(day).toBeGreaterThan(0);
+  expect(Math.abs((third.x - first.x) - day * 17)).toBeLessThan(3);
+  for (const [bar, days] of [[first, 5], [second, 10], [third, 2]]) expect(Math.abs(bar.width - day * days), `${days} days`).toBeLessThan(3);
+  const names = await rectsOf(sample.locator('.idsGanttChart-name'));
+  const cells = await rectsOf(sample.locator('.idsGanttChart-row > .idsGanttChart-cell'));
+  names.forEach((name, index) => expect(overlaps(name, cells[index]), `name ${index} covers the timeline`).toBe(false));
+  // A delayed bar and a finished bar differ from the normal one by color.
+  const pixels = await regionPixels(page, [first, second, third].map(bar => core({ ...bar, x: bar.x + bar.width / 4, width: bar.width * 3 / 4 }, 4)));
+  expect(meanDifference(pixels[0], pixels[1]), 'delayed').toBeGreaterThan(20);
+  expect(meanDifference(pixels[1], pixels[2]), 'done').toBeGreaterThan(20);
+  // Arrow keys move the focused row and its ring is painted.
+  await rows.first().focus();
+  const before = await sample.screenshot({ animations: 'disabled' });
+  await page.keyboard.press('ArrowDown');
+  await expect(rows.nth(1)).toBeFocused();
+  expect((await sample.screenshot({ animations: 'disabled' })).equals(before)).toBe(false);
+  expect(errors).toEqual([]);
+  await capture(testInfo, 'gantt', sample);
+});
+
+test('Kanban columns and cards do not overlap, and collapsing a column keeps the others apart', async ({ page }, testInfo) => {
+  const errors = await mountBoards(page, testInfo.project.name);
+  const sample = page.locator('#kanban-sample');
+  await sample.scrollIntoViewIfNeeded();
+  const columns = sample.locator('.idsKanbanBoard-column');
+  const cards = sample.locator('.idsKanbanBoard-card');
+  await expect(columns).toHaveCount(3);
+  await expect(cards).toHaveCount(4);
+  const columnRects = await rectsOf(columns);
+  const cardRects = await rectsOf(cards);
+  expectApart(columnRects, 'columns');
+  expectApart(cardRects, 'cards');
+  for (const card of cardRects) expect(columnRects.filter(column => inside(card, column)), 'each card is inside one column').toHaveLength(1);
+  // The long title wraps inside its card instead of being cut.
+  expect(await cards.locator('.idsKanbanBoard-title').evaluateAll(nodes => nodes.every(node => node.scrollWidth <= node.clientWidth + 1))).toBe(true);
+  expect(cardRects[1].height).toBeGreaterThan(cardRects[0].height);
+  const dots = await rectsOf(sample.locator('.idsKanbanBoard-column .idsKanbanBoard-dot'));
+  expect(dots.length).toBeGreaterThanOrEqual(3);
+  const [neutral, info, success] = await regionPixels(page, dots.slice(0, 3).map(dot => core(dot, 2)));
+  expect(meanDifference(neutral, info), 'neutral and info').toBeGreaterThan(20);
+  expect(meanDifference(info, success), 'info and success').toBeGreaterThan(20);
+  await capture(testInfo, 'kanban', sample);
+
+  await sample.getByRole('button', { name: '‘할 일’ 열 접기' }).click();
+  await expect(cards.filter({ visible: true })).toHaveCount(2);
+  const collapsed = await rectsOf(columns);
+  expect(collapsed[0].width).toBeLessThan(columnRects[0].width / 2);
+  expectApart(collapsed, 'columns after collapsing');
+  expect(errors).toEqual([]);
+  await capture(testInfo, 'kanban-collapsed', sample);
+});
+
+test('the rich text toolbar, text and pressed mark stay distinct', async ({ page }, testInfo) => {
+  const errors = await mountBoards(page, testInfo.project.name);
+  const sample = page.locator('#rich-sample');
+  await sample.scrollIntoViewIfNeeded();
+  const toolbar = sample.getByRole('toolbar', { name: '서식 도구 모음' });
+  const content = sample.getByRole('textbox', { name: '작업 내용' });
+  const [toolbarRect] = await rectsOf(toolbar);
+  const [contentRect] = await rectsOf(content);
+  const [frameRect] = await rectsOf(sample.locator('.idsRichTextEditor-frame'));
+  const buttons = await rectsOf(toolbar.getByRole('button'));
+  expect(buttons.length).toBeGreaterThan(5);
+  expectApart(buttons, 'toolbar buttons');
+  for (const button of buttons) expect(inside(button, toolbarRect), 'a button leaves the toolbar').toBe(true);
+  expect(inside(toolbarRect, frameRect) && inside(contentRect, frameRect)).toBe(true);
+  expect(overlaps(toolbarRect, contentRect)).toBe(false);
+  const blocks = await rectsOf(content.locator(':scope > *'));
+  expect(blocks.length).toBeGreaterThanOrEqual(3);
+  expectApart(blocks, 'text blocks');
+  const paragraph = content.locator('p').first();
+  const heading = content.getByRole('heading', { name: '점검 결과' });
+  const size = locator => locator.evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize));
+  expect(await size(heading)).toBeGreaterThan(await size(paragraph));
+  const color = locator => locator.evaluate(node => getComputedStyle(node).color);
+  expect(await color(content.getByRole('link', { name: '점검 기록' }))).not.toBe(await color(paragraph));
+  for (const pixels of await regionPixels(page, buttons)) expect(markPixels(pixels), 'every button draws its icon or text').toBeGreaterThan(5);
+
+  const bold = toolbar.getByRole('button', { name: '굵게' });
+  const face = async () => (await rectsOf(bold)).map(({ x, y }) => ({ x: x + 2, y: y + 2, width: 6, height: 6 }));
+  await page.mouse.move(0, 0);
+  const [idle] = await regionPixels(page, await face());
+  await paragraph.click({ clickCount: 3 });
+  await bold.click();
+  await expect(bold).toHaveAttribute('aria-pressed', 'true');
+  await page.mouse.move(0, 0);
+  const [pressed] = await regionPixels(page, await face());
+  expect(meanDifference(idle, pressed), 'the pressed mark is visible').toBeGreaterThan(5);
+  expect(errors).toEqual([]);
+  await capture(testInfo, 'rich-text', sample);
+});

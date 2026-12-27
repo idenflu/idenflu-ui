@@ -1,5 +1,6 @@
 const {test,expect}=require('@playwright/test');
 const {openDocumentSearch}=require('./document-search.helper.cjs');
+const routes=require('./routes.json');
 
 const noOverflow=page=>page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth);
 
@@ -16,7 +17,7 @@ test('the sidebar has no search and the top bar opens it with a button, / and Ct
     await expect(input).toBeFocused();
     await expect(input).toHaveValue('');
     // Without a query every document is listed under the menu's headings.
-    await expect(dialog.getByRole('group',{name:'Components / 입력',exact:true}).getByRole('option')).toHaveCount(12);
+    await expect(dialog.getByRole('group',{name:'Components / 입력',exact:true}).getByRole('option')).toHaveCount(routes.filter(item=>item.group==='Components / 입력').length);
     expect(await noOverflow(page)).toBe(true);
     await input.fill('카드');
     await page.keyboard.press('Escape');
@@ -54,6 +55,35 @@ test('Charts is marked as experimental in the menu and search results',{tag:['@m
   const entry=page.getByRole('treeitem',{name:'Charts 실험',exact:true});
   await expect(entry).toHaveAttribute('href','#/components/charts');
   await expect(entry).toHaveAttribute('aria-current','page');
+});
+
+test('experimental components are marked in the menu and open from their Korean names',{tag:['@mobile','@theme']},async({page,isMobile})=>{
+  await page.goto('/index.html#/components/card');
+  for(const [query,title,route] of [
+    ['칸반','KanbanBoard','kanban-board'],['간트','GanttChart','gantt-chart'],
+    ['트랜스퍼리스트','TransferList','transfer-list'],['리치텍스트 에디터','RichTextEditor','rich-text-editor'],
+  ]) {
+    const {input,documents}=await openDocumentSearch(page);
+    await input.fill(query);
+    await expect(documents.first()).toHaveAccessibleName(`${title} 실험`);
+    await input.press('Enter');
+    await expect(page).toHaveURL(url=>url.hash===`#/components/${route}`);
+    await expect(page.getByRole('heading',{name:title,level:1})).toBeFocused();
+    await expect(page.locator('.doc-description')).toContainText('실험 단계의');
+    await expect(page.locator('main .idsAlert-root').filter({hasText:'실험 단계의'})).toBeVisible();
+    if(isMobile)await page.getByRole('button',{name:'메뉴',exact:true}).click();
+    const entry=page.getByRole('treeitem',{name:`${title} 실험`,exact:true});
+    await expect(entry).toHaveAttribute('href',`#/components/${route}`);
+    await expect(entry).toHaveAttribute('aria-current','page');
+    if(isMobile)await page.keyboard.press('Escape');
+  }
+  // Charts was experimental first and stays in front; the others follow the menu.
+  const {input,documents}=await openDocumentSearch(page);
+  await input.fill('실험');
+  const marked=routes.filter(item=>item.previewLabel==='실험').map(item=>item.title);
+  await expect(documents).toHaveCount(marked.length);
+  for(const [index,title] of ['Charts',...marked.filter(title=>title!=='Charts')].entries())
+    await expect(documents.nth(index)).toHaveAccessibleName(`${title} 실험`);
 });
 
 test('numbered DataGrid examples open at the heading and retain a shareable address',{tag:'@mobile'},async({page})=>{
@@ -108,10 +138,14 @@ test('section results appear once their index loads and IME composition does not
 test('Korean group names and synonyms find documents',{tag:'@mobile'},async({page})=>{
   await page.goto('/index.html#/overview');
   let {input,documents}=await openDocumentSearch(page);
-  for(const [query,count] of [['폼',4],['패턴',14],['토큰',5]]){
+  for(const [query,count] of [['폼',4],['토큰',5]]){
     await input.fill(query);
     await expect(documents).toHaveCount(count);
   }
+  // Every pattern in the menu, in menu order. Layout sample pages are not listed.
+  const patterns=routes.filter(({route,group})=>group?.startsWith('Patterns')&&!/^patterns\/(layout|page)\//.test(route));
+  await input.fill('패턴');
+  await expect(documents).toHaveText(patterns.map(({title})=>new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}`)));
   await input.fill('타이포그래피');
   await expect(documents).toHaveText([/^Typography/,/^Heading · Text · Caption/]);
   await input.fill('글꼴');

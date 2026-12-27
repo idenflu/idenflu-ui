@@ -167,6 +167,36 @@
   & td:nth-child(3) { min-width: 9rem; }
 }
 
+/* Seven columns scroll sideways while the feature stays in view. */
+.chart-support {
+  min-width: 1120px;
+
+  & :is(th, td) { vertical-align: top; }
+  & tr > :first-child {
+    position: sticky;
+    z-index: 1;
+    inset-inline-start: 0;
+    width: 8.5rem;
+    border-inline-end: 1px solid var(--ids-border);
+    background: var(--ids-canvas);
+  }
+  & thead tr > :first-child { background: var(--ids-surface); }
+  & td > * { display: block; }
+  & td > strong { font-weight: var(--ids-font-weight-semibold); }
+  & td > :is(code, span) {
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+  }
+  & td > span,
+  & [data-support="no"] > strong {
+    color: var(--ids-text-secondary);
+    font-weight: var(--ids-font-weight-regular);
+  }
+}
+@media (width < 600px) {
+  .chart-support tr > :first-child { width: 6.5rem; }
+}
+
 /* Grid rows keep their height when a panel moves to the next page, so later content would cover it. */
 @media print {
   .chart-preview,

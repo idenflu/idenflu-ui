@@ -9,15 +9,18 @@ import { OverviewPage } from "./pages/getting-started/overview/page";
 
 // Keep the existing shell mounted until the new page can handle heading focus,
 // section links and history restoration. Cache only successful imports.
-type DocumentView = React.ComponentType<{ route: string }>;
+type DocumentView = React.ComponentType<{ route: string; section?: string }>;
 const modules = {
   "foundations/tokens": async () => (await import("./pages/foundations/tokens/page")).DesignTokensDemos,
+  playground: async () => (await import("./pages/getting-started/playground/page")).PlaygroundPage,
+  templates: async () => (await import("./pages/getting-started/templates/page")).TemplatesPage,
+  "theme-editor": async () => (await import("./pages/getting-started/theme-editor/page")).ThemeEditorPage,
   examples: async () => (await import("./document-content")).default,
 };
 type Bundle = keyof typeof modules;
 function bundleFor(route: string): Bundle | null {
   if (route === "overview" || route === notFoundRouteId) return null;
-  return route === "foundations/tokens" ? route : "examples";
+  return route in modules ? (route as Bundle) : "examples";
 }
 
 function Loading({ failed }: { failed: boolean }) {
@@ -50,7 +53,7 @@ function DocumentationApp() {
   if (!Page) return <Loading failed={false} />;
   return (
     <DocumentShell current={shown}>
-      <Page key={shown.route} route={shown.route} />
+      <Page key={shown.route} route={shown.route} section={shown.section} />
     </DocumentShell>
   );
 }
@@ -61,11 +64,17 @@ function SiteCodeStyle({ children }: { children: React.ReactNode }) {
 }
 
 const root = createRoot(document.getElementById("root")!);
-const layout = new URLSearchParams(location.search).get("layout");
+const parameters = new URLSearchParams(location.search);
+const layout = parameters.get("layout");
+const template = parameters.get("template");
 function render(view: React.ReactNode) {
   root.render(<SiteCodeStyle>{view}</SiteCodeStyle>);
 }
-if (isWorkspaceLayout(layout)) {
+if (template !== null) {
+  render(<Loading failed={false} />);
+  import("./templates/runtime").then(({ loadTemplate }) => loadTemplate(template)).then(render)
+    .catch(() => render(<Loading failed />));
+} else if (isWorkspaceLayout(layout)) {
   render(<Loading failed={false} />);
   import("./layout-samples").then(({ WorkspaceLayoutSample }) => render(<WorkspaceLayoutSample layout={layout} />))
     .catch(() => render(<Loading failed />));

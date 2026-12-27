@@ -338,8 +338,8 @@ test('quick search opens a matching menu and tab management preserves pinned hom
   await search.getByRole('combobox').fill('검토');
   await search.getByRole('option',{name:/검토 요청/}).click();
   await expect(page.getByRole('tab',{name:'검토 요청',exact:true})).toHaveAttribute('aria-selected','true');
-  await page.locator('.layout-tabs-toolbar').getByRole('button').click();
-  await page.getByRole('menuitem',{name:'작업 탭 모두 닫기',exact:true}).click();
+  await page.getByRole('button',{name:'전체 탭',exact:true}).click();
+  await page.getByRole('button',{name:'모두 닫기',exact:true}).click();
   await expect(page.getByRole('tab')).toHaveCount(1);
   await expect(panel(page).getByRole('heading',{name:'대시보드',exact:true})).toBeVisible();
 });
@@ -351,8 +351,8 @@ test('mobile tabs show the selected screen and allow switching from the open tab
   await navigate(page,'멤버 관리',true);
   await expect(page.locator('.layout-workspace-list [role="tab"]:visible')).toHaveCount(1);
   await expect(page.getByRole('tab',{name:'멤버 관리',exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'열린 탭 메뉴',exact:true}).click();
-  await page.getByRole('menuitem',{name:'전체 프로젝트',exact:true}).click();
+  await page.getByRole('button',{name:'전체 탭',exact:true}).click();
+  await page.getByRole('dialog',{name:'전체 탭',exact:true}).getByRole('button',{name:'전체 프로젝트',exact:true}).click();
   await expect(page.getByRole('tab',{name:'전체 프로젝트',exact:true})).toBeVisible();
   await expect(page.locator('.layout-workspace-list [role="tab"]:visible')).toHaveCount(1);
   await expect(panel(page).getByRole('heading',{level:1,name:'전체 프로젝트',exact:true})).toBeVisible();

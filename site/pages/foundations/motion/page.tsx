@@ -10,6 +10,8 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@idenflu/idf-ui-react";
+import { MotionControl, useReducedMotion } from "../../../motion-control";
+import { usePreferences } from "../../../controls";
 import { Section } from "../../../components/Section";
 import { scaleUses } from "../foundation-scales";
 import {
@@ -32,20 +34,6 @@ const tracks = [
   { key: "normal", label: "--ids-motion-normal · --ids-motion-easing-out", duration: "--ids-motion-normal", easing: "--ids-motion-easing-out" },
   { key: "slow", label: "--ids-motion-slow · --ids-motion-easing", duration: "--ids-motion-slow", easing: "--ids-motion-easing" },
 ] as const;
-
-const reducedQuery = "(prefers-reduced-motion: reduce)";
-
-function useReducedMotion() {
-  const [reduced, setReduced] = React.useState(() => matchMedia(reducedQuery).matches);
-  React.useEffect(() => {
-    const media = matchMedia(reducedQuery);
-    const update = () => setReduced(media.matches);
-    media.addEventListener("change", update);
-    update();
-    return () => media.removeEventListener("change", update);
-  }, []);
-  return reduced;
-}
 
 const motionCss = `/* app.css: styles.css 다음에 불러옵니다. */
 .detailPanel {
@@ -95,10 +83,12 @@ const related = [
   { href: "#/foundations/states", title: "Interaction states", text: "호버·포커스·선택 상태 전환" },
   { href: "#/components/dialog?section=dialog-api-title", title: "Dialog API", text: "등장 애니메이션이 있는 모달" },
   { href: "#/components/progress", title: "Progress", text: "값 변화 애니메이션" },
+  { href: "#/components/charts?section=charts-motion-title", title: "Charts", text: "첫 표시와 값 변경 모션" },
   { href: "#/foundations/tokens?section=token-web-react-motion-fast", title: "Design Tokens", text: "--ids-motion-fast의 토큰 상세" },
 ] as const;
 
 export function MotionDemos() {
+  const preferences = usePreferences();
   const [moved, setMoved] = React.useState(false);
   const reduced = useReducedMotion();
   const current = useRootSnapshot(() => readTexts(motionTokens));
@@ -114,6 +104,7 @@ export function MotionDemos() {
           <li>Dialog·Drawer를 열거나 진행률이 바뀔 때처럼 나타나거나 값이 자리 잡는 움직임은 <code>--ids-motion-normal</code>과 <code>--ids-motion-easing-out</code>을 사용합니다.</li>
           <li>Dialog·Drawer를 닫을 때는 다음 작업을 막지 않도록 <code>--ids-motion-fast</code>로 짧게 사라지게 합니다. 창마다 모션을 끄려면 <code>motion={"{false}"}</code>를 지정합니다.</li>
           <li>넓은 영역이 이동할 때만 <code>--ids-motion-slow</code>를 사용합니다.</li>
+          <li>차트를 처음 표시할 때는 <code>--ids-motion-slow</code>, 값이 바뀔 때는 <code>--ids-motion-normal</code>, 표에 여럿이 놓이는 Sparkline은 <code>--ids-motion-fast</code>를 사용하며 곡선은 모두 <code>--ids-motion-easing-out</code>입니다. 차트마다 모션을 끄려면 <code>motion={"{false}"}</code>를 지정합니다.</li>
           <li>운영체제에서 움직임 줄이기를 켠 사용자에게는 전환 없이 결과만 보여줍니다.</li>
         </ul>
       </Section>
@@ -122,6 +113,8 @@ export function MotionDemos() {
         title="어떤 차이가 보이는가"
         description="같은 거리를 이동하는 움직임을 전환 없이, 그리고 시간과 곡선을 달리해 비교합니다."
       >
+        <MotionControl motion={preferences.motion} onChange={window.IdenfluPreferences.set} />
+        <p className="site-caption">이 선택은 화면 조정에 저장됩니다. 앱 전체나 특정 영역에는 <code>data-motion="none"</code>, <code>data-motion="quick"</code> 또는 <code>data-motion="smooth"</code>를 지정하세요. 안쪽 영역의 설정이 우선합니다.</p>
         <div className="site-example foundation-motion-example">
           <div className="site-row">
             <Button variant="outline" aria-pressed={moved} onClick={() => setMoved((value) => !value)}>
@@ -137,7 +130,7 @@ export function MotionDemos() {
                 <span className="foundation-motion-track">
                   <span
                     className="foundation-motion-dot"
-                    data-motion={track.key}
+                    data-track={track.key}
                     style={{
                       transition: track.duration
                         ? `inset-inline-start var(${track.duration}) var(${track.easing})`
@@ -153,7 +146,7 @@ export function MotionDemos() {
       <Section
         id="motion-reduced"
         title="움직임 줄이기 설정"
-        description="운영체제의 움직임 줄이기(prefers-reduced-motion: reduce)를 켜면 패키지는 Dialog·Drawer를 모션 없이 바로 여닫고 진행률 변화 애니메이션을 표시하지 않습니다."
+        description="운영체제의 움직임 줄이기(prefers-reduced-motion: reduce)를 켜면 패키지는 Dialog·Drawer를 모션 없이 바로 여닫고, 진행률 변화 애니메이션을 표시하지 않으며, 차트의 최종 상태를 바로 보여 줍니다."
       >
         <p className="component-helper" role="status" data-reduced-motion={reduced ? "reduce" : "no-preference"}>
           {reduced

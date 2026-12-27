@@ -6,6 +6,8 @@
   const defaultsVersion = 3;
   const root = document.documentElement;
   const defaults = Object.freeze({ fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: "pretendard", codeHighlight: "default" });
+  const displayOptions = { motion: ["none", "quick", "smooth"], surfaceStyle: ["flat", "outline", "shadow"], shadowStrength: ["weak", "medium", "strong"] };
+  const validDisplay = (partial, key) => own(partial, key) && displayOptions[key].includes(partial[key]);
   const validHighlight = value => ["default", "subtle", "vivid", false].includes(value);
   const fonts = Object.freeze([
     Object.freeze({ value: "pretendard", label: "Pretendard", family: '"Pretendard Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }),
@@ -31,6 +33,13 @@
     fontFamily: "--ids-font-family-body",
   };
   const keys = Object.keys(ranges);
+  // The package densityPresets in the units of this engine; tests/preferences.test.mjs compares them.
+  // A density is these two values and nothing else, so it needs no record of its own.
+  const densities = Object.freeze({
+    compact: Object.freeze({ controlHeight: 32, spacing: 75 }),
+    default: Object.freeze({ controlHeight: 36, spacing: 100 }),
+    comfortable: Object.freeze({ controlHeight: 40, spacing: 125 }),
+  });
   const colorTokens = Object.freeze(["primary", "text", "text-secondary", "surface", "border", "primary-control", "canvas", "danger", "success", "warning", "info"].map(name => `--ids-${name}`));
   const themes = ["light", "dark"];
   const appliedColors = new Set();
@@ -42,6 +51,7 @@
   const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
   let values = { ...defaults };
 
+  const minControlHeight = (fontSize) => Math.ceil((fontSize + 18) / 2) * 2;
   function normalize(partial, base = defaults) {
     const next = { ...base };
     const colors = {};
@@ -58,6 +68,7 @@
     if (Object.keys(colors).length) next.colors = colors;
     else delete next.colors;
     if (object(partial)) {
+      for (const key of Object.keys(displayOptions)) if (validDisplay(partial, key)) next[key] = partial[key];
       if (own(partial, "fontFamily") && font(partial.fontFamily)) next.fontFamily = partial.fontFamily;
       if (own(partial, "codeHighlight") && validHighlight(partial.codeHighlight)) next.codeHighlight = partial.codeHighlight;
       keys.forEach((key) => {
@@ -68,7 +79,7 @@
       });
     }
     next.lineHeight = Math.max(next.lineHeight, next.fontSize + 4);
-    next.controlHeight = Math.max(next.controlHeight, Math.ceil((next.fontSize + 18) / 2) * 2);
+    next.controlHeight = Math.max(next.controlHeight, minControlHeight(next.fontSize));
     return next;
   }
 
@@ -242,17 +253,34 @@
       appliedColors.add(property);
     });
   }
+  function applyDisplay(settings) {
+    // Standalone templates own their root attributes, including during storage events.
+    if (window.location && new URLSearchParams(window.location.search).has("template")) return;
+    for (const key of Object.keys(displayOptions)) {
+      if (settings[key]) root.dataset[key] = settings[key];
+      else delete root.dataset[key];
+    }
+  }
   function apply() {
+    applyDisplay(values);
     cssValues().forEach(([property, value]) => root.style.setProperty(property, value));
     applyColors();
   }
   function clear() {
+    applyDisplay(defaults);
     Object.values(properties).forEach((property) => root.style.removeProperty(property));
     applyColors();
   }
   function get() { return normalize({}, values); }
+  // null once the spacing or control height was adjusted on its own. Large type can hold compact
+  // controls above 32px, which is still the compact choice.
+  function density() {
+    return Object.keys(densities).find(name => values.spacing === densities[name].spacing
+      && values.controlHeight === Math.max(densities[name].controlHeight, minControlHeight(values.fontSize))) ?? null;
+  }
   function valid(partial) {
     if (!object(partial)) return false;
+    if (Object.keys(displayOptions).some(key => validDisplay(partial, key))) return true;
     if (own(partial, "fontFamily") && font(partial.fontFamily)) return true;
     if (own(partial, "codeHighlight") && validHighlight(partial.codeHighlight)) return true;
     if (keys.some(key => own(partial, key) && numeric(partial[key]))) return true;
@@ -292,12 +320,18 @@
   }
   function set(partial) {
     if (!valid(partial)) return get();
+    const chosen = density();
     values = normalize(partial, values);
+    // Smaller type gives a density back the height that larger type had raised.
+    if (chosen && !own(partial, "controlHeight") && !own(partial, "spacing")) values = normalize(densities[chosen], values);
     apply();
     let saved = false;
     try { localStorage.setItem(storageKey, JSON.stringify({ ...values, defaultsVersion })); saved = true; } catch { /* Keep this page usable without persistent storage. */ }
     announce("set", saved);
     return get();
+  }
+  function setDensity(name) {
+    return own(densities, name) ? set(densities[name]) : get();
   }
   function reset() {
     values = { ...defaults };
@@ -308,13 +342,18 @@
     return get();
   }
   function cssText() {
-    return [block(":root", cssValues()), ...themes.map(theme => {
+    const attrs = [
+      values.motion && `data-motion="${values.motion}"`,
+      values.surfaceStyle && `data-surface-style="${values.surfaceStyle}"`,
+      values.shadowStrength && `data-shadow-strength="${values.shadowStrength}"`,
+    ].filter(Boolean);
+    return [attrs.length && `/* <html ${attrs.join(" ")}> */`, block(":root", cssValues()), ...themes.map(theme => {
       const entries = colorValues(theme);
       return entries.length ? block(themeSelectors[theme].join(",\n"), entries) : "";
     })].filter(Boolean).join("\n\n");
   }
 
-  window.IdenfluPreferences = Object.freeze({ get, set, reset, cssText, defaults, ranges, fonts, contrastRatio });
+  window.IdenfluPreferences = Object.freeze({ get, set, reset, density, setDensity, cssText, defaults, densities, ranges, fonts, contrastRatio });
   let stored = null;
   try { stored = parse(localStorage.getItem(storageKey)); } catch { /* Use defaults when reading storage is blocked. */ }
   if (stored) { values = stored; apply(); }

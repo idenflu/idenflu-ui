@@ -13,7 +13,8 @@ export function APIReference() {
         label="Card 속성"
         contracts="Card"
         rows={[
-          ["variant", "default", "default는 1px 테두리로 영역을 구분합니다. fill은 테두리 없이 라이트에서는 --ids-surface, 다크에서는 --ids-surface-raised 배경을 사용합니다."],
+          ["variant", "default", "default는 가장 가까운 data-surface-style을 따릅니다. 설정이 없으면 테두리형입니다. outline은 테두리형, fill은 평면형, shadow는 그림자형으로 고정합니다."],
+          ["shadowStrength", "undefined", "그림자 강도를 weak, medium, strong 중에서 지정합니다. 생략하면 가장 가까운 data-shadow-strength를 따르고, 설정이 없으면 medium입니다."],
           ["ref", "undefined", "카드 article을 가리킵니다."],
         ]}
       />

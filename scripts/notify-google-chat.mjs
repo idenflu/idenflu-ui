@@ -31,6 +31,18 @@ export function history(sha) {
   }
 }
 
+function quality(env) {
+  const failed = [];
+  if (env.VERIFY_RESULT === 'failure') failed.push('코드·동작 검사 (verify)');
+  if (env.VISUAL_RESULT === 'failure') failed.push('화면 비교 (visual)');
+  if (!failed.length) return;
+  return {
+    title: '품질 검사', topLabel: '검사 상태', status: failure('실패 · GitHub Pages 배포 중단'),
+    source: env.GITHUB_SHA, detail: failed.join(', '),
+    widgets: [], links: [],
+  };
+}
+
 function pages(env, log) {
   const failed = [
     ['배포 대상 확인', env.SOURCE_RESULT], ['문서 빌드', env.BUILD_RESULT], ['Pages 배포', env.DEPLOY_RESULT],
@@ -41,7 +53,7 @@ function pages(env, log) {
   const commits = isSha(sha) ? log(sha) : [];
   if (isSha(sha)) links.push(button('커밋 이력', `${repo}/commits/${sha}`));
   return {
-    title: 'GitHub Pages 배포', status: failed ? failure(`${failed[0]} 실패`) : success,
+    title: 'GitHub Pages 배포', topLabel: '배포 상태', status: failed ? failure(`${failed[0]} 실패`) : success,
     detail: isSha(sha) ? sha.slice(0, 7) : undefined,
     header: commits.length ? `배포 기준 최근 커밋 · ${commits.length}개` : undefined,
     widgets: commits.map(([id, author, subject], index) => ({
@@ -66,21 +78,24 @@ function react(env) {
   const detail = version ? `${packageName} · ${previous} → ${version}` : packageName;
   if (published && version) links.push(button('전체 변경 이력', `${repo}/releases/tag/${tagName(version)}`));
   return {
-    title: 'React 패키지 게시', status, detail, source,
+    title: 'React 패키지 게시', topLabel: '게시 상태', status, detail, source,
     header: changes.length ? '주요 변경' : undefined,
     widgets: changes.map(line => ({ decoratedText: { text: '• ' + escape(line), wrapText: true } })),
     links,
   };
 }
 
+const builders = { quality, pages, react };
+
 export function message(kind, env, log = history) {
-  const card = kind === 'pages' ? pages(env, log) : kind === 'react' ? react(env) : null;
+  if (!Object.hasOwn(builders, kind)) return;
+  const card = builders[kind](env, log);
   if (!card) return;
   const { title, status, detail, source, header, widgets, links } = card;
   const heading = `${status.icon} Idenflu UI · ${title}`;
   const subtitle = `idenflu/idenflu-ui · main · 실행 #${env.GITHUB_RUN_NUMBER}`;
   const result = {
-    topLabel: kind === 'pages' ? '배포 상태' : '게시 상태',
+    topLabel: card.topLabel,
     text: `<font color="${status.color}"><b>${status.label}</b></font>`,
     wrapText: true,
   };
@@ -128,6 +143,10 @@ export async function notify(kind, env, send = fetch, wait = sleep) {
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   notify(process.argv[2], process.env).then(sent => {
+    if (!process.env.GOOGLE_CHAT_WEBHOOK_URL) {
+      console.warn('::warning::GOOGLE_CHAT_WEBHOOK_URL이 없어 Google Chat 알림을 건너뛰었습니다.');
+      return;
+    }
     console.log(sent ? 'Google Chat 알림 전송 완료' : 'Google Chat 알림을 건너뛰었습니다.');
   }).catch(() => {
     // Network errors can include the secret URL. Never print the exception or response.

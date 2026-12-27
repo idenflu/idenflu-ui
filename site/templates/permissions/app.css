@@ -1,0 +1,62 @@
+.perm-head {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+}
+
+.perm-table .perm-cell {
+  width: 16%;
+  text-align: center;
+}
+
+/* 행 머리글만 있는 열이라 제목을 td로 두고, 모양은 다른 열 제목과 맞춥니다. */
+.perm-table .perm-corner {
+  border-top: 1px solid var(--ids-border);
+  background: var(--ids-surface);
+  font-weight: var(--ids-font-weight-medium);
+}
+
+.perm-table .perm-group {
+  background: var(--ids-surface);
+  color: var(--ids-text-secondary);
+}
+
+.perm-table .perm-menu {
+  background: transparent;
+  color: var(--ids-text);
+  font-weight: var(--ids-font-weight-regular);
+}
+
+.perm-groups {
+  gap: var(--ids-space-08);
+}
+
+/* 긴 권한 목록을 고치는 동안 저장 버튼이 화면을 벗어나지 않습니다. */
+.perm-save {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-02) var(--ids-space-04);
+  padding: var(--ids-space-03) var(--ids-space-04);
+  border: 1px solid var(--ids-border-strong);
+  background: var(--ids-surface-raised);
+}
+
+.perm-changes {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ids-border);
+  list-style: none;
+}
+
+.perm-changes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-04);
+  padding-block: var(--ids-space-02);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}

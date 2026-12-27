@@ -56,6 +56,8 @@ Vite 개발 서버는 컴포넌트·문서·CSS 변경을 브라우저에 자동
 
 ### React 패키지
 
+전체 검사가 필요하면 **Actions → [Full checks](.github/workflows/full-checks.yml) → Run workflow**에서 먼저 실행합니다. 패키지 게시와 별개로 동작합니다.
+
 다음 순서로 게시합니다.
 
 1. 게시할 `main` 커밋의 [Design system quality](https://github.com/idenflu/idenflu-ui/actions/workflows/quality.yml) 성공을 확인합니다.

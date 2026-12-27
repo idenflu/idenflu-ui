@@ -8,6 +8,7 @@ import {
 } from "@idenflu/idf-ui-react";
 import { XIcon } from "@idenflu/idf-ui-react/icons";
 import { SiteSettings, ThemeControl, usePreferences } from "./controls";
+import { DensityControl } from "./density-control";
 import { DocumentContents } from "./components/DocumentContents";
 import { DocumentSearch } from "./components/DocumentSearch";
 import { holdInert } from "./inert";
@@ -197,7 +198,7 @@ function resolveRoute() {
     : notFoundRoute(location.hash.replace(/^#\/?/, ""));
 }
 /**
- * Before the heading takes focus on a route change, a page may restore its own position,
+ * Before a heading takes focus on a route or section change, a page may keep its own position,
  * such as a list returning from one of its items. It cancels this event to do so.
  */
 export const documentFocusRequestEvent = "documentfocusrequest";
@@ -217,14 +218,30 @@ const syncHash = (current: DocumentRoute) => {
 export function useDocumentRoute() {
   const [current, setCurrent] = React.useState(resolveRoute);
   React.useEffect(() => {
+    let shown = "";
     const change = () => {
       const next = resolveRoute();
       syncHash(next);
+      shown = location.hash;
       setCurrent(next);
+    };
+    // Back and Forward between entries with other URL parameters, which an example may keep,
+    // change the hash without a hashchange event.
+    let traversed = 0;
+    const traverse = () => {
+      window.clearTimeout(traversed);
+      traversed = window.setTimeout(() => {
+        if (location.hash !== shown) change();
+      });
     };
     change();
     window.addEventListener("hashchange", change);
-    return () => window.removeEventListener("hashchange", change);
+    window.addEventListener("popstate", traverse);
+    return () => {
+      window.clearTimeout(traversed);
+      window.removeEventListener("hashchange", change);
+      window.removeEventListener("popstate", traverse);
+    };
   }, []);
   React.useEffect(() => {
     syncHash(current);
@@ -436,6 +453,21 @@ export function DocumentShell({
     return () => document.removeEventListener("keydown", keyboard);
   }, [mobile, menuOpen]);
 
+  const showCurrentDocument = () => {
+    const active = nav.current?.querySelector<HTMLElement>(
+      '[aria-current="page"]'
+    );
+    if (!active || !nav.current) return;
+    const bounds = active.getBoundingClientRect(),
+      viewport = nav.current.getBoundingClientRect();
+    if (bounds.bottom > viewport.bottom)
+      nav.current.scrollTop += bounds.bottom - viewport.bottom;
+    else if (bounds.top < viewport.top)
+      nav.current.scrollTop -= viewport.top - bounds.top;
+  };
+  // Another density resizes every item above the current document.
+  React.useLayoutEffect(showCurrentDocument, [values.controlHeight, values.spacing]);
+
   React.useLayoutEffect(() => {
     setExpanded((previous) => openCurrentGroups(previous, current.group));
     restoreFocus.current = false;
@@ -467,19 +499,10 @@ export function DocumentShell({
     const moveFocus = !initialRoute.current;
     initialRoute.current = false;
     const frame = requestAnimationFrame(() => {
-      const active = nav.current?.querySelector<HTMLElement>(
-        '[aria-current="page"]'
-      );
-      if (active && nav.current) {
-        const bounds = active.getBoundingClientRect(),
-          viewport = nav.current.getBoundingClientRect();
-        if (bounds.bottom > viewport.bottom)
-          nav.current.scrollTop += bounds.bottom - viewport.bottom;
-        else if (bounds.top < viewport.top)
-          nav.current.scrollTop -= viewport.top - bounds.top;
-      }
-      if (current.section) focusSection(current.section);
-      else if (moveFocus && !pageRestoresFocus(current.route)) focusHeading();
+      showCurrentDocument();
+      if (current.section) {
+        if (!pageRestoresFocus(current.route)) focusSection(current.section);
+      } else if (moveFocus && !pageRestoresFocus(current.route)) focusHeading();
     });
     return () => cancelAnimationFrame(frame);
   }, [current.route, current.section]);
@@ -615,6 +638,7 @@ export function DocumentShell({
           </nav>
           <div className="docs-topbar-tools">
             <DocumentSearch documents={menuRoutes} onSelect={openSearchResult} />
+            <DensityControl values={values} />
             <SiteSettings tooltipPlacement="bottom" />
             <ThemeControl tooltipPlacement="bottom" />
             <Button

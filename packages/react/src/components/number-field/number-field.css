@@ -14,6 +14,10 @@
   box-sizing: border-box;
   min-width: 0;
   border-inline-start: 1px solid var(--ids-border);
+  /* 누르고 있으면 값이 바뀌므로, 길게 눌러도 메뉴나 글자 선택이 나타나지 않게 한다. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 
   /*
    * 읽기 전용 값은 바꿀 수 없으므로 증감 화살표와 구분선을 그리지 않는다.

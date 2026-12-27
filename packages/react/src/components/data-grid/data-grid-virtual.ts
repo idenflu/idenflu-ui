@@ -218,7 +218,10 @@ interface BodyProps<T> extends Options<T> {
 export function DataGridBody<T>({columnCount, label, emptyContent, renderRow, onFocusCapture, onBlurCapture, ...options}: BodyProps<T>) {
   const virtual = useDataGridVirtualization(options);
   const rendered: React.ReactNode[] = [];
-  const spacer = (height:number, key:string) => options.cards ? React.createElement('li', {key, className:'idsDataGrid-virtualSpacer', 'aria-hidden':true, role:'presentation', style:{height}}) : React.createElement('tr', {key, className:'idsDataGrid-virtualSpacer', 'aria-hidden':true, role:'presentation'}, React.createElement('td', {colSpan:columnCount, style:{height}}));
+  const spacer = (height:number, key:string) => {
+    const props = {key, className:'idsDataGrid-virtualSpacer', 'aria-hidden':true, role:'presentation'}, style = {height};
+    return options.cards ? React.createElement('li', {...props, style}) : React.createElement('tr', props, React.createElement('td', {colSpan:columnCount, style}));
+  };
   if (emptyContent) rendered.push(emptyContent);
   else if (options.enabled) {
     let offset = 0;

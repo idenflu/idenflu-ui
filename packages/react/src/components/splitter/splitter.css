@@ -10,98 +10,76 @@
   min-height: 0;
   overflow: auto;
   overflow-wrap: anywhere;
+
+  /* Element resets such as div { display: block } must not bring a collapsed panel back. */
+  &:where([hidden]) {
+    display: none;
+  }
 }
 
 /*
- * The line runs the full panel height in two parts around the grip, so it never
- * crosses the dots. The whole 24px handle takes the pointer, not only the marks.
+ * A dashed line on the start side and one bar in the middle. The whole width takes the
+ * pointer over the full panel height, not only the marks.
  */
 .idsSplitter-handle {
-  --_ids-splitter-line: var(--ids-border);
-  --_ids-splitter-dot: var(--_ids-field-border);
-  --_ids-splitter-grip-bg: transparent;
+  --_ids-splitter-bar: var(--ids-text-secondary);
 
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
-  justify-items: center;
-  width: var(--ids-space-06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: max(24px, var(--ids-space-06));
   min-height: var(--ids-space-09);
+  border-inline-start: 1px dashed var(--ids-border-strong);
   touch-action: none;
   user-select: none;
   cursor: col-resize;
 
-  &::before,
-  &::after {
+  &::before {
     content: "";
-    width: 1px;
-    background: var(--_ids-splitter-line);
+    width: 4px;
+    height: var(--ids-space-08);
+    border-radius: 2px;
+    background: var(--_ids-splitter-bar);
   }
 
   @media (hover: hover) and (pointer: fine) {
     &:where(:hover) {
-      --_ids-splitter-dot: var(--ids-primary);
-      --_ids-splitter-grip-bg: var(--ids-primary-lightest);
+      --_ids-splitter-bar: var(--ids-primary);
     }
   }
 
   /* Touch browsers drop :active once the finger moves, so the drag sets an attribute. */
   &:where([data-dragging="true"]) {
-    --_ids-splitter-line: var(--ids-primary);
-    --_ids-splitter-dot: var(--ids-primary);
-    --_ids-splitter-grip-bg: var(--ids-primary-lighter);
+    --_ids-splitter-bar: var(--ids-primary);
   }
 
+  /* Drawn inside the handle: a container that clips its content would cut an outer ring. */
   &:focus-visible {
     outline: var(--_ids-focus-width) solid var(--ids-focus);
     outline-offset: -2px;
   }
 
-  /* Forced colors would drop the fills that draw the line and the dots. */
+  /* Forced colors would drop the fill that draws the bar. */
   @media (forced-colors: active) {
-    --_ids-splitter-line: CanvasText;
-    --_ids-splitter-dot: CanvasText;
-    --_ids-splitter-grip-bg: Canvas;
+    --_ids-splitter-bar: CanvasText;
 
-    forced-color-adjust: none;
+    &::before {
+      forced-color-adjust: none;
+    }
 
     @media (hover: hover) and (pointer: fine) {
       &:where(:hover) {
-        --_ids-splitter-dot: Highlight;
-        --_ids-splitter-grip-bg: Canvas;
+        --_ids-splitter-bar: Highlight;
       }
     }
 
     &:where([data-dragging="true"]) {
-      --_ids-splitter-line: Highlight;
-      --_ids-splitter-dot: HighlightText;
-      --_ids-splitter-grip-bg: Highlight;
+      --_ids-splitter-bar: Highlight;
     }
 
     &:focus-visible {
       outline-color: Highlight;
     }
-  }
-}
-
-.idsSplitter-grip {
-  display: grid;
-  place-items: center;
-  width: 12px;
-  height: 32px;
-  border-radius: var(--ids-control-radius);
-  background: var(--_ids-splitter-grip-bg);
-  pointer-events: none;
-
-  /* 4 × 7px 칸에 지름 2px인 점을 하나씩 그려 2열 4행으로 배치한다. */
-  &::before {
-    content: "";
-    width: 8px;
-    height: 28px;
-    background: radial-gradient(
-        circle,
-        var(--_ids-splitter-dot) 0.8px,
-        transparent 1.2px
-      )
-      0 0 / 4px 7px;
   }
 }

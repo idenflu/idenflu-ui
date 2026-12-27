@@ -1,22 +1,64 @@
 .idsCard-root {
+  --_ids-card-fill: var(--ids-surface);
+  --_ids-card-shadow: var(--ids-shadow-card-medium);
   padding: var(--ids-space-06);
   border: 1px solid var(--ids-border);
   border-radius: var(--ids-control-radius);
   background: var(--ids-surface-raised);
 }
 
+/* A nested region can return to outline without changing the surrounding cards.
+   Resolve colors on the card itself so the nearest light/dark palette still wins. */
+@scope ([data-surface-style="flat"]) to ([data-surface-style]) {
+  .idsCard-root:where(:not(.idsCard-outline, .idsCard-shadow)) {
+    --_ids-boundary-context: var(--_ids-field-border-on-surface);
+    border-color: transparent;
+    background: var(--_ids-card-fill);
+  }
+}
+
 .idsCard-fill {
   --_ids-boundary-context: var(--_ids-field-border-on-surface);
 
   border-color: transparent;
-  --_ids-card-fill: var(--ids-surface);
   background: var(--_ids-card-fill);
 }
 
 @scope ([data-theme="dark"]) to ([data-theme="light"]) {
-  .idsCard-fill:where(:scope, :scope *) {
+  .idsCard-root:where(:scope, :scope *) {
     --_ids-card-fill: var(--ids-surface-raised);
   }
+}
+
+@scope ([data-surface-style="shadow"]) to ([data-surface-style]) {
+  .idsCard-root:where(:not(.idsCard-outline, .idsCard-fill)) {
+    border-color: transparent;
+    box-shadow: var(--_ids-card-shadow);
+  }
+}
+
+.idsCard-shadow {
+  border-color: transparent;
+  box-shadow: var(--_ids-card-shadow);
+}
+
+@scope ([data-shadow-strength="weak"]) to ([data-shadow-strength]) {
+  .idsCard-root:where(:not(.idsCard-medium, .idsCard-strong)) {
+    --_ids-card-shadow: var(--ids-shadow-card-weak);
+  }
+}
+
+@scope ([data-shadow-strength="strong"]) to ([data-shadow-strength]) {
+  .idsCard-root:where(:not(.idsCard-medium, .idsCard-weak)) {
+    --_ids-card-shadow: var(--ids-shadow-card-strong);
+  }
+}
+
+.idsCard-weak { --_ids-card-shadow: var(--ids-shadow-card-weak); }
+.idsCard-strong { --_ids-card-shadow: var(--ids-shadow-card-strong); }
+
+@media (forced-colors: active) {
+  .idsCard-root { border-color: CanvasText; box-shadow: none; }
 }
 
 .idsCard-label {

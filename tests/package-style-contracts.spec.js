@@ -917,7 +917,7 @@ test('surfaces and handles follow changes to the shared corner radius', {tag:['@
   ));
   await mount(page,testInfo,renderCases().markup + extra,addPublicStyles);
   const surfaces = [
-    '.idsSplitter-grip', '.idsFileUpload-dropzone', '.idsTooltip-content',
+    '.idsFileUpload-dropzone', '.idsTooltip-content',
     '.idsAlert-root', '.idsToast-root', '.idsSlides-root', '.idsCodeBlock-root',
     '.idsStepper-counter', '.idsSegmentedProgress-segment',
   ];
@@ -931,6 +931,32 @@ test('surfaces and handles follow changes to the shared corner radius', {tag:['@
     await expect(page.locator('.idsCodeBlock-body')).toHaveCSS('border-bottom-right-radius', inner);
     await expect(page.locator('.idsSplitter-handle')).toHaveCSS('width', '24px');
   }
+});
+
+test('the Splitter handle draws its line and bar and hides a collapsed panel with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const markup = ['ltr','rtl'].map(dir => renderToStaticMarkup(h('div',{dir,style:{width:240}},
+    h(C.Splitter,{label:dir,start:'목록',end:'상세'}),
+    h(C.Splitter,{label:dir+' 접힘',defaultCollapsed:'start',start:'목록',end:'상세'}),
+  ))).join('');
+  await mount(page,testInfo,markup,addPublicStyles);
+  // An app reset that sets display on every div must not show the collapsed panel.
+  await page.addStyleTag({content:'div { display: block; }'});
+  const measured = await page.locator('[role="separator"]').evaluateAll(handles => handles.map(handle => {
+    const style = getComputedStyle(handle), bar = getComputedStyle(handle,'::before');
+    const box = handle.getBoundingClientRect(), root = handle.parentElement.getBoundingClientRect();
+    return {
+      line:[style.borderLeftWidth, style.borderRightWidth, style.borderInlineStartStyle],
+      box:[box.width, box.height >= 32], bar:[bar.width, bar.height, bar.borderRadius],
+      offset:Math.round((style.direction === 'rtl' ? root.right - box.right : box.left - root.left)),
+      panels:[handle.previousElementSibling, handle.nextElementSibling].map(panel => panel.getBoundingClientRect().width),
+    };
+  }));
+  const shape = {box:[24, true], bar:['4px','32px','2px']};
+  const line = dir => dir === 'ltr' ? ['1px','0px','dashed'] : ['0px','1px','dashed'];
+  expect(measured).toEqual(['ltr','rtl'].flatMap(dir => [
+    {...shape, line:line(dir), offset:108, panels:[108,108]},
+    {...shape, line:line(dir), offset:0, panels:[0,216]},
+  ]));
 });
 
 test('field actions round only the corners along the outer edge', {tag:['@theme','@mobile']}, async ({page,isMobile},testInfo) => {
@@ -1317,8 +1343,10 @@ test('brand steps move explicit primary badges and progress while info and defau
   });
 
   const base = await sample();
-  // The default brand is blue, so both roles start from the same color.
-  expect(base.tokens.primary).toBe(base.tokens.info);
+  // Dark brand accents are brighter than the separate Info palette.
+  expect(base.tokens).toEqual(theme === 'dark'
+    ? {primary: 'rgb(143, 189, 255)', info: 'rgb(127, 171, 238)'}
+    : {primary: 'rgb(16, 98, 211)', info: 'rgb(16, 98, 211)'});
   const brandTag = await page.addStyleTag({content: brandCSS});
   const branded = await sample();
   expect(branded.tokens.primary, 'the brand changed').not.toBe(base.tokens.primary);

@@ -39,11 +39,13 @@ const copied=code=>load({stdin:{contents:code.replace(/^import '@idenflu\/idf-ui
 const {writePlaygroundSettings,readPlaygroundSettings,changePlaygroundValue}=await load({entryPoints:[join(siteRoot,'components/PropsPlayground.tsx')]});
 const pages={
   buttons:['Button'], chips:['Chip'], 'text-fields':['TextField','TextArea'],
-  select:['Select','MultiSelect'], badge:['Badge'], alert:['Alert'], 'icon-button':['IconButton'],
+  select:['Select','SearchSelect','MultiSelect'], 'file-upload':['FileUpload'], badge:['Badge'], alert:['Alert'], 'icon-button':['IconButton'],
   selection:['Checkbox','Radio','Switch'], 'date-picker':['DatePicker','DateRangePicker'],
-  dialog:['Dialog'], drawer:['Drawer'], table:['Table'], 'data-grid':['DataGrid'],
+  'number-fields':['NumberField'], 'filter-bar':['FilterBar'], tabs:['Tabs'], 'tree-grid':['TreeGrid'],
+  dialog:['Dialog','ConfirmDialog'], drawer:['Drawer'], table:['Table'], 'data-grid':['DataGrid'],
+  'gantt-chart':['GanttChart'], 'kanban-board':['KanbanBoard'],
   typography:['Heading','Text','Caption'], 'description-list':['DescriptionList'], spinner:['Spinner'], link:['Link'],
-  charts:['BarChart','LineChart','Sparkline','ProportionBar','PieChart'],
+  charts:['BarChart','LineChart','ComboChart','Sparkline','ProportionBar','PieChart'],
 };
 const combinations={
   Spinner:[
@@ -72,24 +74,48 @@ const combinations={
   Alert:[{icon:'custom'},{icon:'none'}],
   IconButton:[{icon:'bell'},{icon:'trash',color:'danger'},{icon:'download',disabled:true}],
   Checkbox:[{selection:'indeterminate'}],
+  GanttChart:[
+    {onTaskListChange:true,editable:false},{onDependenciesChange:true,showCriticalPath:true},{exportable:true},
+    {exportable:true,exportFormats:'pdf',editable:false},{amount:'1000',onTaskListChange:true,onDependenciesChange:true,exportable:true},
+    {taskColumns:true},{taskColumns:true,startColumn:false,durationColumn:false,editable:false},
+    {reorderable:true,editable:false},{reorderable:true,onTaskListChange:true,taskColumns:true,idColumn:true},
+    {taskColumns:true,idColumn:true},{taskColumns:true,idColumn:true,taskIdMode:'sequence',onDependenciesChange:true},{taskColumns:true,idColumn:true,taskIdMode:'id',amount:'1000'},
+  ],
   DateRangePicker:[{rangeLayout:'stacked',variant:'fill'}],
   DataGrid:[{sortable:false},{pagination:false}],
+  NumberField:[{decimals:'2',grouping:true,unit:true,range:true},{variant:'fill',size:'sm',error:true},{readOnly:true,alignment:'start'}],
+  FilterBar:[{apply:'live'},{apply:'live',clear:true,fixed:true},{result:'error',clear:true},{filters:false}],
+  Tabs:[{count:'8',closable:true,disabledTab:true},{orientation:'vertical',size:'lg',closable:true},{menuItems:true,showScrollButtons:false}],
+  TreeGrid:[{data:'lazy',selectionMode:'single'},{data:'empty',sortable:true},{selectionMode:'multiple',size:'sm',showColumnDividers:true}],
   BarChart:[
     {orientation:'horizontal',bordered:true,referenceLine:true,height:'240',colors:'list',legend:'right',legendAlign:'center'},
-    {stacked:true,color:'custom',radius:'4px',incomplete:true},
-    {dates:true,grid:false,legend:'none',tooltip:'none',valueLabels:'none',maxBarSize:'56'},
+    {stacked:true,color:'custom',radius:'4px',incomplete:true,legendToggle:true},
+    {dates:true,grid:false,legend:'none',tooltip:'none',valueLabels:'none',maxBarSize:'56',exportable:true},
   ],
   LineChart:[
     {count:'1',area:true,domain:'pair',referenceLine:true,curve:'step'},
-    {emphasizedKey:'mail',markers:'all',legend:'top',lineWidth:'3px',colors:'theme',curve:'smooth'},
+    {emphasizedKey:'mail',markers:'all',legend:'top',legendToggle:true,lineWidth:'3px',colors:'theme',curve:'smooth'},
+    {exportable:true,legendToggle:true},
     {count:'2',color:'custom',marker:'triangle',dash:'dotted',markers:'none',tooltip:'none',legend:'bottom',legendAlign:'end'},
+  ],
+  ComboChart:[
+    {axis:'right',domain:'pair',curve:'smooth',color:'custom',exportable:true},
+    {axis:'right',domain:'auto',bars:'2',tone:'muted',legendToggle:true,rangeSelection:true},
+    {bars:'2',colors:'theme',legend:'bottom',legendAlign:'center',maxBarSize:'56',height:'240',grid:false},
+  ],
+  ConfirmDialog:[{destructive:true,result:'error',size:'md',closeOnBackdrop:true},{motion:false}],
+  SearchSelect:[{variant:'fill',clearable:true,emptyOption:true,allowCustomValue:true},{checkbox:true,readOnly:true}],
+  FileUpload:[
+    {accept:'pdf',maxSize:'5',required:true},
+    {multiple:true,append:true,maxFiles:'3',maxTotalSize:'10',invalidFileBehavior:'keep',attachments:true},
+    {attachments:true,disabled:true,labelPosition:'left'},
   ],
   Sparkline:[{area:true,height:'40',curve:'step'},{color:'neutral',endMarker:false,curve:'smooth'}],
   ProportionBar:[{color:'custom',radius:'4px',tooltip:'none'},{colors:'list'},{legend:'bottom',colors:'list'}],
-  PieChart:[{bordered:true},{variant:'donut',bordered:true},{variant:'donut'},{variant:'donut',valueLabels:'value',legendValues:'both',sliceGap:'6',formatShare:true},{variant:'donut',center:false,thickness:'16',legend:'bottom'},{size:'160',colors:'theme',markers:'auto'},{variant:'donut',legend:'none',formatSliceLabel:true,valueLabelPlacement:'outside'}],
+  PieChart:[{bordered:true},{variant:'donut',exportable:true},{variant:'donut',bordered:true},{variant:'donut'},{variant:'donut',valueLabels:'value',legendValues:'both',sliceGap:'6',formatShare:true},{variant:'donut',center:false,thickness:'16',legend:'bottom'},{size:'160',colors:'theme',markers:'auto'},{variant:'donut',legend:'none',formatSliceLabel:true,valueLabelPlacement:'outside'}],
 };
 // Options of one shape are offered only together with it.
-const offered=({belongsTo},values)=>!belongsTo || belongsTo.values.includes(values[belongsTo.name]);
+const offered=({belongsTo},values)=>!belongsTo || belongsTo.values.includes(String(values[belongsTo.name]));
 const playgrounds={};
 for(const [page,names] of Object.entries(pages)) {
   const demo=await load({entryPoints:[join(siteRoot,'pages/components',page,'playground-demo.tsx')]});
@@ -165,7 +191,7 @@ test('copied playground code is a standalone module that typechecks against the 
     for(const {name:key,options,belongsTo} of controls) {
       const values=options ? options.map(option=>option.value) : [!defaults[key]];
       for(const owner of belongsTo?.values ?? ['']) for(const value of values) if(value!==defaults[key]) {
-        examples[`${name}-${owner}${key}-${value}`]=code({...defaults,...(owner && {[belongsTo.name]:owner}),[key]:value});
+        examples[`${name}-${owner}${key}-${value}`]=code({...defaults,...(owner && {[belongsTo.name]:typeof defaults[belongsTo.name]==='boolean' ? owner==='true' : owner}),[key]:value});
       }
     }
   }
@@ -198,6 +224,22 @@ test('chart code writes only changed options and the data they read',()=>{
   const {BarChart,LineChart,ProportionBar,Sparkline}=playgrounds;
   const pie=change=>playgrounds.PieChart.code({...playgrounds.PieChart.defaults,...change});
   assert.doesNotMatch(pie({}),/bordered|sliceGap|legendValues|thickness/);
+  for(const name of ['BarChart','LineChart','ComboChart','Sparkline','ProportionBar','PieChart']) {
+    const {code,controls,defaults}=playgrounds[name];
+    assert.equal(defaults.motion,true,name);
+    assert.ok(controls.some(control=>control.name==='motion'),name);
+    assert.doesNotMatch(code(defaults),/motion/,`${name} leaves the default out`);
+    assert.match(code({...defaults,motion:false}),/^ {8}motion=\{false\}$/m,name);
+  }
+  // Saving is off until the switch is on, and the file name and formats keep their defaults.
+  for(const name of ['BarChart','LineChart','ComboChart','PieChart']) {
+    const {code,controls,defaults}=playgrounds[name];
+    assert.equal(defaults.exportable,false,name);
+    assert.ok(controls.some(control=>control.name==='exportable'),name);
+    assert.doesNotMatch(code(defaults),/export(?:able|Formats|FileName)/,`${name} leaves the default out`);
+    assert.match(code({...defaults,exportable:true}),/^ {8}exportable$/m,name);
+  }
+  for(const name of ['Sparkline','ProportionBar']) assert.ok(!playgrounds[name].controls.some(control=>control.name==='exportable'),name);
   assert.match(pie({bordered:true}),/^ {8}bordered$/m);
   assert.match(pie({sliceGap:'0'}),/sliceGap=\{0\}/);
   assert.match(pie({legendValues:'share'}),/legendValues="share"/);
@@ -226,7 +268,59 @@ test('chart code writes only changed options and the data they read',()=>{
   assert.match(named,/legend="right"/);
   assert.doesNotMatch(named,/ChartMarker|<li/,'names are not written twice');
   // Options for one count of series, or for a visible legend, are offered only with it.
-  assert.deepEqual(LineChart.controls.filter(control=>control.belongsTo).map(({name,belongsTo})=>[name,belongsTo.values]),[['area',['1']],['emphasizedKey',['4']],['legendAlign',['auto','top','bottom','right']]]);
+  const visible=['auto','top','bottom','right'];
+  assert.deepEqual(LineChart.controls.filter(control=>control.belongsTo).map(({name,belongsTo})=>[name,belongsTo.values]),[['area',['1']],['emphasizedKey',['4']],['legendAlign',visible],['legendToggle',visible]]);
+  for(const code of [bar,line]) assert.match(code({legendToggle:true}),/^ {8}legendToggle$/m);
+});
+
+test('each tool of the Gantt chart is written on its own and many tasks bring virtual scrolling',()=>{
+  const {code,defaults}=playgrounds.GanttChart, chart=change=>code({...defaults,...change});
+  assert.doesNotMatch(chart({}),/onTaskListChange|onDependenciesChange|export(?:able|Formats)|virtualized|maxHeight|showBaseline|defaultColumns|reorderable/);
+  assert.match(chart({showBaseline:true}),/^ {8}showBaseline$/m);
+  assert.match(chart({taskColumns:true}),/^ {8}defaultColumns=\{\["assignee","start","end","duration","progress"\]\}$/m);
+  assert.doesNotMatch(chart({taskColumns:true}),/"id"|taskIdMode/);
+  assert.match(chart({taskColumns:true,idColumn:true}),/^ {8}defaultColumns=\{\["id","assignee","start","end","duration","progress"\]\}$/m);
+  assert.doesNotMatch(chart({taskColumns:true,idColumn:true}),/taskIdMode/);
+  for(const mode of ['wbs','sequence','id']) assert.match(chart({taskColumns:true,idColumn:true,taskIdMode:mode}),new RegExp(`^ {8}taskIdMode="${mode}"$`,'m'));
+  // The format belongs to its column, and both go away with the columns.
+  const {controls}=playgrounds.GanttChart, chosen={...defaults,taskColumns:true,idColumn:true,taskIdMode:'id'};
+  assert.equal(changePlaygroundValue(chosen,'idColumn',false,controls,defaults).taskIdMode,'auto');
+  assert.deepEqual(changePlaygroundValue(chosen,'taskColumns',false,controls,defaults),defaults);
+  assert.match(chart({taskColumns:true,startColumn:false,progressColumn:false}),/defaultColumns=\{\["assignee","end","duration"\]\}/);
+  assert.match(chart({taskColumns:true,assigneeColumn:false,startColumn:false,endColumn:false,durationColumn:false,progressColumn:false}),/defaultColumns=\{\[\]\}/);
+  assert.doesNotMatch(chart({editable:false}),/useState|setTasks/);
+  assert.match(chart({editable:false,onTaskListChange:true}),/useState\(initialTasks\);[\s\S]+^ {8}onTaskListChange=\{setTasks\}$/m);
+  // Moving tasks needs the callback of the task list, once also when both settings ask for it.
+  for(const change of [{reorderable:true,editable:false},{reorderable:true,onTaskListChange:true}]) {
+    assert.match(chart(change),/^ {8}reorderable$/m);
+    assert.equal(chart(change).match(/onTaskListChange=\{setTasks\}/g).length,1);
+  }
+  assert.match(chart({onDependenciesChange:true}),/^ {8}onDependenciesChange=\{setTasks\}$/m);
+  assert.match(chart({exportable:true}),/^ {8}exportable$/m);
+  assert.doesNotMatch(chart({exportable:true}),/exportFormats/);
+  assert.match(chart({exportable:true,exportFormats:'png'}),/^ {8}exportFormats=\{\["png"\]\}$/m);
+  assert.match(chart({amount:'10000'}),/length: 2000 \}[\s\S]+^ {8}virtualized\n {8}maxHeight=\{420\}$/m);
+});
+
+test('the code of the combined, confirming, searching and uploading editors has only what the values need',()=>{
+  const code=(name,change={})=>playgrounds[name].code({...playgrounds[name].defaults,...change});
+  // A rate brings its own axis and data; a target shares the axis of the bars.
+  assert.doesNotMatch(code('ComboChart'),/rightAxis|rate|received|curve|maxBarSize|motion/);
+  assert.match(code('ComboChart'),/type: "line", key: "goal", label: "목표" \}/);
+  const rate=code('ComboChart',{axis:'right',domain:'pair'});
+  assert.match(rate,/rightAxis=\{\{ label: "%", domain: \[0, 100\], formatValue:/);
+  assert.match(rate,/key: "rate", label: "처리율", axis: "right"/);
+  assert.doesNotMatch(rate,/goal/);
+  // A request that never fails has no failure to simulate, and still handles one.
+  assert.doesNotMatch(code('ConfirmDialog'),/destructive|reject|fail: boolean/);
+  assert.match(code('ConfirmDialog'),/catch \{\n {6}setError\(/);
+  assert.match(code('ConfirmDialog',{destructive:true,result:'error'}),/await request\(!error\);[\s\S]+<ConfirmDialog destructive\n/);
+  assert.match(code('SearchSelect',{emptyOption:true,allowCustomValue:true}),/emptyOptionLabel="지정 안 함" allowCustomValue options=/);
+  assert.doesNotMatch(code('FileUpload'),/accept|maxSizeBytes|multiple|saved|helperText/);
+  const upload=code('FileUpload',{accept:'pdf',maxSize:'5',multiple:true,maxTotalSize:'10',attachments:true});
+  assert.match(upload,/helperText="PDF 파일만 선택할 수 있습니다\. 파일 하나는 5MB까지 첨부할 수 있습니다\."/);
+  assert.match(upload,/maxSizeBytes=\{5 \* 1024 \* 1024\}\n {8}maxTotalSizeBytes=\{10 \* 1024 \* 1024\}/);
+  assert.match(upload,/attachments=\{saved\}/);
 });
 
 test('changing the Spinner shape leaves no option of the previous shape in the values, code or link',()=>{
@@ -307,6 +401,13 @@ test('the copied code keeps the preview behavior: clicks, toggling and focus aft
       assert.equal(document.activeElement,restore,'focus moves to the restore button');
       await click(restore);
       assert.equal(document.activeElement,container.querySelector('button[aria-label="디자인 칩 삭제"]'),'and back to the remove button');
+    }],
+    ['FileUpload',{...playgrounds.FileUpload.defaults,multiple:true,maxFiles:'3',attachments:true},async container=>{
+      const rows=()=>[...container.querySelectorAll('li')].map(row=>row.querySelector('strong').textContent);
+      assert.deepEqual(rows(),['계약서.pdf','현장 사진.jpg']);
+      await click(container.querySelector('li button'));
+      assert.deepEqual(rows(),['현장 사진.jpg'],'the app removes a saved file');
+      assert.ok(container.textContent.includes('1/3개'));
     }],
   ]) {
     const playground=playgrounds[name];

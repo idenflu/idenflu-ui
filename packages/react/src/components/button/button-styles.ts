@@ -8,6 +8,7 @@ export const buttonClasses = cva("idsControl idsButton-root", {
       soft: "idsButton-soft",
       outline: "idsButton-outline",
       ghost: "idsButton-ghost",
+      text: "idsButton-text",
     },
     color: {
       primary: "idsButton-primary",

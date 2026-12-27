@@ -146,6 +146,15 @@
       background-color: var(--ids-primary);
     }
   }
+
+  /* A disabled radio is neutral like a disabled checkbox. The dot still shows the choice. */
+  :where(& .idsSelection-input:disabled):checked + .idsSelection-indicator {
+    border-color: var(--ids-border);
+
+    &::after {
+      background-color: var(--ids-text-disabled);
+    }
+  }
 }
 
 /*

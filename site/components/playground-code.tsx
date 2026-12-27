@@ -9,7 +9,7 @@ import { EditorState } from "@codemirror/state";
 import { EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { HighlightStyle, bracketMatching, indentOnInput, syntaxHighlighting } from "@codemirror/language";
-import { javascript } from "@codemirror/lang-javascript";
+import { javascript, tsxLanguage } from "@codemirror/lang-javascript";
 import { tags } from "@lezer/highlight";
 
 // PropsPlayground loads this file only when a reader starts editing, so a page never
@@ -64,29 +64,70 @@ function load(name: string): object {
   );
 }
 
+// A loop that never ends would freeze the page together with the code that caused it.
+const loopLimit = 1000;
+let loopStarted = 0;
+function checkLoop() {
+  const now = performance.now();
+  if (!loopStarted) {
+    loopStarted = now;
+    // The page is responsive again as soon as a timer runs, so the next loop has its own time.
+    setTimeout(() => { loopStarted = 0; });
+  } else if (now - loopStarted > loopLimit) {
+    loopStarted = 0;
+    throw new PlaygroundCodeError("실행 오류", "반복이 1초 넘게 끝나지 않아 실행을 멈췄습니다. 끝나는 조건을 확인해주세요.");
+  }
+}
+
+/** Calls the check at the start of every loop body, on the same line, so lines keep their numbers. */
+export function guardLoops(code: string, check = "__checkLoop") {
+  const inserts: { at: number; text: string }[] = [];
+  tsxLanguage.parser.parse(code).iterate({
+    enter({ name, node }) {
+      if (!/^(For|While|Do)Statement$/.test(name)) return;
+      const body = name === "DoStatement" ? node.firstChild?.nextSibling : node.lastChild;
+      if (!body) return;
+      if (body.name === "Block") inserts.push({ at: body.from + 1, text: `${check}();` });
+      else inserts.push({ at: body.from, text: `{${check}();` }, { at: body.to, text: "}" });
+    },
+  });
+  // From the end, so earlier positions stay valid. An outer body opens before the one inside it.
+  return inserts.map((insert, order) => ({ ...insert, order })).sort((a, b) => b.at - a.at || b.order - a.order)
+    .reduce((text, { at, text: added }) => text.slice(0, at) + added + text.slice(at), code);
+}
+
 const isComponent = (value: unknown): value is React.ComponentType =>
   typeof value === "function" || (typeof value === "object" && value !== null && "$$typeof" in value);
 
 /** Compiles a TSX module and returns the component it exports. Lines keep their numbers. */
 export function compilePlaygroundCode(code: string): React.ComponentType {
+  const compile = (text: string) => transform(text, {
+    transforms: ["typescript", "jsx", "imports"], jsxRuntime: "automatic", production: true, filePath: fileName,
+  }).code;
   let output: string;
   try {
-    output = transform(code, {
-      transforms: ["typescript", "jsx", "imports"], jsxRuntime: "automatic", production: true, filePath: fileName,
-    }).code;
+    // Errors are reported for the code as it was written.
+    output = compile(code);
+    try {
+      output = compile(guardLoops(code));
+    } catch {
+      // Code the editor's parser reads differently runs as it is.
+    }
   } catch (error) {
     const { message, loc } = error as Error & { loc?: { line: number } };
     throw new PlaygroundCodeError("문법 오류", message.replace(/^Error transforming [^:]+: /, "").replace(/ \(\d+:\d+\)$/, ""), loc?.line);
   }
-  let run: (require: typeof load, module: { exports: Record<string, unknown> }, exports: Record<string, unknown>) => void;
+  let run: (
+    require: typeof load, module: { exports: Record<string, unknown> }, exports: Record<string, unknown>, check: typeof checkLoop,
+  ) => void;
   try {
     // An indirect eval sees only globals, and unlike new Function it adds no lines of its own.
-    run = (0, eval)(`(function (require, module, exports) {${output}\n})\n//# sourceURL=${fileName}`);
+    run = (0, eval)(`(function (require, module, exports, __checkLoop) {${output}\n})\n//# sourceURL=${fileName}`);
   } catch (error) {
     throw new PlaygroundCodeError("문법 오류", (error as Error).message);
   }
   const module = { exports: {} as Record<string, unknown> };
-  run(load, module, module.exports);
+  run(load, module, module.exports, checkLoop);
   const named = Object.entries(module.exports).find(([name, value]) => /^[A-Z]/.test(name) && isComponent(value))?.[1];
   const component = module.exports.default ?? named;
   if (!isComponent(component))
@@ -138,31 +179,39 @@ function Settled({ onSettled }: { onSettled: () => void }) {
 }
 
 /** restored marks a component shown again after newer code failed. */
-type Run = { id: number; Component: React.ComponentType; restored: boolean };
+type Run = { id: number; code: string; Component: React.ComponentType; restored: boolean };
 
 /**
  * Shows the component of the edited code. Code that does not compile or render leaves the
  * last working one in place and reports why.
  */
-export function PlaygroundCodePreview({ code, onProblem }: { code: string; onProblem: (problem: PlaygroundProblem | null) => void }) {
+export function PlaygroundCodePreview({ code, worked, onWorked, onProblem }: {
+  code: string;
+  /** Code that ran before, shown when the first code here does not. */
+  worked: string;
+  onWorked: (code: string) => void;
+  onProblem: (problem: PlaygroundProblem | null) => void;
+}) {
   const ids = React.useRef(0);
   const working = React.useRef<Run | null>(null);
   const [run, setRun] = React.useState<Run | null>(null);
-  const latest = React.useRef(onProblem);
-  latest.current = onProblem;
-  const start = (Component: React.ComponentType, restored = false) => setRun({ id: ++ids.current, Component, restored });
+  const latest = React.useRef({ onProblem, onWorked });
+  latest.current = { onProblem, onWorked };
+  const start = (code: string, Component: React.ComponentType, restored = false) => setRun({ id: ++ids.current, code, Component, restored });
 
   React.useLayoutEffect(() => {
     const compile = () => {
       try {
-        start(compilePlaygroundCode(code));
+        start(code, compilePlaygroundCode(code));
       } catch (error) {
-        latest.current({ text: describe(error), stale: true });
+        latest.current.onProblem({ text: describe(error), stale: true });
+        // Code opened again may be broken from the start.
+        if (!ids.current && worked !== code) start(worked, compilePlaygroundCode(worked), true);
       }
     };
     // The first code replaces the preview at once; later ones wait for a pause in typing.
     if (!ids.current) return compile();
-    const timer = setTimeout(compile, 400);
+    const timer = setTimeout(compile, 250);
     return () => clearTimeout(timer);
   }, [code]);
 
@@ -170,7 +219,7 @@ export function PlaygroundCodePreview({ code, onProblem }: { code: string; onPro
   React.useEffect(() => {
     const report = (error: unknown) => {
       if (error instanceof Error && (error instanceof PlaygroundCodeError || error.stack?.includes(fileName)))
-        latest.current({ text: describe(error), stale: false });
+        latest.current.onProblem({ text: describe(error), stale: false });
     };
     const onError = (event: ErrorEvent) => report(event.error);
     const onRejection = (event: PromiseRejectionEvent) => report(event.reason);
@@ -188,11 +237,13 @@ export function PlaygroundCodePreview({ code, onProblem }: { code: string; onPro
     <Boundary
       key={run.id}
       onError={(error) => {
-        latest.current({ text: describe(error), stale: true });
         // A component that worked before starts over. It has to settle again to be reused.
         const previous = working.current;
         working.current = null;
-        if (previous) start(previous.Component, true);
+        const first = !previous && !run.restored && worked !== run.code;
+        latest.current.onProblem({ text: describe(error), stale: !!previous || first });
+        if (previous) start(previous.code, previous.Component, true);
+        else if (first) start(worked, compilePlaygroundCode(worked), true);
         else setRun(null);
       }}
     >
@@ -201,7 +252,9 @@ export function PlaygroundCodePreview({ code, onProblem }: { code: string; onPro
         onSettled={() => {
           working.current = run;
           // The message about the code in the editor stays while an earlier component is shown.
-          if (!run.restored) latest.current(null);
+          if (run.restored) return;
+          latest.current.onProblem(null);
+          latest.current.onWorked(run.code);
         }}
       />
     </Boundary>
@@ -220,7 +273,7 @@ const colors = HighlightStyle.define([
 ]);
 
 const theme = EditorView.theme({
-  "&": { maxHeight: "480px", backgroundColor: "transparent", color: "var(--ids-text)" },
+  "&": { maxHeight: "var(--site-playground-editor-height, 480px)", backgroundColor: "transparent", color: "var(--ids-text)" },
   // Drawn above the line numbers, which would cover one side of an outline.
   "&.cm-focused": { outline: "none" },
   "&.cm-focused::after": {

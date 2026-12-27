@@ -20,7 +20,7 @@ npm run build
 
 저장소의 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 설정합니다. `Deploy from a branch` 방식은 빌드되지 않은 소스만 올리므로 Git에서 제외한 `docs-dist` 파일이 없어 문서가 표시되지 않습니다.
 
-[Pages 워크플로](../../.github/workflows/pages.yml)는 `main` 푸시의 [품질 검사](testing.md#품질-ci)가 성공한 뒤 [workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)으로 실행됩니다. 품질 검사가 실패하거나 취소되면 배포하지 않습니다. **Actions → Deploy GitHub Pages → Run workflow**에서 `main`을 선택해 수동으로 실행할 수도 있습니다. 루트와 React 의존성을 설치하고, 검사·`npm run build`·타입 검사를 통과한 `dist/` 전체를 배포합니다. 생성된 JS·CSS를 직접 커밋할 필요는 없습니다.
+[Pages 워크플로](../../.github/workflows/pages.yml)는 `main` 푸시의 [품질 검사](testing.md#품질-ci)가 성공한 뒤 [workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)으로 실행됩니다. 품질 검사가 실패하거나 취소되면 배포하지 않습니다. **Actions → Deploy GitHub Pages → Run workflow**에서 `main`을 선택해 수동으로 실행할 수도 있습니다. 같은 커밋에서 통과한 정적 검사와 타입 검사는 생략합니다. 현재 게시 버전을 반영해 `npm run build`로 만든 `dist/` 전체를 배포합니다.
 
 빌드 전 `source` 작업이 배포할 커밋을 정합니다([`pages-source.mjs`](../../scripts/pages-source.mjs)).
 
@@ -63,7 +63,8 @@ npm run test:package-isolation -- --release
 
 1. `main`의 게시 대상 커밋에서 **Design system quality** 성공을 확인합니다.
 2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 **버전 유형**을 선택합니다. 기본값 `auto`는 [커밋으로 정한 최소 유형](#버전과-변경-이력)을 사용합니다. 직전 버전이 `0.16.1`이면 `patch`는 `0.16.2`, `minor`는 `0.17.0`, `major`는 `1.0.0`입니다.
-3. 실행 요약에서 패키지, 태그, GitHub Release와 게시 기록을 확인합니다. 이어서 **Deploy GitHub Pages**의 성공과 문서 사이트 하단 버전을 확인합니다.
+3. 읽기 전용 사전 검사에서 게시 원본의 품질 검사 성공을 확인하고 [공개 API와 스타일의 변경 보고서](release-compatibility.md)를 만듭니다. 게시 단계에서 원본 커밋이 일치해야 합니다. 재시도에는 처음 준비한 원본을 사용합니다. [전체 검사](testing.md#전체-브라우저-검사)는 필요할 때 별도로 실행합니다.
+4. 실행 요약에서 패키지, 태그, GitHub Release와 게시 기록을 확인합니다. 이어서 **Deploy GitHub Pages**의 성공과 문서 사이트 하단 버전을 확인합니다.
 
 ### 버전과 변경 이력
 
@@ -110,13 +111,14 @@ GitHub API 요청은 네트워크 오류, 5xx, 429와 `Retry-After`가 있는 40
 
 ## Google Chat 알림
 
-저장소의 **Settings → Secrets and variables → Actions**에서 `GOOGLE_CHAT_WEBHOOK_URL`에 알림을 받을 Google Chat 공간의 웹훅 URL 전체를 등록합니다. 두 워크플로가 같은 공간을 사용합니다.
+저장소의 **Settings → Secrets and variables → Actions**에서 `GOOGLE_CHAT_WEBHOOK_URL`에 알림을 받을 Google Chat 공간의 웹훅 URL 전체를 등록합니다. 세 워크플로가 같은 공간을 사용합니다.
 
+- **품질 검사**가 `main` 푸시나 수동 실행에서 실패하면 Pages 배포가 중단됐음을 알립니다. 코드·동작 검사(`verify`)와 화면 비교(`visual`) 중 실패한 작업을 한 번에 표시합니다. 커밋과 품질 검사 실행 로그에서 원인을 확인할 수 있습니다.
 - **GitHub Pages 배포**가 성공하거나 배포 대상 확인·빌드·배포 중 실패하면 결과와 문서 링크를 보냅니다. 배포 대상이 정해졌으면 해당 커밋부터 최근 5개까지 작성자와 제목을 표시합니다. 이 목록에는 이전에 배포한 커밋도 포함될 수 있습니다.
 - **React 패키지 게시**는 결정된 버전과 원본 커밋, 변경 이력 최대 5개, 패키지 링크를 보냅니다. 게시 요청 후 결과가 불확실한 경우와 게시 확인 후 기록만 실패한 경우를 구분합니다. 복구할 때는 준비된 버전과 원본 커밋을 사용합니다.
 
-게시 후 문서 배포까지 진행되면 결과가 각각 한 번씩 전달됩니다. 품질 검사 자체와 취소하거나 건너뛴 작업은 알리지 않습니다.
+게시 후 문서 배포까지 진행되면 결과가 각각 한 번씩 전달됩니다. PR 검사, 품질 검사 성공, 취소하거나 건너뛴 실행은 알리지 않습니다.
 
-각 워크플로의 읽기 전용 `notify` 작업에서 [전송 스크립트](../../scripts/notify-google-chat.mjs)를 실행합니다. 시크릿이 없으면 전송을 건너뜁니다. 연결 오류, HTTP 429와 서버 오류는 최대 3회 재시도합니다. 알림이 실패해도 배포·게시 결과는 유지됩니다. 카드의 **실행 로그**에서 해당 워크플로를 열 수 있습니다.
+각 워크플로의 읽기 전용 `notify` 작업에서 [전송 스크립트](../../scripts/notify-google-chat.mjs)를 실행합니다. 시크릿이 없으면 Actions에 경고를 남기고 전송을 건너뜁니다. 연결 오류, HTTP 429와 서버 오류는 최대 3회 재시도합니다. 알림이 실패해도 검사·배포·게시 결과는 유지됩니다. 카드의 **실행 로그**에서 해당 워크플로를 열 수 있습니다.
 
 `node --test tests/release-notifications.test.mjs`로 실제 메시지를 보내지 않고 카드 내용과 오류 처리를 검사합니다.

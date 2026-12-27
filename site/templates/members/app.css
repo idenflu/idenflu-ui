@@ -1,0 +1,55 @@
+.mem-person,
+.mem-organization-name {
+  display: flex;
+  align-items: center;
+  gap: var(--ids-space-03);
+  min-width: 0;
+}
+
+.mem-person > :last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mem-organizations {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ids-border);
+  list-style: none;
+}
+
+.mem-organizations:focus {
+  outline: none;
+}
+
+.mem-organizations > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-02) var(--ids-space-04);
+  padding: var(--ids-space-03) var(--ids-space-04);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+.mem-organizations strong {
+  font-weight: var(--ids-font-weight-medium);
+}
+
+.mem-organization-name > svg {
+  flex: none;
+  color: var(--ids-text-secondary);
+}
+
+@media (max-width: 480px) {
+  .mem-person > [aria-hidden] {
+    display: none;
+  }
+
+  .mem-organizations > li {
+    flex-wrap: wrap;
+  }
+
+  .mem-organizations > li > .app-row {
+    margin-inline-start: auto;
+  }
+}

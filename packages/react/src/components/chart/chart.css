@@ -13,6 +13,8 @@
   /* Under the numbers on green and violet, which are darker than the other colors here. */
   --_ids-chart-on-deep: var(--ids-color-white);
   --_ids-chart-fill-share: 13%;
+  /* What the other series keep of their color while the legend points to one. */
+  --_ids-chart-dimmed-share: 50%;
   /* Some colors are nearly as light as each other here, so a gap keeps slices apart without color. */
   --_ids-pie-gap: 2px;
   /* Mixed into the slice at the pointer. Numbers on the default colors then need one color. */
@@ -25,7 +27,7 @@
   :where(.idsChart-root, .idsSparkline-root, .idsProportionBar-root, .idsChartMarker-root):where(:scope, :scope *) {
     --_ids-chart-muted: #667791;
     --_ids-chart-on-muted: var(--ids-color-white);
-    --_ids-chart-blue: #7fabee;
+    --_ids-chart-blue: #8fbdff;
     --_ids-chart-green: #10c37b;
     --_ids-chart-orange: #f4750b;
     --_ids-chart-violet: #b95ef2;
@@ -153,15 +155,72 @@
     align-items: stretch;
   }
 
-  :where(&) > :is(.idsChart-plot, .idsProportionBar-plot, .idsPieChart-frame) {
+  :where(&) > :is(.idsChart-plot, .idsChart-empty, .idsProportionBar-plot, .idsPieChart-frame) {
     grid-area: 1 / 1;
     align-self: start;
+  }
+
+  :where(&) > .idsChart-range {
+    grid-column: 1 / -1;
   }
 
   :where(&) .idsLineChart-latest {
     margin-inline-start: auto;
     padding-inline-start: var(--ids-space-02);
   }
+}
+
+/* Its children are laid out with the parts of the chart. */
+.idsChart-export {
+  display: contents;
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+
+  @media print {
+    display: none;
+  }
+}
+
+.idsChart-exportMenu {
+  grid-column: 2;
+  align-self: start;
+  justify-self: end;
+}
+
+/* The export button at the end of the first line, beside the names if they are there. Paper keeps no line for it. */
+@media screen {
+  .idsChart-root:where(:has(> .idsChart-export)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    :where(&) > :is(.idsChart-plot, .idsChart-empty, .idsPieChart-frame, .idsChart-range) {
+      grid-column: 1 / -1;
+    }
+
+    :where(&[data-legend="bottom"]) > .idsChart-legend {
+      grid-column: 1 / -1;
+    }
+
+    /* A list on the right starts level with the plot, so the button has a line of its own. */
+    &:where([data-legend="right"]) {
+      :where(&) > :is(.idsChart-plot, .idsChart-empty, .idsPieChart-frame) {
+        grid-area: 2 / 1;
+      }
+
+      :where(&) > .idsChart-legend {
+        grid-area: 2 / 2;
+      }
+
+      :where(& > .idsChart-export) > .idsChart-exportMenu {
+        grid-area: 1 / 1 / auto / -1;
+      }
+    }
+  }
+}
+
+.idsChart-exportError {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ids-text-danger);
 }
 
 .idsChart-key {
@@ -173,6 +232,119 @@
   &:where([data-emphasized="true"]) {
     color: var(--ids-text);
     font-weight: var(--ids-font-weight-semibold);
+  }
+}
+
+/* A legend name that shows and hides its series, and the controls of the shown range. */
+.idsChart-toggle,
+.idsChart-action,
+.idsChart-rangeSelect {
+  box-sizing: border-box;
+  min-height: 24px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ids-control-radius);
+  padding: 0 var(--ids-space-02);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: 1px;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+}
+
+/* Only a mark and a name at rest. The transparent edge of the shared rule shows in forced colors. */
+.idsChart-toggle {
+  /* A tap would leave the background behind. */
+  @media (hover: hover) and (pointer: fine) {
+    &:where(:hover) {
+      background: var(--ids-surface-hover);
+    }
+  }
+
+  /*
+   * A struck name and a faint mark, so the state never depends on a color.
+   * Weights stay as they are, so the names after it neither move nor wrap.
+   */
+  &[aria-pressed="false"] {
+    :where(&) > .idsChart-toggleName {
+      text-decoration: line-through;
+    }
+
+    :where(&) > .idsChart-mark {
+      opacity: 0.4;
+    }
+
+    /* As strong as the state, since the rule for the value comes later. */
+    & > :where(.idsLineChart-latest) {
+      color: inherit;
+    }
+  }
+}
+
+.idsChart-action {
+  color: var(--ids-text-accent);
+
+  &:where(:hover:not([aria-disabled="true"])) {
+    background: var(--ids-surface-hover);
+  }
+
+  &[aria-disabled="true"] {
+    color: var(--ids-text-disabled);
+    cursor: default;
+  }
+}
+
+.idsChart-exportButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ids-space-01);
+  color: var(--ids-text-secondary);
+  white-space: nowrap;
+}
+
+.idsChart-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-01) var(--ids-space-03);
+  min-width: 0;
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.idsChart-rangeField {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ids-space-01);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.idsChart-rangeSelect {
+  min-width: 0;
+  max-width: 100%;
+  border-color: var(--_ids-field-border);
+  padding-inline: var(--ids-space-01);
+  color: var(--ids-text);
+  font-size: max(var(--ids-font-size-caption), var(--_ids-field-min-font-size));
+
+  /* The list of options opens on it. Paper leaves backgrounds out. */
+  @media screen {
+    background: var(--ids-surface-raised);
+  }
+
+  &:where(:hover) {
+    border-color: var(--_ids-field-border-hover);
   }
 }
 
@@ -305,7 +477,7 @@
   :where(&) :is(.idsBarChart-inside, .idsPieChart-label) {
     --_ids-white: clamp(0, (0.1833 - y) * 100000, 1);
 
-    fill: color(from var(--_ids-bar-fill) xyz-d65 calc(0.9505 * var(--_ids-white)) var(--_ids-white) calc(1.0891 * var(--_ids-white)));
+    fill: color(from var(--_ids-bar-paint, var(--_ids-bar-fill)) xyz-d65 calc(0.9505 * var(--_ids-white)) var(--_ids-white) calc(1.0891 * var(--_ids-white)));
   }
 
   /* Values inside slices and stacked bars stay lighter than totals and key legend values. */
@@ -328,6 +500,13 @@
       }
     }
 
+    /* A dimmed bar is close to the card. */
+    @media screen and (forced-colors: none) {
+      :where(&) .idsBarChart-inside:where([data-dimmed="true"]) {
+        fill: var(--ids-text);
+      }
+    }
+
     :where(& [data-active="true"]:not([data-selected="true"])) > .idsPieChart-label {
       fill: var(--_ids-pie-on-shade);
     }
@@ -347,6 +526,16 @@
   display: inline-block;
   flex: none;
   vertical-align: -0.1em;
+}
+
+/* Never runs as an animation. ChartShapes reads the time and easing of its motion here. */
+.idsChart-shapes {
+  animation-duration: var(--ids-motion-normal);
+  animation-timing-function: var(--ids-motion-easing-out);
+
+  &:where([data-enter="true"]) {
+    animation-duration: var(--ids-motion-slow);
+  }
 }
 
 .idsChart-guide {
@@ -380,7 +569,7 @@
 }
 
 .idsChart-marker {
-  fill: var(--_ids-chart-series);
+  fill: var(--_ids-chart-paint, var(--_ids-chart-series));
 
   :where(.idsChart-plot) & {
     stroke: var(--ids-chart-surface, var(--ids-surface-raised));
@@ -396,6 +585,8 @@
 .idsBarChart-bar,
 .idsBarChart-hatchLine,
 .idsBarChart-inside {
+  /* What is drawn, which is fainter while the legend points to another series. */
+  --_ids-bar-paint: var(--_ids-bar-fill);
   --_ids-bar-fill: var(--_ids-chart-own, var(--ids-chart-bar-emphasis, var(--ids-chart-series-1, var(--_ids-chart-blue))));
 
   /* From the second series on, the color of the same slot in a LineChart. */
@@ -410,7 +601,7 @@
 
 .idsBarChart-fill,
 .idsBarChart-hatchLine {
-  fill: var(--_ids-bar-fill);
+  fill: var(--_ids-bar-paint);
 }
 
 .idsBarChart-hatchGround {
@@ -420,7 +611,7 @@
 .idsBarChart-outline {
   display: none;
   fill: none;
-  stroke: var(--_ids-bar-fill);
+  stroke: var(--_ids-bar-paint);
 }
 
 /* Shown in forced colors, where every series shares one color. */
@@ -471,7 +662,7 @@
 
 .idsLineChart-line {
   fill: none;
-  stroke: var(--_ids-chart-series);
+  stroke: var(--_ids-chart-paint, var(--_ids-chart-series));
   stroke-width: var(--ids-chart-line-width, 2px);
   stroke-dasharray: var(--_ids-chart-dash);
   stroke-linejoin: round;
@@ -484,8 +675,46 @@
   :where([data-emphasis="quiet"]) > & { stroke-width: calc(var(--ids-chart-line-width, 2px) * 0.75); }
 }
 
+/*
+ * While the mouse or the keyboard is on a legend button, its series keeps its color and the others
+ * move toward the card. The colors are mixed instead of made transparent, so nothing shows through a
+ * bar or a line and the numbers inside the bars still get the black or white that suits them.
+ * Paper keeps every series as it is.
+ */
+@media screen and (forced-colors: none) {
+  :is(.idsBarChart-bar, .idsBarChart-hatchLine, .idsBarChart-inside):where([data-dimmed="true"]) {
+    --_ids-bar-paint: color-mix(in srgb, var(--_ids-bar-fill) var(--_ids-chart-dimmed-share), var(--ids-chart-surface, var(--ids-surface-raised)));
+  }
+
+  :where(.idsBarChart-bordered .idsBarChart-bar[data-dimmed="true"]) > .idsBarChart-outline {
+    stroke: color-mix(in srgb, var(--ids-chart-bar-border, var(--ids-text-muted)) var(--_ids-chart-dimmed-share), var(--ids-chart-surface, var(--ids-surface-raised)));
+  }
+
+  :where(.idsChart-plot [data-series][data-dimmed="true"]) > :is(.idsLineChart-line, .idsChart-marker) {
+    --_ids-chart-paint: color-mix(in srgb, var(--_ids-chart-series) var(--_ids-chart-dimmed-share), var(--ids-chart-surface, var(--ids-surface-raised)));
+  }
+}
+
+@media screen {
+  :where([data-series][data-highlighted="true"]) > .idsLineChart-line {
+    stroke-width: calc(var(--ids-chart-line-width, 2px) + 1px);
+  }
+}
+
 .idsLineChart-leader {
   stroke: var(--_ids-chart-series);
+}
+
+/* Keeps a line apart from the bars it crosses, also where both are nearly as light as each other. */
+.idsComboChart-casing {
+  fill: none;
+  stroke: var(--ids-chart-surface, var(--ids-surface-raised));
+  stroke-width: calc(var(--ids-chart-line-width, 2px) + 3px);
+  stroke-linejoin: round;
+}
+
+.idsComboChart-axisName {
+  color: var(--ids-text-muted);
 }
 
 .idsLineChart-cursor {
@@ -503,6 +732,11 @@
 
 .idsSparkline-plot {
   display: block;
+}
+
+/* Short, because a table shows many at the same time. */
+:where(.idsSparkline-plot) .idsChart-shapes {
+  animation-duration: var(--ids-motion-fast);
 }
 
 .idsSparkline-line {
@@ -638,6 +872,11 @@
     grid-column: 2;
   }
 
+  /* Over the chart, on a line of its own. */
+  :where(& > .idsChart-export) > .idsChart-exportMenu {
+    grid-area: 1 / 2 / auto / -2;
+  }
+
   &:where([data-legend="right"]) {
     grid-template-columns: minmax(0, 1fr) minmax(0, var(--_ids-pie-room)) auto minmax(0, 1fr);
 
@@ -669,7 +908,7 @@
   fill: var(--_ids-bar-fill);
   stroke: var(--_ids-bar-fill);
 
-  @media (prefers-reduced-motion: no-preference) {
+  @media screen and (prefers-reduced-motion: no-preference) {
     &:where([data-moves="true"]) {
       /* 150ms, which follows the motion scale of an app. */
       transition: calc(var(--ids-motion-fast) * 1.25) var(--ids-motion-easing-out);
@@ -763,6 +1002,10 @@
     stroke: Highlight;
   }
 
+  .idsComboChart-casing {
+    stroke: Canvas;
+  }
+
   .idsChart-band {
     fill: Canvas;
     stroke: Highlight;
@@ -828,7 +1071,7 @@
     fill: CanvasText;
   }
 
-  :where(.idsBarChart-root) :is(.idsBarChart-bar, .idsBarChart-hatchLine) {
+  :where(.idsBarChart-root, .idsComboChart-root) :is(.idsBarChart-bar, .idsBarChart-hatchLine) {
     --_ids-bar-fill: CanvasText;
 
     &:where([data-tone="muted"]) {
@@ -836,12 +1079,31 @@
     }
   }
 
-  :where(.idsBarChart-root) .idsBarChart-bar:where([data-tone="muted"]:not([data-thin="true"])) {
+  :where(.idsBarChart-root, .idsComboChart-root) .idsBarChart-bar:where([data-tone="muted"]:not([data-thin="true"])) {
     --_ids-bar-fill: Canvas;
   }
 
-  :where(.idsBarChart-root .idsBarChart-bar:not([data-thin="true"])) > .idsBarChart-outline {
+  :where(:is(.idsBarChart-root, .idsComboChart-root) .idsBarChart-bar:not([data-thin="true"])) > .idsBarChart-outline {
     display: inline;
     stroke: CanvasText;
+  }
+
+  /* No fainter system color is left for the other series, so the one the legend points to is marked instead. */
+  @media screen {
+    :where(.idsBarChart-root, .idsComboChart-root) :is(.idsBarChart-bar, .idsBarChart-hatchLine):where([data-highlighted="true"]) {
+      --_ids-bar-fill: Highlight;
+    }
+
+    :where(.idsBarChart-bar[data-highlighted="true"]) > .idsBarChart-pattern {
+      display: none;
+    }
+
+    :where(.idsChart-plot [data-highlighted="true"]) > .idsLineChart-line {
+      stroke: Highlight;
+    }
+
+    :where(.idsChart-plot [data-highlighted="true"]) > .idsChart-marker {
+      fill: Highlight;
+    }
   }
 }

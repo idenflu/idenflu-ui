@@ -443,18 +443,21 @@ test('vertical tabs keep their side by side layout and support keyboard navigati
 
 test('file example rejects unsupported types and displays removable PDF selection', async ({ page }) => {
   await page.goto('/index.html#/components/file-upload');
-  const upload = page.getByLabel(/^첨부 파일/);
+  const section = page.locator('.idenflu-ui-section').filter({has:page.getByRole('heading', {name:'파일 선택', exact:true})});
+  const upload = section.getByLabel(/^첨부 파일/);
+  // Other sections of the page have their own file lists.
+  const list = section.getByRole('list', {name:'선택한 파일'});
   await upload.setInputFiles({name:'notes.txt', mimeType:'text/plain', buffer:Buffer.from('unsupported')});
   await expect(page.getByRole('alert')).toHaveText('지원하지 않는 파일 형식입니다.');
   await expect(upload).toHaveValue('');
   await upload.setInputFiles({name:'guide.pdf', mimeType:'application/pdf', buffer:Buffer.alloc(2048)});
   await expect(page.getByRole('alert')).toHaveCount(0);
-  await expect(page.locator('.idsFileUpload-result')).toContainText('guide.pdf');
+  await expect(list).toContainText('guide.pdf');
   // The example's feedback line; the section's CodeBlock has its own copy status.
-  const feedback = page.locator('.idenflu-ui-section').filter({has:page.getByRole('heading', {name:'파일 선택', exact:true})}).locator('p[role="status"]');
+  const feedback = section.locator('p[role="status"]');
   await expect(feedback).toContainText('크기: 2.0 KB');
-  await page.locator('.idsFileUpload-result').getByRole('button', {name:'guide.pdf 제거', exact:true}).click();
-  await expect(page.locator('.idsFileUpload-result')).toHaveCount(0);
+  await list.getByRole('button', {name:'guide.pdf 제거', exact:true}).click();
+  await expect(list).toHaveCount(0);
   await expect(feedback).toContainText('선택한 파일이 없습니다.');
   await expect(page.getByLabel('비활성 첨부 파일', {exact:true})).toBeDisabled();
 });

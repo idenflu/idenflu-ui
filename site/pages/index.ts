@@ -6,6 +6,7 @@ import { SpacingDemos } from "./foundations/spacing/page";
 import { CustomizationPage } from "./getting-started/customization/page";
 import { OverviewPage } from "./getting-started/overview/page";
 import { InstallationPage } from "./getting-started/installation/page";
+import { TemplatesPage } from "./getting-started/templates/page";
 import { ColorDemos, usage as colorDemosUsage } from "./foundations/colors/page";
 import { TypographyDemos, usage as typographyDemosUsage } from "./foundations/typography/page";
 import { SizeDemos } from "./foundations/sizes/page";
@@ -24,6 +25,7 @@ import { DateTimePage } from "./components/datetime-picker/page";
 import { TimePickerDemos } from "./components/time-picker/page";
 import { EmptyStatePage } from "./components/empty-state/page";
 import { TreeDemos } from "./components/tree/page";
+import { TreeGridPage } from "./components/tree-grid/page";
 import { TreeSelectPage } from "./components/tree-select/page";
 import { LinkPage } from "./components/link/page";
 import { TypographyPage } from "./components/typography/page";
@@ -41,6 +43,7 @@ import { AccordionDemos } from "./components/accordion/page";
 import { DialogDemos } from "./components/dialog/page";
 import { ToastDemos } from "./components/toast/page";
 import { TablePage } from "./components/table/page";
+import { TimelinePage } from "./components/timeline/page";
 import { ChartsPage } from "./components/charts/page";
 import { DataGridDemos } from "./components/data-grid/page";
 import { ChipsPage } from "./components/chips/page";
@@ -55,6 +58,11 @@ import { TooltipDemos } from "./components/tooltip/page";
 import { MenuDemos } from "./components/dropdown-menu/page";
 import { PopoverDemos } from "./components/popover/page";
 import { DrawerDemos } from "./components/drawer/page";
+import { ImageViewerPage } from "./components/image-viewer/page";
+import { KanbanBoardPage } from "./components/kanban-board/page";
+import { GanttChartPage } from "./components/gantt-chart/page";
+import { TransferListPage } from "./components/transfer-list/page";
+import { RichTextEditorPage } from "./components/rich-text-editor/page";
 import { AvatarDemos } from "./components/avatar/page";
 import { StepperDemos } from "./components/stepper/page";
 import { CardDemos } from "./components/card/page";
@@ -62,6 +70,7 @@ import { PageHeaderDemos } from "./patterns/page-header/page";
 import { LayoutPattern } from "./patterns/layout/page";
 import { PatternsOverview } from "./patterns/overview/page";
 import { ProjectListPattern } from "./patterns/project-list/page";
+import { ProjectWorkflowPage } from "./patterns/project-workflow/page";
 import { ProjectDetailPattern } from "./patterns/project-detail/page";
 import { MasterDetailPattern } from "./patterns/master-detail/page";
 import { BulkActionsPattern } from "./patterns/bulk-actions/page";
@@ -69,6 +78,19 @@ import { SaveFormPattern } from "./patterns/save-form/page";
 import { DashboardPattern } from "./patterns/dashboard/page";
 import { FilesPattern } from "./patterns/files/page";
 import { PermissionsPattern } from "./patterns/permissions/page";
+import { ApprovalsPattern } from "./patterns/approvals/page";
+import { JobsPattern } from "./patterns/jobs/page";
+import { ExcelImportPattern } from "./patterns/excel-import/page";
+import { NotificationsPattern } from "./patterns/notifications/page";
+import { AdvancedSearchPattern } from "./patterns/advanced-search/page";
+import { CalendarPattern } from "./patterns/calendar/page";
+import { ProjectPlanningPage } from "./patterns/project-planning/page";
+import { SupportPattern } from "./patterns/support/page";
+import { ReservationsPattern } from "./patterns/reservations/page";
+import { SurveysPattern } from "./patterns/surveys/page";
+import { QuotesPattern } from "./patterns/quotes/page";
+import { InspectionsPattern } from "./patterns/inspections/page";
+import { AttendancePattern } from "./patterns/attendance/page";
 import { BasicFormPage } from "./patterns/form/basic/page";
 import { ProjectFormPage } from "./patterns/form/project/page";
 import { DataStatesPattern, usage as dataStatesPatternUsage } from "./patterns/data-states/page";
@@ -76,6 +98,7 @@ import { DataStatesPattern, usage as dataStatesPatternUsage } from "./patterns/d
 export const documentPages: Partial<Record<string, { Page: React.ComponentType; usage?: string; inlineUsage?: boolean }>> = {
   "overview": { Page: OverviewPage },
   "installation": { Page: InstallationPage },
+  "templates": { Page: TemplatesPage },
   "customization": { Page: CustomizationPage },
   "foundations/colors": { Page: ColorDemos, usage: colorDemosUsage },
   "foundations/typography": { Page: TypographyDemos, usage: typographyDemosUsage },
@@ -100,6 +123,7 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/datetime-picker": { Page: DateTimePage },
   "components/time-picker": { Page: TimePickerDemos },
   "components/tree": { Page: TreeDemos },
+  "components/tree-grid": { Page: TreeGridPage },
   "components/tree-select": { Page: TreeSelectPage },
   "components/typography": { Page: TypographyPage },
   "components/tabs": { Page: TabsDemos },
@@ -116,6 +140,7 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/dialog": { Page: DialogDemos },
   "components/toast": { Page: ToastDemos },
   "components/table": { Page: TablePage, inlineUsage: true },
+  "components/timeline": { Page: TimelinePage },
   "components/charts": { Page: ChartsPage },
   "components/data-grid": { Page: DataGridDemos },
   "components/chips": { Page: ChipsPage, inlineUsage: true },
@@ -131,11 +156,17 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/empty-state": { Page: EmptyStatePage },
   "components/popover": { Page: PopoverDemos },
   "components/drawer": { Page: DrawerDemos },
+  "components/image-viewer": { Page: ImageViewerPage },
+  "components/kanban-board": { Page: KanbanBoardPage },
+  "components/gantt-chart": { Page: GanttChartPage },
+  "components/transfer-list": { Page: TransferListPage },
+  "components/rich-text-editor": { Page: RichTextEditorPage },
   "components/avatar": { Page: AvatarDemos },
   "components/stepper": { Page: StepperDemos },
   "components/card": { Page: CardDemos },
   "patterns/overview": { Page: PatternsOverview },
   "patterns/project-list": { Page: ProjectListPattern },
+  "patterns/project-workflow": { Page: ProjectWorkflowPage },
   "patterns/project-detail": { Page: ProjectDetailPattern },
   "patterns/master-detail": { Page: MasterDetailPattern },
   "patterns/bulk-actions": { Page: BulkActionsPattern },
@@ -143,6 +174,19 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "patterns/dashboard": { Page: DashboardPattern },
   "patterns/files": { Page: FilesPattern },
   "patterns/permissions": { Page: PermissionsPattern },
+  "patterns/approvals": { Page: ApprovalsPattern },
+  "patterns/jobs": { Page: JobsPattern },
+  "patterns/excel-import": { Page: ExcelImportPattern },
+  "patterns/notifications": { Page: NotificationsPattern },
+  "patterns/advanced-search": { Page: AdvancedSearchPattern },
+  "patterns/calendar": { Page: CalendarPattern },
+  "patterns/project-planning": { Page: ProjectPlanningPage },
+  "patterns/support": { Page: SupportPattern },
+  "patterns/reservations": { Page: ReservationsPattern },
+  "patterns/surveys": { Page: SurveysPattern },
+  "patterns/quotes": { Page: QuotesPattern },
+  "patterns/inspections": { Page: InspectionsPattern },
+  "patterns/attendance": { Page: AttendancePattern },
   "patterns/page-header": { Page: PageHeaderDemos },
   "patterns/layout": { Page: LayoutPattern },
   "patterns/form/basic": { Page: BasicFormPage, inlineUsage: true },

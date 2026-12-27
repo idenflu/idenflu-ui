@@ -35,6 +35,12 @@
     scroll-padding-inline-start: calc(var(--_ids-table-scroll-start-inset) + var(--_ids-table-scroll-shade) + var(--_ids-focus-width));
   }
 
+  /* A host pins its first column at --_ids-pinned-inset. The shade starts there, above the pinned cells. */
+  &:where([data-ids-pinned-start="true"]) {
+    --_ids-table-scroll-start-inset: var(--_ids-pinned-inset, 0px);
+    --_ids-table-scroll-layer: 3;
+  }
+
   /*
    * The outline follows the scrollport, not the table, so the side lines stay
    * in view while columns scroll and paint over the header and row backgrounds.

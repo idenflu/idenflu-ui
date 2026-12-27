@@ -1,0 +1,349 @@
+/* 빈 시간은 밝게 비우고 예약은 채워, 이용할 수 있는 자리가 먼저 보이게 합니다. */
+.rsv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ids-space-04) var(--ids-space-06);
+}
+
+.rsv-jump {
+  width: 160px;
+}
+
+.rsv-filters {
+  display: grid;
+  grid-template-columns: repeat(3, 144px);
+  gap: var(--ids-space-03);
+}
+
+.rsv-view:focus {
+  outline: none;
+}
+
+.rsv-legend,
+.rsv-rows,
+.rsv-track,
+.rsv-mine {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rsv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ids-space-02) var(--ids-space-04);
+  color: var(--ids-text-secondary);
+}
+
+.rsv-legend > li {
+  display: flex;
+  align-items: center;
+  gap: var(--ids-space-02);
+}
+
+.rsv-legend > li::before {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--ids-border-strong);
+  content: "";
+}
+
+.rsv-legend > [data-type="booked"]::before {
+  background: var(--ids-surface-pressed);
+}
+
+.rsv-legend > [data-type="mine"]::before {
+  border-color: var(--ids-primary);
+  border-inline-start-width: 4px;
+  background: var(--ids-surface-selected);
+}
+
+.rsv-axis {
+  display: none;
+}
+
+.rsv-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+  gap: var(--ids-space-06);
+}
+
+.rsv-rows > li {
+  display: grid;
+  gap: var(--ids-space-02);
+  min-width: 0;
+}
+
+.rsv-track {
+  border-top: 1px solid var(--ids-border);
+}
+
+.rsv-track > li {
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+/* 좁은 화면의 목록에서 지난 빈 시간은 고를 수 없으므로 자리를 차지하지 않게 합니다. */
+.rsv-track > [data-type="past"] {
+  display: none;
+}
+
+.rsv-free,
+.rsv-booked,
+.rsv-short {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--ids-space-03);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--ids-space-02) var(--ids-space-03);
+  border: 0;
+  background: transparent;
+  color: var(--ids-text);
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.rsv-free,
+.rsv-booked {
+  cursor: pointer;
+}
+
+.rsv-free {
+  color: var(--ids-text-accent);
+}
+
+.rsv-free:hover {
+  background: var(--ids-surface-hover);
+  color: var(--ids-text);
+}
+
+.rsv-booked {
+  background: var(--ids-surface);
+}
+
+.rsv-booked:hover {
+  background: var(--ids-surface-hover);
+}
+
+.rsv-booked[data-mine="true"] {
+  background: var(--ids-surface-selected);
+  box-shadow: inset 4px 0 var(--ids-primary);
+}
+
+.rsv-booked[data-mine="true"]:hover {
+  background: var(--ids-surface-selected-hover);
+}
+
+.rsv-booked > strong {
+  font-weight: var(--ids-font-weight-medium);
+}
+
+.rsv-meta {
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.rsv-short {
+  color: var(--ids-text-secondary);
+}
+
+:is(.rsv-free, .rsv-booked):focus-visible {
+  outline: 2px solid var(--ids-focus);
+  outline-offset: -2px;
+}
+
+/* 넓은 화면에서는 모든 시설이 같은 시간 축을 씁니다. 분기 너비는 Board.tsx와 같습니다. */
+@media (min-width: 1080px) {
+  .rsv-axis,
+  .rsv-rows > li {
+    display: grid;
+    grid-template-columns: 148px minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .rsv-axis {
+    grid-template-columns: 148px repeat(calc(var(--rsv-slots) / 2), minmax(0, 1fr));
+    padding-bottom: var(--ids-space-01);
+    border-bottom: 1px solid var(--ids-border);
+    color: var(--ids-text-secondary);
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+  }
+
+  .rsv-rows {
+    display: block;
+  }
+
+  .rsv-rows > li {
+    border-bottom: 1px solid var(--ids-border);
+  }
+
+  .rsv-facility {
+    align-self: center;
+    padding: var(--ids-space-02) var(--ids-space-03) var(--ids-space-02) 0;
+  }
+
+  .rsv-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--rsv-slots), minmax(0, 1fr));
+    min-height: 60px;
+    border-top: 0;
+  }
+
+  .rsv-track[data-current="true"]::after {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--rsv-now);
+    width: 2px;
+    background: var(--ids-danger);
+    content: "";
+    pointer-events: none;
+  }
+
+  .rsv-track > li,
+  .rsv-track > [data-type="past"] {
+    display: grid;
+    grid-row: 1;
+    grid-column: var(--rsv-from) / span var(--rsv-span);
+    min-width: 0;
+    border-bottom: 0;
+    border-inline-start: 1px solid var(--ids-border);
+  }
+
+  .rsv-free,
+  .rsv-booked {
+    align-content: center;
+    justify-content: flex-start;
+    min-width: 0;
+    padding: var(--ids-space-01);
+    overflow: hidden;
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+    white-space: nowrap;
+  }
+
+  .rsv-booked {
+    display: block;
+    padding-inline: var(--ids-space-02) 0;
+    background: var(--ids-surface-hover);
+  }
+
+  .rsv-booked:hover {
+    background: var(--ids-surface-pressed);
+  }
+
+  .rsv-booked > :is(strong, .rsv-meta) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 짧은 빈 시간과 지난 시간은 위치로 구분되므로 문구는 보조 기술에만 전합니다. */
+  .rsv-short,
+  .rsv-past {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--ids-surface);
+  }
+
+  :is(.rsv-short, .rsv-past) > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.rsv-mine {
+  border-top: 1px solid var(--ids-border);
+}
+
+.rsv-mine > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-03) var(--ids-space-06);
+  padding-block: var(--ids-space-04);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+.rsv-mine > li > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rsv-mine strong {
+  font-weight: var(--ids-font-weight-semibold);
+}
+
+.rsv-place,
+.rsv-when {
+  display: grid;
+  align-items: start;
+  gap: var(--ids-space-03);
+}
+
+.rsv-place {
+  grid-template-columns: minmax(0, 1fr) 112px;
+}
+
+.rsv-when {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.rsv-check {
+  display: grid;
+  gap: var(--ids-space-03);
+  padding: var(--ids-space-03);
+  background: var(--ids-surface);
+}
+
+.rsv-check p {
+  margin: 0;
+}
+
+.rsv-check p[data-problem="true"] {
+  color: var(--ids-text-danger);
+  font-weight: var(--ids-font-weight-medium);
+}
+
+.rsv-check [role="group"] {
+  display: grid;
+  gap: var(--ids-space-02);
+}
+
+.rsv-actions > :first-child:nth-last-child(3) {
+  margin-inline-end: auto;
+}
+
+@media (max-width: 480px) {
+  .rsv-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .rsv-place {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rsv-when {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rsv-when > :first-child {
+    grid-column: 1 / -1;
+  }
+}

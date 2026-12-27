@@ -32,6 +32,36 @@ test('the Charts preview takes precedence over passing mentions of charts', () =
   assert.ok(found('차트').includes('installation'));
 });
 
+test('project planning, the calendar and each editor keep distinct search targets', () => {
+  for (const [query, route] of [
+    ['일정 관리', 'patterns/calendar'], ['프로젝트 일정 관리', 'patterns/project-planning'],
+    ['프로젝트 보드', 'patterns/project-planning'], ['마일스톤', 'components/gantt-chart'],
+    ['스윔레인', 'components/kanban-board'],
+  ]) assert.equal(documentSearchTarget(searchDocuments(menu, query), query)?.route, route, query);
+});
+
+test('experimental components are found by their Korean and English names and listed under 실험', () => {
+  for (const [route, queries] of Object.entries({
+    'kanban-board': ['칸반', '칸반 보드', '칸반보드', 'KanbanBoard', 'kanban board', '카드 이동', 'moveKanbanBoardCard'],
+    'gantt-chart': ['간트', '간트 차트', '간트차트', 'GanttChart', 'gantt chart', '선후 관계', 'GanttChartTask'],
+    'transfer-list': ['트랜스퍼리스트', '트랜스퍼 리스트', '트랜스퍼', '이동 목록', '항목 옮기기', 'TransferList', 'transfer list', '듀얼 리스트', 'TransferListItem'],
+    'rich-text-editor': ['리치텍스트 에디터', '리치 텍스트 에디터', '리치텍스트에디터', '리치텍스트', '리치 텍스트 편집기', '서식 편집기', 'RichTextEditor', 'rich text editor', '위지윅',
+      'richTextFromHtml', 'richTextToHtml', 'richTextToText', 'isRichTextEmpty'],
+  })) for (const query of queries) {
+    assert.equal(documentSearchTarget(searchDocuments(menu, query), query)?.route, `components/${route}`, query);
+  }
+  const marked = menu.filter(item => item.previewLabel === '실험').map(item => item.route);
+  assert.ok(marked.length > 1 && marked.includes('components/charts'));
+  assert.deepEqual(found('실험'), marked);
+});
+
+test('the playground and the theme editor are found by the names readers use', () => {
+  for (const [route, queries] of Object.entries({
+    playground: ['플레이그라운드', '컴포넌트 플레이그라운드', 'Playground', '조합 편집기'],
+    'theme-editor': ['테마 편집기', '테마 에디터', 'Theme editor', 'createDensityCss'],
+  })) for (const query of queries) assert.equal(documentSearchTarget(searchDocuments(menu, query), query)?.route, route, query);
+});
+
 test('Korean font words and their English name find Typography first', () => {
   for (const query of ['폰트', '글꼴']) {
     assert.deepEqual(found(query), ['foundations/typography'], query);
@@ -54,7 +84,7 @@ test('dark mode and token words find the related foundation documents', () => {
 
 test('search terms find the new controls and input options', () => {
   for (const [query, component] of [
-    ['빠른 검색', 'command-palette'], ['패널 너비', 'splitter'],
+    ['빠른 검색', 'command-palette'], ['이미지 미리보기', 'image-viewer'], ['패널 너비', 'splitter'],
     ['필터바', 'filter-bar'], ['조직도', 'tree-select'], ['서버 검색', 'select'],
     ['isDateDisabled', 'date-picker'], ['maxTotalSizeBytes', 'file-upload'],
   ]) assert.ok(found(query).includes('components/' + component), query);
@@ -63,7 +93,8 @@ test('search terms find the new controls and input options', () => {
 test('Korean group names find whole groups, including every form pattern', () => {
   assert.deepEqual(found('폼'), formPatterns);
   assert.deepEqual(found('패턴'), menu.filter(item => item.group.startsWith('Patterns')).map(item => item.route));
-  assert.deepEqual(found('컴포넌트'), menu.filter(item => item.group.startsWith('Components / ')).map(item => item.route));
+  // The playground is also found by its full name, 컴포넌트 플레이그라운드.
+  assert.deepEqual(found('컴포넌트'), ['playground', ...menu.filter(item => item.group.startsWith('Components / ')).map(item => item.route)]);
   for (const group of Object.keys(documentGroupSearchTerms)) {
     assert.ok(menu.some(item => item.group.split(' / ')[0] === group), `${group} is a navigation group`);
   }
@@ -120,6 +151,24 @@ test('the former title of a joined document opens its example without the sectio
   for (const {title} of menu) assert.equal(target(title), undefined, title);
 });
 
+test('a business flow opens its pattern first and keeps the runnable template in the results', () => {
+  for (const [route, queries] of Object.entries({
+    approvals: ['전자결재', '재상신', '반려 사유'], jobs: ['대량 작업 관리', '백그라운드 작업'],
+    'excel-import': ['엑셀 일괄 등록', '엑셀 업로드', '열 매핑'], notifications: ['알림 센터', '알림함', '읽지 않음'],
+    'advanced-search': ['고급 검색', '조건 저장'], calendar: ['일정 관리', '업무 캘린더'],
+    support: ['고객 상담 관리', '상담 이력', '이관'], reservations: ['시설 예약 관리', '회의실 예약', '중복 방지'],
+    surveys: ['설문 제작 및 결과 분석', '설문조사', '조건부 질문'], quotes: ['견적서 작성', '부가세', '인쇄'],
+    inspections: ['품질 검사 관리', '체크리스트', '시정 조치'], attendance: ['근태 관리', '출퇴근', '교대근무', '휴가'],
+  })) {
+    for (const query of queries) assert.ok(found(query).includes(`patterns/${route}`), query);
+    const [title] = queries;
+    assert.equal(documentSearchTarget(searchDocuments(menu, title), title).route, `patterns/${route}`, title);
+    assert.ok(found(title).includes('templates'), title);
+  }
+  // A template without a pattern of the same title still opens its own section.
+  assert.equal(documentExampleTarget(menu, '주문·재고 관리').example.section, 'template-orders');
+});
+
 test('results are unique menu documents, so the count equals the listed links', () => {
   assert.deepEqual(found(''), menu.map(item => item.route));
   for (const query of ['패턴', '폼', '토큰', 'form', '로딩']) {
@@ -142,4 +191,15 @@ test('every exported component and hook name finds a document', async () => {
   assert.ok(names.has('MultiSelect') && names.has('useDataState'), 'expected component and hook exports');
   const missing = [...names].filter(name => !/^(?:[A-Z_]+|.*(?:Context|Props))$/.test(name) && !found(name).length);
   assert.deepEqual(missing, []);
+});
+
+test('two words find a document that holds them in different places when no text holds both together', () => {
+  const list = [
+    { route:'components/buttons', title:'Button', group:'Components / 동작', description:'명령을 실행합니다.', searchTerms:'로딩 버튼' },
+    { route:'components/spinner', title:'Spinner', group:'Components / 피드백', description:'버튼 안에서 로딩을 표시합니다.', searchTerms:'' },
+  ];
+  assert.deepEqual(searchDocuments(list, 'Button 로딩').map(item => item.route), ['components/buttons']);
+  assert.deepEqual(searchDocuments(list, '로딩 버튼').map(item => item.route), ['components/buttons']);
+  assert.deepEqual(searchDocuments(list, '표시 버튼').map(item => item.route), ['components/spinner']);
+  assert.deepEqual(searchDocuments(list, 'Button 달력'), []);
 });

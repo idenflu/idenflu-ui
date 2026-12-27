@@ -26,6 +26,8 @@ export function Settings() {
 
 고정 아이콘은 `@idenflu/idf-ui-react/icons`에서 가져옵니다. 목록과 이름 타입은 `/icons/names`, 실행 중 이름을 정하는 `Icon`은 `/icons/dynamic`에 있습니다. 아이콘의 ref 대상은 `SVGSVGElement`입니다.
 
+0.24.0을 쓰는 앱은 [업그레이드 가이드](../migrations/upgrade-from-0.24.md)에서 달라진 점을 먼저 확인합니다.
+
 ## 이전 HTML 구현에서 전환하기
 
 HTML 소비자용 `IdenfluMono` 런타임과 바닐라 어댑터는 제거했습니다. 기존 `<script>` 로드와 `IdenfluMono.init/get/destroy` 호출을 제거하고 React 컴포넌트를 렌더링합니다. 컴포넌트가 unmount될 때 내부 리스너와 타이머를 정리합니다.
@@ -79,6 +81,22 @@ export function ProjectField() {
 
 검색 중에는 실제 입력창이 표시됩니다. 서버 검색에서 아직 조회하지 않은 선택값에 추가 데이터가 필요하면 `selectedOptions`를 함께 전달합니다. 태그형은 너비 측정에도 같은 내용을 쓰므로 고정된 HTML id는 피하세요.
 
+## 같은 작업을 간트 차트와 칸반 보드에서 편집하기
+
+[프로젝트 일정 관리](https://idenflu.github.io/idenflu-ui/#/patterns/project-planning) 예제처럼 작업 목록을 한 곳에서 관리합니다. 작업의 `id`는 카드를 옮기거나 목록을 정렬한 뒤에도 같아야 합니다.
+
+- `GanttChart`에 `editable`을 켜고 `onTasksChange`에서 바뀐 작업의 시작일, 종료일, 진행률을 원본에 반영합니다. 종료일도 작업 기간에 포함합니다.
+- 작업 추가·수정·복제·삭제는 `onTaskListChange`, 선후 관계 편집은 `onDependenciesChange`를 전달하면 켜집니다. 둘 다 첫 번째 인자로 새 작업 목록을 받으므로 `setTasks`를 그대로 전달할 수 있습니다. 바뀐 작업만 서버에 보내려면 두 번째 인자의 `type`과 대상을 확인합니다. 새 작업의 ID를 서버에서 정하면 `parentId`, `dependsOn`, `dependencies`에 적힌 ID도 함께 바꿉니다.
+- 작업의 순서와 상위 작업을 끌어서 바꾸게 하려면 `onTaskListChange`와 함께 `reorderable`을 켭니다. 하위 작업까지 함께 옮기며 `parentId`와 목록 순서만 바뀌므로, 서버에는 바뀐 `parentId`와 순서를 함께 저장합니다. 최상위로 옮긴 작업의 `parentId`는 `null`입니다. 작업의 `id`와 선후 관계는 그대로입니다. 사용자는 **이동 실행 취소**로 마지막 이동 한 번을 되돌릴 수 있으며, 이때도 `onTaskListChange`를 호출합니다. 저장에 실패하면 이전 작업 목록을 다시 전달합니다. [작업 순서와 단계 변경 예제](https://idenflu.github.io/idenflu-ui/#/components/gantt-chart?section=gantt-chart-reorder-title)
+- 권한이 없거나 마감한 화면에는 `GanttChart`와 `KanbanBoard`에 `readOnly`를 지정합니다. 변경 콜백을 그대로 두어도 데이터를 바꿀 수 없고 조회와 보기 설정은 사용할 수 있습니다. 작업 하나는 `readOnly`, 카드 하나는 `disabled`로 막습니다. 서버에서도 권한을 확인합니다.
+- 종료 후 시작이 아닌 관계는 `dependsOn` 대신 `dependencies`에 `{ taskId, type }`으로 적습니다. `dependencies`가 있으면 `dependsOn`은 사용하지 않으므로 저장할 때 `dependencies`를 먼저 확인합니다.
+- 담당자, 시작일, 종료일, 기간, 진행률을 열로 나눠 비교하려면 `defaultColumns`에 `['assignee', 'start', 'end', 'duration', 'progress']` 가운데 필요한 값을 표시할 순서로 전달합니다. 선택한 열을 저장하려면 `columns`와 `onColumnsChange`를 함께 사용합니다. 차트가 좁으면 열을 접고 작업 ID는 작업 이름 위에, 나머지는 아래에 표시하지만 선택한 값은 유지합니다. 세 속성을 모두 생략하면 기존 배치 그대로입니다. [작업 정보 열 예제](https://idenflu.github.io/idenflu-ui/#/components/gantt-chart?section=gantt-chart-columns-title)
+- 작업을 번호로 찾고 이야기하려면 열 목록에 `'id'`를 추가합니다. 작업 이름 앞에 계층 번호를 표시하고, 사용자가 **열 설정**에서 자동 순번이나 실제 ID로 바꿀 수 있습니다. 작업 ID를 누르거나 작업에서 Ctrl+C/⌘C를 누르면 표시된 값을 복사하며, 브라우저가 클립보드 쓰기를 허용해야 합니다. 형식을 고정하려면 `taskIdMode`에 `'wbs'`, `'sequence'`, `'id'` 중 하나를 전달합니다. 계층 번호와 순번은 작업을 추가하거나 순서를 바꾸면 달라지므로 저장하거나 다른 시스템과 연결할 때는 작업의 `id`를 사용합니다. 표시 형식은 `id` 값과 내보낸 파일에 영향을 주지 않습니다.
+- 기준 일정은 `showBaseline`을 켤 때만 표시합니다. 기본값이 `true`에서 `false`로 바뀌었으므로, `baselineStart`와 `baselineEnd`를 전달해 기준 일정을 표시하던 앱은 `showBaseline`을 추가해야 합니다. 데이터는 바꾸지 않아도 됩니다. Excel, PDF, PNG 파일에도 켰을 때만 기준 일정을 넣습니다.
+- 간트 차트를 파일로 저장하려면 `exportable`을 켭니다. `exportFormats`로 `xlsx`, `pdf`, `png` 가운데 필요한 형식만 고릅니다. 이 세 기능의 버튼은 도구 모음에 있어 `showToolbar={false}`이면 표시하지 않습니다.
+- `KanbanBoard`의 `onCardsChange`에서는 같은 ID의 상태와 담당자, 순서를 갱신합니다. 검색으로 카드를 숨길 때는 전체 목록을 `cards`로 넘기고 `filterCard`를 사용하면 숨긴 카드도 열의 한도에 포함됩니다.
+- 작업이 많으면 두 컴포넌트에 `virtualized`를 켭니다. 간트 차트는 `maxHeight`로, 칸반 보드는 `className`이나 `style`로 높이를 정합니다. 파일로 저장할 때는 화면 밖 작업도 포함하도록 필터를 적용한 데이터를 사용합니다.
+
 ## 테마와 스타일 조정
 
 앱 CSS는 패키지 스타일 다음에 불러옵니다. 패키지 규칙과 우선순위가 같으면 뒤에 불러온 앱 규칙이 적용되므로 `!important`나 `.ids*` 내부 클래스 선택자가 필요하지 않습니다.
@@ -91,6 +109,22 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 다크 테마의 적용 범위, `color-scheme`, 첫 화면부터 저장한 테마를 표시하는 초기화 스크립트는 [문서 사이트의 테마 설정](https://idenflu.github.io/idenflu-ui/#/installation?section=installation-theme-title)을 따릅니다. 테마마다 다른 변수 값은 `[data-theme="dark"]`에 지정합니다.
 
 변수의 이름과 기본값, 적용 대상은 문서 사이트에서 관리합니다. 여러 컴포넌트가 함께 읽는 변수와 적용 순서는 [Customization](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-variables-title)에, 한 컴포넌트가 읽는 변수는 그 문서의 ‘스타일’ 섹션에 있습니다. 문서 검색에 `--ids-button-bg`처럼 변수 이름을 입력해도 찾을 수 있습니다.
+
+### 카드 표면과 그림자 강도
+
+앱 전체나 특정 영역에 `data-surface-style`을 지정합니다. 기본값은 `outline`(테두리형)입니다. `flat`(평면형)은 배경색으로 구분하고 `shadow`(그림자형)는 `data-shadow-strength`로 강도를 조절합니다. 강도는 `weak`, `medium`(기본), `strong` 중에서 고릅니다.
+
+```tsx
+import { Card, CardTitle } from "@idenflu/idf-ui-react";
+
+<section data-surface-style="shadow" data-shadow-strength="strong">
+  <Card><CardTitle>이번 달 매출</CardTitle></Card>
+  <Card shadowStrength="weak"><CardTitle>지난달 매출</CardTitle></Card>
+  <Card variant="outline"><CardTitle>집계 기준</CardTitle></Card>
+</section>
+```
+
+`variant`를 생략하거나 `default`로 두면 가장 가까운 영역의 설정을 따릅니다. 카드 하나에 스타일을 고정할 때는 `fill`(평면형), `outline`, `shadow`를 사용합니다. `shadowStrength`는 그림자형에서만 보입니다. 표면을 바꿔도 모서리와 여백, 팝업과 대화상자의 그림자는 바뀌지 않습니다.
 
 ### 중첩 테마와 앱 스타일
 
@@ -214,7 +248,9 @@ body {
 
 ### 브랜드 색
 
-Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜드 단계 `--ids-color-brand-100`~`--ids-color-brand-900`에서 계산합니다. 기본값은 같은 번호의 Blue 단계입니다. `:root`에서 이 단계를 바꾸면 라이트·다크의 `--ids-primary` 계열, `--ids-focus`, `--ids-surface-selected`가 함께 바뀌고, 다크 영역에도 적용됩니다. Info 상태 색은 Blue 단계를 유지합니다.
+Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜드 단계 `--ids-color-brand-100`~`--ids-color-brand-900`에서 계산합니다. `:root`에서 브랜드 단계를 바꾸면 중첩된 영역에도 적용됩니다. Info 상태 색은 Blue 단계를 유지합니다.
+
+다크 테마는 강조색에 300, 선택 배경에 900, 선택 항목 호버에 800을 씁니다. 이 세 단계는 같은 번호의 Blue보다 밝습니다. 브랜드 단계를 직접 참조하면 라이트와 다크 모두 같은 값이 적용됩니다. 테마에 맞춰 색을 바꾸려면 `--ids-primary`, `--ids-surface-selected`, `--ids-surface-selected-hover`를 쓰세요. 라이트의 Chip 테두리는 `--ids-primary-light`를 통해 350단계(기본 Blue 300)를 사용합니다.
 
 ```css
 /* overrides.css */
@@ -222,6 +258,7 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
   --ids-color-brand-100: #f3edff;
   --ids-color-brand-200: #d9c8fb;
   --ids-color-brand-300: #b79cf2;
+  --ids-color-brand-350: #b79cf2;
   --ids-color-brand-400: #9370e4;
   --ids-color-brand-500: #6d28d9;
   --ids-color-brand-600: #5b21b6;
@@ -237,7 +274,7 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 
 ### 진행 상태와 브랜드 강조
 
-진행 중·검토 중·안내 같은 상태와 진행 표시는 Info 상태 색을, 브랜드 강조는 Primary를 사용합니다. 브랜드 단계를 바꾸면 `color="primary"`를 지정한 Chip·Badge와 진행 표시만 바뀌고, Info와 진행 표시의 기본 색은 Blue 단계를 유지합니다. 기본 브랜드는 Blue이므로 기본 테마의 화면 색은 그대로입니다.
+진행 중·검토 중·안내 같은 상태와 진행 표시는 Info 상태 색을, 브랜드 강조는 Primary를 사용합니다. 브랜드 단계를 바꾸면 `color="primary"`를 지정한 Chip·Badge와 진행 표시만 바뀌고, Info와 진행 표시의 기본 색은 Blue 단계를 유지합니다.
 
 | 대상 | 적용 기준 |
 | --- | --- |
@@ -309,6 +346,25 @@ import { BellIcon, CheckCircleIcon } from '@idenflu/idf-ui-react/icons';
 }
 ```
 
+### 앱과 영역별 모션 설정
+
+앱의 최상위 요소나 영역에 `data-motion`을 지정합니다. 가장 가까운 설정을 따르며 생략하면 기존 전환 시간을 유지합니다. 운영체제에서 움직임 줄이기를 켜면 모션을 끕니다.
+
+| 설정 | 짧은 전환 | 일반 전환 | 긴 전환 | 반복 로딩 표시 |
+| --- | ---: | ---: | ---: | --- |
+| `smooth` 부드럽게 | 120ms | 240ms | 320ms | 기본 속도 |
+| `quick` 간결하게 | 60ms | 120ms | 160ms | 기본 속도 |
+| `none` 없음 | 0ms | 0ms | 0ms | 정지 |
+
+```tsx
+<section data-motion="quick">
+  <Progress value={65} aria-label="처리율" />
+  <div data-motion="none"><RingSpinner label="조회 중" /></div>
+</section>
+```
+
+표시는 즉시 갱신되며 작업 완료나 오류 알림을 생략하지 않습니다. 앱에서 만든 전환도 같은 설정을 따르려면 `--ids-motion-fast`, `--ids-motion-normal`, `--ids-motion-slow`를 사용합니다.
+
 ### Dialog·Drawer 모션
 
 Dialog와 Drawer는 창과 모달 배경에 여닫는 모션을 함께 적용합니다. 열 때는 `--ids-motion-normal`, 닫을 때는 `--ids-motion-fast`를 사용합니다. 모션 없이 바로 여닫으려면 `motion={false}`를 지정합니다. 사용자가 동작 줄이기를 켰다면 지정하지 않아도 바로 여닫습니다.
@@ -341,6 +397,24 @@ const askDelete = (project: Project) => { setTarget(project); setOpen(true); };
 ### Spinner 변수
 
 `--ids-spinner-color`, `--ids-spinner-track`, `--ids-spinner-duration`은 [Spinner의 스타일](https://idenflu.github.io/idenflu-ui/#/components/spinner?section=spinner-styles-title)에 있습니다.
+
+### DataGrid 조건부 서식
+
+열의 `conditionalFormat`에서 행마다 색과 문구를 고릅니다. `tone`은 `danger`, `warning`, `success`, `info` 중 하나이며 상태 아이콘이 함께 표시됩니다. 색을 구분하기 어려운 사용자도 판단할 수 있게 `label`에 짧은 설명을 씁니다.
+
+```tsx
+const stock: DataGridColumn<{ stock: number | null; minimum: number }> = {
+  id: "stock", header: "재고", accessor: row => row.stock, align: "end",
+  conditionalFormat: ({ stock, minimum }) => {
+    if (stock === null) return null;
+    if (stock === 0) return { tone: "danger", label: "품절" };
+    if (stock < minimum) return { tone: "warning", label: "부족" };
+    return { tone: "success", label: "충분" };
+  },
+};
+```
+
+표와 카드 모두 `cell`로 가공한 값에 서식을 붙입니다. 서식을 생략하거나 `null` 또는 `undefined`를 반환하면 원래 표시를 유지합니다. 편집 중에는 서식을 숨기며 검색·정렬·내보내기 기준은 그대로입니다.
 
 ### Table과 DataGrid의 세로선
 
@@ -412,6 +486,10 @@ TextField·TextArea·NumberField, Select 계열, 날짜·시간 선택이 함께
 </div>
 ```
 
+### 차트 모션
+
+`BarChart`, `LineChart`, `PieChart`, `ProportionBar`, `Sparkline`은 처음 표시하거나 값을 바꿀 때 기본으로 모션을 사용합니다. 실시간으로 자주 갱신하는 차트나 표 안의 작은 추이선에는 `motion={false}`를 지정하면 바로 최종값이 표시됩니다. 운영체제에서 동작 줄이기를 켜면 이 설정이 우선합니다.
+
 ### `classNames`
 
 `classNames`는 기본 클래스 뒤에 앱 클래스를 추가합니다. 바깥 요소는 `className`으로 지정하므로 `root` 키는 없습니다. 모든 필드가 같은 키 이름을 사용하며, 지원하지 않는 키는 TypeScript에서 오류로 표시합니다. 외형과 동작은 `variant`, `color`, `size` 같은 속성으로 지정합니다.
@@ -430,15 +508,20 @@ TextField·TextArea·NumberField, Select 계열, 날짜·시간 선택이 함께
 | `DatePicker`, `DateRangePicker`, `DateTimePicker`, `DateTimeRangePicker`, `TimePicker` | `popup` | 열린 날짜·시간 선택 팝업 |
 | `DataGrid` | `toolbar` · `tools` · `search` · `selection` · `toolbarActions` | 상단 영역 · 도구 묶음 · 검색 필드 · 선택 작업 또는 그 자리 · 추가 작업 영역 |
 | | `scroll` · `table` · `headerCell` · `row` · `cell` · `footer` | 스크롤 영역 · 표 · 각 열 머리글 · 각 행 또는 카드 · 고정 열을 포함한 각 본문 셀 · 하단 영역 |
-| `Tabs` | `list` · `tab` · `panel` · `closeButton` · `scrollButton` | 목록 · 각 탭 · 숨긴 패널을 포함한 각 패널 · 닫기 버튼 · 이전과 다음 이동 버튼 |
+| `Tabs` | `list` · `tab` · `panel` · `closeButton` · `scrollButton` · `allTabsButton` | 목록 · 각 탭 · 숨긴 패널을 포함한 각 내부 패널 · 닫기 버튼 · 이전과 다음 이동 버튼 · 전체 탭 버튼 |
 | `Segmented` | `item` | 각 옵션 버튼 |
 | `Tree` | `branch` · `summary` · `label` · `children` · `item` · `categoryGroup` · `categoryLabel` | 가지 · 펼침 버튼 · 버튼 이름 · 하위 목록 · 끝 항목 · 분류 그룹 · 분류 제목 |
 | `FilterBar` | `fields` · `actions` | 필드 묶음 · 작업 영역 |
 | `CommandPalette` | `option` · `description` | 각 결과 항목 · 항목 설명 |
 | `Popover`, `DropdownMenu` | `popup` | 팝업 |
+| `ImageViewer` | `stage` · `image` | 이미지를 표시하는 영역 · 현재 이미지. `className`은 `dialog`에 붙습니다. |
 | `CheckboxGroup`, `RadioGroup` | `label` · `helperText` · `error` | 묶음 제목인 `legend` · 항목 아래의 도움말 · 오류 문구. `className`은 `fieldset`에 붙습니다. |
 | `DescriptionListItem` | `label` · `value` | 항목 이름인 `dt` · 값인 `dd`. `className`은 둘을 감싼 `div`에 붙습니다. |
 | `Slider` | `label` · `input` | 라벨 · 실제 range `input`. `label`이 없으면 `className`도 `input`에 붙습니다. |
+| `TransferList` | `label` · `list` · `item` · `helperText` · `error` | 묶음 제목인 `legend` · 항목이 스크롤되는 두 영역 · 각 항목 · 목록 아래의 도움말 · 오류 문구. `className`은 `fieldset`에 붙습니다. |
+| `RichTextEditor` | `label` · `toolbar` · `input` · `helperText` · `error` | 라벨 · 읽기 전용이 아닐 때의 서식 도구 모음 · 글을 쓰는 본문 영역 · 편집기 아래의 도움말 · 오류 문구. `className`은 바깥 `div`에 붙습니다. |
+| `KanbanBoard` | `column` · `card` | 제목과 카드 목록을 포함한 열 · 카드인 `li` |
+| `GanttChart` | `row` · `name` · `bar` | 작업 행 · 이름과 기간이 있는 셀 · 기간 막대 |
 | `BarChart`, `LineChart`, `PieChart` | `legend` · `plot` · `tooltip` | 계열이나 항목 이름 · 포커스를 받는 그림 영역 · 가리키거나 고른 항목의 값 |
 | `ProportionBar` | `legend` · `plot` · `tooltip` | 구간 이름 · 막대와 기호가 있는 영역 · 가리키거나 누른 구간의 값 |
 

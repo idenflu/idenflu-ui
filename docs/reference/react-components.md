@@ -2,6 +2,8 @@
 
 컴포넌트별 속성·기본값·이벤트·키보드 동작과 실행 예제는 [문서 사이트](https://idenflu.github.io/idenflu-ui/#/overview)의 컴포넌트 문서를 기준으로 합니다. 사이트의 API 표는 `npm run check:api`가 공개 타입 선언과 대조합니다. 이 문서는 컴포넌트별 문서 위치, 여러 컴포넌트에 공통인 API 규칙, `styles.css`의 색·단계 토큰 기본값을 정리합니다.
 
+`data-theme="light"`와 `data-theme="dark"` 영역은 겹쳐 둘 수 있으며 가장 가까운 영역이 색을 정합니다([중첩 테마](../guides/consumer-guide.md#중첩-테마와-앱-스타일)). 0.24.0 이후 달라진 점은 [업그레이드 가이드](../migrations/upgrade-from-0.24.md)를 확인합니다.
+
 설치·스타일 불러오기·테마·Provider 설정은 [Installation](https://idenflu.github.io/idenflu-ui/#/installation)을, 공개 CSS 변수와 적용 순서는 [Customization](https://idenflu.github.io/idenflu-ui/#/customization)을, `classNames`와 브랜드 색을 조정하는 방법은 [프로젝트 적용 가이드](../guides/consumer-guide.md#테마와-스타일-조정)를 확인합니다.
 
 ## 목차
@@ -44,6 +46,8 @@
 | 선택 | `Chip` | [Chip](https://idenflu.github.io/idenflu-ui/#/components/chips) · [API](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chips-api-title) |
 | 탐색과 정보 | `CommandPalette` | [CommandPalette](https://idenflu.github.io/idenflu-ui/#/components/command-palette) · [API](https://idenflu.github.io/idenflu-ui/#/components/command-palette?section=command-palette-api-title) |
 | 탐색과 정보 | `Tabs` | [Tabs](https://idenflu.github.io/idenflu-ui/#/components/tabs) · [API](https://idenflu.github.io/idenflu-ui/#/components/tabs?section=tabs-api-title) |
+| 탐색과 정보 | `Timeline`, `TimelineItem` | [Timeline](https://idenflu.github.io/idenflu-ui/#/components/timeline) · [API](https://idenflu.github.io/idenflu-ui/#/components/timeline?section=timeline-api-title) |
+| 탐색과 정보 | `TreeGrid` | [TreeGrid](https://idenflu.github.io/idenflu-ui/#/components/tree-grid) · [API](https://idenflu.github.io/idenflu-ui/#/components/tree-grid?section=tree-grid-api-title) |
 | 탐색과 정보 | `Tree` | [Tree](https://idenflu.github.io/idenflu-ui/#/components/tree) · [API](https://idenflu.github.io/idenflu-ui/#/components/tree?section=tree-api-title) |
 | 탐색과 정보 | `Accordion`, `AccordionItem` | [Accordion](https://idenflu.github.io/idenflu-ui/#/components/accordion) · [API](https://idenflu.github.io/idenflu-ui/#/components/accordion?section=accordion-api-title) |
 | 탐색과 정보 | `List`, `ListItem`, `SelectableList`, `SelectableListItem` | [List](https://idenflu.github.io/idenflu-ui/#/components/list) · [API](https://idenflu.github.io/idenflu-ui/#/components/list?section=list-api-title) |
@@ -64,8 +68,9 @@
 | 피드백과 오버레이 | `Progress`, `CircleProgress`, `SegmentedProgress` | [Progress](https://idenflu.github.io/idenflu-ui/#/components/progress) · [API](https://idenflu.github.io/idenflu-ui/#/components/progress?section=progress-api-title) |
 | 피드백과 오버레이 | `Spinner`, `RingSpinner`, `DualRingSpinner`, `DotsSpinner`, `BarsSpinner` | [Spinner](https://idenflu.github.io/idenflu-ui/#/components/spinner) · [API](https://idenflu.github.io/idenflu-ui/#/components/spinner?section=spinner-api-title) |
 | 피드백과 오버레이 | `Skeleton` | [Skeleton](https://idenflu.github.io/idenflu-ui/#/components/skeleton) · [API](https://idenflu.github.io/idenflu-ui/#/components/skeleton?section=skeleton-api-title) |
-| 피드백과 오버레이 | `Dialog`와 하위 요소 | [Dialog](https://idenflu.github.io/idenflu-ui/#/components/dialog) · [API](https://idenflu.github.io/idenflu-ui/#/components/dialog?section=dialog-api-title) |
+| 피드백과 오버레이 | `Dialog`와 하위 요소, `ConfirmDialog` | [Dialog](https://idenflu.github.io/idenflu-ui/#/components/dialog) · [API](https://idenflu.github.io/idenflu-ui/#/components/dialog?section=dialog-api-title) |
 | 피드백과 오버레이 | `Drawer`와 하위 요소 | [Drawer](https://idenflu.github.io/idenflu-ui/#/components/drawer) · [API](https://idenflu.github.io/idenflu-ui/#/components/drawer?section=drawer-api-title) |
+| 피드백과 오버레이 | `ImageViewer` | [ImageViewer](https://idenflu.github.io/idenflu-ui/#/components/image-viewer) · [API](https://idenflu.github.io/idenflu-ui/#/components/image-viewer?section=image-viewer-api-title) |
 | 피드백과 오버레이 | `Toast`, `ToastProvider`, `useToast` | [Toast](https://idenflu.github.io/idenflu-ui/#/components/toast) · [API](https://idenflu.github.io/idenflu-ui/#/components/toast?section=toast-api-title) |
 | 피드백과 오버레이 | `Tooltip` | [Tooltip](https://idenflu.github.io/idenflu-ui/#/components/tooltip) · [API](https://idenflu.github.io/idenflu-ui/#/components/tooltip?section=tooltip-api-title) |
 | 피드백과 오버레이 | `Popover` | [Popover](https://idenflu.github.io/idenflu-ui/#/components/popover) · [API](https://idenflu.github.io/idenflu-ui/#/components/popover?section=popover-api-title) |
@@ -81,7 +86,11 @@
 
 | 분류 | React 컴포넌트 | 문서 |
 | --- | --- | --- |
-| 데이터 시각화 | `BarChart`, `LineChart`, `Sparkline`, `ProportionBar`, `PieChart`, `ChartMarker` | [Charts](https://idenflu.github.io/idenflu-ui/#/components/charts) · [API](https://idenflu.github.io/idenflu-ui/#/components/charts?section=charts-api-title) · [설계 결정](charts.md) |
+| 데이터 시각화 | `BarChart`, `LineChart`, `ComboChart`, `Sparkline`, `ProportionBar`, `PieChart`, `ChartMarker` | [Charts](https://idenflu.github.io/idenflu-ui/#/components/charts) · [API](https://idenflu.github.io/idenflu-ui/#/components/charts?section=charts-api-title) · [설계 결정](charts.md) |
+| 업무 데이터 | `KanbanBoard` | [KanbanBoard](https://idenflu.github.io/idenflu-ui/#/components/kanban-board) · [API](https://idenflu.github.io/idenflu-ui/#/components/kanban-board?section=kanban-board-api-title) |
+| 업무 데이터 | `GanttChart` | [GanttChart](https://idenflu.github.io/idenflu-ui/#/components/gantt-chart) · [API](https://idenflu.github.io/idenflu-ui/#/components/gantt-chart?section=gantt-chart-api-title) |
+| 입력 | `TransferList` | [TransferList](https://idenflu.github.io/idenflu-ui/#/components/transfer-list) · [API](https://idenflu.github.io/idenflu-ui/#/components/transfer-list?section=transfer-list-api-title) |
+| 입력 | `RichTextEditor` | [RichTextEditor](https://idenflu.github.io/idenflu-ui/#/components/rich-text-editor) · [API](https://idenflu.github.io/idenflu-ui/#/components/rich-text-editor?section=rich-text-editor-api-title) |
 
 ## 공통 API 규칙
 
@@ -90,6 +99,8 @@
 ### 값과 이벤트
 
 입력과 선택 컴포넌트는 React의 `value`/`onValueChange` 또는 `defaultValue`를 사용합니다. `value`가 `undefined`일 때만 비제어 방식으로 `defaultValue`를 사용하며, 제어형의 `null`은 빈 값입니다. `TextField` 등 네이티브 입력 래퍼는 일반적인 `onChange`를 사용합니다. 날짜와 숫자의 `onValueChange`는 값을 확정하거나 증감할 때 호출하며 숫자는 정밀도를 유지하는 문자열을 전달합니다. 확정한 값이 이전과 같으면 호출하지 않습니다. 숫자는 `1000.10`과 `1000.1`을 같은 값으로 봅니다. 날짜는 `YYYY-MM-DD`, 시간은 `HH:mm`, 일시는 `YYYY-MM-DDTHH:mm` 형식이며 시간대를 변환하지 않습니다.
+
+`NumberField`의 증감 버튼을 길게 누르면 값이 한 단계씩 바뀌고 바뀔 때마다 `onValueChange`가 호출됩니다. 서버에 저장하는 작업은 입력을 마치거나 저장 버튼을 누를 때 실행하는 편이 좋습니다.
 
 직접 입력하거나 붙여 넣은 글자는 확정할 때 위 형식으로 정리합니다. 날짜는 `20261224`, `2026.12.24`, `2026. 12. 24.`, `2026년 12월 24일`을, 시간은 `930`, `9`, `오후 3:30`, `3:30 PM`, `15시 30분`을 읽습니다. 숫자는 필드에 표시한 `unit`과 문자열 `prefix`·`suffix`를 함께 적어도 되며, 원화를 표시한 필드는 `25,000원`과 `₩25,000`을 읽습니다. 전각 숫자도 같은 값으로 봅니다. `value`, `min`, `max`에는 표준 형식만 사용하세요.
 
@@ -103,7 +114,23 @@ const [amountValid, setAmountValid] = React.useState(true);
 <Button disabled={!amountValid} onClick={() => save({ amount })}>저장</Button>
 ```
 
-`DataGrid`는 상태마다 같은 방식을 사용합니다. `query`, `filters`, `sortModel`, `selectedRowIds`, `page`, `pageSize`, `density`, `hiddenColumnIds`, `columnWidths`는 앱이 제어합니다. `defaultQuery`처럼 앞에 `default`를 붙인 속성은 처음 값만 정하고, 변경은 `onQueryChange`처럼 `on…Change`로 받습니다. 숨긴 열과 열 너비를 저장하는 방법은 [열 설정 저장과 복원](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-column-settings-title)을 참고하세요.
+`DataGrid`는 상태마다 같은 방식을 사용합니다. `query`, `filters`, `sortModel`, `selectedRowIds`, `page`, `pageSize`, `density`, `hiddenColumnIds`, `columnWidths`, `columnOrder`는 앱이 제어할 수 있습니다. `defaultQuery`처럼 앞에 `default`를 붙인 속성은 처음 값만 정하고, 변경은 `onQueryChange`처럼 `on…Change`로 받습니다. 숨긴 열과 열 너비를 저장하는 방법은 [열 설정 저장과 복원](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-column-settings-title)을 참고하세요.
+
+[이름을 붙인 보기](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-views)는 열 순서·표시·너비·고정과 행 밀도를 `DataGridViewSettings`로 묶습니다. 저장소의 값은 `normalizeDataGridView`로 정리하고, `pinDataGridColumns`로 고정 열을 적용합니다. 저장 후 달라진 점은 `isSameDataGridView`로 비교합니다. 앱은 사용자와 화면별로 보기를 구분하고, 현재 사용자가 볼 수 있는 열과 데이터만 전달하세요.
+
+검색·정렬·페이지 이동을 서버에서 처리한다면 `server`에 전체 건수와 조회 조건, 변경 콜백을 묶어서 넘깁니다. `rows`에는 현재 페이지의 행만 전달합니다. 검색어를 바꾸면 새 검색어와 첫 페이지를 한 번에 요청합니다. 이전 요청이 늦게 끝났을 때 결과가 바뀌지 않도록 앱에서 최신 응답만 적용하세요. [서버 조회 예제](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-server)에서 확인할 수 있습니다.
+
+편집 가능한 열은 `editable`을 지정하고 `editor`로 텍스트·숫자·목록·날짜 또는 직접 만든 입력기를 선택합니다. 목록의 표시 이름과 저장할 값은 `editorOptions`로 연결합니다. 동기 편집에는 `onCellEdit`, 서버 저장에는 `onCellSave`를 씁니다. 둘 다 주면 `onCellSave`만 호출합니다. 성공하면 앱에서 해당 셀의 확정값을 `rows`에 반영한 뒤 Promise를 완료하세요. 실패하면 초안을 유지하고, 수정하거나 다시 저장할 수 있습니다. [저장 실패와 재시도 예제](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-async-edit)에서 확인하세요.
+
+`FilterBar`에서 조건을 적용한 후 결과만 넘길 때는 `DataGrid`의 `externalConditions`에 적용 여부와 초기화 함수를 전달합니다. `active`는 마지막으로 조회한 조건을 기준으로 정합니다. 조회 중과 실패 시 남아 있는 건수는 이전 결과로 표시하며, 재시도 후에는 사용자가 이미 옮긴 포커스를 유지합니다.
+
+`TreeGrid`에서 [행 선택](https://idenflu.github.io/idenflu-ui/#/components/tree-grid?section=tree-grid-selection)은 행 ID를 따릅니다. 상위 행을 접어도 하위 행의 선택은 유지됩니다. 정렬은 같은 부모 아래에서만 적용합니다. [하위 행을 나중에 조회](https://idenflu.github.io/idenflu-ui/#/components/tree-grid?section=tree-grid-lazy)하려면 부모별 상태를 `getChildRowsStatus`로 알려 주고 `onLoadChildRows`에서 요청을 시작합니다.
+
+`TreeGrid`에서 [첫 열과 머리글 고정](https://idenflu.github.io/idenflu-ui/#/components/tree-grid?section=tree-grid-sticky)은 각각 `stickyFirstColumn`과 `maxHeight`로 설정합니다. 첫 열과 나머지 열을 함께 볼 폭이 부족하면 첫 열 고정을 풉니다. `TreeSelect`에서 [상위 항목 선택](https://idenflu.github.io/idenflu-ui/#/components/tree-select?section=tree-select-selectable-parents)을 켜면 이름을 눌러 선택하고 화살표로 펼칩니다.
+
+[저장된 첨부](https://idenflu.github.io/idenflu-ui/#/components/file-upload?section=file-upload-attachments)는 `FileUpload`의 `attachments`로 전달합니다. 삭제 요청은 `onAttachmentRemove`에서 ID로 처리합니다. `onFilesChange`와 폼의 파일 입력에는 새로 선택한 파일만 들어갑니다.
+
+확인과 취소만 필요한 작업에는 [ConfirmDialog](https://idenflu.github.io/idenflu-ui/#/components/dialog?section=dialog-confirm)를 사용합니다. 삭제처럼 되돌리기 어려운 작업은 `destructive`로 지정해 취소 버튼에 먼저 포커스를 둡니다. `onConfirm`에서 요청을 시작할 때 `pending`을 켜고, 성공하면 창을 닫습니다. 실패하면 `pending`을 끄고 `error`로 이유를 전달합니다.
 
 컴포넌트의 값 변경은 React 콜백으로 받고 여러 필드를 함께 보는 폼 검증은 앱에서 관리합니다. 이전 HTML 런타임과 DOM 이벤트 API는 제거했으며, 전환 방법은 [프로젝트 적용 가이드](../guides/consumer-guide.md#이전-html-구현에서-전환하기)를 참고하세요.
 
@@ -119,15 +146,19 @@ const [amountValid, setAmountValid] = React.useState(true);
 | `density` | `DataGrid`의 행 간격 `default`·`compact` | `DataGrid` |
 | `placement` | 떠 있는 요소의 위치. [팝업 위치](#팝업-위치) | `Tooltip`, `Popover`, `DropdownMenu`, `IconButton`의 `tooltipPlacement` |
 | `closable` · `closeLabel` · `onClose` | 닫기 버튼 표시 · 닫기 버튼 이름 · 닫기 처리기 | `Chip`, `Tabs`와 탭 항목, `Toast`, `useToast`의 `show()` 옵션 |
-| `open` · `defaultOpen` · `onOpenChange` | 열림 상태. [열림 상태](#열림-상태) | `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Tooltip` |
-| `motion` | 여닫기나 선택 전환에 모션을 적용할지 여부. 기본값은 `true`이며, `false`이거나 동작 줄이기를 켜면 바로 바뀝니다. | `Dialog`, `Drawer`, `Segmented` |
-| `value` · `defaultValue` · `onValueChange` | 입력·선택 값. `Slides`는 `index`·`defaultIndex`·`onIndexChange`, `DataState`는 `query`·`defaultQuery`·`onQueryChange`로 같은 방식을 따릅니다. | 입력·선택 컴포넌트, `Tabs`, `Tree`, `Segmented`, `CheckboxGroup`, `RadioGroup` |
+| `open` · `defaultOpen` · `onOpenChange` | 열림 상태. [열림 상태](#열림-상태) | `Dialog`, `Drawer`, `ImageViewer`, `Popover`, `DropdownMenu`, `Tooltip` |
+| `motion` | 여닫기, 선택 전환, 차트의 첫 표시와 값 변경에 모션을 적용할지 여부. 기본값은 `true`이며, `false`이거나 동작 줄이기를 켜면 바로 바뀝니다. | `Dialog`, `ConfirmDialog`, `Drawer`, `ImageViewer`, `Segmented`, `BarChart`, `LineChart`, `ComboChart`, `PieChart`, `ProportionBar`, `Sparkline` |
+| `value` · `defaultValue` · `onValueChange` | 입력·선택 값. `Slides`는 `index`·`defaultIndex`·`onIndexChange`, `DataState`는 `query`·`defaultQuery`·`onQueryChange`로 같은 방식을 따릅니다. | 입력·선택 컴포넌트, `Tabs`, `Tree`, `Segmented`, `CheckboxGroup`, `RadioGroup`, `TransferList`, `RichTextEditor` |
 | `onValidityChange` | 입력한 글자를 값으로 확정할 수 있는지 알리는 처리기. [값과 이벤트](#값과-이벤트) | `NumberField`, 날짜·시간·일시 필드 |
 | `gap` · `rowGap` · `columnGap` | 숫자는 px, 문자열은 CSS 길이입니다. Grid는 space-01~space-20 이름도 받습니다. | `Box`, `Grid` |
 
 `Box`와 `Grid`의 숫자 간격은 `--ids-space-unit`과 관계없이 고정됩니다. 여백 배율을 따라야 하는 간격은 `gap="var(--ids-space-06)"`처럼 여백 토큰을 문자열로 지정합니다. `Grid`의 기본 간격은 `var(--ids-space-06)`이며 기본 여백에서 24px입니다.
 
 `<Grid container>`는 기본 12열이며 `<Grid size="full">`은 전체 행을 사용합니다. `columns`와 자식의 `size`는 같은 컨테이너의 콘텐츠 너비를 기준으로 합니다. [분기점 조정](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-grid-title) · [이전 코드 전환](../migrations/grid.md)
+
+### 탭 메뉴와 일괄 닫기
+
+`Tabs`의 `menuItems`로 전체 탭 메뉴에 작업을 추가합니다. 실행하면 `onSelect`에 현재 선택한 탭의 값을 전달하고, 선택한 탭이 없으면 `null`을 전달합니다. `onCloseMany`를 지정하면 ‘다른 탭 닫기’와 ‘모두 닫기’가 추가되며, 닫을 탭의 값 목록과 종류(`others`·`all`)를 한 번 전달합니다. 고정 탭과 비활성 탭은 제외합니다. 미저장 내용 확인과 탭 제거는 앱에서 처리합니다. [메뉴에 작업 추가](https://idenflu.github.io/idenflu-ui/#/components/tabs?section=tabs-menu-items-title) · [여러 탭 한 번에 닫기](https://idenflu.github.io/idenflu-ui/#/components/tabs?section=tabs-close-many-title)
 
 ### 열림 상태
 
@@ -214,7 +245,7 @@ import { AsteriskSquareIcon } from '@idenflu/idf-ui-react/icons';
 
 ### 필드 공통 속성
 
-라벨이 있는 입력 컴포넌트는 같은 이름의 속성을 같은 요소에 적용합니다. 대상은 `TextField`, `TextArea`, `NumberField`, `Select`, `SearchSelect`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `FileUpload`입니다. `labelPosition`은 `TreeSelect`, `CheckboxGroup`, `RadioGroup`에도 같은 배치로 적용합니다.
+라벨이 있는 입력 컴포넌트는 같은 이름의 속성을 같은 요소에 적용합니다. 대상은 `TextField`, `TextArea`, `NumberField`, `Select`, `SearchSelect`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `FileUpload`입니다. `labelPosition`은 `TreeSelect`, `CheckboxGroup`, `RadioGroup`, `RichTextEditor`에도 같은 배치로 적용합니다.
 
 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
@@ -249,6 +280,8 @@ import { AsteriskSquareIcon } from '@idenflu/idf-ui-react/icons';
 | `Select`, `SearchSelect`, `MultiSelect` | `label` · `trigger` · `popup` · `option` · `helperText` · `error`. 네이티브 입력이 없으므로 보이는 입력 상자를 `trigger`로 지정합니다. |
 | `Checkbox`, `Radio`, `Switch` | `label` · `input` · `description` |
 | `CheckboxGroup`, `RadioGroup` | `label` · `helperText` · `error`. `label`은 묶음 제목인 `legend`입니다. |
+| `TransferList` | `label` · `list` · `item` · `helperText` · `error`. `label`은 묶음 제목인 `legend`입니다. |
+| `RichTextEditor` | `label` · `toolbar` · `input` · `helperText` · `error`. `input`은 글을 쓰는 본문입니다. |
 | `Slider` | `label` · `input` |
 
 `Checkbox`·`Radio`·`Switch`도 `className`을 바깥 요소에 적용하고 `hideLabel`을 지원합니다. 필수 여부와 오류는 `CheckboxGroup`·`RadioGroup`의 `required`·`error`로 묶음 단위로 표시하므로 개별 `error`는 없습니다. 두 묶음은 `className`을 `fieldset`에 적용하고 `hideLabel`로 제목을 숨깁니다. `Slider`는 `label`을 지정하면 라벨과 입력을 감싼 필드 요소를 만들고 `className`을 그 바깥 요소에 적용합니다. `label`이 없으면 `input` 자체가 바깥 요소이므로 `className`도 `input`에 붙고, 이름은 `aria-label`이나 `aria-labelledby`로 붙입니다. 라벨 유무와 관계없이 입력에는 `classNames.input`, 라벨에는 `classNames.label`을 사용합니다. `Segmented`는 라벨과 문구가 없는 단일 컨트롤이므로 `className`을 그룹 루트에 적용하며 `classNames`·`hideLabel`은 없습니다. 항목을 같은 너비로 한 줄에 놓을 수 없으면 줄바꿈하므로, 좁은 영역에서는 높이가 늘어날 수 있습니다.
@@ -297,7 +330,8 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | `TextField`, `TextArea`, `NumberField`, `DatePicker`, `TimePicker`, `DateTimePicker`, `FileUpload`, `Checkbox`, `Radio`, `Switch`, `Slider`, `CommandPalette`, `DataGridCellEditor` | 실제 입력 |
 | `DateRangePicker`, `DateTimeRangePicker` | 시작 입력. `id`는 두 입력에 `-start`와 `-end`를 붙여 전달합니다. |
 | `Select`, `SearchSelect`, `MultiSelect`, `TreeSelect` | 목록을 여는 버튼이나 검색 입력 |
-| `CheckboxGroup`, `RadioGroup` | `fieldset` |
+| `CheckboxGroup`, `RadioGroup`, `TransferList` | `fieldset` |
+| `RichTextEditor` | 글을 쓰는 본문 `div` |
 | `Popover`, `DropdownMenu`, `Tooltip` | 트리거를 감싼 바깥 요소 |
 | 그 밖의 컴포넌트 | 바깥 요소 |
 
@@ -328,24 +362,45 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | 개별 SVG 아이콘, 동적 `Icon` | `svg` (`SVGSVGElement`) |
 | `Link`, `ButtonLink`, `DropdownMenuLink` | `a` |
 | `Chip` | 읽기 전용 칩은 `span`, 선택형 칩은 본문 `button`, 삭제형(`closable`·`onClose`) 칩은 제거 버튼입니다. |
-| `Dialog`, `Drawer` | `dialog` |
+| `Dialog`, `ConfirmDialog`, `Drawer`, `ImageViewer` | `dialog` |
 | `Tooltip` | 트리거를 감싼 `span` |
 | `Popover`, `DropdownMenu` | 트리거와 팝업을 감싼 `div` |
 | `DataGrid` / `DataGridCellEditor` | 그리드 루트 `div` / 편집 `input` |
 | `Pagination` · `Stepper` · `List` · `ListItem` · `Card` | `nav` · `ol` · `ul` · `li` · `article` |
 | `Slides`, `DataState` | 영역을 감싼 `section`. `SlideTitle`·`SlideDescription`은 제목·문단 요소입니다. |
 | `Tree` / `Spinner`와 형상별 스피너 | 트리 루트 `div` / `status` 역할의 `span` |
-| `CheckboxGroup`, `RadioGroup` | 묶음 `fieldset` |
-| `BarChart`, `LineChart`, `ProportionBar`, `PieChart` / `Sparkline` / `ChartMarker` | 차트를 감싼 `div` / `span` / `svg` |
+| `CheckboxGroup`, `RadioGroup`, `TransferList` | 묶음 `fieldset` |
+| `KanbanBoard`, `GanttChart` | 바깥 `div` |
+| `RichTextEditor` | 글을 쓰는 본문 `div` |
+| `BarChart`, `LineChart`, `ComboChart`, `ProportionBar`, `PieChart` / `Sparkline` / `ChartMarker` | 차트를 감싼 `div` / `span` / `svg` |
 | `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `EmptyState`, `DescriptionList`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
 
 대상을 감싼 `Badge`의 ref는 대상과 표시를 감싼 `span`을 가리킵니다. 동작 속성이 없는 `Chip`은 `span`이므로 버튼 ref가 필요하면 `type="button"`을 명시합니다. 기존 텍스트 배지와 `BadgeAnchor` 사용자는 [Badge 알림 예제](https://idenflu.github.io/idenflu-ui/#/components/badge?section=badge-anchor-title)와 [Chip 상태 예제](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chip-status-title)를 참고하세요.
 
 `LocaleProvider`와 `ToastProvider`는 DOM 요소를 렌더링하지 않으므로 ref를 받지 않습니다. `ref.current?.focus()`로 폼의 첫 오류 항목에 포커스를 옮길 수 있습니다.
 
+`Timeline`의 ref는 순서 목록(`ol`)을, `TreeGrid`의 ref는 스크롤 영역(`div`)을 가리킵니다.
+
 ## 기본 색상과 경계
 
 텍스트·배경·일반 보더는 라이트·다크 모두 중립 회색을 사용합니다. 블루는 주요 동작·링크·선택·포커스·Info에 사용합니다.
+
+### 화면 밀도와 브랜드
+
+`@idenflu/idf-ui-react/theme`에서 `ScreenDensity` 타입, 설정값 `densityPresets`,
+스타일 생성 함수 `createDensityCss()`를 가져옵니다. 생성한 CSS를 패키지와 브랜드
+스타일 다음에 불러오고 원하는 영역에 `data-screen-density`를 지정합니다.
+
+| 설정 | 컨트롤 기본 높이 | 간격 단위 |
+| --- | --- | --- |
+| `compact` | 32px | 0.1875rem |
+| `default` | 36px | 0.25rem |
+| `comfortable` | 40px | 0.3125rem |
+
+설정을 생략하면 상위 영역을 따릅니다. 본문 크기와 라이트·다크 테마는 그대로입니다.
+브랜드를 바꿔도 밀도를 유지하려면 브랜드 설정에서는 높이와 간격을 빼고 색을 지정하세요.
+[브랜드와 밀도 조합 방법](../guides/brand-themes.md)과
+[두 영역 비교 예제](https://idenflu.github.io/idenflu-ui/#/foundations/sizes?section=sizes-density)를 참고하세요.
 
 ### styles.css 기본값
 
@@ -359,7 +414,7 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | `--ids-surface` | `#F5F5F5` | `#232323` | 보조 영역 |
 | `--ids-surface-hover` | `#E8E8E8` | `#353535` | 중립 영역 호버 |
 | `--ids-surface-pressed` | `#DCDCDC` | `#424242` | 중립 영역 눌림 |
-| `--ids-surface-selected` | `#E5EFFF` | `#041F49` | 선택 항목 배경 |
+| `--ids-surface-selected` | `#E5EFFF` | `#1B3B65` | 선택 항목 배경 |
 | `--ids-surface-readonly` | `#F5F5F5` | `#232323` | 읽기 전용 필드 배경 |
 | `--ids-surface-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 배경 |
 | `--ids-surface-inverse` | `#4F4F4F` | `#B7B7B7` | 반전 영역 배경 |
@@ -375,13 +430,13 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | `--ids-border-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 경계 |
 | `--ids-control-border` | `#B7B7B7` | `#6B6B6B` | 슬라이더 트랙·달력의 오늘 표시 등 컨트롤 경계 |
 | `--ids-control-border-hover` | `#939393` | `#939393` | 컨트롤 경계 호버 |
-| `--ids-primary` | `#1062D3` | `#7FABEE` | 링크·선택·주요 버튼 배경 |
-| `--ids-focus` | `#1062D3` | `#7FABEE` | 키보드 포커스 |
+| `--ids-primary` | `#1062D3` | `#8FBDFF` | 링크·선택·주요 버튼 배경 |
+| `--ids-focus` | `#1062D3` | `#8FBDFF` | 키보드 포커스 |
 <!-- generated:style-colors:end -->
 
 `--ids-border`는 카드·패널의 구조 경계, `--ids-border-subtle`은 약한 경계입니다. 슬라이더 트랙과 달력의 오늘 표시는 더 선명한 `--ids-control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력창과 secondary 외곽선 버튼의 테두리는 바깥 배경과 3:1 이상 대비되도록 테마와 배경에 따라 따로 정합니다. secondary 외곽선 버튼은 호버해도 기본 테두리를 유지합니다. 앱은 입력창을 `--ids-field-border`·`--ids-field-border-hover`로, 버튼을 `--ids-button-border`로 각각 바꾸며 포커스·오류 표시는 유지합니다(기본값은 [Text fields의 스타일](https://idenflu.github.io/idenflu-ui/#/components/text-fields?section=text-fields-styles-title), [Button의 스타일](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-styles-title)). 주요 버튼은 `--ids-primary`로 채웁니다. 반전 영역은 `--ids-surface-inverse` 배경에 `--ids-text-on-color` 글자를 함께 사용합니다. 라이트에서는 캔버스와 기본 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다. 다크 `--ids-surface`는 캔버스와 카드의 중간(`#232323`)이어서 카드 안의 회색 영역이 라이트처럼 구분됩니다(캔버스와 1.07:1, 카드와 1.08:1).
 
-키보드 포커스는 `--ids-focus`로 표시합니다. `styles.css`는 라이트에서 Blue 500(`#1062D3`)을, 다크에서는 어두운 입력 배경과 3:1 이상 대비되도록 Blue 300(`#7FABEE`)을 사용합니다. 채움색이 포커스 링과 같을 수 있는 `Button`, 선택된 `Chip`, 달력의 선택일은 링 안쪽에 `--ids-canvas` 색의 1px 선을 두어 링과 채움을 구분합니다. 오류 상태의 입력은 포커스 중에도 `--ids-border-danger`로 표시합니다.
+키보드 포커스는 `--ids-focus`로 표시합니다. `styles.css`는 라이트에서 Blue 500(`#1062D3`)을, 다크에서는 어두운 입력 배경과 3:1 이상 대비되도록 Brand 300(`#8FBDFF`)을 사용합니다. 채움색이 포커스 링과 같을 수 있는 `Button`, 선택된 `Chip`, 달력의 선택일은 링 안쪽에 `--ids-canvas` 색의 1px 선을 두어 링과 채움을 구분합니다. 오류 상태의 입력은 포커스 중에도 `--ids-border-danger`로 표시합니다.
 
 ### 공개 색 토큰
 
@@ -406,7 +461,7 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 - Green·Amber는 OKLCH 채도를 최대 0.135·0.13으로 Blue·Red(0.18~0.19)보다 낮춰, 완료와 주의를 초록과 주황으로 구분하면서 주요 동작보다 눈에 띄지 않게 합니다. 라이트의 상태 글자 `--ids-success`·`--ids-warning`은 흰 배경에서 5.39:1·6.59:1, 같은 상태의 `-lightest` 배경에서 4.71:1·5.64:1입니다.
 - 다크의 기본 Alert는 넓은 영역의 색을 줄이도록 `-lightest`를 `--ids-canvas`와 70:30으로 섞은 배경을 씁니다. Badge와 선택 메뉴는 `-lightest`를 그대로 쓰고, 라이트 Alert와 배경이 없는 외곽선형 Alert는 바뀌지 않습니다.
 - 다크 테마의 `-light`·`-lighter`·`-lightest`도 라이트와 같이 기본색에서 캔버스 쪽으로 한 단계씩 가까워집니다. 다크 `--ids-primary-hover`·`--ids-primary-pressed`는 채움색을 밝게 섞어 캔버스에서 멀어지며, 루트의 `--ids-primary`를 바꾸면 함께 바뀝니다.
-- 원시 팔레트의 `--ids-color-brand-100`~`--ids-color-brand-900`은 같은 번호의 Blue 단계를 가리키는 브랜드 별칭입니다. `--ids-primary` 계열, `--ids-focus`, `--ids-surface-selected`·`--ids-surface-selected-hover`가 이 단계를 읽고 Info 계열은 Blue 단계를 그대로 읽습니다. 진행 상태를 나타내는 Chip `info`와 진행 표시의 기본 색은 Info를, `color="primary"`는 브랜드 단계를 따릅니다. 브랜드 색을 바꾸는 방법은 [브랜드 색](../guides/consumer-guide.md#브랜드-색)에, 역할 구분은 [진행 상태와 브랜드 강조](../guides/consumer-guide.md#진행-상태와-브랜드-강조)에 있습니다.
+- 브랜드 단계 `--ids-color-brand-100`~`--ids-color-brand-900`은 기본적으로 같은 번호의 Blue 단계를 따릅니다. 다크 테마는 카드 위에서도 선택이 잘 보이도록 300은 `#8FBDFF`, 800은 `#21446E`, 900은 `#1B3B65`를 사용합니다. 라이트의 Chip 테두리는 350단계(Blue 300)를 씁니다. 선택한 행의 보조 글자는 Neutral 300(`#B7B7B7`)으로 밝게 표시합니다. `--ids-primary` 계열, `--ids-focus`, `--ids-surface-selected`·`--ids-surface-selected-hover`가 이 단계를 읽고 Info 계열은 Blue 단계를 그대로 읽습니다. 진행 상태를 나타내는 Chip `info`와 진행 표시의 기본 색은 Info를, `color="primary"`는 브랜드 단계를 따릅니다. 브랜드 색을 바꾸는 방법은 [브랜드 색](../guides/consumer-guide.md#브랜드-색)에, 역할 구분은 [진행 상태와 브랜드 강조](../guides/consumer-guide.md#진행-상태와-브랜드-강조)에 있습니다.
 - 0.18.0에서 중복이거나 한 테마에만 있던 토큰을 제거했습니다. 앱 CSS는 아래처럼 바꿉니다.
 
 | 제거한 토큰 | 대체 토큰 |
@@ -433,9 +488,9 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | `--ids-z-dialog` | `1100` | `1100` | 모달이 아닌 Dialog·Drawer |
 | `--ids-z-toast` | `1200` | `1200` | Toast |
 | `--ids-z-tooltip` | `1300` | `1300` | Tooltip |
-| `--ids-motion-fast` | `120ms` | `120ms` | 호버·포커스·선택 상태 전환, Dialog·Drawer 닫기 |
-| `--ids-motion-normal` | `240ms` | `240ms` | Dialog·Drawer 열기, 진행률 변화 |
-| `--ids-motion-slow` | `320ms` | `320ms` | 넓은 영역의 이동 |
+| `--ids-motion-fast` | `120ms` | `120ms` | 호버·포커스·선택 상태 전환, Dialog·Drawer 닫기, 스파크라인 전환 |
+| `--ids-motion-normal` | `240ms` | `240ms` | Dialog·Drawer 열기, 진행률과 차트 값 변화 |
+| `--ids-motion-slow` | `320ms` | `320ms` | 넓은 영역의 이동, 차트 첫 표시 |
 | `--ids-motion-easing` | `ease-in-out` | `ease-in-out` | 상태 전환 곡선 |
 | `--ids-motion-easing-out` | `ease-out` | `ease-out` | 열기·닫기·값 변화 곡선 |
 | `--ids-shadow-popup` | `0 4px 16px rgb(0 0 0 / 10%)` | `0 4px 16px rgb(0 0 0 / 32%)` | Select·Popover·DropdownMenu·날짜 팝업 |
@@ -443,5 +498,5 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | `--ids-shadow-dialog` | `0 16px 48px rgb(20 20 20 / 12%)` | `0 16px 48px rgb(0 0 0 / 40%)` | Dialog·Drawer |
 <!-- generated:style-scales:end -->
 
-모달 `Dialog`·`Drawer`와 `Popover`·`DropdownMenu`·`Select`·`Tooltip`·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어(top layer)에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. `ToastProvider`의 알림은 이 패키지의 모달이 열려 있는 동안 가장 위의 모달 안으로 옮겨져 패널 위에 표시됩니다. 앱이 직접 연 `<dialog>`나 다른 라이브러리의 모달에서는 옮기지 않으므로 그 안에 `ToastProvider`를 둡니다. z-index 단계는 `Toast`, 모달이 아닌 `Dialog`·`Drawer`와 Popover API를 지원하지 않는 브라우저의 팝업 순서를 정합니다. 앱의 고정 헤더·툴바에 `--ids-z-sticky`를 사용하면 패키지 팝업과 `Toast` 아래에 놓입니다. 다크 테마의 그림자는 어두운 배경에서도 떠 있는 표면을 구분하도록 더 짙습니다. 움직임 줄이기 설정에서는 `Dialog`·`Drawer` 등장과 진행률 변화 애니메이션을 표시하지 않습니다.
+모달 `Dialog`·`Drawer`와 `Popover`·`DropdownMenu`·`Select`·`Tooltip`·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어(top layer)에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. `ToastProvider`의 알림은 이 패키지의 모달이 열려 있는 동안 가장 위의 모달 안으로 옮겨져 패널 위에 표시됩니다. 앱이 직접 연 `<dialog>`나 다른 라이브러리의 모달에서는 옮기지 않으므로 그 안에 `ToastProvider`를 둡니다. z-index 단계는 `Toast`, 모달이 아닌 `Dialog`·`Drawer`와 Popover API를 지원하지 않는 브라우저의 팝업 순서를 정합니다. 앱의 고정 헤더·툴바에 `--ids-z-sticky`를 사용하면 패키지 팝업과 `Toast` 아래에 놓입니다. 다크 테마의 그림자는 어두운 배경에서도 떠 있는 표면을 구분하도록 더 짙습니다. 움직임 줄이기 설정에서는 `Dialog`·`Drawer` 등장, 진행률 변화와 차트 전환을 모션 없이 바로 표시합니다.
 

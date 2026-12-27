@@ -23,6 +23,8 @@ export type Composition = {
   source: string;
   /** Pattern document that explains the screen in depth. */
   pattern?: { href: string; title: string; note: string };
+  /** Rules of a screen without its own pattern document, shown above its code. */
+  rules?: { title: string; items: string[] };
 };
 
 /**
@@ -148,7 +150,7 @@ export const compositions = {
     id: "composition-order-form",
     title: "복합 입력형",
     layout: "주문 기본 정보 + 품목 표 + 합계",
-    action: "품목 수량을 바꾸면 합계가 갱신됩니다.",
+    action: "품목을 추가·삭제하거나 수량을 바꾸면 합계가 갱신됩니다.",
     areas: '"info total" "lines total"',
     columns: "minmax(0, 5fr) minmax(0, 2fr)",
     rows: "auto minmax(0, 1fr)",
@@ -158,6 +160,17 @@ export const compositions = {
       { area: "total", label: "합계", kind: "total" },
     ],
     source: "patterns/overview/order-form",
+    rules: {
+      title: "품목 입력 규칙",
+      items: [
+        "행은 순서나 품목 코드가 아니라 고유한 ID로 구분합니다. 가운데 행을 지워도 다른 행의 입력이 섞이지 않습니다.",
+        "품목을 추가하면 새 행의 품목 선택으로 이동합니다. 삭제하면 다음 행으로, 마지막 행이었으면 앞 행으로, 남은 행이 없으면 품목 추가로 이동합니다.",
+        "품목을 고르지 않은 새 행은 합계에 더하지 않고, 등록할 때 선택하도록 안내합니다. 빈 행을 자동으로 지우지 않습니다.",
+        "같은 품목을 두 번 고르면 뒤의 행에 바로 표시합니다. 수량을 자동으로 합치지 않습니다.",
+        "수량은 1~999입니다. 범위를 벗어난 값을 고칠 때까지 합계는 마지막으로 확인한 수량으로 계산하고, 주문은 등록하지 않습니다.",
+        "등록할 때는 위에서부터 첫 오류로 이동합니다. 품목이 하나도 없으면 등록하지 않고 품목 추가로 이동합니다.",
+      ],
+    },
   },
   cardList: {
     id: "composition-card-list",
@@ -216,6 +229,7 @@ const componentDocuments: Record<string, string> = {
   FilterBar: "components/filter-bar",
   Grid: "components/grid",
   Heading: "components/typography",
+  IconButton: "components/icon-button",
   Icons: "foundations/icons",
   NumberField: "components/number-fields",
   Progress: "components/progress",

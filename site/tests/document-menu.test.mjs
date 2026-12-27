@@ -29,6 +29,31 @@ test('every component belongs to one of the six purposes, in alphabetical order'
   }
 });
 
+test('experimental components carry their label in the group readers look for them', async () => {
+  assert.deepEqual(routes.filter(item => item.previewLabel).map(item => [item.title, item.group, item.previewLabel]), [
+    ['RichTextEditor', 'Components / 입력', '실험'],
+    ['TransferList', 'Components / 입력', '실험'],
+    ['Charts', 'Components / 데이터 표시', '실험'],
+    ['GanttChart', 'Components / 데이터 표시', '실험'],
+    ['KanbanBoard', 'Components / 데이터 표시', '실험'],
+  ]);
+  // The reference tells apps that these may still change.
+  const reference = await read('../../docs/reference/react-components.md');
+  const developing = reference.split('### 개발 중인 컴포넌트')[1].split('\n## ')[0];
+  for (const {route} of routes.filter(item => item.previewLabel)) assert.ok(developing.includes(`#/${route})`), route);
+});
+
+test('experimental documents say so under the title and in a notice before the first example', async () => {
+  for (const {route, description, previewLabel} of routes.filter(item => item.previewLabel)) {
+    // The shell shows the description under the title of the document.
+    assert.ok(description.startsWith(`${previewLabel} 단계의 `), route);
+    const page = await read(`../pages/${route}/page.tsx`);
+    const notice = page.search(new RegExp(`<AlertTitle>\\s*${previewLabel} 단계의 `));
+    assert.ok(notice !== -1 && notice < page.indexOf('<Section'), `${route}: 첫 예제 앞에 실험 안내 Alert가 없습니다`);
+    assert.match(page, /속성 이름과 기본 스타일이 바뀔 수 있/, route);
+  }
+});
+
 test('component titles are public names and pattern titles are Korean', async () => {
   const names = new Set([...(await read('../../docs/reference/react-components.md')).matchAll(/`([A-Z]\w+)`/g)].map(match => match[1]));
   // A family of more than three components has one collective name.
@@ -51,17 +76,19 @@ test('the patterns overview has a section for each menu group and says when to o
   assert.deepEqual(documents('Patterns').map(item => item.route), ['patterns/overview']);
 });
 
-test('the pattern menu lists thirteen documents in five task groups', () => {
+test('the pattern menu keeps the list and its end-to-end example together', () => {
   const menu = groups.filter(group => group.startsWith('Patterns / ')).map(group => [
     group.split(' / ')[1],
     documents(group).map(item => item.route.replace('patterns/', '')).filter(route => !/^(layout|page)\//.test(route)),
   ]);
   assert.deepEqual(menu, [
     ['화면 구성', ['layout', 'page-header', 'dashboard']],
-    ['조회·목록', ['project-list', 'bulk-actions', 'data-states']],
+    ['조회·목록', ['project-list', 'project-workflow', 'bulk-actions', 'data-states']],
     ['상세·편집', ['project-detail', 'master-detail']],
     ['입력·저장', ['form/basic', 'form/project', 'save-form', 'files']],
     ['접근 제어', ['permissions']],
+    ['업무 흐름', ['approvals', 'jobs', 'excel-import', 'notifications', 'advanced-search', 'calendar', 'project-planning',
+      'support', 'reservations', 'surveys', 'quotes', 'inspections', 'attendance']],
   ]);
   const title = route => routes.find(item => item.route === route)?.title;
   assert.equal(title('patterns/form/basic'), '기본 입력과 수정');

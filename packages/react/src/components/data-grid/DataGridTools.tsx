@@ -1,9 +1,7 @@
 import * as React from 'react';
-import { CheckIcon, XIcon } from '../../icons';
-import { IconButton } from '../icon-button/IconButton';
-import { DataGridEditorNoticeContext } from './data-grid-editor-notice';
+import { CellEditor } from './data-grid-cell-editor';
 import { dataGridExportValue, isDataGridColumnExported, saveDataGridFile, type DataGridExportColumn, type DataGridFileMessages } from './data-grid-file';
-import { useLocale } from '../locale/LocaleProvider';
+import { csvText } from '../../shared/csv';
 import { dataAttributes } from '../../shared/forwarded-props';
 
 /** CSV에 저장할 열입니다. DataGridColumn을 그대로 전달할 수 있습니다. */
@@ -16,23 +14,13 @@ export interface DataGridCsvOptions<T> {
   columns: readonly DataGridCsvColumn<T>[];
 }
 
-function csvCell(value: string | number | null | undefined) {
-  let text = value == null ? '' : String(value);
-  // Spreadsheet applications may evaluate formula-like text, even after spaces.
-  // Real numbers retain their numeric value, including legitimate negatives.
-  if (typeof value === 'string' && (/^[\t\r\n]/.test(text) || /^[\u0000-\u0020]*[=+\-@]/.test(text))) text = `'${text}`;
-  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-}
-
 /**
  * CSV 문자열을 만듭니다. 서버에서도 사용할 수 있습니다. Excel이 한글을 읽도록 BOM을 넣고, 수식으로
  * 시작하는 문자열 앞에는 작은따옴표를 붙입니다.
  */
 export function createDataGridCsv<T>({ rows, columns: allColumns }: DataGridCsvOptions<T>) {
   const columns = allColumns.filter(isDataGridColumnExported);
-  const lines = [columns.map(column => csvCell(column.header)).join(',')];
-  for (const row of rows) lines.push(columns.map(column => csvCell(dataGridExportValue(column, row))).join(','));
-  return `\uFEFF${lines.join('\r\n')}\r\n`;
+  return csvText([columns.map(column => column.header), ...rows.map(row => columns.map(column => dataGridExportValue(column, row)))]);
 }
 
 export interface DownloadDataGridCsvOptions<T> extends DataGridCsvOptions<T> {
@@ -89,37 +77,6 @@ export interface DataGridCellEditorProps {
 export const DataGridCellEditor = React.forwardRef<
   HTMLInputElement,
   DataGridCellEditorProps
->(function DataGridCellEditor({ id: inputId, value, label, type = 'text', validate, onCommit, onCancel, ...rest }, ref) {
-  const text = useLocale().messages.dataGrid;
-  const [draft, setDraft] = React.useState(value);
-  const [error, setError] = React.useState('');
-  const input = React.useRef<HTMLInputElement>(null);
-  React.useImperativeHandle(ref, () => input.current!, []);
-  const notice = React.useContext(DataGridEditorNoticeContext);
-  const id = React.useId();
-  const errorId = `data-grid-editor-${id}-error`;
-  const noticeId = `data-grid-editor-${id}-notice`;
-  React.useEffect(() => { input.current?.focus(); input.current?.select(); }, []);
-  const commit = () => {
-    const numberIssue = type === 'number' && (input.current?.validity.badInput || (draft.trim() !== '' && !Number.isFinite(Number(draft))));
-    const issue = numberIssue ? text.invalidNumber : validate?.(draft);
-    if (issue) { setError(issue); input.current?.focus(); return; }
-    setError('');
-    onCommit(draft);
-  };
-  return <div className="idsControl idsDataGrid-editor" data-size="md" role="group" tabIndex={-1} aria-label={text.editor(label)} onKeyDown={event => {
-    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
-    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onCancel(); }
-    else if (event.key === 'Enter' && event.target === input.current) { event.preventDefault(); event.stopPropagation(); commit(); }
-  }}>
-    <input {...dataAttributes(rest)} ref={input} id={inputId} className="idsField-input" aria-label={label} type={type} step={type === 'number' ? 'any' : undefined}
-      value={draft} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : notice ? noticeId : undefined}
-      onChange={event => { setDraft(event.target.value); setError(''); }} />
-    <div className="idsDataGrid-editorControls">
-      <IconButton className="idsDataGrid-editorButton" type="button" size="md" label={text.save(label)} onClick={commit}><CheckIcon /></IconButton>
-      <IconButton className="idsDataGrid-editorButton" type="button" size="md" label={text.cancel(label)} onClick={onCancel}><XIcon /></IconButton>
-    </div>
-    {error ? <p className="idsDataGrid-editorError" id={errorId} role="alert">{error}</p>
-      : notice && <p className="idsDataGrid-editorNotice" id={noticeId} role="alert">{notice}</p>}
-  </div>;
+>(function DataGridCellEditor({ id, value, label, type, validate, onCommit, onCancel, ...rest }, ref) {
+  return <CellEditor value={value} label={label} type={type} validate={validate} onCommit={next => onCommit(next)} onCancel={onCancel} inputProps={{...dataAttributes(rest), id, ref}} />;
 });

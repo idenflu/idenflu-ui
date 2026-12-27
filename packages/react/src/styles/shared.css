@@ -14,14 +14,40 @@
   --ids-z-dialog: 1100;
   --ids-z-toast: 1200;
   --ids-z-tooltip: 1300;
+}
 
+/* Nested previews can return to the standard timings inside a shorter or still area. */
+:where(:root), :where([data-motion="smooth"]) {
   --ids-motion-fast: 120ms;
   --ids-motion-normal: 240ms;
   --ids-motion-slow: 320ms;
+}
+
+:where(:root) {
   /* State changes such as hover, focus and selection. */
   --ids-motion-easing: ease-in-out;
   /* Panels that appear and values that settle. */
   --ids-motion-easing-out: ease-out;
+}
+
+:where([data-motion="quick"]) {
+  --ids-motion-fast: 60ms;
+  --ids-motion-normal: 120ms;
+  --ids-motion-slow: 160ms;
+}
+
+:where([data-motion="none"]) {
+  --ids-motion-fast: 0ms;
+  --ids-motion-normal: 0ms;
+  --ids-motion-slow: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(:root, [data-motion]) {
+    --ids-motion-fast: 0ms;
+    --ids-motion-normal: 0ms;
+    --ids-motion-slow: 0ms;
+  }
 }
 
 :where(:root) {
@@ -101,6 +127,7 @@
   .idsCommandPalette-root,
   .idsSplitter-root,
   .idsDescriptionList-root,
+  .idsConfirmDialog-root,
   .idsDialog-root,
   .idsDivider-root,
   .idsDrawer-root,
@@ -109,13 +136,17 @@
   .idsField-root,
   .idsFilterBar-root,
   .idsField-group,
+  .idsGanttChart-root,
   .idsHeading-root,
   .idsIconButton-root,
+  .idsImageViewer-root,
+  .idsKanbanBoard-root,
   .idsList-root,
   .idsPagination-root,
   .idsPopover-root,
   .idsProgress-root,
   .idsProportionBar-root,
+  .idsRichTextEditor-root,
   .idsSegmented-root,
   .idsSegmentedProgress-root,
   .idsSelect-field,
@@ -128,6 +159,7 @@
   .idsSparkline-root,
   .idsSpinner-root,
   .idsStepper-root,
+  .idsTimeline-root,
   .idsTable-root,
   .idsTable-scroll,
   .idsTabs-root,
@@ -135,7 +167,9 @@
   .idsToast-root,
   .idsToastRegion-root,
   .idsTooltip-root,
-  .idsTree-root
+  .idsTransferList-root,
+  .idsTree-root,
+  .idsTreeGrid-root
 ) {
   box-sizing: border-box;
   font-family: var(--ids-font-family-body);
@@ -162,6 +196,7 @@
 
 /* Keep hidden names and form controls available to assistive technology.
    Status text that must reserve its layout space is clipped in place instead. */
+.idsChart-status,
 .idsDataGrid-visuallyHidden,
 .idsDescriptionList-emptyName,
 .idsField-pickerRangeLabel,
@@ -182,6 +217,24 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* Secondary labels on dark selection surfaces need Neutral 300 on both fills.
+ * Keep the ordinary label color on adjacent rows and inside a nested light theme. */
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  :where(
+    .idsTable-row[data-selected="true"],
+    .idsDataGrid-table tbody tr[data-selected="true"],
+    .idsDataGrid-card[data-selected="true"],
+    .idsCommandPalette-option[aria-selected="true"],
+    .idsFileUpload-dropzone[data-dragging="true"],
+    .idsSelect-option[aria-selected="true"],
+    .idsGanttChart-row:is([data-selected="true"], [data-moving="along"]),
+    .idsTree-selectedBackground .idsTree-item[aria-current],
+    :is(.idsSelectableList-item, .idsSelectableList-root button):is([aria-current="true"], [aria-pressed="true"])
+  ) {
+    --ids-text-secondary: var(--ids-color-neutral-300);
+  }
 }
 
 /* Anchored popovers are measured by the same positioning helper. */

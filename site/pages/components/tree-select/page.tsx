@@ -164,6 +164,46 @@ function FormDemo() {
   );
 }
 
+function SelectableParentsDemo() {
+  const [scope, setScope] = React.useState("hq-support");
+  return (
+    <Section
+      id="tree-select-selectable-parents"
+      numbered={false}
+      title="상위 항목 선택"
+      description="공지 대상처럼 본사 전체나 팀 하나를 모두 고를 수 있어야 하면 selectableParents를 켭니다. 이름을 누르면 선택하고, 오른쪽 화살표를 누르면 펼치거나 접습니다."
+    >
+      <Box maxWidth="360px">
+        <TreeSelect
+          label="공지 대상"
+          items={departments}
+          selectableParents
+          value={scope}
+          onValueChange={setScope}
+          helperText="부서를 고르면 하위 팀까지 공지합니다."
+        />
+      </Box>
+      <p role="status" className="component-helper">
+        선택한 값: {scope || "없음"} · 경로: {pathOf(departments, scope) ?? "없음"}
+      </p>
+      <CodeBlock
+        language="tsx"
+        copy
+        aria-label="상위 항목 선택 예제 코드"
+        code={selectableParentsUsage}
+      />
+      <ul>
+        <li>키보드로는 Enter나 Space로 선택하고 →와 ←로 펼치거나 접습니다.</li>
+        <li>
+          값은 고른 항목의 value 하나입니다. 하위 항목까지 포함하는지는 앱에서
+          정하고 helperText로 알려 주세요.
+        </li>
+        <li>비활성 상위 항목은 선택하거나 펼칠 수 없습니다.</li>
+      </ul>
+    </Section>
+  );
+}
+
 function LongPathDemo() {
   return (
     <Section
@@ -258,8 +298,8 @@ export function TreeSelectPage() {
           </li>
           <li>계층이 없는 선택지가 많으면 <a className="foundation-token-link" href="#/components/select">Select</a>나 SearchSelect를, 몇 개뿐이라 한눈에 비교할 수 있으면 <a className="foundation-token-link" href="#/components/segmented">Segmented</a>를 사용합니다.</li>
           <li>
-            선택할 수 있는 항목은 하위 항목이 없는 말단 항목입니다. 가지 자체를
-            선택해야 한다면 같은 이름의 말단 항목을 따로 두세요.
+            기본으로는 하위 항목이 없는 말단 항목만 선택합니다. 상위 항목도
+            선택해야 하면 selectableParents를 켜세요.
           </li>
           <li>
             여러 항목 선택, 하위 항목 일괄 선택과 서버에서 하위 항목을 나눠
@@ -268,6 +308,7 @@ export function TreeSelectPage() {
         </ul>
       </Section>
       <FormDemo />
+      <SelectableParentsDemo />
       <LongPathDemo />
       <StatesDemo />
       <TreeSelectAPIReference />
@@ -352,6 +393,28 @@ export function ApproverForm() {
       </Box>
       <p role="status">제출한 approver 값: {submitted ?? '아직 없음'}</p>
     </form>
+  );
+}`;
+
+const selectableParentsUsage = `import { useState } from 'react';
+import { Box, TreeSelect, type TreeSelectNode } from '@idenflu/idf-ui-react';
+
+${departmentsSource}
+
+export function NoticeScopeSelect() {
+  const [scope, setScope] = useState('hq-support');
+  return (
+    <Box maxWidth="360px">
+      <TreeSelect
+        label="공지 대상"
+        items={departments}
+        selectableParents
+        value={scope}
+        onValueChange={setScope}
+        helperText="부서를 고르면 하위 팀까지 공지합니다."
+      />
+      <p role="status">선택한 값: {scope || '없음'}</p>
+    </Box>
   );
 }`;
 

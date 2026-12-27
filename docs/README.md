@@ -7,7 +7,8 @@
 | 문서 | 용도 |
 | --- | --- |
 | [프로젝트 적용](guides/consumer-guide.md) | CSS 변수·`classNames` 스타일 조정, 폼 연결, 이전 HTML API에서 전환 |
-| [브랜드 테마](guides/brand-themes.md) | 영역별 테마 CSS 생성과 대비 확인 |
+| [브랜드 테마](guides/brand-themes.md) | 테마 편집기의 상태별 대비·저장·비교, 영역별 테마 CSS 생성 |
+| [토큰 변경 영향 확인](guides/design-tokens-explorer.md) | 토큰과 컴포넌트의 참조 관계, 바꿀 때 영향받는 범위 |
 | [문서 사이트](guides/site-guide.md) | 문서 탐색·검색, 테마와 화면 조정 사용 |
 | [디자인 시스템 스킬](guides/design-system-skills.md) | 업무 화면 패턴·토큰 설계, 시각 평가·시안, 구현·검수·문서·앱 적용, GitHub 이슈 관리 |
 
@@ -54,6 +55,7 @@
 | --- | --- |
 | [아이콘 확장 근거](research/icon-research.md) | 공식 자료·선정 판단·도형 변경의 근거 |
 | [DataGrid 기능 범위](research/data-grid.md) | 기능 범위와 접근성 결정에 참고한 공식 문서 |
+| [0.24.0에서 업그레이드](migrations/upgrade-from-0.24.md) | 0.24.0 이후 바뀐 동작, 추가한 컴포넌트와 앱에서 확인할 항목 |
 | [디자인 시스템 API 전환](migrations/design-system.md) | 변수와 SVG 아이콘 이전, 변환 결과 확인과 복구 |
 | [Grid 전환](migrations/grid.md) | `GridItem`을 단일 `Grid`로 바꾸는 방법과 달라진 기본값 |
 | [CSS 변수 전환](migrations/css-variables.md) | 대체한 CSS 변수의 새 이름·화면 조정 CSS 복사 변경·새 스타일 API |

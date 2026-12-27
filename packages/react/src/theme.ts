@@ -9,6 +9,7 @@ type Step = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900;
 type Shade = "light" | "lighter" | "lightest";
 type Role =
   | `color-${"blue" | "red" | "green" | "amber" | "orange" | "violet" | "slate" | "brand"}-${Step}`
+  | "color-brand-350"
   | `color-neutral-${Step | 50 | 150 | 250 | 350 | 450 | 550 | 650 | 750 | 850 | 950}`
   | "color-white" | "color-ink" | "canvas" | "surface" | "surface-raised" | "surface-hover" | "surface-pressed"
   | "surface-selected" | "surface-selected-hover" | "surface-disabled" | "surface-readonly" | "surface-inverse" | "overlay-backdrop"
@@ -26,6 +27,7 @@ const optionalColors = [
   "--ids-toast-on-danger", "--ids-toast-on-info", "--ids-toast-on-success", "--ids-toast-on-warning",
   "--ids-border-field", "--ids-border-field-hover", "--ids-field-error-text", "--ids-selection-checked-mark",
   "--ids-date-picker-selected-bg-hover", "--ids-date-picker-selected-text",
+  "--ids-chart-series-1", "--ids-chart-series-2", "--ids-chart-series-3", "--ids-chart-series-4",
 ] as const;
 type Color = `--ids-${Role}` | typeof optionalColors[number];
 type Settings = Partial<Record<Color | Dimension, string>>;
@@ -183,4 +185,29 @@ export function createThemeCss(input: BrandTheme): { css: string; warnings: stri
       block(":where(" + day + ")", light) + "\n" + block(":where(" + night + ")", dark) + "\n}");
   }
   return { css: rules.join("\n"), warnings };
+}
+
+export type ScreenDensity = "compact" | "default" | "comfortable";
+type DensitySettings = Readonly<Record<"--ids-control-base-height" | "--ids-space-unit", string>>;
+
+/** 화면 밀도가 정하는 컨트롤 높이와 간격 단위입니다. 색, 모서리, 글자 크기는 바꾸지 않습니다. */
+export const densityPresets: Readonly<Record<ScreenDensity, DensitySettings>> = {
+  compact: { "--ids-control-base-height": "32px", "--ids-space-unit": "0.1875rem" },
+  default: { "--ids-control-base-height": "36px", "--ids-space-unit": "0.25rem" },
+  comfortable: { "--ids-control-base-height": "40px", "--ids-space-unit": "0.3125rem" },
+};
+
+/**
+ * data-screen-density 영역에 적용할 CSS를 반환합니다. styles.css와 브랜드 CSS 다음에 불러옵니다.
+ * 우선순위를 높이지 않으므로 앱의 클래스 선언과 컴포넌트의 size·density가 그대로 적용됩니다.
+ */
+export function createDensityCss(): string {
+  // The spacing steps are computed on :root, so a scoped unit has to declare them again.
+  const steps = Object.entries(tokens.space)
+    .filter(([key]) => key !== "--ids-space-unit")
+    .map(([key, token]) => [key, token.light.css]);
+  return Object.entries(densityPresets)
+    .map(([name, settings]) =>
+      block(':where([data-screen-density="' + name + '"])', { ...settings, ...Object.fromEntries(steps) }))
+    .join("\n");
 }

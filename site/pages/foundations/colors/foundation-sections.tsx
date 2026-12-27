@@ -132,7 +132,7 @@ export function ColorsFoundationSections() {
           주의 상태에는 <code>--ids-warning</code>을 사용합니다.
         </p>
         <p className="site-caption">
-          <code>--ids-color-brand-100</code>~<code>--ids-color-brand-900</code>은 같은 번호의 Blue 단계를 가리키는 브랜드 별칭입니다.
+          <code>--ids-color-brand-100</code>~<code>--ids-color-brand-900</code>은 기본적으로 같은 번호의 Blue 단계를 따릅니다. 다크에서는 강조색(300), 선택 호버(800), 선택 배경(900)을 더 밝게 표시합니다. 라이트의 Chip 테두리(350)는 Blue 300을 유지합니다.
         </p>
       </Section>
       <Section

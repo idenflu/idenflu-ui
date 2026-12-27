@@ -9,14 +9,14 @@
   --ids-line-height-control: 20px;
   --ids-control-radius: 0px;
 }
-.site-app .docs-topbar :is(.theme-toggle,.site-settings-open) {
+.site-app .docs-topbar :is(.theme-toggle,.site-settings-open,.site-density-open) {
   flex: 0 0 32px;
   width: 32px;
   height: 32px;
   min-height: 32px;
   padding: 7px;
 }
-.site-app :is(.site-settings-open, .theme-toggle) svg {
+.site-app :is(.site-settings-open, .theme-toggle, .site-density-open) svg {
   width: 18px;
   height: 18px;
 }

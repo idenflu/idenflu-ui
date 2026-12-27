@@ -12,6 +12,58 @@ export interface ChartClassNames {
   tooltip?: string;
 }
 
+/** Classes for charts that can show a selected interval. */
+export interface ChartViewClassNames extends ChartClassNames {
+  /** Start, end and reset of the shown range, in a BarChart, LineChart or ComboChart with `rangeSelection`. */
+  range?: string;
+}
+
+/** Consecutive categories, both ends included. The ends are values of `categoryKey`. */
+export interface ChartRange {
+  start: string;
+  end: string;
+}
+
+/** Which series and categories a BarChart, LineChart or ComboChart shows. `data` and `series` stay complete. */
+export interface ChartViewProps {
+  /**
+   * Turns legend names into buttons. Hover or keyboard focus highlights a series. Press to hide or show it.
+   * LineChart keeps the names in the legend. A ComboChart axis leaves with its last visible series.
+   * Without a legend there are no buttons.
+   */
+  legendToggle?: boolean;
+  /** Keys of the hidden series. The others keep their color, marker and line pattern. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  onHiddenSeriesChange?: (keys: string[]) => void;
+  /** Adds start and end controls, and marks a range with a sideways drag. Vertical bars and lines only. */
+  rangeSelection?: boolean;
+  /** The shown categories, or null for all. All are shown while an end is not in `data`. */
+  range?: ChartRange | null;
+  defaultRange?: ChartRange | null;
+  /** null when all categories are shown again. */
+  onRangeChange?: (range: ChartRange | null) => void;
+}
+
+/** File format of an exported chart, also the extension of the file. */
+export type ChartExportFormat = "png" | "svg" | "csv";
+
+/** Saving a BarChart, LineChart, ComboChart or PieChart as a file. */
+export interface ChartExportProps {
+  /**
+   * Adds a button that saves what the chart shows: the shown range and the series that are not hidden,
+   * without the chosen item. It is off while the chart shows no data.
+   */
+  exportable?: boolean;
+  /**
+   * Formats to choose from, in this order. Defaults to all of them, and an empty list leaves the button out.
+   * csv has the full names of the items and the values without a unit. The cell of a null stays empty.
+   */
+  exportFormats?: readonly ChartExportFormat[];
+  /** Defaults to "chart". The extension follows the format and replaces a .png, .svg or .csv at the end. */
+  exportFileName?: string;
+}
+
 /** CSS colors in the order charts assign them. One list serves both themes. */
 export type ChartColors = readonly string[] | { light: readonly string[]; dark: readonly string[] };
 
@@ -26,7 +78,7 @@ export interface ChartReferenceLine {
   label: string;
 }
 
-/** Props that BarChart and LineChart share. */
+/** Props that BarChart, LineChart and ComboChart share. A ComboChart has no `referenceLine`. */
 export interface ChartBaseProps<T>
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "defaultValue" | "onChange"> {
   /** Accessible name of the chart. */
@@ -64,6 +116,15 @@ export interface ChartBaseProps<T>
   /** Category value of the chosen item, or null. */
   value?: string | null;
   defaultValue?: string | null;
+  /**
+   * null when the item is released, also by a press outside the chart or a choice in another one. Those two
+   * only release what a person chose here, never the value of the app.
+   */
   onValueChange?: (value: string | null) => void;
+  /**
+   * Moves the shapes when they first appear and when values change. false shows every change at once.
+   * Reduced motion and print always do.
+   */
+  motion?: boolean;
   classNames?: ChartClassNames;
 }

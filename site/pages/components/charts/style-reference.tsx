@@ -10,7 +10,7 @@ export function ChartStyleTable() {
         ["--ids-chart-bar-muted", "CSS 변수", "라이트 #868E9D · 다크 #667791 · bordered이면 --ids-secondary", "BarChart에서 비교하는 계열(tone=\"muted\")의 막대, PieChart·ProportionBar의 다섯째 항목, ChartMarker의 dash 기호에 씁니다."],
         ["--ids-chart-bar-border", "CSS 변수", "--ids-text-muted", "BarChart에 bordered를 지정했을 때의 1px 테두리입니다."],
         ["--ids-chart-bar-radius", "CSS 변수", "0", "막대의 값 쪽 모서리와 ProportionBar 구간의 모서리입니다. --ids-control-radius를 바꿔도 그대로입니다."],
-        ["--ids-chart-series-1", "CSS 변수", "라이트 #438AF5 · 다크 #7FABEE", "LineChart·ProportionBar·PieChart의 첫째 계열과 Sparkline의 파랑입니다. BarChart의 강조 막대도 따릅니다."],
+        ["--ids-chart-series-1", "CSS 변수", "라이트 #438AF5 · 다크 #8FBDFF", "LineChart·ProportionBar·PieChart의 첫째 계열과 Sparkline의 파랑입니다. BarChart의 강조 막대도 따릅니다."],
         ["--ids-chart-series-2", "CSS 변수", "라이트 #008466 · 다크 #10C37B", "둘째 계열은 라이트에서 청록, 다크에서 초록입니다. BarChart에서는 강조하는 둘째 계열이며 셋째와 넷째도 같습니다."],
         ["--ids-chart-series-3", "CSS 변수", "라이트 #E46920 · 다크 #F4750B", "셋째 계열의 주황입니다."],
         ["--ids-chart-series-4", "CSS 변수", "라이트 #9551BD · 다크 #B95EF2", "넷째 계열의 보라입니다."],

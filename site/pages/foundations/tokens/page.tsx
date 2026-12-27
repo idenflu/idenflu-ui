@@ -20,7 +20,6 @@ import { DocumentationSource } from "../../../published-version-notice";
 import { documentFocusRequestEvent } from "../../../shell";
 import {
   designTokenCatalog,
-  designTokenDocument,
   designTokenMeasureRequests,
   designTokenRoots,
   designTokensById,
@@ -28,7 +27,7 @@ import {
 } from "../../../design-tokens/catalog";
 import { webReactImplementation } from "../../../design-tokens/implementations";
 import { overrideScopeLabels, tokenRoleLabel, tokenRoles, tokenTierLabels, tokenTopicLabel, tokenTopics } from "../../../design-tokens/metadata";
-import { sameAsDefault, variantMeasureId, type Measurement } from "../../../design-tokens/measure";
+import { variantMeasureId } from "../../../design-tokens/measure";
 import {
   aliasChain,
   aliasOf,
@@ -40,15 +39,15 @@ import {
   searchTokenCatalog,
   tokenAccessExample,
   type ThemeName,
-  type ThemedValue,
   type TokenCatalogEntry,
 } from "../../../design-tokens/model";
+import { componentListId, componentOfSection, isComponentSectionId } from "../../../design-tokens/relations";
+import { componentDocuments, componentLabel, sharedComponent } from "../../../design-tokens/usage";
 import { useCurrentTokenValues } from "../../../design-tokens/use-current-values";
-
-const route = "foundations/tokens";
-const units = designTokenDocument.units;
-const themeLabels: Record<ThemeName, string> = { light: "라이트", dark: "다크" };
-type Values = ReadonlyMap<string, Measurement>;
+import {
+  ChangedMark, CurrentText, DefaultText, isStandardClick, themeLabels, TokenName, TokenPreview, tokensRoute as route, units,
+  type OpenSection, type Values,
+} from "./token-parts";
 
 // The hash keeps the open token, so a shared or reloaded address opens the same detail.
 const subscribeHash = (callback: () => void) => {
@@ -57,9 +56,7 @@ const subscribeHash = (callback: () => void) => {
 };
 const readSection = () => parseDocumentHash(location.hash).section ?? "";
 const listLinkId = (id: string) => `${id}-link`;
-const isStandardClick = (event: React.MouseEvent) =>
-  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-
+const knownComponents = [...Object.keys(componentDocuments), sharedComponent];
 /*
  * The list keeps its query, filters, scroll position and the token it opened on its own
  * history entry, so Back restores them without one entry per keystroke. A detail entry
@@ -86,25 +83,33 @@ function savedList(): ListState | null {
 }
 const mergeHistoryState = (patch: Record<string, unknown>) =>
   history.replaceState({ ...record(history.state), ...patch }, "");
-const detailDepth = () => {
-  const depth = record(record(history.state)[detailKey]).depth;
-  return typeof depth === "number" && Number.isInteger(depth) && depth > 0 ? depth : 0;
+/** Which list a detail was opened from, and how many entries back it is. */
+type ListKind = "tokens" | "components";
+type DetailOrigin = { depth: number; list: ListKind };
+const detailOrigin = (): DetailOrigin => {
+  const { depth, list } = record(record(history.state)[detailKey]);
+  return {
+    depth: typeof depth === "number" && Number.isInteger(depth) && depth > 0 ? depth : 0,
+    list: list === "components" ? "components" : "tokens",
+  };
 };
 // Set by a link click and written on the detail entry once the hash has changed.
-let pendingDetail: { id: string; depth: number } | null = null;
+let pendingDetail: { id: string } & DetailOrigin | null = null;
+
+/*
+ * The component list and a component's tokens keep their search and the opened row on their own
+ * history entries too. The rows load on demand, so the first visit starts at the heading.
+ */
+type ComponentState = { query: string; relation: string; scrollY: number; selected: string };
+const componentKey = "designTokenComponents";
+function savedComponents(): ComponentState {
+  const value = record(record(history.state)[componentKey]);
+  const text = (key: string) => (typeof value[key] === "string" ? (value[key] as string) : "");
+  const scrollY = typeof value.scrollY === "number" && Number.isFinite(value.scrollY) ? value.scrollY : 0;
+  return { query: text("query"), relation: text("relation") || allFilter, scrollY, selected: text("selected") };
+}
 
 const currentTheme = (): ThemeName => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
-
-function DefaultText({ value, entry }: { value: ThemedValue; entry: TokenCatalogEntry }) {
-  const text = formatTokenValue(value.value, entry.type, units);
-  if (text !== null) return <code className="design-tokens-value">{text}</code>;
-  // An expression the generator cannot compute keeps its CSS and the reason, never a guess.
-  return (
-    <span className="design-tokens-reason">
-      계산할 수 없음 · {value.reason ?? "이유가 기록되지 않았습니다."} · <code>{value.css}</code>
-    </span>
-  );
-}
 
 /** Light and dark defaults, shown once when both themes have the same value. */
 function DefaultItems({ entry }: { entry: TokenCatalogEntry }) {
@@ -157,53 +162,6 @@ function DefaultItems({ entry }: { entry: TokenCatalogEntry }) {
   );
 }
 
-function ChangedMark({ entry, value, measurement }: { entry: TokenCatalogEntry; value: ThemedValue; measurement?: Measurement }) {
-  const same = sameAsDefault(entry.type, value.value, measurement?.text ?? null);
-  return same === false ? <span className="design-tokens-changed">기본값과 다름</span> : null;
-}
-
-/** The value the browser computes now, in the current theme and settings. */
-function CurrentText({ entry, values, theme }: { entry: TokenCatalogEntry; values: Values; theme: ThemeName }) {
-  if (entry.sized) {
-    return (
-      <code className="design-tokens-value">
-        {entry.sized.variants
-          .map(variant => `${variant.size} ${values.get(variantMeasureId(entry.id, variant.size))?.text ?? "계산할 수 없음"}`)
-          .join(" · ")}
-      </code>
-    );
-  }
-  const measurement = values.get(entry.id);
-  if (!measurement) return <span className="design-tokens-reason">측정 중</span>;
-  if (measurement.text === null) return <span className="design-tokens-reason">계산할 수 없음</span>;
-  return (
-    <>
-      <code className="design-tokens-value">{measurement.text}</code>
-      {entry.root && <ChangedMark entry={entry} value={entry.root[theme]} measurement={measurement} />}
-    </>
-  );
-}
-
-function TokenPreview({ entry }: { entry: TokenCatalogEntry }) {
-  const variable = `var(${entry.name})`;
-  const { role, topic } = entry.description;
-  let preview: React.ReactNode = null;
-  if (entry.support !== "supported") preview = null;
-  else if (entry.type === "color") preview = <span className="design-tokens-swatch" style={{ background: variable }} />;
-  else if (entry.type === "shadow") preview = <span className="design-tokens-shadow" style={{ boxShadow: variable }} />;
-  else if (role === "font-family") preview = <span className="design-tokens-sample" style={{ fontFamily: variable }}>Aa가</span>;
-  else if (role === "font-weight") preview = <span className="design-tokens-sample" style={{ fontWeight: variable }}>가</span>;
-  else if (role === "font-size") preview = <span className="design-tokens-sample" style={{ fontSize: variable }}>가</span>;
-  else if (entry.sized) {
-    // A size has no variable of its own, so the bar computes the same expression at medium.
-    const medium = entry.sized.variants.find(variant => variant.size === "md");
-    preview = <span className="design-tokens-bar" style={{ inlineSize: medium?.light.css }} />;
-  } else if (entry.type === "dimension" && topic !== "typography") preview = <span className="design-tokens-bar" style={{ inlineSize: variable }} />;
-  else if (entry.type === "duration" || entry.type === "easing") preview = <span className="design-tokens-glyph">ms</span>;
-  else if (topic === "layer") preview = <span className="design-tokens-glyph">z</span>;
-  return <span className="design-tokens-preview" aria-hidden="true">{preview}</span>;
-}
-
 /** The release `npm install` gives, apart from the documentation commit the token data comes from. */
 function SourceSummary() {
   const implementation = webReactImplementation;
@@ -233,18 +191,8 @@ function SourceSummary() {
   );
 }
 
-function TokenName({ name, current, onOpen }: { name: string; current: string; onOpen: (event: React.MouseEvent, id: string) => void }) {
-  const target = designTokensByName.get(name);
-  if (name === current || !target) return <code>{name}</code>;
-  return (
-    <a href={documentHref(route, target.id)} onClick={event => onOpen(event, target.id)}>
-      <code>{name}</code>
-    </a>
-  );
-}
-
 /** --ids-primary → --ids-color-brand-500 → --ids-color-blue-500 and the CSS the chain ends with. */
-function ReferencePath({ entry, theme, onOpen }: { entry: TokenCatalogEntry; theme: ThemeName; onOpen: (event: React.MouseEvent, id: string) => void }) {
+function ReferencePath({ entry, theme, onOpen }: { entry: TokenCatalogEntry; theme: ThemeName; onOpen: OpenSection }) {
   const { names, css } = aliasChain(designTokenRoots, entry.name, entry.root![theme], theme);
   return (
     <span className="design-tokens-path">
@@ -275,22 +223,127 @@ function useCopy(): CopyState {
   return { message, copy: text => void copy(text) };
 }
 
-// Only a token detail needs the full list of CSS declarations and source locations.
-type UsageView = typeof import("./token-usage").TokenUsageDetails;
-function TokenUsage({ name }: { name: string }) {
-  const [Details, setDetails] = React.useState<UsageView | null>(null);
-  const [failed, setFailed] = React.useState(false);
-  React.useEffect(() => {
-    let active = true;
-    import("./token-usage").then(({ TokenUsageDetails }) => {
-      if (active) setDetails(() => TokenUsageDetails);
-    }).catch(() => { if (active) setFailed(true); });
-    return () => { active = false; };
-  }, []);
-  if (Details) return <Details name={name} />;
+/** Loads a part of this page once and gives it back at once on later visits. */
+function lazyPart<T>(load: () => Promise<T>) {
+  let loaded: T | null = null;
+  return function useLazyPart(active = true): { part: T | null; failed: boolean } {
+    const [part, setPart] = React.useState<T | null>(loaded);
+    const [failed, setFailed] = React.useState(false);
+    React.useEffect(() => {
+      if (!active || loaded) return;
+      let mounted = true;
+      load().then(module => {
+        loaded = module;
+        if (mounted) setPart(module);
+      }).catch(() => { if (mounted) setFailed(true); });
+      return () => { mounted = false; };
+    }, [active]);
+    return { part: part ?? loaded, failed };
+  };
+}
+// Only the details and the component views need the usage index with its source locations.
+const useTokenUsage = lazyPart(() => import("./token-usage"));
+const useComponentTokens = lazyPart(() => import("./component-tokens"));
+
+function LoadingPart({ failed, name }: { failed: boolean; name: string }) {
   return failed
-    ? <p role="alert">사용처를 불러오지 못했습니다. <button type="button" onClick={() => location.reload()}>새로고침</button></p>
-    : <p role="status">패키지 CSS 사용처를 불러오는 중입니다.</p>;
+    ? <p role="alert">{name} 불러오지 못했습니다. <button type="button" onClick={() => location.reload()}>새로고침</button></p>
+    : <p role="status">{name} 불러오는 중입니다.</p>;
+}
+
+function TokenUsage({ name, onOpen }: { name: string; onOpen: OpenSection }) {
+  const { part, failed } = useTokenUsage();
+  return part ? <part.TokenUsageDetails name={name} onOpen={onOpen} /> : <LoadingPart failed={failed} name="패키지 CSS 사용처를" />;
+}
+
+/**
+ * The two ways into the same tokens. Links, so each has an address and works with Back.
+ * The document search reads the label, so 컴포넌트별 토큰 finds this section.
+ */
+function TokenViews({ current }: { current: ListKind }) {
+  return (
+    <nav className="token-views" aria-label="전체 토큰과 컴포넌트별 토큰">
+      <a href={documentHref(route)} aria-current={current === "tokens" ? "page" : undefined}>토큰으로 찾기</a>
+      <a href={documentHref(route, componentListId)} aria-current={current === "components" ? "page" : undefined}>컴포넌트로 찾기</a>
+    </nav>
+  );
+}
+
+/** The component list, or one component when the address names it. */
+function ComponentTokensView({ section, values, theme, onOpen, onBack }: {
+  section: string;
+  values: Values;
+  theme: ThemeName;
+  onOpen: OpenSection;
+  onBack: (event: React.MouseEvent, list: ListKind) => void;
+}) {
+  const { part, failed } = useComponentTokens();
+  const component = isComponentSectionId(section) ? componentOfSection(section, knownComponents) : null;
+  const [saved] = React.useState(savedComponents);
+  const [query, setQuery] = React.useState(saved.query);
+  const [relation, setRelation] = React.useState(saved.relation);
+  const latest = React.useRef({ query, relation });
+  latest.current = { query, relation };
+  // Typing replaces this entry after a pause, as the token list does.
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const current = savedComponents();
+      if (readSection() !== section || (current.query === query && current.relation === relation)) return;
+      mergeHistoryState({ [componentKey]: { ...current, query, relation } });
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [section, query, relation]);
+  const open: OpenSection = (event, id) => {
+    if (isStandardClick(event)) {
+      const link = event.currentTarget.id;
+      mergeHistoryState({ [componentKey]: { ...latest.current, scrollY: window.scrollY, selected: link } });
+    }
+    onOpen(event, id);
+  };
+  if (section === componentListId) {
+    return (
+      <Section
+        // The address, not the constant: search indexes only sections every visit shows.
+        id={section}
+        title="컴포넌트로 토큰 찾기"
+        description="컴포넌트를 고르면 CSS가 읽는 토큰과 그 값을 정하는 토큰을 함께 보여줍니다. 토큰에서 다른 컴포넌트로 이어서 이동할 수 있습니다."
+      >
+        <TokenViews current="components" />
+        {part ? <part.ComponentList query={query} onQuery={setQuery} onOpen={open} /> : <LoadingPart failed={failed} name="컴포넌트 목록을" />}
+      </Section>
+    );
+  }
+  const back = (
+    <p className="design-tokens-back">
+      <a href={documentHref(route, componentListId)} onClick={event => onBack(event, "components")}>컴포넌트 목록으로</a>
+    </p>
+  );
+  if (!component) {
+    return (
+      <Section id={section} title="컴포넌트를 찾을 수 없습니다" description="주소의 컴포넌트가 지금 목록에 없습니다.">
+        {back}
+        <p>요청한 ID: <code>{section}</code></p>
+      </Section>
+    );
+  }
+  const label = componentLabel(component);
+  const filter = { query, relation: part?.relations.find(item => item === relation) ?? ("all" as const) };
+  return (
+    <Section id={section} title={`${label}의 토큰`} description="이 컴포넌트의 모양을 정하는 디자인 토큰과 값이 전달되는 경로입니다.">
+      {back}
+      {part ? (
+        <part.ComponentTokens
+          component={component}
+          label={label}
+          filter={filter}
+          onFilter={next => { setQuery(next.query); setRelation(next.relation); }}
+          values={values}
+          theme={theme}
+          onOpen={open}
+        />
+      ) : <LoadingPart failed={failed} name="컴포넌트의 토큰을" />}
+    </Section>
+  );
 }
 
 function TokenDetail({
@@ -300,7 +353,7 @@ function TokenDetail({
   values: Values;
   theme: ThemeName;
   onBack: (event: React.MouseEvent) => void;
-  onOpen: (event: React.MouseEvent, id: string) => void;
+  onOpen: OpenSection;
 }) {
   const { message, copy } = useCopy();
   const { description } = entry;
@@ -482,7 +535,7 @@ function TokenDetail({
         <p className="design-tokens-reason">현재값을 계산할 수 없어 복사하지 않습니다. CSS 식과 이유를 확인하세요.</p>
       )}
       <p className="design-tokens-copy-status" role="status">{message}</p>
-      {root && <TokenUsage name={entry.name} />}
+      {root && <TokenUsage name={entry.name} onOpen={onOpen} />}
       <h3 className="design-tokens-subtitle">관련 문서</h3>
       <ul className="design-tokens-links">
         {description.examples.map(example => (
@@ -528,7 +581,9 @@ const controlHeight = tokens.control.sizes.md.height[theme].value; // size="md" 
 export function DesignTokensDemos() {
   const section = React.useSyncExternalStore(subscribeHash, readSection);
   const detailId = isTokenSectionId(section) ? section : "";
-  const [initial] = React.useState(() => (detailId ? null : savedList()) ?? emptyList);
+  const componentSection = section === componentListId || isComponentSectionId(section) ? section : "";
+  const away = detailId || componentSection;
+  const [initial] = React.useState(() => (away ? null : savedList()) ?? emptyList);
   const [query, setQuery] = React.useState(initial.query);
   const [topic, setTopic] = React.useState(initial.topic);
   const [role, setRole] = React.useState(initial.role);
@@ -537,15 +592,15 @@ export function DesignTokensDemos() {
   const theme = currentTheme();
   const search = React.useRef<HTMLInputElement>(null);
   const saveTimer = React.useRef(0);
-  const previousDetail = React.useRef(detailId);
+  const previousDetail = React.useRef(away);
   const shown = React.useMemo(() => searchTokenCatalog(designTokenCatalog, { query, topic, role }), [query, topic, role]);
 
   // Moving between the list and a detail keeps one mounted page, so restore the list here.
   React.useLayoutEffect(() => {
     const previous = previousDetail.current;
-    previousDetail.current = detailId;
-    if (detailId) {
-      if (pendingDetail?.id === detailId) mergeHistoryState({ [detailKey]: { depth: pendingDetail.depth } });
+    previousDetail.current = away;
+    if (away) {
+      if (pendingDetail?.id === away) mergeHistoryState({ [detailKey]: { depth: pendingDetail.depth, list: pendingDetail.list } });
       pendingDetail = null;
       return;
     }
@@ -555,12 +610,25 @@ export function DesignTokensDemos() {
     setTopic(saved.topic);
     setRole(saved.role);
     setNotice("");
-  }, [detailId]);
+  }, [away]);
 
   // The shell asks before focusing the page heading; a list returning from a token takes over.
   React.useEffect(() => {
     const restore = (event: Event) => {
-      if ((event as CustomEvent<{ route?: string }>).detail?.route !== route || readSection()) return;
+      if ((event as CustomEvent<{ route?: string }>).detail?.route !== route) return;
+      const current = readSection();
+      if (current === componentListId || isComponentSectionId(current)) {
+        const { selected, scrollY } = savedComponents();
+        const link = selected ? document.getElementById(selected) : null;
+        if (!link) return;
+        event.preventDefault();
+        window.scrollTo(0, scrollY);
+        link.focus({ preventScroll: true });
+        const bounds = link.getBoundingClientRect();
+        if (bounds.top < 0 || bounds.bottom > window.innerHeight) link.scrollIntoView({ block: "center" });
+        return;
+      }
+      if (current) return;
       const saved = savedList();
       if (!saved?.selected) return;
       event.preventDefault();
@@ -583,7 +651,7 @@ export function DesignTokensDemos() {
 
   // Typing replaces the list's history entry after a pause instead of adding entries.
   React.useEffect(() => {
-    if (detailId) return;
+    if (away) return;
     const timer = window.setTimeout(() => {
       if (readSection()) return;
       const saved = savedList() ?? emptyList;
@@ -592,25 +660,30 @@ export function DesignTokensDemos() {
     }, 400);
     saveTimer.current = timer;
     return () => window.clearTimeout(timer);
-  }, [detailId, query, topic, role]);
+  }, [away, query, topic, role]);
 
   const openFromList = (event: React.MouseEvent, id: string) => {
     if (!isStandardClick(event)) return;
     window.clearTimeout(saveTimer.current);
     mergeHistoryState({ [listKey]: { query, topic, role, scrollY: window.scrollY, selected: id } });
-    pendingDetail = { id, depth: 1 };
+    pendingDetail = { id, depth: 1, list: "tokens" };
   };
-  const openFromDetail = (event: React.MouseEvent, id: string) => {
+  const openFromDetail: OpenSection = (event, id) => {
     if (!isStandardClick(event)) return;
-    const depth = detailDepth();
-    pendingDetail = { id, depth: depth ? depth + 1 : 0 };
+    if (section === componentListId) {
+      pendingDetail = { id, depth: 1, list: "components" };
+      return;
+    }
+    const { depth, list } = detailOrigin();
+    pendingDetail = { id, depth: depth ? depth + 1 : 0, list };
   };
-  const backToList = (event: React.MouseEvent) => {
+  // Returns to the list a detail came from; from elsewhere the link opens the full list.
+  const backToList = (event: React.MouseEvent, list: ListKind = "tokens") => {
     if (!isStandardClick(event)) return;
-    const depth = detailDepth();
-    if (!depth) return;
+    const origin = detailOrigin();
+    if (!origin.depth || origin.list !== list) return;
     event.preventDefault();
-    history.go(-depth);
+    history.go(-origin.depth);
   };
   const resetFilters = () => {
     setQuery("");
@@ -620,6 +693,11 @@ export function DesignTokensDemos() {
     search.current?.focus();
   };
 
+  if (componentSection) {
+    return (
+      <ComponentTokensView key={componentSection} section={componentSection} values={values} theme={theme} onOpen={openFromDetail} onBack={backToList} />
+    );
+  }
   if (detailId) {
     const entry = designTokensById.get(detailId);
     return entry
@@ -639,8 +717,9 @@ export function DesignTokensDemos() {
       <Section
         id="design-tokens-search"
         title="토큰 찾기"
-        description="토큰 이름, 한글 이름이나 영어 단어로 찾고 분류와 역할로 좁힙니다. 이름을 누르면 계산식, 참조 경로와 바꿀 수 있는 범위를 볼 수 있습니다."
+        description="토큰 이름, 한글 이름이나 영어 단어로 찾고 분류와 역할로 좁힙니다. 이름을 누르면 계산식과 참조 경로, 바꿀 때 영향받는 컴포넌트를 볼 수 있습니다."
       >
+        <TokenViews current="tokens" />
         <SourceSummary />
         <div className="design-tokens-filters">
           <TextField

@@ -1,4 +1,4 @@
-import type { ChartCurve } from "./chart-types";
+import type { ChartCurve, ChartRange } from "./chart-types";
 
 /** Geometry shared by the charts. Nothing here reads the DOM, so unit tests can import it. */
 export type ChartValue = number | null;
@@ -65,6 +65,16 @@ export function dataScale(values: readonly number[]): ChartScale {
   if (high > low) return niceScale(low, high, integer);
   const room = integer ? 1 : Math.abs(low) * 0.1 || 1;
   return niceScale(low >= 0 ? Math.max(0, low - room) : low - room, high + room, integer);
+}
+
+/** The axis of the drawn values. A pair sets both ends, and a value outside it widens them. */
+export function valueScale(drawn: readonly number[], domain: "zero" | "auto" | readonly [min: number, max: number]): ChartScale {
+  if (!drawn.length) return niceScale(0, 0, true);
+  const low = Math.min(...drawn), high = Math.max(...drawn), whole = drawn.every(Number.isInteger);
+  if (typeof domain !== "string" && domain.every(Number.isFinite) && domain[0] < domain[1]) {
+    return exactScale(Math.min(domain[0], low), Math.max(domain[1], high), whole);
+  }
+  return domain === "auto" ? dataScale(drawn) : niceScale(Math.min(0, low), Math.max(0, high), whole);
 }
 
 /** Moves line-end labels apart without changing their order. The lines keep their real positions. */
@@ -199,6 +209,13 @@ export function textWidth(text: string, em: number) {
   let width = 0;
   for (const char of text) width += char >= "\u1100" ? 0.98 : /[A-Z%&@]/.test(char) ? 0.8 : 0.62;
   return width * em;
+}
+
+/** Indexes of the first and last item of a range, whichever end comes first. null while one of them is not there. */
+export function rangeIndexes(ids: readonly string[], range: ChartRange | null | undefined): [number, number] | null {
+  if (!range) return null;
+  const start = ids.indexOf(range.start), end = ids.indexOf(range.end);
+  return start < 0 || end < 0 ? null : [Math.min(start, end), Math.max(start, end)];
 }
 
 /** Below this width a plot leaves its lines and bars too little room, so names beside it move above or below. */
@@ -385,9 +402,11 @@ export const sliceCut = ({ outer, start, end }: Slice, gap: number, inset = 0) =
  * The outline of a slice. The gap to its neighbours comes out of both sides and has the same width all the
  * way, so the middle of the gap stays at the exact share. `grow` moves the outer edge alone. `inset` moves the
  * edges inward to hold half a line, except a side that touches its neighbour, where both draw the same line.
+ * A slice without an angle has an empty outline.
  */
 export function slicePath(center: Point, slice: Slice, gap: number, { grow = 0, inset = 0 } = {}): string {
   const { start, end } = slice;
+  if (!(end > start)) return "";
   const outer = slice.outer + grow - inset, inner = slice.inner > 0 ? slice.inner + inset : 0;
   const at = (distance: number, angle: number) => { const { x, y } = onCircle(center, distance, angle); return `${x} ${y}`; };
   const arc = (radius: number, from: number, to: number) =>

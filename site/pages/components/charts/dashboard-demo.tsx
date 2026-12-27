@@ -44,13 +44,13 @@ function Metrics({ report }: { report: MonthReport }) {
 }
 
 const weekLabels = {
-  categoryKey: "id" as const,
   formatCategory: (week: WeekRow) => week.label,
   formatValue: count,
 };
 
 function WeeklyPanel({ report, hintId }: { report: MonthReport; hintId: string }) {
   const title = "주별 접수와 처리 완료";
+  // Compare the same week of each month, but never carry a selection over to a new date.
   const [chosen, setChosen] = useChosenWeek(report.rows);
   return (
     <ChartPanel
@@ -62,13 +62,14 @@ function WeeklyPanel({ report, hintId }: { report: MonthReport; hintId: string }
           {...weekLabels}
           label={title}
           data={report.rows}
+          categoryKey="weekOfMonth"
           formatCategoryDetail={(week) => week.range}
           series={[
             { key: "received", label: "접수", tone: "muted" },
             { key: "completed", label: "처리 완료" },
           ]}
-          value={chosen}
-          onValueChange={setChosen}
+          value={report.rows.find((row) => row.id === chosen)?.weekOfMonth ?? null}
+          onValueChange={(week) => setChosen(report.rows.find((row) => row.weekOfMonth === week)?.id ?? null)}
           aria-describedby={hintId}
         />
       }
@@ -102,6 +103,7 @@ function ChannelPanel({ report, emphasized, hintId }: { report: MonthReport; emp
           {...weekLabels}
           label={title}
           data={report.recent}
+          categoryKey="id"
           formatCategoryTick={(week) => week.tick}
           series={report.channels}
           emphasizedKey={emphasized}
@@ -210,7 +212,7 @@ export function ChartDashboardDemo() {
             <SharePanel report={report} emphasized={emphasized} />
           </div>
           <p id={hintId} className="chart-note">
-            차트를 누르거나 포커스한 뒤 방향키로 주를 고르면 그 주의 값이 옆에 표시됩니다. 같은 주를 다시 누르거나 Esc를 누르면 해제됩니다. 작은 추이선은 지표마다 눈금이 달라 높이를 서로 비교할 수 없습니다. 처리율은 0%부터 그리지 않으므로 선의 방향만 읽습니다.
+            차트를 누르거나 포커스한 뒤 방향키로 주를 고르면 그 주의 값이 옆에 표시됩니다. 같은 주를 다시 누르거나 Esc를 누르거나 차트 밖을 누르면 해제됩니다. 다른 차트에서 고르면 앞에서 고른 주도 해제됩니다. 작은 추이선은 지표마다 눈금이 달라 높이를 서로 비교할 수 없습니다. 처리율은 0%부터 그리지 않으므로 선의 방향만 읽습니다.
           </p>
         </>
       ) : (

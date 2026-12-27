@@ -2,7 +2,13 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { Button, Dialog, IconButton, Segmented, Select, Slider, TextField, type CodeBlockHighlight } from '@idenflu/idf-ui-react';
 import { SettingsIcon, XIcon, MoonIcon, SunIcon } from '@idenflu/idf-ui-react/icons';
+import type { ScreenDensity } from '@idenflu/idf-ui-react/theme';
 import { CodeHighlightSelect } from './components/CodeHighlightSelect';
+import { MotionControl } from './motion-control';
+import type { Motion } from './motion';
+import { SurfaceControl } from './surface-control';
+import type { SurfaceSettings } from './surface';
+import { DensityField } from './density-control';
 import { ComponentContrastTable, useComponentContrast } from './pages/foundations/states/component-contrast';
 import { formatRatio, reviewComponentContrast } from './pages/foundations/states/contrast';
 
@@ -10,7 +16,7 @@ type PreferenceKey = 'fontSize' | 'lineHeight' | 'spacing' | 'controlHeight' | '
 type PreferenceFont = 'pretendard' | 'wanted-sans';
 type Theme = 'light' | 'dark';
 type ColorToken = '--ids-primary' | '--ids-text' | '--ids-text-secondary' | '--ids-surface' | '--ids-border' | '--ids-primary-control' | '--ids-canvas' | '--ids-danger' | '--ids-success' | '--ids-warning' | '--ids-info';
-export type PreferenceValues = Record<PreferenceKey, number> & { fontFamily:PreferenceFont; codeHighlight:CodeBlockHighlight; colors?: Partial<Record<Theme, Partial<Record<ColorToken, string>>>> };
+export type PreferenceValues = Record<PreferenceKey, number> & SurfaceSettings & { motion?:Motion; fontFamily:PreferenceFont; codeHighlight:CodeBlockHighlight; colors?: Partial<Record<Theme, Partial<Record<ColorToken, string>>>> };
 type PreferenceUpdate = Partial<Omit<PreferenceValues, 'colors'>> & { colors?: Partial<Record<Theme, Partial<Record<ColorToken, string | null>>>> };
 const baseColors: [ColorToken, string][] = [['--ids-primary','Primary'],['--ids-text','Text Primary'],['--ids-text-secondary','Text Secondary'],['--ids-surface','Surface'],['--ids-border','Border'],['--ids-primary-control','Control Primary'],['--ids-canvas','Canvas']];
 const semanticColors: [ColorToken, string][] = [['--ids-danger','Danger'],['--ids-success','Success'],['--ids-warning','Warning'],['--ids-info','Info']];
@@ -89,7 +95,7 @@ function ColorField({token,label,value,custom,onChange,onReset}:{token:ColorToke
     </div>
   </div>;
 }
-declare global { interface Window { IdenfluTheme: { get():Theme; set(theme:Theme):void }; IdenfluPreferences: { get():PreferenceValues; set(value:PreferenceUpdate):PreferenceValues; reset():PreferenceValues; cssText():string; contrastRatio(foreground:string,background:string):number|null; ranges:Record<PreferenceKey, {min:number;max:number;step:number}>; fonts:readonly {value:PreferenceFont;label:string;family:string}[] } } }
+declare global { interface Window { IdenfluTheme: { get():Theme; set(theme:Theme):void }; IdenfluPreferences: { get():PreferenceValues; set(value:PreferenceUpdate):PreferenceValues; reset():PreferenceValues; density():ScreenDensity|null; setDensity(value:ScreenDensity):PreferenceValues; cssText():string; contrastRatio(foreground:string,background:string):number|null; ranges:Record<PreferenceKey, {min:number;max:number;step:number}>; fonts:readonly {value:PreferenceFont;label:string;family:string}[] } } }
 export function usePreferences() {
   const [values, setValues] = React.useState(() => window.IdenfluPreferences.get());
   React.useEffect(() => {
@@ -150,8 +156,15 @@ export function SiteSettings({ tooltipPlacement }: { tooltipPlacement?: 'bottom'
             onChange={codeHighlight => window.IdenfluPreferences.set({codeHighlight})} />
           <p className="site-preferences-hint">문서의 코드 예제에 적용합니다. 기본 스타일은 Default입니다.</p>
         </section>
+        <section>
+          <SurfaceControl settings={values} onChange={change => window.IdenfluPreferences.set(change)} />
+        </section>
+        <section>
+          <MotionControl motion={values.motion} onChange={window.IdenfluPreferences.set} />
+        </section>
         <section aria-labelledby="site-layout-title">
           <h3 id="site-layout-title" className="site-preferences-section-title">크기·간격</h3>
+          <DensityField values={values} />
           {fields.map(([key, label]) => {
           const range = window.IdenfluPreferences.ranges[key];
           const min = key === 'lineHeight' ? Math.max(range.min, values.fontSize + 4) : key === 'controlHeight' ? Math.max(range.min, Math.ceil((values.fontSize + 18) / 2) * 2) : range.min;
