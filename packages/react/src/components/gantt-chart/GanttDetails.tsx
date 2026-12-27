@@ -9,7 +9,7 @@ import type { AxisView } from "./use-gantt-drag";
  * Tooltip beside the bar of one row, or beside its name when the bar is out of sight. It
  * describes the task, and shows the new dates while the bar is dragged.
  */
-export function GanttDetails({ id, title, lines, problems, row, view, onPointerEnter, onPointerLeave }: {
+export function GanttDetails({ id, title, lines, problems, row, view, onMouseEnter, onMouseLeave }: {
   id: string;
   title: string;
   lines: readonly string[];
@@ -17,8 +17,8 @@ export function GanttDetails({ id, title, lines, problems, row, view, onPointerE
   /** Element of the row. */
   row: () => HTMLElement | null;
   view: () => AxisView | null;
-  onPointerEnter?: () => void;
-  onPointerLeave?: () => void;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
 }) {
   const anchor = React.useRef<HTMLElement | null>(null);
   const bubble = React.useRef<HTMLSpanElement>(null);
@@ -52,8 +52,8 @@ export function GanttDetails({ id, title, lines, problems, row, view, onPointerE
           id={id}
           role="tooltip"
           className={tooltipContent()}
-          onPointerEnter={onPointerEnter}
-          onPointerLeave={onPointerLeave}
+          onMouseEnter={onMouseEnter}
+          onMouseLeave={onMouseLeave}
         >
           <span className="idsGanttChart-detailTitle">{title}</span>
           {lines.map((line) => <span key={line} className="idsGanttChart-detail">{line}</span>)}

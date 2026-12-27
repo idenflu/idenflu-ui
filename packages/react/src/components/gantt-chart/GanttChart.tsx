@@ -344,12 +344,15 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     React.useEffect(() => () => clearTimeout(timer.current), []);
     useEscapeLayer(hint !== null && !drag, root, () => {
       clearTimeout(timer.current);
-      // Removing the tooltip under the pointer need not fire pointerleave.
+      // Removing the tooltip under the pointer need not fire mouseleave.
       setHovered(null);
       setHint(null);
     });
     const leaveHint = () => later(() => setHint(focused ? { key: focused, focus: true } : null), leaveDelay);
     const touched = React.useRef(false);
+    const trackPointer = (event: React.PointerEvent) => {
+      touched.current = event.pointerType === "touch";
+    };
 
     const toggleRow = (index: number) => {
       const { id: taskId } = plans[rows[index]].task;
@@ -401,8 +404,10 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
         focusRow(index);
       },
       edit,
-      hover(key, event) {
-        if (event.pointerType === "touch" || drag) return;
+      hover(key) {
+        // Chromium can omit pointerout between a bar and a sticky cell. Track mouse
+        // enter/leave as a pair and ignore the compatibility events following a tap.
+        if (touched.current || drag) return;
         setHovered(key);
         if (key) later(() => setHint({ key, focus: false }), hoverDelay);
         else leaveHint();
@@ -461,11 +466,11 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
           {...props}
           lines={lines}
           problems={problems.messages.get(at) ?? noMessages}
-          onPointerEnter={() => {
+          onMouseEnter={() => {
             clearTimeout(timer.current);
             setHovered(plan.key);
           }}
-          onPointerLeave={() => {
+          onMouseLeave={() => {
             setHovered(null);
             leaveHint();
           }}
@@ -506,7 +511,8 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
         data-tree={tree || undefined}
         // Receives the focus when the last focused task is gone.
         tabIndex={-1}
-        onPointerDownCapture={(event) => { touched.current = event.pointerType === "touch"; }}
+        onPointerOverCapture={trackPointer}
+        onPointerDownCapture={trackPointer}
         onFocus={(event) => {
           inside.current = true;
           pending.current = null;

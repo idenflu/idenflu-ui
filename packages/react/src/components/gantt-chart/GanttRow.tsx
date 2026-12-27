@@ -21,7 +21,7 @@ export interface RowActions {
   keyDown: (event: React.KeyboardEvent<HTMLElement>, index: number) => void;
   toggle: (index: number) => void;
   edit: (index: number) => void;
-  hover: (key: string | null, event: React.PointerEvent<HTMLElement>) => void;
+  hover: (key: string | null) => void;
   press: (event: React.PointerEvent<HTMLElement>, index: number, part: BarPart) => void;
 }
 
@@ -180,8 +180,8 @@ export const GanttRow = React.memo(function GanttRow({
             data-dragging={!!preview || undefined}
             data-blocked={blocked || undefined}
             style={barStyle!}
-            onPointerEnter={(event) => actions.hover(plan.key, event)}
-            onPointerLeave={(event) => actions.hover(null, event)}
+            onMouseEnter={() => actions.hover(plan.key)}
+            onMouseLeave={() => actions.hover(null)}
           >
             {!plan.milestone && progress !== null && <BarProgress values={shown} bar={drawn} progress={progress} />}
           </div>
@@ -228,8 +228,8 @@ function BarHandles({ plan, style, progress, cutStart, cutEnd, press, hover }: {
       className="idsGanttChart-handles"
       data-milestone={plan.milestone || undefined}
       style={style}
-      onPointerEnter={(event) => hover(plan.key, event)}
-      onPointerLeave={(event) => hover(null, event)}
+      onMouseEnter={() => hover(plan.key)}
+      onMouseLeave={() => hover(null)}
     >
       {handle("move", "idsGanttChart-moveHandle")}
       {!plan.milestone && !cutStart && handle("start", "idsGanttChart-edgeHandle")}

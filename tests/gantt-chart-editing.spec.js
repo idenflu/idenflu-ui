@@ -221,6 +221,9 @@ test('a finger scrolls the chart and pulls a bar only after its row was tapped',
   await expect(page.getByRole('tooltip')).toHaveCount(0);
   const edit = page.getByRole('button', { name: '업무 흐름 정리 일정 수정' });
   await expect(edit).toBeInViewport({ ratio: 1 });
+  // Separate the gestures. Chromium can suppress the click of a tap immediately
+  // after a fast swipe, even when both touch events reach the button.
+  await page.waitForTimeout(200);
   await edit.tap();
   const dialog = page.getByRole('dialog', { name: '일정 수정' });
   await expect(dialog).toBeVisible();
@@ -253,11 +256,14 @@ test('the handle beside the names follows the pointer and keys and keeps the nam
     await page.keyboard.press('Escape');
     await expectWidth(180);
     await page.mouse.up();
+    // The browser may leave capture ungranted and send the move to the grid.
+    await separator.evaluate(node => { node.setPointerCapture = () => {}; });
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x - 40, y, { steps: 3 });
     await page.mouse.up();
     await expectWidth(140);
+    await expect(separator).not.toHaveAttribute('data-dragging', 'true');
     await separator.dblclick({ position: { x: 12, y: 90 } });
     await expectWidth(150);
   }
@@ -351,6 +357,8 @@ test('pointing at a task shows its details and fades the other arrows', async ({
   await page.keyboard.press('Escape');
   await expect(tip).toHaveCount(0);
   await expect(links).not.toHaveAttribute('data-dimmed', 'true');
+  // Linux Chromium can send mouseout without pointerout. Cover that on every host.
+  await page.evaluate(() => document.addEventListener('pointerout', event => event.stopPropagation(), true));
   await handle(page, '화면 설계', 'move').hover();
   await expect(links).toHaveAttribute('data-dimmed', 'true');
   await row(page, '화면 설계').locator('.idsGanttChart-name').hover();
