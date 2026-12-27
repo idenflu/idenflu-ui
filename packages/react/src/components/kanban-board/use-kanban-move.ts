@@ -266,6 +266,10 @@ export function useKanbanMove({
       if (!handle && control && element.contains(control)) return;
       // A finger on the card scrolls the page, so touch moves cards by the handle only.
       if (event.pointerType === "touch" && !handle) return;
+      // The first move can already be over an empty column or outside the board.
+      // Keep a plain click on the handle, and don't let text selection take the drag.
+      if (!handle) event.preventDefault();
+      (handle ?? element).setPointerCapture?.(event.pointerId);
       const box = element.getBoundingClientRect();
       press.current = {
         cardId: card.id,
@@ -293,12 +297,12 @@ export function useKanbanMove({
         }
         if (Math.hypot(start.x - start.startX, start.y - start.startY) < dragThreshold) return;
         start.moving = true;
-        event.currentTarget.setPointerCapture?.(event.pointerId);
       }
       placePreview();
       follow();
     },
-    release() {
+    release(event: React.PointerEvent<HTMLElement>) {
+      if (press.current?.pointer !== event.pointerId) return;
       if (press.current?.moving) {
         ignoreClick.current = true;
         drop();
@@ -310,7 +314,8 @@ export function useKanbanMove({
           ignoreClick.current = false;
         });
     },
-    interrupt() {
+    interrupt(event: React.PointerEvent<HTMLElement>) {
+      if (press.current?.pointer !== event.pointerId) return;
       if (press.current?.moving) cancel();
       press.current = null;
     },

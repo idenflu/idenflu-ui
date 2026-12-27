@@ -65,6 +65,38 @@ test('dragging a card with the mouse marks the place, moves it once and focuses 
   expect(errors).toEqual([]);
 });
 
+test('a fast drag reaches an empty column and can be cancelled outside the board', async ({ page }) => {
+  await mountPackage(page, app(), { width: '960px' });
+  const empty = page.getByRole('group', { name: '완료' });
+  const box = await empty.boundingBox();
+  const board = await page.getByRole('group', { name: '작업 보드' }).boundingBox();
+  // One move event, with no intermediate stop on the source or another card.
+  await grab(page, card(page, 't1'), [20, 20]);
+  await page.mouse.move(box.x + 60, box.y + 80);
+  await expect(empty).toHaveAttribute('data-over', 'true');
+  await page.mouse.move(board.x + 20, board.y + board.height + 80);
+  await expect(page.locator('[data-over]')).toHaveCount(0);
+  await page.mouse.up();
+  await expect(page.locator('[data-moving]')).toHaveCount(0);
+  expect(await changes(page)).toEqual([]);
+
+  await grab(page, handle(page, '입고 수량 확인'));
+  await page.mouse.move(box.x + 60, box.y + 80);
+  await page.mouse.up();
+  await expect.poll(() => order(page)).toEqual(['t2 t3', 'd1', 't1']);
+  expect(await changes(page)).toEqual([['t1', 'done', 0]]);
+});
+
+test('capturing the pointer keeps a click on the handle and does not move the card', async ({ page }) => {
+  await mountPackage(page, app(), { width: '960px' });
+  const tool = handle(page, '입고 수량 확인');
+  await tool.click();
+  await expect(tool).toHaveAttribute('aria-pressed', 'true');
+  await tool.click();
+  await expect(tool).toHaveAttribute('aria-pressed', 'false');
+  expect(await changes(page)).toEqual([]);
+});
+
 test('a control in the card keeps its press, and a drag that ends elsewhere changes nothing', async ({ page }) => {
   await mountPackage(page, app(), { width: '960px' });
   const open = page.getByRole('button', { name: '입고 수량 확인 상세' });
