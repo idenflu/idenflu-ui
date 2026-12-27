@@ -236,6 +236,42 @@ test('a pull scrolls a virtual chart to rows that were not drawn', async ({ page
   expect(errors).toEqual([]);
 });
 
+test('a press on a dot that pulls nothing opens the links of its task, also right after a pull', { tag: '@mobile' }, async ({ page }) => {
+  const errors = await mount(page, 'defaultScale="week" selectionMode="single"');
+  const dialog = page.getByRole('dialog', { name: '작업 연결' });
+  // Without hover, as on a phone, the dots stand beside the row that is active.
+  await row(page, '화면 설계').focus();
+  const press = async (name, side, travel) => {
+    await expect(dot(page, name, side)).toHaveCSS('opacity', '1');
+    const { x, y } = middle(await dot(page, name, side).boundingBox());
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    if (travel) await page.mouse.move(x + travel, y);
+    await page.mouse.up();
+  };
+  const opens = async (name) => {
+    await expect(dialog.getByRole('combobox', { name: '연결할 작업' })).toHaveValue(name);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  };
+  // A hand is never quite still. Less than the travel of a pull is a click.
+  for (const travel of [0, 1, 2, 3]) {
+    await press('화면 설계', 'F', travel);
+    await opens('화면 설계');
+  }
+  await press('화면 설계', 'S', 0);
+  await opens('화면 설계');
+  expect(await saves(page)).toBe(0);
+  await pull(page, '화면 설계', 'F', await sideOf(page, '연동 개발', 'left'));
+  await page.mouse.up();
+  await press('화면 설계', 'F', 0);
+  await opens('화면 설계');
+  expect(await links(page, 'c')).toEqual(['b FS']);
+  expect(await saves(page)).toBe(1);
+  await expect(page.locator('.idsGanttChart-row[aria-selected="true"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('a finger pulls a link after its row was tapped', { tag: ['@mobile', '@mobile-only'] }, async ({ page }) => {
   await mount(page, 'defaultScale="week"');
   await row(page, '화면 설계').locator('.idsGanttChart-name').tap();

@@ -179,8 +179,6 @@ export function useGanttLinkPull(options: Options) {
       const { view } = latest.current, box = view()?.box;
       if (event.button !== 0 || press.current || !box) return;
       const { pointerId, clientX, clientY } = event, doc = box.ownerDocument;
-      // The row that was pressed may leave a virtual chart, the scroll area stays.
-      box.setPointerCapture?.(pointerId);
       const events = new (doc.defaultView?.AbortController ?? AbortController)();
       const current: Press = { ...start, startX: clientX, startY: clientY, x: clientX, y: clientY, events, pull: null };
       press.current = current;
@@ -194,7 +192,12 @@ export function useGanttLinkPull(options: Options) {
         }
         current.x = next.clientX;
         current.y = next.clientY;
-        if (!current.pull && Math.hypot(current.x - current.startX, current.y - current.startY) < threshold) return;
+        if (!current.pull) {
+          if (Math.hypot(current.x - current.startX, current.y - current.startY) < threshold) return;
+          // The row that was pressed may leave a virtual chart, the scroll area stays. Captured any
+          // earlier, it would also get the click of a press that pulls nothing.
+          box.setPointerCapture?.(pointerId);
+        }
         ignoreClick.current = true;
         handlers.current.follow();
       }, listeners);
