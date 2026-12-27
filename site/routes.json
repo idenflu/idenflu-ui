@@ -47,9 +47,39 @@
         "section": "template-contracts",
         "title": "복합 등록과 수정",
         "aliases": ["계약 등록", "단계별 등록"]
+      },
+      {
+        "section": "template-approvals",
+        "title": "전자결재",
+        "aliases": ["결재 템플릿", "기안서"]
+      },
+      {
+        "section": "template-jobs",
+        "title": "대량 작업 관리",
+        "aliases": ["작업 관리 템플릿", "백그라운드 작업"]
+      },
+      {
+        "section": "template-excel-import",
+        "title": "엑셀 일괄 등록",
+        "aliases": ["엑셀 등록", "엑셀 업로드"]
+      },
+      {
+        "section": "template-notifications",
+        "title": "알림 센터",
+        "aliases": ["알림 관리", "알림함"]
+      },
+      {
+        "section": "template-advanced-search",
+        "title": "고급 검색",
+        "aliases": ["조건 검색", "검색 조건 저장"]
+      },
+      {
+        "section": "template-calendar",
+        "title": "일정 관리",
+        "aliases": ["일정 템플릿", "업무 캘린더"]
       }
     ],
-    "description": "바로 실행해 볼 수 있는 업무 화면 다섯 가지를 확인하고 전체 프로젝트를 내려받습니다.",
+    "description": "바로 실행해 볼 수 있는 업무 화면 11종을 확인하고 전체 프로젝트를 내려받습니다.",
     "searchTerms": "업무 화면 관리자 어드민 예제 앱 소스 내려받기 다운로드 스타터 시작 프로젝트 admin dashboard template starter boilerplate download zip"
   },
   {
@@ -657,5 +687,47 @@
     "group": "Patterns / 접근 제어",
     "description": "역할에 따른 작업 범위와 접근이 거부될 때의 안내를 확인합니다.",
     "searchTerms": "사용자 권한 관리 접근 제한 권한 없음 역할 읽기 전용 role permissions"
+  },
+  {
+    "route": "patterns/approvals",
+    "title": "전자결재",
+    "group": "Patterns / 업무 흐름",
+    "description": "기안을 올려 승인하거나 사유와 함께 반려하고, 고쳐서 다시 올립니다.",
+    "searchTerms": "결재함 결재선 상신 기안 승인 반려 사유 재상신 회수 의견 처리 이력 approval workflow approve reject resubmit"
+  },
+  {
+    "route": "patterns/jobs",
+    "title": "대량 작업 관리",
+    "group": "Patterns / 업무 흐름",
+    "description": "오래 걸리는 작업을 맡겨 두고 진행률을 확인하며, 취소하거나 실패한 항목만 다시 처리합니다.",
+    "searchTerms": "대량 처리 백그라운드 작업 진행률 대기열 취소 부분 실패 재시도 오래 걸리는 작업 batch background job queue progress cancel retry"
+  },
+  {
+    "route": "patterns/excel-import",
+    "title": "엑셀 일괄 등록",
+    "group": "Patterns / 업무 흐름",
+    "description": "엑셀 파일의 열을 연결하고 잘못된 행을 고친 뒤 한 번에 등록합니다.",
+    "searchTerms": "엑셀 가져오기 엑셀 업로드 열 매핑 열 연결 검증 오류 행 수정 대량 등록 서식 excel xlsx import upload mapping validation"
+  },
+  {
+    "route": "patterns/notifications",
+    "title": "알림 센터",
+    "group": "Patterns / 업무 흐름",
+    "description": "받은 알림을 유형별로 모아 읽음으로 표시하고 관련 업무로 이동합니다.",
+    "searchTerms": "알림함 알림 목록 알림 관리 읽음 읽지 않음 모두 읽음 유형별 필터 관련 업무 이동 notification center inbox unread"
+  },
+  {
+    "route": "patterns/advanced-search",
+    "title": "고급 검색",
+    "group": "Patterns / 업무 흐름",
+    "description": "여러 조건을 AND나 OR로 연결해 찾고, 자주 쓰는 조건을 저장합니다.",
+    "searchTerms": "상세 조건 조합 AND OR 조건 저장 즐겨찾기 저장한 검색 query builder advanced search filter saved favorite"
+  },
+  {
+    "route": "patterns/calendar",
+    "title": "일정 관리",
+    "group": "Patterns / 업무 흐름",
+    "description": "월간·주간·일간으로 일정을 보고 등록하거나 다른 날짜로 옮깁니다.",
+    "searchTerms": "캘린더 업무 캘린더 달력 월간 주간 일간 일정 등록 일정 이동 시간 겹침 calendar schedule month week day event move"
   }
 ]

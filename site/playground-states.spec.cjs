@@ -49,9 +49,11 @@ const interactive = {
   TextArea: {column: ['default', 'fill'], hover: field, focus: field},
   NumberField: {column: ['default', 'fill'], hover: field, pressed: 'button', focus: field},
   Select: {column: ['default', 'fill'], hover: field, focus: field},
+  SearchSelect: {column: ['default', 'fill'], hover: field, focus: field},
   MultiSelect: {column: ['default', 'fill'], hover: field, focus: field},
   DatePicker: {column: ['default', 'fill'], hover: field, focus: field},
   DateRangePicker: {column: ['default', 'fill'], hover: field, focus: field},
+  FileUpload: {column: ['top', 'left'], hover: 'input', focus: 'input'},
   FilterBar: {column: ['submit', 'live'], hover: 'li button', focus: 'li button'},
   Tabs: {column: ['md'], hover: '[role="tab"][aria-selected="false"]', focus: '[role="tab"][aria-selected="true"]', selectedHover: '[role="tab"][aria-selected="true"]'},
   DataGrid: {column: ['false'], hover: 'tbody td:nth-child(2)', focus: 'thead button', selected: 'tbody [type="checkbox"]'},
@@ -297,13 +299,13 @@ test('every comparison fits the page and has no accessibility violation', {tag: 
   await page.goto(address('Button', `${comparison}&_themes=both`));
   await expect(page.locator('.playground-states-theme')).toHaveCount(2);
   const names = await page.locator('.playground-picker-list a').allTextContents();
-  expect(names.length).toBeGreaterThanOrEqual(33);
+  expect(names.length).toBeGreaterThanOrEqual(37);
   await page.addScriptTag({content: readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')});
   const {area} = view(page);
   for (const name of names) {
     await page.evaluate(hash => { location.hash = hash; }, address(name, `${comparison}&_themes=both`).split('#')[1]);
     await expect(page.locator('.playground-editor h2.idenflu-ui-section-title')).toHaveText(name);
-    if (!/^(Dialog|Drawer)$/.test(name)) await expect(area.locator('.playground-states-theme')).toHaveCount(2);
+    if (!/^(ConfirmDialog|Dialog|Drawer)$/.test(name)) await expect(area.locator('.playground-states-theme')).toHaveCount(2);
     expect(await noOverflow(page), name).toBe(true);
     const violations = await area.evaluate(async node => (await window.axe.run(node, {resultTypes: ['violations'], elementRef: true})).violations
       // The same component is repeated on purpose. The table headers, not its own name, tell the copies apart.

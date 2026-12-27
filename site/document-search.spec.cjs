@@ -1,5 +1,6 @@
 const {test,expect}=require('@playwright/test');
 const {openDocumentSearch}=require('./document-search.helper.cjs');
+const routes=require('./routes.json');
 
 const noOverflow=page=>page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth);
 
@@ -108,10 +109,14 @@ test('section results appear once their index loads and IME composition does not
 test('Korean group names and synonyms find documents',{tag:'@mobile'},async({page})=>{
   await page.goto('/index.html#/overview');
   let {input,documents}=await openDocumentSearch(page);
-  for(const [query,count] of [['폼',4],['패턴',15],['토큰',5]]){
+  for(const [query,count] of [['폼',4],['토큰',5]]){
     await input.fill(query);
     await expect(documents).toHaveCount(count);
   }
+  // Every pattern in the menu, in menu order. Layout sample pages are not listed.
+  const patterns=routes.filter(({route,group})=>group?.startsWith('Patterns')&&!/^patterns\/(layout|page)\//.test(route));
+  await input.fill('패턴');
+  await expect(documents).toHaveText(patterns.map(({title})=>new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}`)));
   await input.fill('타이포그래피');
   await expect(documents).toHaveText([/^Typography/,/^Heading · Text · Caption/]);
   await input.fill('글꼴');

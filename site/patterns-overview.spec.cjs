@@ -47,7 +47,7 @@ test('the patterns overview lists every published pattern once, grouped and orde
   await page.goto(overview);
   await expect(page.getByRole('heading', {level:1})).toHaveText('패턴 개요');
   const groups = page.locator('[data-pattern-group]');
-  await expect(groups).toHaveCount(5);
+  await expect(groups).toHaveCount(6);
   const linked = (await groups.locator('a').evaluateAll((links) => links.map((link) => link.getAttribute('href'))))
     .map((href) => href.replace(/^#\//, ''));
   // No link opens a page that is not published, and a pattern left out of every group fails here.
@@ -60,7 +60,7 @@ test('the patterns overview lists every published pattern once, grouped and orde
     await expect(card.locator('p')).toHaveText(/때$/);
   }
   // Each group heading is a shareable contents target.
-  for (const id of ['structure', 'list', 'detail', 'input', 'access', 'compositions']) {
+  for (const id of ['structure', 'list', 'detail', 'input', 'access', 'flow', 'compositions']) {
     await expect(page.locator(`#patterns-overview-${id}-title`)).toHaveCount(1);
   }
   await expectNoPageOverflow(page);
@@ -77,6 +77,7 @@ test('a task description leads to input validation, failed-query recovery and th
     ['access', '권한 관리', 'patterns/permissions', '역할'],
     ['list', '데이터 상태', 'patterns/data-states', '조회 실패와 재시도'],
     ['structure', '앱 레이아웃', 'patterns/layout', '샘플'],
+    ['flow', '고급 검색', 'patterns/advanced-search', 'AND나 OR'],
   ]) {
     await page.goto(overview);
     const section = page.locator(`#patterns-overview-${group}`);

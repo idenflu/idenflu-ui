@@ -128,6 +128,21 @@ test('the former title of a joined document opens its example without the sectio
   for (const {title} of menu) assert.equal(target(title), undefined, title);
 });
 
+test('a business flow opens its pattern first and keeps the runnable template in the results', () => {
+  for (const [route, queries] of Object.entries({
+    approvals: ['전자결재', '재상신', '반려 사유'], jobs: ['대량 작업 관리', '백그라운드 작업'],
+    'excel-import': ['엑셀 일괄 등록', '엑셀 업로드', '열 매핑'], notifications: ['알림 센터', '알림함', '읽지 않음'],
+    'advanced-search': ['고급 검색', '조건 저장'], calendar: ['일정 관리', '업무 캘린더'],
+  })) {
+    for (const query of queries) assert.ok(found(query).includes(`patterns/${route}`), query);
+    const [title] = queries;
+    assert.equal(documentSearchTarget(searchDocuments(menu, title), title).route, `patterns/${route}`, title);
+    assert.ok(found(title).includes('templates'), title);
+  }
+  // A template without a pattern of the same title still opens its own section.
+  assert.equal(documentExampleTarget(menu, '주문·재고 관리').example.section, 'template-orders');
+});
+
 test('results are unique menu documents, so the count equals the listed links', () => {
   assert.deepEqual(found(''), menu.map(item => item.route));
   for (const query of ['패턴', '폼', '토큰', 'form', '로딩']) {

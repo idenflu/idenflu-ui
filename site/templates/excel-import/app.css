@@ -1,0 +1,45 @@
+.imp-page,
+.imp-step {
+  gap: var(--ids-space-06);
+}
+
+.imp-status {
+  margin: 0;
+}
+
+.imp-limits {
+  display: grid;
+  gap: var(--ids-space-02);
+  max-width: 72ch;
+  margin: 0;
+  padding-inline-start: var(--ids-space-05);
+  color: var(--ids-text-secondary);
+}
+
+.imp-reasons {
+  display: grid;
+  gap: var(--ids-space-01);
+  white-space: normal;
+}
+
+.imp-wrong {
+  color: var(--ids-text-danger);
+  font-weight: var(--ids-font-weight-medium);
+}
+
+.imp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--ids-space-02);
+  padding-top: var(--ids-space-05);
+  border-top: 1px solid var(--ids-border);
+}
+
+.imp-actions > :last-child {
+  margin-inline-start: auto;
+}
+
+.imp-exclude {
+  margin-inline-end: auto;
+}

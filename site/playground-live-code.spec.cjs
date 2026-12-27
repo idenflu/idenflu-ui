@@ -9,9 +9,9 @@ const address = (name, settings = '') => {
   return `/index.html#/playground?section=${id}${settings && `&props=${encodeURIComponent(settings)}`}`;
 };
 const editorNames = [
-  ['Checkbox', 'Radio', 'Switch', 'DatePicker', 'DateRangePicker', 'FilterBar', 'NumberField', 'Select', 'MultiSelect', 'TextField', 'TextArea'],
-  ['Button', 'IconButton', 'Link', 'Badge', 'BarChart', 'LineChart', 'PieChart', 'ProportionBar', 'Sparkline', 'Chip', 'DataGrid'],
-  ['DescriptionList', 'Heading', 'Text', 'Caption', 'Table', 'TreeGrid', 'Alert', 'Spinner', 'Dialog', 'Drawer', 'Tabs'],
+  ['Checkbox', 'Radio', 'Switch', 'DatePicker', 'DateRangePicker', 'FileUpload', 'FilterBar', 'NumberField', 'Select', 'SearchSelect', 'MultiSelect', 'TextField', 'TextArea'],
+  ['Button', 'IconButton', 'Link', 'Badge', 'BarChart', 'LineChart', 'ComboChart', 'PieChart', 'ProportionBar', 'Sparkline', 'Chip', 'DataGrid'],
+  ['DescriptionList', 'Heading', 'Text', 'Caption', 'Table', 'TreeGrid', 'Alert', 'Spinner', 'Dialog', 'ConfirmDialog', 'Drawer', 'Tabs'],
 ];
 const start = (page, name) => {
   const playground = playgroundEditor(page, name);

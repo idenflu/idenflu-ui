@@ -13,6 +13,27 @@ const apps: Record<TemplateId, () => Promise<{ App: React.ComponentType }>> = {
   orders: () => import("./orders/App"),
   permissions: () => import("./permissions/App"),
   contracts: () => import("./contracts/App"),
+  approvals: () => import("./approvals/App"),
+  jobs: () => import("./jobs/App"),
+  "excel-import": () => import("./excel-import/App"),
+  notifications: () => import("./notifications/App"),
+  "advanced-search": () => import("./advanced-search/App"),
+  calendar: () => import("./calendar/App"),
+};
+
+/** The CSS each screen has in a download. Like the screen itself, only the opened one is loaded. */
+const styles: Record<TemplateId, () => Promise<{ default: { css: string } }>> = {
+  dashboard: () => import("../dist/template-styles-dashboard.json"),
+  members: () => import("../dist/template-styles-members.json"),
+  orders: () => import("../dist/template-styles-orders.json"),
+  permissions: () => import("../dist/template-styles-permissions.json"),
+  contracts: () => import("../dist/template-styles-contracts.json"),
+  approvals: () => import("../dist/template-styles-approvals.json"),
+  jobs: () => import("../dist/template-styles-jobs.json"),
+  "excel-import": () => import("../dist/template-styles-excel-import.json"),
+  notifications: () => import("../dist/template-styles-notifications.json"),
+  "advanced-search": () => import("../dist/template-styles-advanced-search.json"),
+  calendar: () => import("../dist/template-styles-calendar.json"),
 };
 
 /**
@@ -142,6 +163,6 @@ export async function loadTemplate(requested: string): Promise<React.ReactNode> 
   const { id, title } = template;
   const theme = requestedTheme(new URLSearchParams(location.search));
   if ("error" in theme) return <ThemeNotRead id={id} title={title} reason={theme.error} />;
-  const [{ App }, styles] = await Promise.all([apps[id](), import("../dist/template-styles.json")]);
-  return <TemplateView App={App} id={id} title={title} css={styles.default[id]} theme={theme.settings} follow={theme.follow} />;
+  const [{ App }, style] = await Promise.all([apps[id](), styles[id]()]);
+  return <TemplateView App={App} id={id} title={title} css={style.default.css} theme={theme.settings} follow={theme.follow} />;
 }

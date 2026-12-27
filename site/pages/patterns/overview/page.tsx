@@ -25,6 +25,12 @@ const patternGuides: Partial<Record<string, string>> = {
   "patterns/save-form": "변경 여부 표시, 저장 중 중복 방지, 실패 후 재시도와 이탈 확인이 필요할 때",
   "patterns/files": "첨부 파일의 전송·복구·다운로드·삭제나 첨부가 있는 문의를 다룰 때",
   "patterns/permissions": "역할에 따라 메뉴와 작업을 나누고 접근할 수 없는 화면을 안내할 때",
+  "patterns/approvals": "문서를 순서대로 승인받고, 반려된 문서를 고쳐 다시 올려야 할 때",
+  "patterns/jobs": "오래 걸리는 처리를 맡겨 두고 다른 일을 하면서 진행률과 실패를 확인할 때",
+  "patterns/excel-import": "엑셀로 관리하던 여러 건을 검증하고 고친 뒤 한꺼번에 등록할 때",
+  "patterns/notifications": "여러 업무에서 온 소식을 한곳에서 읽고 해당 업무로 이동할 때",
+  "patterns/advanced-search": "정해진 조회 조건으로는 부족해 AND나 OR로 조건을 만들고 저장해 두어야 할 때",
+  "patterns/calendar": "날짜와 시간을 기준으로 일정을 비교하고 등록하거나 옮길 때",
 };
 
 /** The usual order of work: find an item, correct it, then keep the change safely. */
@@ -65,7 +71,7 @@ function PatternFinder() {
       <nav aria-label="패턴 찾는 방법">
         <Grid container columns={{ xs: 1, md: 2 }} gap="space-04">
           <SectionLink section="patterns-overview-structure" icon={<ListIcon />} title="업무별 찾기"
-            description="화면 구성부터 접근 제어까지, 해야 할 일에 맞는 패턴을 고릅니다." hint="업무 목록으로 이동" />
+            description="화면 구성부터 결재·일정 같은 업무 흐름까지, 해야 할 일에 맞는 패턴을 고릅니다." hint="업무 목록으로 이동" />
           <SectionLink section="patterns-overview-compositions" icon={<GridIcon />} title="화면 배치로 찾기"
             description="영역을 어디에 둘지 구성도로 비교하고 코드를 가져갑니다." hint="배치 비교로 이동" />
         </Grid>
@@ -120,6 +126,9 @@ export function PatternsOverview() {
       </Section>
       <Section id="patterns-overview-access" title="접근 제어" description="역할에 따라 보이는 화면과 할 수 있는 작업을 나눕니다." className="patterns-group">
         <PatternGroup group="Patterns / 접근 제어" />
+      </Section>
+      <Section id="patterns-overview-flow" title="업무 흐름" description="등록부터 처리, 복구까지 이어지는 업무 전체를 실행해 보고 프로젝트로 내려받습니다." className="patterns-group">
+        <PatternGroup group="Patterns / 업무 흐름" />
       </Section>
       <CompositionSection />
     </>

@@ -34,10 +34,11 @@ export function explicitIds(source) {
 
 /**
  * A section link opens the element with that ID; the docs contents link to a Section's
- * heading, whose ID is the Section ID followed by -title.
+ * heading, whose ID is the Section ID followed by -title. Sections named as examples in routes.json,
+ * such as the templates, take their IDs from data and are listed there.
  */
 export function checkSiteLinks(documents, routes, sectionIds) {
-  const known = new Set(routes.map(item => item.route));
+  const known = new Map(routes.map(item => [item.route, (item.examples ?? []).map(example => example.section)]));
   const problems = [];
   for (const { file, text } of documents) {
     for (const link of siteLinks(text)) {
@@ -47,7 +48,7 @@ export function checkSiteLinks(documents, routes, sectionIds) {
         continue;
       }
       if (!link.section) continue;
-      const ids = sectionIds.get(link.route) ?? new Set();
+      const ids = new Set([...sectionIds.get(link.route) ?? [], ...known.get(link.route)]);
       const target = link.section.replace(/-title$/, '');
       if (!ids.has(link.section) && !ids.has(target)) problems.push(`${file}: ${link.route} 문서에 없는 섹션입니다: ${link.href}`);
     }

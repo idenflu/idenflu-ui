@@ -82,7 +82,7 @@ test('a table has the plain values, with an empty cell for a month without a rat
 });
 
 test('the switch of each playground adds the button and one line of code @mobile', async ({ page }) => {
-  for (const [id, label] of [['bar-chart', '주별 접수와 처리 완료'], ['line-chart', '채널별 접수 추이'], ['pie-chart', '11월 채널별 접수 비중']]) {
+  for (const [id, label] of [['bar-chart', '주별 접수와 처리 완료'], ['line-chart', '채널별 접수 추이'], ['combo-chart', '월별 처리 건수와 목표'], ['pie-chart', '11월 채널별 접수 비중']]) {
     const section = await open(page, `${id}-playground`), code = section.locator('pre');
     await expect(exporter(section, label)).toHaveCount(0);
     await expect(code).not.toContainText('exportable');

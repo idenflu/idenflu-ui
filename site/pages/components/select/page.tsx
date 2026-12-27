@@ -9,7 +9,7 @@ import { ListNoteExample } from "./list-note.example";
 import { SelectFieldDemo } from "./field-demo";
 import { SelectServerSearchDemo } from "./server-search-demo";
 import { SelectVariantDemo } from "./variant-demo";
-import { MultiSelectPlaygroundDemos, SelectPlaygroundDemos } from "./playground-demo";
+import { MultiSelectPlaygroundDemos, SearchSelectPlaygroundDemos, SelectPlaygroundDemos } from "./playground-demo";
 import * as React from "react";
 import { Grid, Button, CodeBlock, MultiSelect, SearchSelect, Select } from "@idenflu/idf-ui-react";
 import { ListIcon, GridIcon, CalendarIcon, UserIcon } from "@idenflu/idf-ui-react/icons";
@@ -138,6 +138,7 @@ export function SelectDemos() {
         </ul>
       </Section>
       <SelectPlaygroundDemos />
+      <SearchSelectPlaygroundDemos />
       <MultiSelectPlaygroundDemos />
       <Section
         title="읽기 전용"

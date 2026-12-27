@@ -50,11 +50,12 @@ export function documentSearchTarget<T extends SearchableDocument>(shown:readonl
 
 /**
  * The example section whose title or former name is exactly the query. It is read from
- * routes.json, so it is found before the section index loads.
+ * routes.json, so it is found before the section index loads. A document of the same title comes
+ * first instead, as 전자결재 names both a pattern and a template.
  */
 export function documentExampleTarget<T extends SearchableDocument>(documents:readonly T[], query:string):{document:T; example:DocumentExample} | undefined {
   const needle = normalizeDocumentSearch(query.trim());
-  if (!needle) return undefined;
+  if (!needle || documents.some(item => titleNames(item.title).some(name => normalizeDocumentSearch(name) === needle))) return undefined;
   for (const document of documents) {
     const example = document.examples?.find(item => exampleNames(item).some(name => normalizeDocumentSearch(name) === needle));
     if (example) return {document, example};

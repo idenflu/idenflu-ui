@@ -99,7 +99,7 @@ createRoot(document.getElementById('root')!).render(
 );
 `;
 
-const readme = ({ id, title, description, tasks }) => `# ${title}
+const readme = ({ id, title, description, tasks, kept }) => `# ${title}
 
 ${description}
 
@@ -129,7 +129,7 @@ npm run dev
 | \`src/shared/AppFrame.tsx\` | 서비스 이름, 메뉴와 상단 도구입니다. '예제 상황' 메뉴는 \`SituationMenu\`와 \`useExample\`을 지워 제거합니다. |
 | \`src/shared/shared.css\`, \`src/${id}/app.css\` | 앱 틀과 화면 배치입니다. 색과 간격은 디자인 시스템 토큰을 읽습니다. |
 
-예제 데이터는 브라우저 메모리에만 있어 새로고침하면 처음으로 돌아갑니다. 권한 확인과 입력 검증은 서버에서도 다시 해야 합니다.
+예제 데이터는 브라우저 메모리에만 있어 새로고침하면 처음으로 돌아갑니다.${kept ? ` 다만 ${kept}` : ''} 권한 확인과 입력 검증은 서버에서도 다시 해야 합니다.
 `;
 
 export async function readTemplates() {
@@ -165,12 +165,12 @@ export async function createTemplateProjects() {
   ])])));
 }
 
-/** Site metadata: one source file per template, so a reader downloads only the opened one. */
+/** Site metadata: one source file and one style file per template, so a reader downloads only the opened one. */
 export async function createTemplateMetadata() {
   const projects = await createTemplateProjects();
   return {
     ...Object.fromEntries(Object.entries(projects).map(([id, files]) => [`template-${id}.json`, files])),
-    'template-styles.json': Object.fromEntries(Object.entries(projects).map(([id, files]) =>
-      [id, `${files['src/shared/shared.css']}\n${files[`src/${id}/app.css`]}`])),
+    ...Object.fromEntries(Object.entries(projects).map(([id, files]) =>
+      [`template-styles-${id}.json`, { css: `${files['src/shared/shared.css']}\n${files[`src/${id}/app.css`]}` }])),
   };
 }

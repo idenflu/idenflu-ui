@@ -74,6 +74,12 @@ import { SaveFormPattern } from "./patterns/save-form/page";
 import { DashboardPattern } from "./patterns/dashboard/page";
 import { FilesPattern } from "./patterns/files/page";
 import { PermissionsPattern } from "./patterns/permissions/page";
+import { ApprovalsPattern } from "./patterns/approvals/page";
+import { JobsPattern } from "./patterns/jobs/page";
+import { ExcelImportPattern } from "./patterns/excel-import/page";
+import { NotificationsPattern } from "./patterns/notifications/page";
+import { AdvancedSearchPattern } from "./patterns/advanced-search/page";
+import { CalendarPattern } from "./patterns/calendar/page";
 import { BasicFormPage } from "./patterns/form/basic/page";
 import { ProjectFormPage } from "./patterns/form/project/page";
 import { DataStatesPattern, usage as dataStatesPatternUsage } from "./patterns/data-states/page";
@@ -153,6 +159,12 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "patterns/dashboard": { Page: DashboardPattern },
   "patterns/files": { Page: FilesPattern },
   "patterns/permissions": { Page: PermissionsPattern },
+  "patterns/approvals": { Page: ApprovalsPattern },
+  "patterns/jobs": { Page: JobsPattern },
+  "patterns/excel-import": { Page: ExcelImportPattern },
+  "patterns/notifications": { Page: NotificationsPattern },
+  "patterns/advanced-search": { Page: AdvancedSearchPattern },
+  "patterns/calendar": { Page: CalendarPattern },
   "patterns/page-header": { Page: PageHeaderDemos },
   "patterns/layout": { Page: LayoutPattern },
   "patterns/form/basic": { Page: BasicFormPage, inlineUsage: true },

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import {
-  BarChart, Box, Caption, ChartMarker, LineChart, PieChart, ProportionBar, Sparkline, Text,
-  type BarChartSeries, type ChartCurve, type LineChartSeries, type ProportionBarItem, type SparklineProps,
+  BarChart, Box, Caption, ChartMarker, ComboChart, LineChart, PieChart, ProportionBar, Sparkline, Text,
+  type BarChartSeries, type ChartCurve, type ComboChartSeries, type LineChartSeries, type ProportionBarItem, type SparklineProps,
 } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { PropsPlayground, type PlaygroundControl } from "../../../components/PropsPlayground";
@@ -373,6 +373,157 @@ export function lineChartPlaygroundCode(values: LineChartValues) {
   ].join("\n");
 }
 
+/* ComboChart */
+
+/** No rate was counted in August. A null breaks the line and keeps the bars. */
+const comboMonths = [
+  { id: "2026-06", name: "6월", received: 160, completed: 125, goal: 130, rate: 78 },
+  { id: "2026-07", name: "7월", received: 172, completed: 141, goal: 135, rate: 82 },
+  { id: "2026-08", name: "8월", received: 151, completed: 138, goal: 140, rate: null },
+  { id: "2026-09", name: "9월", received: 168, completed: 148, goal: 145, rate: 88 },
+  { id: "2026-10", name: "10월", received: 169, completed: 154, goal: 160, rate: 91 },
+  { id: "2026-11", name: "11월", received: 200, completed: 170, goal: 170, rate: 85 },
+];
+type ComboKey = "received" | "completed" | "goal" | "rate";
+
+type ComboChartValues = {
+  axis: "left" | "right";
+  domain: "zero" | "auto" | "pair";
+  bars: "1" | "2";
+  tone: "default" | "muted";
+  curve: ChartCurve;
+  maxBarSize: string;
+  legend: LegendPlace;
+  legendAlign: LegendAlign;
+  legendToggle: boolean;
+  rangeSelection: boolean;
+  tooltip: "axis" | "none";
+  colors: ColorOption;
+  color: "default" | "custom";
+  grid: boolean;
+  height: string;
+  exportable: boolean;
+  motion: boolean;
+};
+
+export const comboChartPlaygroundDefaults: ComboChartValues = {
+  axis: "left",
+  domain: "zero",
+  bars: "1",
+  tone: "default",
+  curve: "linear",
+  maxBarSize: "28",
+  legend: "auto",
+  legendAlign: "start",
+  legendToggle: false,
+  rangeSelection: false,
+  tooltip: "axis",
+  colors: "default",
+  color: "default",
+  grid: true,
+  height: "150",
+  exportable: false,
+  motion: true,
+};
+
+export const comboChartPlaygroundControls: readonly PlaygroundControl<ComboChartValues>[] = [
+  { name: "axis", label: "선의 axis", options: [{ value: "left", label: "left (목표 건수)" }, { value: "right", label: "right (처리율)" }] },
+  {
+    name: "domain",
+    label: "rightAxis의 domain",
+    options: [{ value: "zero" }, { value: "auto" }, { value: "pair", label: "[0, 100]" }],
+    belongsTo: { name: "axis", values: ["right"] },
+  },
+  { name: "bars", label: "막대 계열 수", options: [{ value: "1" }, { value: "2" }] },
+  { name: "tone", label: "접수의 tone", options: [{ value: "default", label: "기본" }, { value: "muted" }], belongsTo: { name: "bars", values: ["2"] } },
+  curveControl,
+  { name: "maxBarSize", label: "maxBarSize (px)", options: [{ value: "12" }, { value: "28" }, { value: "56" }] },
+  ...seriesLegendControls,
+  { name: "rangeSelection" },
+  { name: "tooltip", options: [{ value: "axis" }, { value: "none" }] },
+  colorsControl,
+  { name: "color", label: "선의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: slate }] },
+  { name: "grid" },
+  { name: "height", label: "height (px)", options: [{ value: "100" }, { value: "150" }, { value: "240" }] },
+  exportControl,
+  { name: "motion" },
+];
+
+/** The line is a target in the unit of the bars, or a rate with an axis of its own. */
+const comboHasRate = (values: ComboChartValues) => values.axis === "right";
+const comboDomain = (values: ComboChartValues) => ({ zero: undefined, auto: "auto", pair: [0, 100] } as const)[values.domain];
+function comboChartProps(values: ComboChartValues) {
+  const color = values.color === "custom" ? slate : undefined;
+  const series: ComboChartSeries<ComboKey>[] = [{ type: "bar", key: "completed", label: "처리" }];
+  if (values.bars === "2") series.unshift({ type: "bar", key: "received", label: "접수", tone: values.tone === "muted" ? "muted" : undefined });
+  series.push(comboHasRate(values)
+    ? { type: "line", key: "rate", label: "처리율", axis: "right", color }
+    : { type: "line", key: "goal", label: "목표", color });
+  return {
+    colors: colorOptions[values.colors],
+    series,
+    curve: changed(values.curve, "linear"),
+    maxBarSize: values.maxBarSize === "28" ? undefined : Number(values.maxBarSize),
+    legend: changed(values.legend, "auto"),
+    legendAlign: changed(values.legendAlign, "start"),
+    legendToggle: values.legendToggle || undefined,
+    rangeSelection: values.rangeSelection || undefined,
+    tooltip: changed(values.tooltip, "axis"),
+    grid: values.grid ? undefined : false,
+    height: values.height === "150" ? undefined : Number(values.height),
+    exportable: values.exportable || undefined,
+    motion: values.motion ? undefined : false,
+  };
+}
+
+export function ComboChartPlaygroundExample({ values }: { values: ComboChartValues }) {
+  return (
+    <Box width="100%">
+      <ComboChart
+        // Hidden series and a chosen range end with the option that made them.
+        key={`${values.legendToggle}-${values.rangeSelection}`}
+        label={comboHasRate(values) ? "월별 처리 건수와 처리율" : "월별 처리 건수와 목표"}
+        data={comboMonths}
+        categoryKey="id"
+        formatCategory={(row) => row.name}
+        leftAxis={{ label: "건", formatValue: count }}
+        rightAxis={comboHasRate(values) ? { label: "%", domain: comboDomain(values), formatValue: (value) => `${value}%` } : undefined}
+        {...comboChartProps(values)}
+      />
+    </Box>
+  );
+}
+
+export function comboChartPlaygroundCode(values: ComboChartValues) {
+  const hasRate = comboHasRate(values), domain = comboDomain(values);
+  const rows = comboMonths.map(({ id, name, received, completed, goal, rate }) => ({
+    id, name, ...(values.bars === "2" && { received }), completed, ...(hasRate ? { rate } : { goal }),
+  }));
+  return [
+    "import { Box, ComboChart } from '@idenflu/idf-ui-react';",
+    styles,
+    "",
+    ...(hasRate ? ["// 8월에는 처리율을 집계하지 않았습니다(null). 선만 끊기고 막대는 표시합니다."] : []),
+    `const months = ${literal(rows)};`,
+    "",
+    "export function ComboChartExample() {",
+    "  return (",
+    '    <Box width="100%">',
+    "      <ComboChart",
+    `        label="${hasRate ? "월별 처리 건수와 처리율" : "월별 처리 건수와 목표"}"`,
+    "        data={months}",
+    '        categoryKey="id"',
+    "        formatCategory={(row) => row.name}",
+    "        leftAxis={{ label: \"건\", formatValue: (value) => `${value}건` }}",
+    ...(hasRate ? [`        rightAxis={{ label: "%", ${domain ? `domain: ${literal(domain)}, ` : ""}formatValue: (value) => \`\${value}%\` }}`] : []),
+    ...attributeLines(comboChartProps(values), "        "),
+    "      />",
+    "    </Box>",
+    "  );",
+    "}",
+  ].join("\n");
+}
+
 /* Sparkline */
 
 type SparklineValues = { curve: ChartCurve; area: boolean; color: NonNullable<SparklineProps["color"]>; height: string; endMarker: boolean; lineWidth: string; motion: boolean };
@@ -679,6 +830,21 @@ export function LineChartPlaygroundDemos() {
   );
 }
 
+export function ComboChartPlaygroundDemos() {
+  return (
+    <Section
+      id="combo-chart-playground"
+      numbered={false}
+      title="ComboChart 조합 편집기"
+      description="선의 axis를 바꿔 단위가 같은 목표 건수와 단위가 다른 처리율을 비교합니다. right로 바꾸면 오른쪽에 % 축이 생기고 축 범위(domain)를 정할 수 있습니다."
+    >
+      <PropsPlayground label="ComboChart" minPreviewWidth={280} controls={comboChartPlaygroundControls} defaults={comboChartPlaygroundDefaults} code={comboChartPlaygroundCode}>
+        {(values) => <ComboChartPlaygroundExample values={values} />}
+      </PropsPlayground>
+    </Section>
+  );
+}
+
 export function SparklinePlaygroundDemos() {
   return (
     <Section
@@ -729,6 +895,7 @@ export function ChartPlaygroundDemos() {
     <>
       <BarChartPlaygroundDemos />
       <LineChartPlaygroundDemos />
+      <ComboChartPlaygroundDemos />
       <SparklinePlaygroundDemos />
       <ProportionBarPlaygroundDemos />
       <PieChartPlaygroundDemos />

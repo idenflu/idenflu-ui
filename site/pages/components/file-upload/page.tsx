@@ -6,6 +6,7 @@ import { APIReference, KeyboardReference } from "./api-reference";
 import { AppendFilesDemo } from "./append-files-demo";
 import { KeepFilesDemo } from "./keep-files-demo";
 import { FileLimitsDemo } from "./limits-demo";
+import { FileUploadPlaygroundDemos } from "./playground-demo";
 import { AttachmentEditExample } from "./attachments.example";
 import { PhotoAttachment } from "../image-viewer/file-upload.example";
 import sources from "../../../dist/demo-sources.json";
@@ -81,6 +82,7 @@ export function FileDemos() {
           <li>고른 파일의 전송 상태와 재시도까지 관리하는 화면은 <a className="foundation-token-link" href="#/patterns/files">파일 관리</a>에서 확인합니다.</li>
         </ul>
       </Section>
+      <FileUploadPlaygroundDemos />
       <Section
         title="비활성 상태"
         description="첨부할 수 없는 상태에서는 파일 선택과 드롭을 막습니다."

@@ -2,14 +2,20 @@ const {test, expect} = require('@playwright/test');
 const {readFile} = require('node:fs/promises');
 const {auditAxe} = require('../tests/axe.cjs');
 
-// The five templates as standalone screens (?template=<id>) and the document that offers them.
-// The files of the downloaded projects are covered by tests/templates.test.mjs.
+// The templates as standalone screens (?template=<id>) and the document that offers them.
+// Each new flow has its own <id>-template.spec.cjs. The files of the downloaded projects are covered by tests/templates.test.mjs.
 const titles = {
   dashboard: '관리자 대시보드',
   members: '회원·조직 관리',
   orders: '주문·재고 관리',
   permissions: '역할과 권한 설정',
   contracts: '복합 등록과 수정',
+  approvals: '전자결재',
+  jobs: '대량 작업 관리',
+  'excel-import': '엑셀 일괄 등록',
+  notifications: '알림 센터',
+  'advanced-search': '고급 검색',
+  calendar: '일정 관리',
 };
 const ids = Object.keys(titles);
 const both = {tag: ['@mobile']};

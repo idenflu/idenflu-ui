@@ -19,21 +19,25 @@ const {createZip}=await import(`data:text/javascript;base64,${Buffer.from(zipMod
 
 test('every template has a folder, a standalone screen, a download and a searchable section',async()=>{
   const ids=templates.map(item=>item.id);
-  assert.equal(new Set(ids).size,5);
+  assert.equal(new Set(ids).size,11);
   const folders=(await readdir(join(siteRoot,'templates'),{withFileTypes:true})).filter(item=>item.isDirectory()&&item.name!=='shared').map(item=>item.name);
   assert.deepEqual(folders.sort(),[...ids].sort());
-  const route=JSON.parse(await readFile(join(siteRoot,'routes.json'),'utf8')).find(item=>item.route==='templates');
+  const routes=JSON.parse(await readFile(join(siteRoot,'routes.json'),'utf8')), route=routes.find(item=>item.route==='templates');
   assert.deepEqual(route.examples.map(({section,title})=>({section,title})),templates.map(({id,title})=>({section:`template-${id}`,title})));
   const runtime=await readFile(join(siteRoot,'templates/runtime.tsx'),'utf8'), project=await readFile(join(siteRoot,'templates/project.ts'),'utf8');
   for(const id of ids) {
-    assert.ok(runtime.includes(`${id}: () => import("./${id}/App")`),id);
-    assert.ok(project.includes(`${id}: () => import("../dist/template-${id}.json")`),id);
+    // One import per template: opening a screen or a download never loads the other ones.
+    const key=id.includes('-')?`"${id}"`:id;
+    assert.ok(runtime.includes(`  ${key}: () => import("./${id}/App")`),id);
+    assert.ok(runtime.includes(`  ${key}: () => import("../dist/template-styles-${id}.json")`),id);
+    assert.ok(project.includes(`  ${key}: () => import("../dist/template-${id}.json")`),id);
   }
-  assert.deepEqual(Object.keys(await createTemplateMetadata()).sort(),['template-styles.json',...ids.map(id=>`template-${id}.json`)].sort());
+  for(const {id,pattern} of templates) if(pattern) assert.ok(routes.some(item=>item.route===pattern),`${id} → ${pattern}`);
+  assert.deepEqual(Object.keys(await createTemplateMetadata()).sort(),ids.flatMap(id=>[`template-${id}.json`,`template-styles-${id}.json`]).sort());
 });
 
 test('a download contains the source the preview runs and nothing from the documentation',async()=>{
-  for(const {id,title,tasks} of templates) {
+  for(const {id,title,tasks,kept} of templates) {
     const files=projects[id];
     for(const [path,text] of Object.entries(files)) {
       const [, folder, name]=path.match(/^src\/([^/]+)\/(.+)$/)??[];
@@ -49,6 +53,10 @@ test('a download contains the source the preview runs and nothing from the docum
     }
     assert.ok(files['README.md'].startsWith(`# ${title}\n`));
     for(const task of tasks) assert.ok(files['README.md'].includes(task));
+    // A screen that keeps values in the browser says so, as the README otherwise promises a fresh start.
+    const source=Object.entries(files).filter(([path])=>path.startsWith(`src/${id}/`)).map(([,text])=>text).join('\n');
+    assert.equal(/localStorage|sessionStorage|indexedDB/.test(source),Boolean(kept),id);
+    if(kept) assert.ok(files['README.md'].includes(kept),id);
     // The registry address only; a token never goes into a download.
     assert.equal(files['.npmrc'],'@idenflu:registry=https://npm.pkg.github.com\n');
     assert.deepEqual(Object.keys(JSON.parse(files['package.json']).dependencies).sort(),['@idenflu/idf-ui-react','react','react-dom']);
@@ -75,13 +83,17 @@ test('each project type-checks with its own settings against the public package'
   await mkdir(join(directory,'node_modules/@types'));
   await symlink(join(systemRoot,'packages/react'),join(directory,'node_modules/@idenflu/idf-ui-react'),'dir');
   for(const name of ['react','react-dom']) await symlink(join(systemRoot,'packages/react/node_modules/@types',name),join(directory,'node_modules/@types',name),'dir');
-  await Promise.all(Object.entries(projects).map(async([id,files])=>{
+  // Two compilers at a time: each needs several hundred megabytes. Every project is still checked and reported.
+  const waiting=Object.entries(projects).values(), failures=[];
+  const check=async()=>{ for(const [id,files] of waiting) {
     for(const [path,text] of Object.entries(files)) {
       await mkdir(dirname(join(directory,id,path)),{recursive:true});
       await writeFile(join(directory,id,path),text);
     }
-    await run(process.execPath,[packageRequire.resolve('typescript/bin/tsc'),'--noEmit','-p',join(directory,id)]).catch(error=>assert.fail(`${id}\n${error.stdout}`));
-  }));
+    await run(process.execPath,[packageRequire.resolve('typescript/bin/tsc'),'--noEmit','-p',join(directory,id)]).catch(error=>failures.push(`${id}\n${error.stdout||error}`));
+  } };
+  await Promise.all([check(),check()]);
+  assert.deepEqual(failures,[]);
 });
 
 /** Reads an archive from its central directory, as unzip tools do. */

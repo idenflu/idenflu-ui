@@ -44,6 +44,19 @@ test('direct checks prioritize edited tests, same-name sources and examples with
   assert.match(summary({ ...plan, mode: 'direct', base: 'abc' }), /전체 검사로 미룬 파일/);
 });
 
+test('routine checks add the flow of one template, and shared template files keep the common policy', () => {
+  const flow = 'site/approvals-template.spec.cjs';
+  const known = { ...specs, [flow]: '' };
+  const plan = (mode, ...paths) => selectAffected({ mode, changes: changed(...paths), specs: known, sources });
+  const own = 'site/templates/approvals/App.tsx';
+  assert.deepEqual(plan('direct', own).files.site.toSorted(), [flow, 'site/templates-theme.spec.cjs', 'site/templates.spec.cjs']);
+  for (const file of ['shared/hooks.ts', 'catalog.ts', 'runtime.tsx', 'project.ts', 'theme.ts'].map(name => `site/templates/${name}`)) {
+    assert.equal(plan('direct', file).scope, 'none', file);
+    assert.equal(plan('affected', file).scope, 'full', file);
+  }
+  assert.equal(plan('affected', own).scope, 'full');
+});
+
 test('manual full checks ignore an empty diff and do not depend on a base', () => {
   for (const changes of [[], undefined]) {
     const plan = selectAffected({ mode: 'full', changes, specs, sources });

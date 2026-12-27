@@ -15,10 +15,25 @@ import { documentHref } from "../../../document-routes";
 import { documentFocusRequestEvent } from "../../../shell";
 import { ThemeScopeStyles, themeScope } from "../../../theme-editor/scope";
 import { setPlaygroundTheme, useThemeEditor, type PlaygroundTheme } from "../../../theme-editor/store";
-import { findEditor, searchEditors, type PlaygroundEditor } from "./editors";
+import type { PlaygroundDocument } from "./documents";
+import { documentTitle, findEditor, searchPlayground, type PlaygroundEditor, type PlaygroundResult } from "./editors";
 
 const route = "playground";
 const editorHref = (editor: PlaygroundEditor) => documentHref(route, `${editor.id}-title`);
+
+const resultHref = (item: PlaygroundResult) => item.kind === "editor" ? editorHref(item) : documentHref(item.route, item.section);
+const documentGroup = "문서로 이동 · 조합 편집기 없음";
+const groupOf = (item: PlaygroundResult) => item.kind === "editor" ? item.group : documentGroup;
+/** Names the document a component is part of. Its own document needs no second name. */
+const documentNote = ({ name, route }: PlaygroundDocument) => documentTitle(route) === name ? "문서" : `${documentTitle(route)} 문서`;
+
+/** What was found, for the reader and for screen readers. It tells documents from editors. */
+function searchSummary(found: readonly PlaygroundResult[]) {
+  const documents = found.filter((item) => item.kind === "document").length, editors = found.length - documents;
+  if (!found.length) return "찾는 컴포넌트가 없습니다. 상단의 문서 검색에서 찾아보세요.";
+  if (!documents) return `${editors}개를 찾았습니다.`;
+  return editors ? `조합 편집기 ${editors}개와 문서 ${documents}개를 찾았습니다.` : `조합 편집기는 없습니다. 문서 ${documents}개를 찾았습니다.`;
+}
 
 // Kept for this visit, so an editor opens as the reader left it, also after the theme editor.
 const session = {
@@ -66,8 +81,9 @@ function EditorList({ current, onChoose }: { current: PlaygroundEditor; onChoose
   const [open, setOpen] = React.useState(false);
   const toggle = React.useRef<HTMLButtonElement>(null);
   const id = React.useId();
-  const found = searchEditors(query);
-  const groups = [...new Set(found.map((editor) => editor.group))];
+  const found = searchPlayground(query);
+  // In the order found, so the first link is the one Enter opens.
+  const groups = [...new Set(found.map(groupOf))];
   const choose = (editor: PlaygroundEditor) => {
     // The open editor stays as it is: its plain address would reset the values of a shared link.
     if (editor !== current) {
@@ -99,7 +115,8 @@ function EditorList({ current, onChoose }: { current: PlaygroundEditor; onChoose
             event.preventDefault();
             const target = query.trim() ? found[0] : undefined;
             if (!target) return;
-            choose(target);
+            if (target.kind === "editor") choose(target);
+            else location.hash = resultHref(target);
           }}
         >
           <TextField
@@ -114,27 +131,29 @@ function EditorList({ current, onChoose }: { current: PlaygroundEditor; onChoose
           />
         </form>
         <p className="site-caption" role="status">
-          {query.trim() && (found.length
-            ? `${found.length}개를 찾았습니다.`
-            : "조합 편집기가 있는 컴포넌트 중에는 없습니다. 상단의 문서 검색에서 찾아보세요.")}
+          {query.trim() && searchSummary(found)}
         </p>
         <div className="playground-picker-list">
           {groups.map((group, index) => (
             <div key={group}>
               <p id={`${id}-${index}`} className="playground-picker-group">{group}</p>
               <ul aria-labelledby={`${id}-${index}`}>
-                {found.filter((editor) => editor.group === group).map((editor) => (
-                  <li key={editor.id}>
+                {found.filter((item) => groupOf(item) === group).map((item) => item.kind === "document" ? (
+                  <li key={item.name}>
+                    <a href={resultHref(item)}>{item.name} <span className="playground-picker-note">{documentNote(item)}</span></a>
+                  </li>
+                ) : (
+                  <li key={item.id}>
                     <a
-                      href={editorHref(editor)}
-                      aria-current={editor === current ? "true" : undefined}
+                      href={editorHref(item)}
+                      aria-current={item === current ? "true" : undefined}
                       onClick={(event) => {
                         if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                         event.preventDefault();
-                        choose(editor);
+                        choose(item);
                       }}
                     >
-                      {editor.name}
+                      {item.name}
                     </a>
                   </li>
                 ))}

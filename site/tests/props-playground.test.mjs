@@ -39,12 +39,12 @@ const copied=code=>load({stdin:{contents:code.replace(/^import '@idenflu\/idf-ui
 const {writePlaygroundSettings,readPlaygroundSettings,changePlaygroundValue}=await load({entryPoints:[join(siteRoot,'components/PropsPlayground.tsx')]});
 const pages={
   buttons:['Button'], chips:['Chip'], 'text-fields':['TextField','TextArea'],
-  select:['Select','MultiSelect'], badge:['Badge'], alert:['Alert'], 'icon-button':['IconButton'],
+  select:['Select','SearchSelect','MultiSelect'], 'file-upload':['FileUpload'], badge:['Badge'], alert:['Alert'], 'icon-button':['IconButton'],
   selection:['Checkbox','Radio','Switch'], 'date-picker':['DatePicker','DateRangePicker'],
   'number-fields':['NumberField'], 'filter-bar':['FilterBar'], tabs:['Tabs'], 'tree-grid':['TreeGrid'],
-  dialog:['Dialog'], drawer:['Drawer'], table:['Table'], 'data-grid':['DataGrid'],
+  dialog:['Dialog','ConfirmDialog'], drawer:['Drawer'], table:['Table'], 'data-grid':['DataGrid'],
   typography:['Heading','Text','Caption'], 'description-list':['DescriptionList'], spinner:['Spinner'], link:['Link'],
-  charts:['BarChart','LineChart','Sparkline','ProportionBar','PieChart'],
+  charts:['BarChart','LineChart','ComboChart','Sparkline','ProportionBar','PieChart'],
 };
 const combinations={
   Spinner:[
@@ -89,6 +89,18 @@ const combinations={
     {emphasizedKey:'mail',markers:'all',legend:'top',legendToggle:true,lineWidth:'3px',colors:'theme',curve:'smooth'},
     {exportable:true,legendToggle:true},
     {count:'2',color:'custom',marker:'triangle',dash:'dotted',markers:'none',tooltip:'none',legend:'bottom',legendAlign:'end'},
+  ],
+  ComboChart:[
+    {axis:'right',domain:'pair',curve:'smooth',color:'custom',exportable:true},
+    {axis:'right',domain:'auto',bars:'2',tone:'muted',legendToggle:true,rangeSelection:true},
+    {bars:'2',colors:'theme',legend:'bottom',legendAlign:'center',maxBarSize:'56',height:'240',grid:false},
+  ],
+  ConfirmDialog:[{destructive:true,result:'error',size:'md',closeOnBackdrop:true},{motion:false}],
+  SearchSelect:[{variant:'fill',clearable:true,emptyOption:true,allowCustomValue:true},{checkbox:true,readOnly:true}],
+  FileUpload:[
+    {accept:'pdf',maxSize:'5',required:true},
+    {multiple:true,append:true,maxFiles:'3',maxTotalSize:'10',invalidFileBehavior:'keep',attachments:true},
+    {attachments:true,disabled:true,labelPosition:'left'},
   ],
   Sparkline:[{area:true,height:'40',curve:'step'},{color:'neutral',endMarker:false,curve:'smooth'}],
   ProportionBar:[{color:'custom',radius:'4px',tooltip:'none'},{colors:'list'},{legend:'bottom',colors:'list'}],
@@ -171,7 +183,7 @@ test('copied playground code is a standalone module that typechecks against the 
     for(const {name:key,options,belongsTo} of controls) {
       const values=options ? options.map(option=>option.value) : [!defaults[key]];
       for(const owner of belongsTo?.values ?? ['']) for(const value of values) if(value!==defaults[key]) {
-        examples[`${name}-${owner}${key}-${value}`]=code({...defaults,...(owner && {[belongsTo.name]:owner}),[key]:value});
+        examples[`${name}-${owner}${key}-${value}`]=code({...defaults,...(owner && {[belongsTo.name]:typeof defaults[belongsTo.name]==='boolean' ? owner==='true' : owner}),[key]:value});
       }
     }
   }
@@ -204,7 +216,7 @@ test('chart code writes only changed options and the data they read',()=>{
   const {BarChart,LineChart,ProportionBar,Sparkline}=playgrounds;
   const pie=change=>playgrounds.PieChart.code({...playgrounds.PieChart.defaults,...change});
   assert.doesNotMatch(pie({}),/bordered|sliceGap|legendValues|thickness/);
-  for(const name of ['BarChart','LineChart','Sparkline','ProportionBar','PieChart']) {
+  for(const name of ['BarChart','LineChart','ComboChart','Sparkline','ProportionBar','PieChart']) {
     const {code,controls,defaults}=playgrounds[name];
     assert.equal(defaults.motion,true,name);
     assert.ok(controls.some(control=>control.name==='motion'),name);
@@ -212,7 +224,7 @@ test('chart code writes only changed options and the data they read',()=>{
     assert.match(code({...defaults,motion:false}),/^ {8}motion=\{false\}$/m,name);
   }
   // Saving is off until the switch is on, and the file name and formats keep their defaults.
-  for(const name of ['BarChart','LineChart','PieChart']) {
+  for(const name of ['BarChart','LineChart','ComboChart','PieChart']) {
     const {code,controls,defaults}=playgrounds[name];
     assert.equal(defaults.exportable,false,name);
     assert.ok(controls.some(control=>control.name==='exportable'),name);
@@ -251,6 +263,27 @@ test('chart code writes only changed options and the data they read',()=>{
   const visible=['auto','top','bottom','right'];
   assert.deepEqual(LineChart.controls.filter(control=>control.belongsTo).map(({name,belongsTo})=>[name,belongsTo.values]),[['area',['1']],['emphasizedKey',['4']],['legendAlign',visible],['legendToggle',visible]]);
   for(const code of [bar,line]) assert.match(code({legendToggle:true}),/^ {8}legendToggle$/m);
+});
+
+test('the code of the combined, confirming, searching and uploading editors has only what the values need',()=>{
+  const code=(name,change={})=>playgrounds[name].code({...playgrounds[name].defaults,...change});
+  // A rate brings its own axis and data; a target shares the axis of the bars.
+  assert.doesNotMatch(code('ComboChart'),/rightAxis|rate|received|curve|maxBarSize|motion/);
+  assert.match(code('ComboChart'),/type: "line", key: "goal", label: "목표" \}/);
+  const rate=code('ComboChart',{axis:'right',domain:'pair'});
+  assert.match(rate,/rightAxis=\{\{ label: "%", domain: \[0, 100\], formatValue:/);
+  assert.match(rate,/key: "rate", label: "처리율", axis: "right"/);
+  assert.doesNotMatch(rate,/goal/);
+  // A request that never fails has no failure to simulate, and still handles one.
+  assert.doesNotMatch(code('ConfirmDialog'),/destructive|reject|fail: boolean/);
+  assert.match(code('ConfirmDialog'),/catch \{\n {6}setError\(/);
+  assert.match(code('ConfirmDialog',{destructive:true,result:'error'}),/await request\(!error\);[\s\S]+<ConfirmDialog destructive\n/);
+  assert.match(code('SearchSelect',{emptyOption:true,allowCustomValue:true}),/emptyOptionLabel="지정 안 함" allowCustomValue options=/);
+  assert.doesNotMatch(code('FileUpload'),/accept|maxSizeBytes|multiple|saved|helperText/);
+  const upload=code('FileUpload',{accept:'pdf',maxSize:'5',multiple:true,maxTotalSize:'10',attachments:true});
+  assert.match(upload,/helperText="PDF 파일만 선택할 수 있습니다\. 파일 하나는 5MB까지 첨부할 수 있습니다\."/);
+  assert.match(upload,/maxSizeBytes=\{5 \* 1024 \* 1024\}\n {8}maxTotalSizeBytes=\{10 \* 1024 \* 1024\}/);
+  assert.match(upload,/attachments=\{saved\}/);
 });
 
 test('changing the Spinner shape leaves no option of the previous shape in the values, code or link',()=>{
@@ -331,6 +364,13 @@ test('the copied code keeps the preview behavior: clicks, toggling and focus aft
       assert.equal(document.activeElement,restore,'focus moves to the restore button');
       await click(restore);
       assert.equal(document.activeElement,container.querySelector('button[aria-label="디자인 칩 삭제"]'),'and back to the remove button');
+    }],
+    ['FileUpload',{...playgrounds.FileUpload.defaults,multiple:true,maxFiles:'3',attachments:true},async container=>{
+      const rows=()=>[...container.querySelectorAll('li')].map(row=>row.querySelector('strong').textContent);
+      assert.deepEqual(rows(),['계약서.pdf','현장 사진.jpg']);
+      await click(container.querySelector('li button'));
+      assert.deepEqual(rows(),['현장 사진.jpg'],'the app removes a saved file');
+      assert.ok(container.textContent.includes('1/3개'));
     }],
   ]) {
     const playground=playgrounds[name];

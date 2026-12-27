@@ -6,6 +6,7 @@ import {
   DataGrid,
   DatePicker,
   DateRangePicker,
+  FileUpload,
   FilterBar,
   IconButton,
   Link,
@@ -13,6 +14,7 @@ import {
   NumberField,
   Radio,
   RadioGroup,
+  SearchSelect,
   Select,
   Switch,
   Tabs,
@@ -34,10 +36,16 @@ import {
   type DatePickerPlaygroundValues,
   type DateRangePickerPlaygroundValues,
 } from "../../../components/date-picker/playground-demo";
+import { fileUploadPlaygroundProps, type FileUploadPlaygroundValues } from "../../../components/file-upload/playground-demo";
 import { iconButtonPlaygroundProps, type IconButtonPlaygroundValues } from "../../../components/icon-button/playground-demo";
 import { linkPlaygroundProps, type LinkPlaygroundValues } from "../../../components/link/playground-demo";
 import { numberFieldPlaygroundProps, type NumberFieldPlaygroundValues } from "../../../components/number-fields/playground-demo";
-import { selectPlaygroundProps, type SelectPlaygroundValues } from "../../../components/select/playground-demo";
+import {
+  searchSelectPlaygroundProps,
+  selectPlaygroundProps,
+  type SearchSelectPlaygroundValues,
+  type SelectPlaygroundValues,
+} from "../../../components/select/playground-demo";
 import { tabsPlaygroundProps, type TabsPlaygroundValues } from "../../../components/tabs/playground-demo";
 import {
   textAreaPlaygroundProps,
@@ -104,6 +112,8 @@ function ToggleChip({ values, state }: { values: ChipPlaygroundValues; state: St
   const [pressed, setPressed] = React.useState(state === "selected");
   return <Chip {...chipPlaygroundProps(values)} aria-pressed={pressed} onClick={() => setPressed(!pressed)}>디자인</Chip>;
 }
+
+const savedAttachments = [{ id: "contract", name: "계약서.pdf", size: 482304 }];
 
 const conditions = [{ id: "team", label: "담당 팀", value: "플랫폼팀" }, { id: "status", label: "상태", value: "진행 중" }];
 function ConditionBar({ values, state }: { values: PlaygroundValues; state: StateKey }) {
@@ -243,6 +253,17 @@ export const componentStates: Readonly<Record<string, ComponentStates>> = {
         readOnly={state === "readonly"} error={state === "error" ? "근무 지역을 확인해 주세요." : undefined} />
     ),
   }),
+  SearchSelect: define<SearchSelectPlaygroundValues>({
+    axes: ["variant", "size"],
+    own: { readOnly: false, disabled: false },
+    states: fieldStates,
+    target: "input",
+    width: 200,
+    render: (values, state) => (
+      <SearchSelect label="근무 지역" {...searchSelectPlaygroundProps(values)} options={regions} defaultValue="seoul"
+        error={state === "error" ? "근무 지역을 확인해 주세요." : undefined} />
+    ),
+  }),
   MultiSelect: define<SelectPlaygroundValues>({
     axes: ["variant", "size"],
     own: { disabled: false },
@@ -274,6 +295,19 @@ export const componentStates: Readonly<Record<string, ComponentStates>> = {
     render: (values, state) => (
       <DateRangePicker label="휴가 기간" {...dateRangePickerPlaygroundProps(values)} defaultValue={["2026-11-02", "2026-11-06"]}
         error={state === "error" ? "남은 휴가보다 깁니다." : undefined} />
+    ),
+  }),
+  FileUpload: define<FileUploadPlaygroundValues>({
+    axes: ["labelPosition", "attachments"],
+    own: { disabled: false },
+    states: ["rest", "hover", "focus", "error", "disabled"],
+    target: "input",
+    notes: { hover: "파일 선택 버튼", focus: "파일 선택 버튼" },
+    width: 300,
+    render: (values, state) => (
+      <FileUpload label="첨부 파일" {...fileUploadPlaygroundProps(values)}
+        attachments={values.attachments ? savedAttachments : undefined} onAttachmentRemove={none}
+        error={state === "error" ? "계약서를 첨부해 주세요." : undefined} />
     ),
   }),
   FilterBar: define<PlaygroundValues>({
@@ -367,6 +401,7 @@ export const componentStates: Readonly<Record<string, ComponentStates>> = {
 
 /** Components that cover the page, so several cannot be seen beside each other. */
 export const separateComponents: Readonly<Record<string, string>> = {
+  ConfirmDialog: "확인 창은 화면 전체를 가리며 한 번에 하나만 열려 나란히 비교할 수 없습니다.",
   Dialog: "대화상자는 화면 전체를 가리며 한 번에 하나만 열려 나란히 비교할 수 없습니다.",
   Drawer: "Drawer는 화면 가장자리를 가리며 한 번에 하나만 열려 나란히 비교할 수 없습니다.",
 };

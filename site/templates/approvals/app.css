@@ -1,0 +1,157 @@
+.apv-user {
+  --ids-field-label-width: 72px;
+
+  width: 224px;
+  max-width: 100%;
+}
+
+.apv-list,
+.apv-line,
+.apv-history,
+.apv-approvers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.apv-list {
+  border-top: 1px solid var(--ids-border);
+}
+
+.apv-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 200px;
+  align-items: center;
+  gap: var(--ids-space-02) var(--ids-space-06);
+  padding: var(--ids-space-04) var(--ids-space-02);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+.apv-list-main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.apv-list-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ids-space-02);
+}
+
+.apv-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: var(--ids-space-08) var(--ids-space-10);
+}
+
+.apv-body {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.apv-side {
+  gap: var(--ids-space-08);
+}
+
+.apv-line > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-03);
+  padding-block: var(--ids-space-03);
+  border-top: 1px solid var(--ids-border-subtle);
+}
+
+.apv-line > li:last-child {
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+.apv-history {
+  display: grid;
+  gap: var(--ids-space-04);
+}
+
+.apv-history > li {
+  padding-inline-start: var(--ids-space-03);
+  border-inline-start: 2px solid var(--ids-border-strong);
+}
+
+.apv-history strong {
+  font-weight: var(--ids-font-weight-medium);
+}
+
+.apv-history p {
+  margin-top: var(--ids-space-01);
+  overflow-wrap: anywhere;
+}
+
+.apv-form {
+  gap: var(--ids-space-08);
+  max-width: 920px;
+}
+
+.apv-form .app-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+.apv-approvers {
+  display: grid;
+  gap: var(--ids-space-04);
+  max-width: 440px;
+}
+
+/* 오류 문구가 생겨도 삭제 버튼은 입력란 옆에 머뭅니다. */
+.apv-approvers > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--ids-space-02);
+}
+
+.apv-approvers > li > :last-child {
+  margin-top: calc(var(--ids-line-height-caption) + var(--ids-space-01) + 2px);
+}
+
+.apv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ids-space-02);
+  padding-top: var(--ids-space-05);
+  border-top: 1px solid var(--ids-border);
+}
+
+.apv-saved {
+  flex: 1 1 auto;
+  align-self: center;
+  color: var(--ids-text-secondary);
+}
+
+@media (max-width: 860px) {
+  .apv-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .apv-saved {
+    flex-basis: 100%;
+  }
+
+  .apv-list > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--ids-space-03);
+    padding-inline: 0;
+  }
+
+  .apv-list-main {
+    grid-column: 1 / -1;
+  }
+
+  .apv-list-state {
+    flex-wrap: nowrap;
+  }
+}

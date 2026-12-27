@@ -90,6 +90,11 @@
   }
 }
 
+.playground-picker-note {
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+}
+
 .playground-picker-group {
   margin: 0 0 var(--ids-space-01);
   padding-inline: var(--ids-space-02);

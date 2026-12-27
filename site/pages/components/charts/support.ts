@@ -9,7 +9,7 @@ export type ChartName = (typeof chartNames)[number];
 export const chartExamples: Record<ChartName, string> = {
   BarChart: "bar-chart-playground",
   LineChart: "line-chart-playground",
-  ComboChart: "charts-combo",
+  ComboChart: "combo-chart-playground",
   PieChart: "pie-chart-playground",
   ProportionBar: "proportion-bar-playground",
   Sparkline: "sparkline-playground",

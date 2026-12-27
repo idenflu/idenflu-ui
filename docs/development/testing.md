@@ -204,6 +204,7 @@ npm run test:smoke
 | `packages/react/src/components/<이름>/` | 파일 이름, 컴포넌트 검사 목록과 명시한 예제 연결로 찾은 검사 |
 | `tests/*.spec.js`, `site/*.spec.cjs` | 추가·수정한 검사 파일 |
 | `site/pages/<분류>/<이름>/` | 이름이 같거나 그 문서 주소를 여는 사이트 검사 |
+| `site/templates/<이름>/` | `site/<이름>-template.spec.cjs`와 템플릿 공통 검사 두 개. `shared/`와 목록·실행·다운로드·테마 파일은 공통 코드로 봅니다. |
 | 레이아웃 예제, 문서 경로·셸 | 레이아웃과 업무 화면 이동 또는 문서 탐색 검사 |
 | 브라우저 검사가 읽는 문서(`react-components.md`, `design-principles.md`) | 그 문서를 읽는 검사 |
 | 그 밖의 Markdown, `docs/`, 단위 검사, 시각 비교 | 추가 브라우저 검사 없음. 이유를 남기고 통과로 세지 않습니다. |

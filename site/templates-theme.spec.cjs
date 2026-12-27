@@ -2,7 +2,7 @@ const {test, expect} = require('@playwright/test');
 const {readFile} = require('node:fs/promises');
 const {auditAxe} = require('../tests/axe.cjs');
 
-// The edited theme on the five templates: in the document, side by side with the default theme,
+// The edited theme on every template: in the document, side by side with the default theme,
 // in another tab and in the download. The generated files are covered by tests/template-themes.test.mjs.
 const templates = {
   dashboard: {title: '관리자 대시보드', views: ['매장 운영 현황', '승인 요청']},
@@ -10,6 +10,13 @@ const templates = {
   orders: {title: '주문·재고 관리'},
   permissions: {title: '역할과 권한 설정'},
   contracts: {title: '복합 등록과 수정'},
+  approvals: {title: '전자결재'},
+  // Its jobs keep moving, so only the headings and counts are the same in both screens.
+  jobs: {title: '대량 작업 관리', compared: 'h1, h2'},
+  'excel-import': {title: '엑셀 일괄 등록'},
+  notifications: {title: '알림 센터'},
+  'advanced-search': {title: '고급 검색'},
+  calendar: {title: '일정 관리'},
 };
 const settings = {brand: {name: 'spring-app', common: {'--ids-control-radius': '6px'}, light: {'--ids-primary': '#176545', '--ids-chart-series-1': '#7a1fa2'}, dark: {'--ids-primary': '#88e6bd', '--ids-chart-series-1': '#ffb000'}}, density: 'comfortable'};
 const green = {light: '#176545', dark: '#88e6bd'}, blue = {light: '#1062d3'};
@@ -98,7 +105,7 @@ test('a theme edited in the editor reaches the templates, a reload and the downl
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
-for (const [id, {title}] of Object.entries(templates)) {
+for (const [id, {title, compared}] of Object.entries(templates)) {
   test(`${id}: both themes show the same screen, situation and width`, all, async ({page}) => {
     await themed(page);
     await page.goto('/index.html#/templates');
@@ -128,7 +135,8 @@ for (const [id, {title}] of Object.entries(templates)) {
     expect(await base.locator('html').evaluate(() => document.hasFocus())).toBe(true);
     await expect(navigation(base).first()).toBeFocused();
     expect(await edited.locator('html').evaluate(() => /\[native code\]/.test(HTMLElement.prototype.focus.toString()))).toBe(true);
-    const text = frame => frame.getByRole('main').innerText();
+    const text = async frame => compared
+      ? (await frame.getByRole('main').locator(compared).allInnerTexts()).join('\n') : frame.getByRole('main').innerText();
     const same = async () => {
       for (const frame of [base, edited]) await expect(frame.locator('.idsSkeleton-root')).toHaveCount(0);
       await expect.poll(async () => await text(base) === await text(edited)).toBe(true);

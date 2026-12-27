@@ -10,6 +10,12 @@ const loaders: Record<TemplateId, () => Promise<{ default: ProjectFiles }>> = {
   orders: () => import("../dist/template-orders.json"),
   permissions: () => import("../dist/template-permissions.json"),
   contracts: () => import("../dist/template-contracts.json"),
+  approvals: () => import("../dist/template-approvals.json"),
+  jobs: () => import("../dist/template-jobs.json"),
+  "excel-import": () => import("../dist/template-excel-import.json"),
+  notifications: () => import("../dist/template-notifications.json"),
+  "advanced-search": () => import("../dist/template-advanced-search.json"),
+  calendar: () => import("../dist/template-calendar.json"),
 };
 
 /** The files of a template as they are, or with the edited theme in them. */

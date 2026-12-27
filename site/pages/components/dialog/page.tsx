@@ -8,7 +8,7 @@ import { DeleteProjectsExample } from "./delete-request.example";
 import { ConfirmDeleteProjectExample } from "./confirm-delete.example";
 import { ProcessingDialogDemo } from "./processing-demo";
 import { APIReference, KeyboardReference, StyleReference } from "./api-reference";
-import { DialogPlaygroundDemos } from "./playground-demo";
+import { ConfirmDialogPlaygroundDemos, DialogPlaygroundDemos } from "./playground-demo";
 
 const dialogWidths = [
   { value: undefined, label: "콘텐츠에 맞춤" },
@@ -348,6 +348,7 @@ export function DialogDemos() {
         </ul>
       </Section>
       <DialogPlaygroundDemos />
+      <ConfirmDialogPlaygroundDemos />
       <DialogWidthDemo />
       <ProcessingDialogDemo />
       <Section

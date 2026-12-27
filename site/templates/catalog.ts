@@ -1,4 +1,6 @@
-export type TemplateId = "dashboard" | "members" | "orders" | "permissions" | "contracts";
+export type TemplateId =
+  | "dashboard" | "members" | "orders" | "permissions" | "contracts"
+  | "approvals" | "jobs" | "excel-import" | "notifications" | "advanced-search" | "calendar";
 
 export type Template = {
   id: TemplateId;
@@ -6,6 +8,10 @@ export type Template = {
   description: string;
   /** 미리보기에서 해 볼 수 있는 일입니다. README에도 같은 문장을 적습니다. */
   tasks: readonly string[];
+  /** 같은 흐름의 사용 기준과 복구 방법을 설명하는 패턴 문서의 경로입니다. */
+  pattern?: string;
+  /** 새로고침한 뒤에 남는 것입니다. 없으면 예제 데이터가 메모리에만 있어 모두 처음으로 돌아갑니다. */
+  kept?: string;
 };
 
 /** 폴더 이름과 실행 주소(?template=<id>), 내려받는 파일 이름이 모두 id를 따릅니다. */
@@ -19,6 +25,7 @@ export const templates: readonly Template[] = [
       "매장 이름을 눌러 요일별 주문과 많이 팔린 메뉴를 확인합니다.",
       "승인 요청에서 사유를 적어 반려하면 현황의 대기 건수도 줄어듭니다.",
     ],
+    pattern: "patterns/dashboard",
   },
   {
     id: "members",
@@ -49,6 +56,7 @@ export const templates: readonly Template[] = [
       "저장하지 않고 다른 역할을 고르면 변경을 버릴지 확인합니다.",
       "역할을 복제하거나 구성원을 옮기고 변경 이력을 확인합니다.",
     ],
+    pattern: "patterns/permissions",
   },
   {
     id: "contracts",
@@ -59,5 +67,72 @@ export const templates: readonly Template[] = [
       "계약 유형에 따라 필요한 입력이 바뀌고 품목 합계와 세액을 계산합니다.",
       "저장에 실패해도 입력을 유지하고, 등록한 계약을 다시 열어 수정합니다.",
     ],
+  },
+  {
+    id: "approvals",
+    title: "전자결재",
+    description: "결재할 순서를 정해 문서를 올리고 승인하거나 반려합니다. 반려된 문서는 고쳐서 다시 올립니다.",
+    tasks: [
+      "결재함에서 문서를 열어 승인하거나 사유를 적어 반려합니다.",
+      "예제 사용자를 바꿔 다음 결재자의 차례와 반려된 문서의 재상신을 이어서 확인합니다.",
+      "상신부터 승인·반려까지 처리한 사람, 시각과 의견이 결재 이력에 남습니다.",
+    ],
+    pattern: "patterns/approvals",
+  },
+  {
+    id: "jobs",
+    title: "대량 작업 관리",
+    description: "여러 거래처에 보내는 안내를 맡겨 두고 진행률을 확인하며, 실패한 곳에만 다시 보냅니다.",
+    tasks: [
+      "거래처를 골라 작업을 시작하면 다른 메뉴에서도 진행률이 이어지고, 끝나면 알림으로 알려줍니다.",
+      "진행 중인 작업을 취소하기 전에 이미 보낸 곳과 멈출 곳을 확인합니다.",
+      "실패한 거래처의 이메일을 고친 뒤 실패한 곳만 다시 시도합니다.",
+    ],
+    pattern: "patterns/jobs",
+  },
+  {
+    id: "excel-import",
+    title: "엑셀 일괄 등록",
+    description: "엑셀 파일의 열을 등록할 항목에 연결하고, 잘못된 행을 고친 뒤 한 번에 등록합니다.",
+    tasks: [
+      "샘플이나 직접 만든 .xlsx 파일을 올리면 제목이 같은 열을 자동으로 연결합니다.",
+      "잘못된 행만 모아 이유를 확인하고, 화면에서 고치거나 제외합니다.",
+      "통과한 행만 등록하며, 요청이 실패해도 고친 값을 그대로 두고 다시 시도합니다.",
+    ],
+    pattern: "patterns/excel-import",
+  },
+  {
+    id: "notifications",
+    title: "알림 센터",
+    description: "받은 알림을 유형별로 모아 보고 관련 업무로 바로 이동합니다.",
+    tasks: [
+      "읽지 않은 알림만 보거나 유형별로 골라 봅니다.",
+      "알림을 하나씩 또는 한꺼번에 읽음으로 표시하고, 실수했으면 되돌립니다.",
+      "알림을 누르면 관련 업무가 열리고, 처리한 뒤 보던 알림으로 돌아옵니다.",
+    ],
+    pattern: "patterns/notifications",
+  },
+  {
+    id: "advanced-search",
+    title: "고급 검색",
+    description: "여러 조건을 AND나 OR로 연결해 문의를 찾고, 자주 쓰는 조건을 저장해 다시 사용합니다.",
+    tasks: [
+      "조건을 그룹으로 나누고 모두(AND)와 하나라도(OR)를 바꿔 결과를 비교합니다.",
+      "적용한 조건에 이름을 붙여 저장하고, 고친 뒤 같은 이름이나 다른 이름으로 다시 저장합니다.",
+      "즐겨찾기한 조건은 검색 조건 위에서 바로 적용합니다.",
+    ],
+    pattern: "patterns/advanced-search",
+    kept: "저장한 조건은 사용자마다 이 브라우저에 보관해 새로고침하거나 새 탭에서 열어도 남습니다. 작성 중인 조건은 탭을 닫을 때까지 이어집니다. ‘예제 상황’의 ‘처음 데이터로 되돌리기’를 누르면 모두 지웁니다.",
+  },
+  {
+    id: "calendar",
+    title: "일정 관리",
+    description: "월간·주간·일간으로 일정을 보고, 새 일정을 등록하거나 다른 날짜로 옮깁니다.",
+    tasks: [
+      "월간·주간·일간을 바꿔도 보던 날짜를 유지합니다.",
+      "날짜나 시간을 골라 일정을 등록하며, 회의실이 겹치면 어느 일정과 겹치는지 알려줍니다.",
+      "일정을 끌거나 메뉴로 다른 날짜로 옮기고, 필요하면 바로 되돌립니다.",
+    ],
+    pattern: "patterns/calendar",
   },
 ];
