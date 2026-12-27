@@ -1,5 +1,4 @@
 import * as React from "react";
-import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { CopyIcon, EditIcon, KeyboardArrowDownIcon, PlusIcon, TrashIcon } from "../../icons";
 import { Button } from "../button/Button";
 import { ConfirmDialog } from "../confirm-dialog/ConfirmDialog";
@@ -7,18 +6,9 @@ import { DropdownMenu, DropdownMenuDivider, DropdownMenuItem } from "../dropdown
 import type { GanttChartMessages } from "../locale/gantt-chart-messages";
 import { GanttTaskDialog, type TaskFormRequest } from "./GanttTaskForm";
 import { isSummary, type TaskPlan } from "./gantt-model";
-import { editedTask, fieldsOf, parentRefusal, replaceTask, removalLock, taskLocks, withCopy, withNewTask, withoutBranch, type TaskFields } from "./gantt-tasks";
+import { editedTask, fieldsOf, parentGuard, replaceTask, removalLock, taskLocks, withCopy, withNewTask, withoutBranch, type TaskFields } from "./gantt-tasks";
 import type { GanttChartProps, GanttChartTask } from "./gantt-types";
-
-/** A change the app was asked for. It is read out once the tasks have it. */
-interface Asked {
-  message: string;
-  kept: (plans: readonly TaskPlan[]) => boolean;
-  /** Moves the focus to where the user goes on. */
-  proceed?: () => void;
-  /** The app stored it later, and the user may have moved on. */
-  late: boolean;
-}
+import { useAskedChange, type AskedChange } from "./use-asked-change";
 
 const sameField = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
@@ -44,7 +34,6 @@ export function useGanttTasks({ enabled, tasks, plans, rowOf, target, today, tex
 }) {
   const [form, setForm] = React.useState<TaskFormRequest | null>(null);
   const [removing, setRemoving] = React.useState<string | null>(null);
-  const [asked, setAsked] = React.useState<Asked | null>(null);
   const [menu, setMenu] = React.useState(false);
   const requests = React.useRef(0);
   const firstAdd = React.useRef<HTMLButtonElement>(null);
@@ -52,21 +41,10 @@ export function useGanttTasks({ enabled, tasks, plans, rowOf, target, today, tex
   // `proceed` was made before the change, so what it needs is read from the latest render.
   const latest = React.useRef({ plans, goTo, focusRow });
   latest.current = { plans, goTo, focusRow };
-  useClientLayoutEffect(() => {
-    if (!asked) return;
-    if (!asked.kept(plans)) {
-      asked.late = true;
-      return;
-    }
-    setAsked(null);
-    say(asked.message);
-    // The closed dialog has already returned the focus to its opener, which may be gone.
-    const { activeElement, body } = document;
-    if (!asked.late || !activeElement || activeElement === body) asked.proceed?.();
-  }, [asked, plans]);
+  const expect = useAskedChange(plans, say);
 
-  const ask = (next: GanttChartTask[], change: Omit<Asked, "late">) => {
-    setAsked({ ...change, late: false });
+  const ask = (next: GanttChartTask[], change: AskedChange) => {
+    expect(change);
     onChange?.(next);
   };
   const appears = (id: string) => ({
@@ -111,7 +89,7 @@ export function useGanttTasks({ enabled, tasks, plans, rowOf, target, today, tex
       if (reason) return reason;
     }
     const next = replaceTask(tasks, change);
-    const refusal = changed.includes("parentId") && parentRefusal(tasks, next);
+    const refusal = changed.includes("parentId") && parentGuard(tasks)(next);
     if (refusal) return text[refusal];
     if (changed.length) {
       ask(next, {

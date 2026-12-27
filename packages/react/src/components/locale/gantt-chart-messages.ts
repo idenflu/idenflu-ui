@@ -199,6 +199,20 @@ export interface GanttChartMessages {
   /** Shown and read out after copying. */
   taskIdCopied?: (id: string) => string;
   taskIdNotCopied?: string;
+  /** Accessible name of the handle that changes the order and the parent of a task. */
+  moveTask?: (task: string) => string;
+  moveUp?: string;
+  moveDown?: string;
+  indentTask?: string;
+  outdentTask?: string;
+  undoMove?: string;
+  /** Read out when the keyboard takes a task. Names the keys. */
+  moveGrabbed?: (task: string) => string;
+  /** New outline number and parent during a move. Without a parent the task goes to the top level. */
+  moveTarget?: (number: string, parent: string | null) => string;
+  taskMoved?: (task: string, number: string, parent: string | null) => string;
+  moveKept?: (task: string) => string;
+  moveUndone?: (task: string) => string;
 }
 
 export const koMessages: Required<GanttChartMessages> = {
@@ -347,6 +361,18 @@ export const koMessages: Required<GanttChartMessages> = {
   copyTaskId: (id) => `작업 ID ${id} 복사`,
   taskIdCopied: (id) => `작업 ID를 복사했습니다: ${id}`,
   taskIdNotCopied: "작업 ID를 복사하지 못했습니다. 다시 시도하세요.",
+  moveTask: (task) => `${task} 순서와 단계 변경`,
+  moveUp: "위로 이동",
+  moveDown: "아래로 이동",
+  indentTask: "들여쓰기",
+  outdentTask: "내어쓰기",
+  undoMove: "이동 실행 취소",
+  moveGrabbed: (task) =>
+    `${task} 작업을 옮깁니다. 위아래 방향키로 위치를, 좌우 방향키로 단계를 바꾸세요. Enter로 놓고 Escape로 취소합니다.`,
+  moveTarget: (number, parent) => `${number} · ${parent === null ? "최상위" : `상위 작업: ${parent}`}`,
+  taskMoved: (task, number, parent) => `${task} 작업을 옮겼습니다. 번호 ${number}, ${parent === null ? "최상위" : `상위 작업: ${parent}`}`,
+  moveKept: (task) => `${task} 작업의 위치를 바꾸지 않았습니다.`,
+  moveUndone: (task) => `${task} 작업의 이동을 취소했습니다.`,
 };
 
 const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
@@ -501,4 +527,16 @@ export const enMessages: Required<GanttChartMessages> = {
   copyTaskId: (id) => `Copy task ID ${id}`,
   taskIdCopied: (id) => `Task ID copied: ${id}`,
   taskIdNotCopied: "The task ID could not be copied. Try again.",
+  moveTask: (task) => `Move ${task}`,
+  moveUp: "Move up",
+  moveDown: "Move down",
+  indentTask: "Indent",
+  outdentTask: "Outdent",
+  undoMove: "Undo move",
+  moveGrabbed: (task) =>
+    `Moving ${task}. Use the up and down arrow keys for the position, and left and right for the level. Press Enter to drop or Escape to cancel.`,
+  moveTarget: (number, parent) => `${number} · ${parent === null ? "Top level" : `Parent: ${parent}`}`,
+  taskMoved: (task, number, parent) => `${task} was moved. Number ${number}, ${parent === null ? "top level" : `parent: ${parent}`}`,
+  moveKept: (task) => `${task} was not moved.`,
+  moveUndone: (task) => `The move of ${task} was undone.`,
 };

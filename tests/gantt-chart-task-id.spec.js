@@ -260,12 +260,16 @@ test('a long ID stays in its column and is copied whole', async ({ page }) => {
     await page.setViewportSize({ width, height: 700 });
     await expect.poll(() => scroller(page).evaluate(node => node.offsetWidth)).toBeLessThan(width);
     const line = row(page, '화면 설계'), copy = line.getByRole('button', { name: new RegExp(id) });
-    const button = await copy.boundingBox(), cell = await copy.evaluate(node => {
-      const { left, right } = node.closest('[role="gridcell"], [role="rowheader"]').getBoundingClientRect();
-      return [left, right];
-    });
-    expect(button.x).toBeGreaterThanOrEqual(cell[0] - 1);
-    expect(button.x + button.width).toBeLessThanOrEqual(cell[1] + 1);
+    // The chart measures its width before moving the ID into or out of the name cell.
+    const target = width === 320 ? 'rowheader' : 'gridcell';
+    await expect(line.getByRole(target).filter({ has: page.getByRole('button', { name: new RegExp(id) }) })).toBeVisible();
+    const bounds = await copy.evaluate((node, role) => {
+      const cell = node.closest(`[role="${role}"]`).getBoundingClientRect();
+      const button = node.getBoundingClientRect();
+      return { start: button.left - cell.left, end: cell.right - button.right };
+    }, target);
+    expect(bounds.start).toBeGreaterThanOrEqual(-1);
+    expect(bounds.end).toBeGreaterThanOrEqual(-1);
     // The text does not run over the name.
     expect(await copy.evaluate(node => [node, ...node.querySelectorAll('*')].every(part => part.scrollWidth <= part.clientWidth + 1 || getComputedStyle(part).overflowX !== 'visible' || getComputedStyle(part).display === 'inline'))).toBe(true);
     expect((await line.locator('.idsGanttChart-title').boundingBox()).width).toBeGreaterThan(30);
@@ -302,6 +306,36 @@ test('closing parents and scrolling a virtual chart keep every number', async ({
   await page.getByRole('button', { name: '모두 접기' }).click();
   await expect(row(page, '작업 2990')).toBeVisible();
   expect(await wrong()).toEqual([]);
+  pageErrors(errors);
+});
+
+test('the last two outline numbers are legible and the drop line sits below the last row', async ({ page }) => {
+  const data = Array.from({ length: 199 }, (_, index) => ({
+    id: String(index + 1), name: `작업 ${index + 1}`, parentId: index >= 100 ? '100' : null,
+    start: '2027-01-04', end: '2027-01-06',
+  }));
+  const errors = await mount(page, `${withId(every)} virtualized maxHeight={360} reorderable onTaskListChange={save}`, { data });
+  await row(page, '작업 1').press('End');
+  await expect(header(page, '작업 ID')).toBeVisible();
+  for (const [name, id] of [['작업 198', '100.98'], ['작업 199', '100.99']]) {
+    const button = number(page, name, id);
+    await expect(button).toBeInViewport();
+    expect(await button.evaluate(node => node.scrollWidth - node.clientWidth), id).toBeLessThanOrEqual(0);
+  }
+  await page.getByRole('button', { name: '작업 198 순서와 단계 변경', exact: true }).press('Enter');
+  await page.keyboard.press('ArrowDown');
+  const mark = page.locator('.idsGanttChart-moveMark');
+  await expect(mark).toContainText('100.99');
+  // At the end the label sits above the insertion line to keep the chart the same height.
+  const last = await row(page, '작업 199').boundingBox();
+  const y = await mark.evaluate(node => {
+    const line = getComputedStyle(node, '::before');
+    return node.getBoundingClientRect().top + parseFloat(line.top) + parseFloat(line.height) / 2;
+  });
+  near(y, last.y + last.height);
+  await page.keyboard.press('Enter');
+  await expect(number(page, '작업 198', '100.99')).toBeInViewport();
+  await expect(number(page, '작업 199', '100.98')).toBeInViewport();
   pageErrors(errors);
 });
 

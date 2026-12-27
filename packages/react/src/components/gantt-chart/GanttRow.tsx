@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority";
 import { CheckCircleIcon, ClockIcon, EditIcon, KeyboardArrowRightIcon, PauseCircleIcon, WarningFillIcon } from "../../icons";
 import { placeDay, placeDays } from "./GanttAxis";
 import { GanttColumnCells, remainingFacts } from "./GanttColumns";
+import { GanttOrderHandle, type OrderActions, type OrderMenu } from "./GanttOrder";
 import { GanttTaskId } from "./GanttTaskId";
 import type { BarPart } from "./gantt-changes";
 import type { BarSide } from "./gantt-links";
@@ -22,7 +23,8 @@ const progressRoom = 48;
 /** Below this width in px the grips of both ends would meet inside the bar. */
 const gripRoom = 24;
 
-export interface RowActions {
+export interface RowActions extends OrderActions {
+  endsMove: () => boolean;
   focus: (event: React.FocusEvent<HTMLElement>, key: string) => void;
   click: (event: React.MouseEvent<HTMLElement>, index: number) => void;
   keyDown: (event: React.KeyboardEvent<HTMLElement>, index: number) => void;
@@ -70,6 +72,11 @@ export interface GanttRowProps {
   shortcuts?: string;
   /** The task that the commands above the chart work on. */
   target?: boolean;
+  /** The handle before the name. A task that cannot move keeps its room. Undefined without a handle in any row. */
+  movable?: boolean;
+  menu?: OrderMenu;
+  /** The row goes along with the task that moves, or would become its parent. */
+  moving?: "along" | "parent";
   dayWidth: number;
   preview?: BarDrag;
   ariaRowIndex?: number;
@@ -82,7 +89,7 @@ export interface GanttRowProps {
 
 export const GanttRow = React.memo(function GanttRow({
   plan, index, range, texts, columns, taskId, idColumn, names, issues, critical, showBaseline, tree, open, selecting, chosen, stop, current,
-  editable, linkable, shortcuts, target, dayWidth, preview, ariaRowIndex, rowClass, nameClass, barClass, actions, measure,
+  editable, linkable, shortcuts, target, movable, menu, moving, dayWidth, preview, ariaRowIndex, rowClass, nameClass, barClass, actions, measure,
 }: GanttRowProps) {
   const { task, issue } = plan, { text } = texts;
   const shown = preview?.values ?? plan, { progress } = shown;
@@ -113,6 +120,7 @@ export const GanttRow = React.memo(function GanttRow({
       data-interactive={selecting || undefined}
       data-current={((editable || linkable) && current) || undefined}
       data-target={target || undefined}
+      data-moving={moving}
       tabIndex={stop ? 0 : -1}
       className={rowClasses({ className: rowClass })}
       onFocus={(event) => actions.focus(event, plan.key)}
@@ -121,6 +129,19 @@ export const GanttRow = React.memo(function GanttRow({
     >
       {id && idColumn && <div role="gridcell" className="idsGanttChart-idCell">{id}</div>}
       <div role="rowheader" className={nameClasses({ className: nameClass })}>
+        {movable === false && <span className="idsGanttChart-order" />}
+        {movable && (
+          <GanttOrderHandle
+            taskKey={plan.key}
+            name={task.name}
+            stop={stop}
+            menu={menu}
+            text={text}
+            actions={actions}
+            endsMove={actions.endsMove}
+            onRowKey={(event) => actions.keyDown(event, index)}
+          />
+        )}
         {tree && (
           <span className="idsGanttChart-node" style={{ "--_ids-gantt-chart-level": Math.min(plan.level, 6) - 1 } as React.CSSProperties}>
             {open !== undefined && (

@@ -20,6 +20,7 @@ import { ProjectSchedule } from "./project.example";
 import { MonthlySchedule } from "./range.example";
 import { MaintenanceSchedule } from "./selection.example";
 import { WarehouseSchedule } from "./status.example";
+import { OfficeMoveSchedule } from "./reorder.example";
 import { InspectionSchedule } from "./virtual.example";
 
 export function GanttChartPage() {
@@ -50,7 +51,7 @@ export function GanttChartPage() {
           <li>기간을 비교할 필요 없이 정렬하고 필터링하거나 값을 고칠 때는 <Link href="#/components/data-grid">DataGrid</Link>를 사용합니다.</li>
           <li>하루 단위의 일정만 표시합니다. 시간 단위 일정은 <Link href="#/patterns/calendar">일정 관리</Link>를 참고하세요.</li>
           <li>작업의 날짜를 바꿔도 후속 작업의 날짜는 따라 바뀌지 않습니다. 충돌을 표시할 뿐이므로 함께 옮겨야 하면 앱에서 계산해 새 tasks를 전달하세요.</li>
-          <li>작업을 추가하고 삭제하는 버튼, 작업을 잇는 버튼과 내보내기 버튼은 각각 onTaskListChange, onDependenciesChange, exportable을 지정할 때만 나옵니다. 필요한 것만 켜세요.</li>
+          <li>작업을 추가하고 삭제하는 버튼, 작업을 잇는 버튼과 내보내기 버튼은 각각 onTaskListChange, onDependenciesChange, exportable을 지정할 때만 나옵니다. 순서와 단계를 바꾸는 손잡이는 onTaskListChange와 reorderable을 함께 지정해야 나옵니다. 필요한 것만 켜세요.</li>
           <li>같은 작업을 간트 차트, 칸반 보드와 표로 전환하고 PNG, SVG, CSV로 저장하는 화면은 <Link href="#/patterns/project-planning">프로젝트 일정 관리</Link>를 참고하세요.</li>
         </ul>
       </Section>
@@ -59,7 +60,7 @@ export function GanttChartPage() {
         id="gantt-chart-columns"
         numbered={false}
         title="작업 정보 열"
-        description="작업 ID, 담당자, 시작일, 종료일, 기간, 진행률을 열로 나눠 비교합니다. ‘열 설정’에서 필요한 열과 작업 ID 형식을 고르고, 작업 ID를 눌러 복사해 보세요. 차트가 좁으면 정보를 작업 이름 옆과 아래에 요약하며, 넓은 화면에서는 ‘넓게 보기’로 모든 열을 비교할 수 있습니다."
+        description="작업 ID, 담당자, 시작일, 종료일, 기간, 진행률을 열로 나눠 비교합니다. ‘열 설정’에서 필요한 열과 작업 ID 형식을 고르고, 작업 ID를 눌러 복사해 보세요. 차트가 좁으면 작업 ID는 작업 이름 위에, 나머지는 아래에 표시하며, 넓은 화면에서는 ‘넓게 보기’로 모든 열을 비교할 수 있습니다."
       >
         <ExpandableExample label="도서관 홈페이지 개편 일정"><RenewalSchedule /></ExpandableExample>
         <ul>
@@ -73,8 +74,9 @@ export function GanttChartPage() {
           <li>‘열 설정’은 도구 모음에 있으므로 showToolbar가 false이면 나오지 않습니다.</li>
           <li>기간은 시작일과 종료일을 모두 포함한 달력 일수이며 주말과 휴일도 셉니다. 시작일이나 종료일이 없으면 그 날짜와 기간을 대시(–)로 표시합니다. 마일스톤은 시작일과 종료일에 같은 날을, 기간에 대시를 표시합니다.</li>
           <li>진행률 아래의 선은 채운 길이로 진행률을 나타내고, 색은 일정 막대의 상태 색을 따릅니다. 진행률이 100%여도 완료로 바뀌지 않으므로 완료한 작업에는 status에 done을 지정하세요.</li>
-          <li>담당자 열에는 assignee를 표시합니다. description에 적은 담당자는 이 열에 나오지 않습니다.</li>
-          <li>열을 모두 끄거나 차트가 좁으면 날짜와 진행률을 작업 이름 아래에 요약합니다. 작업 ID는 이름 옆에 남깁니다. 좁아서 접힌 열은 차트가 넓어지면 다시 나타납니다.</li>
+          <li>작업 정보 열은 조회용입니다. 이 예제에서 시작일·종료일과 진행률은 막대를 끌거나 일정 편집 창에서 바꾸면 열에도 반영됩니다.</li>
+          <li>담당자 열에는 assignee를 표시합니다. 담당자를 바꾸려면 onTaskListChange를 전달하고 ‘작업 관리’에서 ‘작업 수정’을 선택하세요.</li>
+          <li>열을 모두 끄거나 차트가 좁으면 날짜와 진행률을 작업 이름 아래에 요약합니다. 작업 ID는 이름 위에 표시합니다. 좁아서 접힌 열은 차트가 넓어지면 다시 나타납니다.</li>
           <li>열 선택은 화면에만 적용하며 내보낸 파일의 내용은 바꾸지 않습니다.</li>
         </ul>
         <CodeBlock language="tsx" copy maxHeight={320} aria-label="작업 정보 열 코드" code={sources["gantt-chart/columns"]} />
@@ -108,6 +110,28 @@ export function GanttChartPage() {
           <li>작업 수정 창에서 날짜나 진행률을 바꾸면 validateTaskChange도 확인합니다. 작업을 추가하거나 삭제할 때의 업무 규칙은 onTaskListChange에서 확인하고, 허용하지 않으면 tasks를 그대로 두세요.</li>
         </ul>
         <CodeBlock language="tsx" copy maxHeight={320} aria-label="작업 추가와 삭제 코드" code={sources["gantt-chart/management"]} />
+      </Section>
+      <Section
+        id="gantt-chart-reorder"
+        numbered={false}
+        title="작업 순서와 단계 변경"
+        description="작업 이름 앞의 손잡이를 위아래로 끌면 순서가, 좌우로 끌면 단계가 바뀝니다. 끌기 어려우면 손잡이를 눌러 메뉴에서 옮깁니다. 직원 안내를 ‘이사’ 아래로 옮겨 계층 번호가 바뀌는지 확인하고 ‘이동 실행 취소’로 되돌려 보세요."
+      >
+        <OfficeMoveSchedule />
+        <ul>
+          <li>reorderable과 onTaskListChange를 함께 지정해야 손잡이가 나옵니다. 일정과 진행률을 바꾸는 editable은 지정하지 않아도 됩니다.</li>
+          <li>오른쪽으로 끌면 바로 위 작업의 하위 작업이 되고, 왼쪽으로 끌면 한 단계 위로 올라갑니다. 24px마다 한 단계씩 바뀌며, 오른쪽에서 왼쪽으로 쓰는 화면에서는 방향이 반대입니다. 끄는 동안 놓일 위치와 상위 작업, 새 계층 번호를 미리 보여 줍니다.</li>
+          <li>손잡이를 누르면 ‘위로 이동’, ‘아래로 이동’, ‘들여쓰기’, ‘내어쓰기’와 ‘이동 실행 취소’ 메뉴가 열립니다. 위로 이동과 아래로 이동은 같은 상위 작업 안에서 순서를 바꿉니다.</li>
+          <li>접힌 작업 아래로 들여쓰면 마지막 하위 작업으로 옮기고 그 작업을 펼칩니다.</li>
+          <li>하위 작업이 있는 작업은 하위 작업까지 함께 옮깁니다. 작업의 id, 날짜, 선후 관계와 그 밖의 값은 그대로 두고 parentId와 목록 순서만 바꿉니다. 최상위로 옮긴 작업의 parentId는 null입니다.</li>
+          <li>자신이나 자신의 하위 작업 아래로는 옮길 수 없습니다. ‘새 사무실 계약’처럼 readOnly인 작업에는 손잡이가 없지만, 상위 작업인 ‘이전 계획’을 옮기면 함께 이동합니다.</li>
+          <li>readOnly인 상위 작업에 하위 작업을 넣거나 빼는 것은 막습니다. 그 안에서 수정 가능한 작업끼리 순서를 바꿀 수는 있습니다.</li>
+          <li>선후 관계로 이어진 작업끼리 상위와 하위가 되거나 선후 관계가 순환하게 되는 이동은 막고 이유를 표시합니다. 장비 이전을 선행 작업인 짐 포장의 하위 작업으로 옮겨 보세요.</li>
+          <li>키보드로는 작업에서 Tab을 눌러 손잡이로 이동합니다. Enter나 Space를 눌러 작업을 잡고, 방향키로 옮긴 뒤 다시 Enter나 Space를 눌러 놓습니다. Escape나 Tab을 누르면 취소합니다.</li>
+          <li>‘이동 실행 취소’는 마지막 이동 한 번을 되돌리며 도구 모음에도 있습니다. 이동한 뒤에 바꾼 이름과 날짜는 유지합니다. 작업을 추가하거나 삭제하거나 순서나 상위 작업이 다시 바뀌면 되돌릴 수 없습니다.</li>
+          <li>onTaskListChange는 작업을 놓을 때와 이동을 되돌릴 때 한 번씩 호출합니다. 저장에 실패하면 이전 tasks를 다시 전달하세요.</li>
+        </ul>
+        <CodeBlock language="tsx" copy maxHeight={320} aria-label="작업 순서와 단계 변경 코드" code={sources["gantt-chart/reorder"]} />
       </Section>
       <Section
         id="gantt-chart-dependencies"

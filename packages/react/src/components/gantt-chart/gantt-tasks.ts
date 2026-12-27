@@ -1,7 +1,7 @@
 import { taskChange } from "./gantt-changes";
 import { dayText } from "./gantt-dates";
-import { dependencyCircles } from "./gantt-graph";
-import { isSummary, planTasks, taskLinks, type TaskPlan, type TaskValues } from "./gantt-model";
+import { forEachCircularLink } from "./gantt-graph";
+import { isSummary, planTasks, taskLinks, type TaskLink, type TaskPlan, type TaskValues } from "./gantt-model";
 import type { GanttChartTask, GanttChartTaskChange } from "./gantt-types";
 
 /** What the dialog of a task edits. Empty text and null mean not set. */
@@ -127,28 +127,31 @@ export const replaceTask = (tasks: readonly GanttChartTask[], { previous, task }
 /**
  * Name of the message that tells why a task cannot go below another parent: a link would then join
  * a parent with a task below it, or be part of a circle. The data may already have such links, and
- * one circle may open while another closes, so each link is compared and not their number.
+ * one circle may open while another closes, so each link is compared and not their number. The
+ * list before is read once for any number of changed lists.
  */
-export function parentRefusal(tasks: readonly GanttChartTask[], next: readonly GanttChartTask[]) {
+export function parentGuard(tasks: readonly GanttChartTask[]) {
   const read = (list: readonly GanttChartTask[]) => {
-    const plans = planTasks(list), links = taskLinks(plans), circle = dependencyCircles(plans, links);
+    const plans = planTasks(list), links = taskLinks(plans);
     const isBelow = (at: number, above: number) => {
       let row = plans[at].parent;
       while (row >= 0 && row !== above) row = plans[row].parent;
       return row >= 0;
     };
-    const named = (found: typeof links) => found.map(({ from, to }) => JSON.stringify([plans[from].key, plans[to].key]));
+    const key = ({ from, to }: TaskLink) => JSON.stringify([plans[from].key, plans[to].key]);
+    const circled: string[] = [];
+    forEachCircularLink(plans, links, (link) => circled.push(key(link)));
     return {
-      family: named(links.filter(({ from, to }) => isBelow(from, to) || isBelow(to, from))),
-      circled: named(links.filter(({ from, to }) => circle[from] >= 0 && circle[from] === circle[to])),
+      family: links.filter(({ from, to }) => isBelow(from, to) || isBelow(to, from)).map(key),
+      circled,
     };
   };
-  const before = read(tasks), after = read(next);
-  const isNew = (kind: "family" | "circled") => {
-    const known = new Set(before[kind]);
-    return after[kind].some((link) => !known.has(link));
+  const before = read(tasks), family = new Set(before.family), circled = new Set(before.circled);
+  return (next: readonly GanttChartTask[]) => {
+    const after = read(next);
+    return after.family.some((link) => !family.has(link)) ? ("parentLinked" as const)
+      : after.circled.some((link) => !circled.has(link)) ? ("parentCycle" as const) : undefined;
   };
-  return isNew("family") ? ("parentLinked" as const) : isNew("circled") ? ("parentCycle" as const) : undefined;
 }
 
 /**

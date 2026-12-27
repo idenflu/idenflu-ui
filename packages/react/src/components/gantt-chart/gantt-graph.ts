@@ -106,19 +106,23 @@ function circles({ size, first, following, target }: ScheduleGraph) {
   return found;
 }
 
-/**
- * Circle number of every task in one, by row, otherwise -1. Only the tasks whose own links
- * form the circle count, not the parents and siblings around them. A task that waits for its
- * own parent, or a parent for its child, is such a circle too.
- */
-export function dependencyCircles(plans: readonly TaskPlan[], links: readonly TaskLink[]) {
-  const found = new Int32Array(plans.length).fill(-1);
-  if (!links.length) return found;
+/** A parent's start and finish can belong to different circles. Check the endpoints of each link. */
+export function forEachCircularLink(
+  plans: readonly TaskPlan[], links: readonly TaskLink[], visit: (link: TaskLink, number: number) => void,
+) {
+  if (!links.length) return;
   const nodes = circles(scheduleGraph(plans, links));
   for (const link of links) {
     const number = nodes[leaving(plans, link)];
-    if (number < 0 || number !== nodes[entering(plans, link)]) continue;
-    found[link.from] = found[link.to] = number;
+    if (number >= 0 && number === nodes[entering(plans, link)]) visit(link, number);
   }
+}
+
+/** One circle number per row for highlighting affected tasks, or -1 for unaffected rows. */
+export function dependencyCircles(plans: readonly TaskPlan[], links: readonly TaskLink[]) {
+  const found = new Int32Array(plans.length).fill(-1);
+  forEachCircularLink(plans, links, ({ from, to }, number) => {
+    found[from] = found[to] = number;
+  });
   return found;
 }

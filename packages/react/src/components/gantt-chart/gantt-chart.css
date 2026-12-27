@@ -30,6 +30,11 @@
     --_ids-gantt-chart-name-width: clamp(calc(var(--ids-space-unit) * 34), 38cqi, calc(var(--ids-space-unit) * 64));
   }
 
+  /* And so does the handle that moves the rows. */
+  &:where([data-reorderable="true"]) {
+    --_ids-gantt-chart-name-width: clamp(calc(var(--ids-space-unit) * 38), 38cqi, calc(var(--ids-space-unit) * 68));
+  }
+
   /* 70% is paneShare in gantt-columns.ts. */
   &:where([data-columns="true"], [data-id-column="true"]) {
     --_ids-gantt-chart-names: min(var(--_ids-gantt-chart-name-width), calc(70cqi - var(--_ids-gantt-chart-id-width) - var(--_ids-gantt-chart-columns-width)));
@@ -800,6 +805,7 @@
 }
 
 .idsGanttChart-toggle,
+.idsGanttChart-orderHandle,
 .idsGanttChart-edit {
   flex: none;
   display: flex;
@@ -825,6 +831,116 @@
   &:focus-visible {
     outline: var(--_ids-focus-width) solid var(--ids-focus);
     outline-offset: -2px;
+  }
+}
+
+/* A row that cannot move leaves the room, so all names begin at one edge. */
+.idsGanttChart-order {
+  flex: none;
+  width: 24px;
+  margin-inline: calc(var(--ids-space-unit) * -2) var(--ids-space-01);
+
+  @container (max-width: 480px) {
+    margin-inline: calc(var(--ids-space-unit) * -1.5) 0;
+  }
+}
+
+.idsGanttChart-orderHandle {
+  color: var(--ids-text-muted);
+  cursor: grab;
+  /* A finger on the handle moves the row and does not scroll. */
+  touch-action: none;
+
+  :where(.idsGanttChart-scroll[data-moving="true"]) & {
+    cursor: inherit;
+  }
+}
+
+.idsGanttChart-scroll:where([data-moving="true"]) {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.idsGanttChart-row {
+  &:where([data-moving="parent"]) {
+    --_ids-gantt-chart-row-bg: var(--ids-surface-hover);
+  }
+
+  &:where([data-moving="along"]) {
+    --_ids-gantt-chart-row-bg: var(--ids-surface-selected);
+  }
+}
+
+/* Where the task would go. It covers the names and stays below the axis. */
+.idsGanttChart-moveLine {
+  /* Set with the level of the task. */
+  --_ids-gantt-chart-level: 0;
+  --_ids-gantt-chart-move-color: var(--ids-primary);
+  /* Behind the handle, and indented like the names. */
+  --_ids-gantt-chart-move-start: calc(var(--_ids-gantt-chart-id-width) + var(--ids-space-08) + var(--_ids-gantt-chart-level) * var(--ids-space-03));
+
+  position: absolute;
+  inset-inline: 0;
+  z-index: 3;
+  display: block;
+  height: 0;
+  pointer-events: none;
+
+  &:where([data-refused="true"]) {
+    --_ids-gantt-chart-move-color: var(--ids-danger);
+  }
+}
+
+.idsGanttChart-moveMark {
+  position: sticky;
+  inset-inline-start: 0;
+  display: flex;
+  box-sizing: border-box;
+  align-items: flex-start;
+  width: 100cqi;
+  height: 0;
+  /* The label begins beside the names, so they stay readable. A phone has no room there. */
+  padding-inline-start: var(--_ids-gantt-chart-pane-width);
+
+  @container (max-width: 480px) {
+    padding-inline-start: var(--_ids-gantt-chart-move-start);
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline: var(--_ids-gantt-chart-move-start) 0;
+    height: 2px;
+    background: var(--_ids-gantt-chart-move-color);
+  }
+
+  :where([data-last="true"]) > &::before {
+    inset-block-start: -2px;
+  }
+}
+
+.idsGanttChart-moveLabel {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--ids-space-02);
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0 var(--ids-space-02);
+  border: 1px solid var(--_ids-gantt-chart-move-color);
+  background: var(--ids-canvas);
+  color: var(--ids-text);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+  overflow-wrap: anywhere;
+
+  /* Below the last row it would make the chart longer. */
+  :where([data-last="true"] > *) > & {
+    transform: translateY(-100%);
+  }
+
+  & > :where(:nth-child(2)) {
+    color: var(--ids-text-danger);
   }
 }
 
@@ -1528,6 +1644,11 @@
     forced-color-adjust: none;
     border-block-end: 3px solid CanvasText;
     background: transparent;
+  }
+
+  .idsGanttChart-moveMark::before {
+    forced-color-adjust: none;
+    background: Highlight;
   }
 
   .idsGanttChart-guideDay,

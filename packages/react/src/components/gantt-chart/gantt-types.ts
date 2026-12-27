@@ -406,6 +406,13 @@ export interface GanttChartProps extends FocusWithinProps {
    */
   onTaskListChange?: (tasks: GanttChartTask[]) => void;
   /**
+   * 작업 이름 앞의 손잡이를 끌거나 키보드로 움직여 작업의 순서와 상위 작업을 바꿀 수 있게 합니다. onTaskListChange를
+   * 함께 전달해야 사용할 수 있습니다. 하위 작업도 함께 옮기며, 놓거나 이동을 실행 취소할 때마다 onTaskListChange를
+   * 한 번 호출합니다. 읽기 전용 작업은 옮길 수 없습니다.
+   * @defaultValue false
+   */
+  reorderable?: boolean;
+  /**
    * 작업 연결을 추가, 수정하거나 삭제하면 새 작업 목록을 전달합니다. 전달하면 막대 끝을 끌어 연결할 수 있고 도구
    * 모음에 작업 연결 버튼을 표시합니다. 바뀐 작업의 선행 작업은 dependencies에 적고 dependsOn은 지웁니다. 앱이
    * tasks를 갱신해야 변경이 남습니다.

@@ -159,6 +159,8 @@ for (const dir of ['ltr', 'rtl']) {
     await aligned(page);
     const name = '업무 흐름 정리', sign = dir === 'rtl' ? -1 : 1;
     const unit = await page.locator('.idsGanttChart-tick').nth(1).evaluate(node => node.getBoundingClientRect().width);
+    // Keep both drop dates out of the edge region that scrolls a held pointer.
+    await scroller(page).evaluate((node, left) => { node.scrollLeft = left; }, sign * unit * 4);
     const drag = async (part, days) => {
       const box = await handle(page, name, part).boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
       await page.mouse.move(x, y);

@@ -17,6 +17,7 @@ import { GanttAxisGuides, GanttGuides, guideDays } from "./GanttGuides";
 import { GanttLinkEditor, type LinkRequest } from "./GanttLinkEditor";
 import { GanttLinks, GanttPulledLink, type ShownLink } from "./GanttLinks";
 import { GanttNameHandle } from "./GanttNameHandle";
+import { useGanttOrder } from "./GanttOrder";
 import { GanttCopyNotice, useTaskIdCopy } from "./GanttTaskId";
 import { GanttRow, type RowActions } from "./GanttRow";
 import { useGanttTasks } from "./GanttTaskTools";
@@ -125,6 +126,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       validateTaskChange,
       onTaskEdit,
       onTaskListChange,
+      reorderable = false,
       onDependenciesChange,
       selectionMode = "none",
       selectedTaskId,
@@ -287,11 +289,13 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     /** The rows around one far away are measured after it was drawn, which moves it for a few frames. */
     const keepInView = (row: HTMLElement, frames = 4) => {
       requestAnimationFrame(() => {
-        if (row.ownerDocument.activeElement !== row) return;
+        if (!row.contains(row.ownerDocument.activeElement)) return;
         nameOf(row).scrollIntoView?.({ block: "nearest", inline: "nearest" });
         if (frames > 1) keepInView(row, frames - 1);
       });
     };
+    /** Task whose handle gets the focus instead of its row. */
+    const wantsHandle = React.useRef<string | null>(null);
     const focusRow = (index: number) => {
       const row = rowElement(index);
       if (!row) {
@@ -300,9 +304,13 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
         setActiveKey(pending.current);
         return;
       }
-      row.focus({ preventScroll: true });
+      const handle = wantsHandle.current === keys[index] ? row.querySelector<HTMLElement>(".idsGanttChart-orderHandle") : null;
+      wantsHandle.current = null;
+      (handle ?? row).focus({ preventScroll: true });
       // The name never leaves sideways, so only the rows scroll here.
       nameOf(row).scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      // The hand is on the names, so the period stays.
+      if (handle) return;
       const bar = range && taskBar(plans[rows[index]], range);
       if (!range || !bar || typeof bar === "string") return;
       const { box, width, visible, sign } = view(), size = width / days, room = Math.min(24, visible / 4);
@@ -344,6 +352,11 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
         setActiveKey(plans[at].key);
         setCollapsed(collapsed.filter((taskId) => !parents.has(taskId)));
       }
+    };
+
+    const say = (next: string) => {
+      // The same words twice in a row are read out twice.
+      setMessage((last) => (last === next ? `${next}\u00a0` : next));
     };
 
     /* Changes. */
@@ -447,6 +460,16 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       const area = axis.current.getBoundingClientRect(), y = clientY - body.current.getBoundingClientRect().top;
       return { x: view().sign > 0 ? clientX - area.left : area.right - clientX, y };
     };
+    /** The row at a height of the body, or the nearest one. */
+    const rowAt = (y: number) => {
+      let low = 0, high = rows.length - 1;
+      while (low < high) {
+        const middle = (low + high + 1) >> 1;
+        if (position(middle).top <= y) low = middle;
+        else high = middle - 1;
+      }
+      return low;
+    };
     const guard = React.useRef<{ on: readonly unknown[]; check: ReturnType<typeof linkGuard> } | null>(null);
     const { pull, line: pulledLine, begin: beginPull, endsPull } = useGanttLinkPull({
       view: axisView,
@@ -459,12 +482,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
         if (!box || !at || !linkSpace) return null;
         const area = box.box.getBoundingClientRect(), { sign, nameWidth: names, headHeight } = box;
         if (clientY < area.top + headHeight || clientY > area.bottom || clientX < area.left + (sign > 0 ? names : 0) || clientX > area.right - (sign < 0 ? names : 0)) return null;
-        let low = 0, high = rows.length - 1;
-        while (low < high) {
-          const middle = (low + high + 1) >> 1;
-          if (position(middle).top <= at.y) low = middle;
-          else high = middle - 1;
-        }
+        const low = rowAt(at.y);
         const { top, height } = position(low), plan = plans[rows[low]], bar = taskBar(plan, linkSpace.range);
         if (rows[low] === except || at.y > top + height || !bar || typeof bar === "string") return null;
         const half = plan.milestone ? halfHeights[density].milestone - dayWidth / 2 : 0;
@@ -553,6 +571,40 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       touched.current = event.pointerType === "touch";
     };
 
+    const order = useGanttOrder({
+      enabled: reorderable && onTaskListChange !== undefined,
+      tasks, plans, links, rows, rowOf, closed, text, view: axisView, say, onChange: onTaskListChange,
+      gapRow(clientY) {
+        const y = clientY - body.current!.getBoundingClientRect().top, row = rowAt(y), { top, height } = position(row);
+        return y > top + height / 2 ? row + 1 : row;
+      },
+      reveal(row) {
+        const { current: box } = scroller, y = lineTop(row), head = body.current!.offsetTop, room = 40;
+        if (!box) return;
+        if (y - room < box.scrollTop) box.scrollTop = y - room;
+        else if (y + room > box.scrollTop + box.clientHeight - head) box.scrollTop = y + room + head - box.clientHeight;
+        // Without a height of its own, the page scrolls the chart.
+        rowElement(Math.min(row, rows.length - 1))?.querySelector(".idsGanttChart-name")?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      },
+      begin(key) {
+        setActiveKey(key);
+        clearTimeout(timer.current);
+        setHovered(null);
+        setHint(null);
+      },
+      focusHandle(at) {
+        wantsHandle.current = plans[at].key;
+        goTo(at);
+      },
+    });
+    const { move } = order;
+    /** Where the line above a row stands, or the end of the rows. */
+    const lineTop = (row: number) => {
+      if (row < rows.length) return position(row).top;
+      const { top, height } = position(rows.length - 1);
+      return top + height;
+    };
+
     const manageAt = found >= 0 ? rows[found] : selectedRow >= 0 ? rows[selectedRow] : -1;
     const manager = useGanttTasks({
       enabled: showToolbar && onTaskListChange !== undefined,
@@ -566,14 +618,11 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       onRemoved(ids) {
         if (selectedId !== null && ids.has(selectedId)) setSelectedId(null);
       },
-      // The same words twice in a row are read out twice.
-      say: (next) => setMessage((last) => (last === next ? `${next}\u00a0` : next)),
+      say,
     });
 
     const copied = useTaskIdCopy({
-      root, text,
-      // The same words twice in a row are read out twice.
-      say: (next) => setMessage((last) => (last === next ? `${next}\u00a0` : next)),
+      root, text, say,
     });
     const copyId = (index: number) => {
       const at = rows[index];
@@ -596,7 +645,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
         setHint({ key, focus: true });
       },
       click(event, index) {
-        if (endsDrag() || endsPull()) return;
+        if (endsDrag() || endsPull() || order.endsMove()) return;
         const { key } = plans[rows[index]];
         if (touched.current) {
           const onBar = (event.target as Element).closest(".idsGanttChart-bar, .idsGanttChart-handles");
@@ -646,7 +695,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       hover(key) {
         // Chromium can omit pointerout between a bar and a sticky cell. Track mouse
         // enter/leave as a pair and ignore the compatibility events following a tap.
-        if (touched.current || drag || pull) return;
+        if (touched.current || drag || pull || move) return;
         setHovered(key);
         if (key) later(() => setHint({ key, focus: false }), hoverDelay);
         else leaveHint();
@@ -667,6 +716,8 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
         if (endsPull()) return;
         openLinksOf(plans[rows[index]]);
       },
+      ...order.actions,
+      endsMove: order.endsMove,
     };
     const actions = React.useMemo<RowActions>(() => ({
       focus: (...args) => latest.current.focus(...args),
@@ -679,12 +730,17 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       press: (...args) => latest.current.press(...args),
       link: (...args) => latest.current.link(...args),
       openLinks: (...args) => latest.current.openLinks(...args),
+      grab: (...args) => latest.current.grab(...args),
+      pressHandle: (...args) => latest.current.pressHandle(...args),
+      openMenu: (...args) => latest.current.openMenu(...args),
+      command: (...args) => latest.current.command(...args),
+      endsMove: () => latest.current.endsMove(),
     }), []);
 
     const strongKey = drag?.key ?? hovered ?? focused;
     const strongRow = strongKey === null ? selectedRow : rowOfKey(strongKey);
     // A pulled link has a tooltip of its own. The focus or a late hover may still set a hint meanwhile.
-    const hintRow = drag ? rowOfKey(drag.key) : tooltip && hint && !pull ? rowOfKey(hint.key) : -1;
+    const hintRow = drag ? rowOfKey(drag.key) : tooltip && hint && !pull && !move ? rowOfKey(hint.key) : -1;
     const details = () => {
       const at = rows[hintRow], plan = plans[at];
       const props = {
@@ -783,6 +839,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
         data-columns={!!columns.shown || undefined}
         data-density={compact ? "compact" : undefined}
         data-tree={tree || undefined}
+        data-reorderable={order.undoButton !== null || undefined}
         // Receives the focus when the last focused task is gone.
         tabIndex={-1}
         onPointerOverCapture={trackPointer}
@@ -818,6 +875,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
                 />
                 {manager?.tools}
                 <div className="idsGanttChart-tools">
+                  {order.undoButton}
                   {problems.rows.length > 0 && (
                     <Button size="sm" variant="outline" color="secondary" onClick={nextIssue}>
                       <WarningFillIcon className="idsGanttChart-issueIcon" />
@@ -864,6 +922,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
               ref={scroller}
               className="idsGanttChart-scroll"
               data-dragging={drag !== null || undefined}
+              data-moving={move !== null || undefined}
               style={{ maxHeight: maxHeight ?? (virtualized ? defaultVirtualHeight : undefined) }}
               onScroll={() => {
                 onScroll();
@@ -929,6 +988,9 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
                             editable={canEdit(plan)}
                             shortcuts={manager?.shortcuts(plan)}
                             target={manager !== null && at === manageAt}
+                            movable={order.undoButton ? !plan.task.readOnly : undefined}
+                            menu={order.menuOf(plan.key)}
+                            moving={!move ? undefined : order.moves(index) ? "along" : at === move.place.parent ? "parent" : undefined}
                             dayWidth={editable ? Math.round(dayWidth * 10) / 10 : 0}
                             preview={drag?.key === plan.key ? drag : undefined}
                             linkable={connecting}
@@ -942,6 +1004,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
                         </React.Fragment>
                       );
                     })}
+                    {move && order.line(lineTop(move.place.line))}
                     {windowed.space > 0 && <div aria-hidden="true" style={{ height: windowed.space }} />}
                     {range && measured && (
                       <GanttLinks
@@ -1022,7 +1085,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
           </>
         )}
         {/* Stays while the last task goes and the first one comes. */}
-        {(editable || manager || connecting || ids) && <div role="status" className="idsGanttChart-visuallyHidden">{message}</div>}
+        {(editable || manager || order.undoButton || connecting || ids) && <div role="status" className="idsGanttChart-visuallyHidden">{message}</div>}
         {manager?.dialogs}
       </div>
     );

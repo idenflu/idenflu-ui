@@ -78,6 +78,7 @@ const combinations={
     {onTaskListChange:true,editable:false},{onDependenciesChange:true,showCriticalPath:true},{exportable:true},
     {exportable:true,exportFormats:'pdf',editable:false},{amount:'1000',onTaskListChange:true,onDependenciesChange:true,exportable:true},
     {taskColumns:true},{taskColumns:true,startColumn:false,durationColumn:false,editable:false},
+    {reorderable:true,editable:false},{reorderable:true,onTaskListChange:true,taskColumns:true,idColumn:true},
     {taskColumns:true,idColumn:true},{taskColumns:true,idColumn:true,taskIdMode:'sequence',onDependenciesChange:true},{taskColumns:true,idColumn:true,taskIdMode:'id',amount:'1000'},
   ],
   DateRangePicker:[{rangeLayout:'stacked',variant:'fill'}],
@@ -274,7 +275,7 @@ test('chart code writes only changed options and the data they read',()=>{
 
 test('each tool of the Gantt chart is written on its own and many tasks bring virtual scrolling',()=>{
   const {code,defaults}=playgrounds.GanttChart, chart=change=>code({...defaults,...change});
-  assert.doesNotMatch(chart({}),/onTaskListChange|onDependenciesChange|export(?:able|Formats)|virtualized|maxHeight|showBaseline|defaultColumns/);
+  assert.doesNotMatch(chart({}),/onTaskListChange|onDependenciesChange|export(?:able|Formats)|virtualized|maxHeight|showBaseline|defaultColumns|reorderable/);
   assert.match(chart({showBaseline:true}),/^ {8}showBaseline$/m);
   assert.match(chart({taskColumns:true}),/^ {8}defaultColumns=\{\["assignee","start","end","duration","progress"\]\}$/m);
   assert.doesNotMatch(chart({taskColumns:true}),/"id"|taskIdMode/);
@@ -289,6 +290,11 @@ test('each tool of the Gantt chart is written on its own and many tasks bring vi
   assert.match(chart({taskColumns:true,assigneeColumn:false,startColumn:false,endColumn:false,durationColumn:false,progressColumn:false}),/defaultColumns=\{\[\]\}/);
   assert.doesNotMatch(chart({editable:false}),/useState|setTasks/);
   assert.match(chart({editable:false,onTaskListChange:true}),/useState\(initialTasks\);[\s\S]+^ {8}onTaskListChange=\{setTasks\}$/m);
+  // Moving tasks needs the callback of the task list, once also when both settings ask for it.
+  for(const change of [{reorderable:true,editable:false},{reorderable:true,onTaskListChange:true}]) {
+    assert.match(chart(change),/^ {8}reorderable$/m);
+    assert.equal(chart(change).match(/onTaskListChange=\{setTasks\}/g).length,1);
+  }
   assert.match(chart({onDependenciesChange:true}),/^ {8}onDependenciesChange=\{setTasks\}$/m);
   assert.match(chart({exportable:true}),/^ {8}exportable$/m);
   assert.doesNotMatch(chart({exportable:true}),/exportFormats/);

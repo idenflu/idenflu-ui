@@ -25,7 +25,8 @@ export const knownColumns = (columns: readonly GanttChartColumn[]) =>
 /** Room for the longest ID in units, as long as the names can spare it. A cut one is whole in the tooltip and when it is copied. */
 export function idUnits(ids: readonly string[]) {
   const longest = ids.reduce((most, id) => Math.max(most, id.length), 0);
-  return Math.min(24, Math.max(14, Math.ceil((longest * 7 + 14) / 4)));
+  // Short ones share the least width, so numbers such as 1.2 keep a column of their own in a narrow chart.
+  return longest < 6 ? 14 : Math.min(28, Math.ceil((longest * 7.5 + 26) / 4));
 }
 
 /** Turns a column on or off. One that returns goes behind the column it followed in `order`. */
