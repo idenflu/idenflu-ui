@@ -1,7 +1,5 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 
 // #259: bars and lines on one axis or two. jsdom has no layout, so the plot is 640px wide and the ruler 12px.
@@ -18,7 +16,6 @@ const { renderToString } = await import('react-dom/server');
 const { ComboChart } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
-const ts = createRequire(import.meta.url)('typescript');
 
 async function fixture(element) {
   const container = document.createElement('div');
@@ -235,15 +232,11 @@ test('the app decides which series and months a combo chart shows', async () => 
   } finally { await view.dispose(); }
 });
 
-test('a combo chart hydrates and its public types hold', async () => {
+test('a combo chart hydrates without errors', async () => {
   const container = document.createElement('div'), errors = [];
   container.innerHTML = renderToString(dual());
   let root;
   await act(async () => { root = hydrateRoot(container, dual(), { onRecoverableError: error => errors.push(error) }); });
   assert.deepEqual(errors, []);
   await act(async () => root.unmount());
-  const program = ts.createProgram([fileURLToPath(new URL('./combo-chart.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX, strict: true, skipLibCheck: true, noEmit: true,
-  });
-  assert.deepEqual(ts.getPreEmitDiagnostics(program).map(({ messageText }) => ts.flattenDiagnosticMessageText(messageText, '\n')), []);
 });

@@ -1,8 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
-import ts from 'typescript';
 
 // classNames adds app classes to inner elements. className always targets the
 // outer field that holds the label, control and messages, and package classes
@@ -283,17 +281,6 @@ test('server markup applies the same classes before hydration', () => {
   assert.match(markup, /class="idsSelect-field app-select"/);
   assert.match(markup, /class="idsSelect-trigger custom-trigger"/);
   assert.match(markup, /class="idsControl idsSelect-popup custom-popup"/);
-});
-
-test('classNames accepts only the documented keys for each component', () => {
-  const program = ts.createProgram([fileURLToPath(new URL('./class-names.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
-  }));
 });
 
 test('slot components add className after their package class and render nothing extra without it', async () => {

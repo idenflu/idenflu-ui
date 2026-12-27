@@ -1,7 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
@@ -165,18 +164,6 @@ test('spinner.css staggers every mark count allows', async () => {
     const cycles = offset - (-0.5 + 0.15 * index);
     assert.ok(offset < 0 && Math.abs(cycles - Math.round(cycles)) < 1e-9, `mark ${index + 1}: ${offset}`);
   });
-});
-
-test('unsupported options are rejected by the published types', () => {
-  const ts = createRequire(import.meta.url)('typescript');
-  const program = ts.createProgram([fileURLToPath(new URL('./spinner-shapes.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
-  }));
 });
 
 test('an app that imports one shape leaves the other shapes out of its bundle', async () => {

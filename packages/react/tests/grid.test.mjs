@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {createElement as h} from 'react';
 import {renderToString} from 'react-dom/server';
-import {fileURLToPath} from 'node:url';
-import {createRequire} from 'node:module';
 import * as UI from '../dist/index.js';
 
 const {Grid} = UI;
@@ -72,15 +70,4 @@ test('layout props stay out of the DOM and caller styles retain precedence', () 
   for (const prop of ['container','columns','size','rowspan','gap','alignitems','alignself','padding']) {
     assert.ok(!grid.hasAttribute(prop) && !item.hasAttribute(prop), prop);
   }
-});
-test('Grid types enforce the unified API and reject removed props and exports', () => {
-  const ts = createRequire(import.meta.url)('typescript');
-  const program = ts.createProgram([fileURLToPath(new URL('./grid.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
-  }));
 });

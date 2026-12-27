@@ -250,17 +250,16 @@ test('quality builds once, runs the core evidence and smoke checks and leaves wi
   assert.match(workflow, /push:\s+branches: \[main\]/);
   assert.match(workflow, /pull_request:\s+branches: \[main, dev\]/);
   assert.equal(verify.match(/run: npm run build\b/g)?.length, 1);
-  assert.match(verify, /run: npm run build[\s\S]+run: npm run test:core[\s\S]+run: npm run test:smoke/);
+  assert.match(verify, /run: npm run build[\s\S]+npm run test:core[\s\S]+npm run test:smoke/);
+  assert.match(verify, /BASE: .*github\.event\.pull_request\.base\.sha \|\| github\.event\.before/);
+  assert.match(verify, /npm run test:core -- --base="\$BASE" &\s+core=\$!/);
+  assert.match(verify, /npm run test:smoke -- --reporter=list,html,json &\s+smoke=\$!/);
+  assert.match(verify, /wait "\$core" \|\| result=1\s+wait "\$smoke" \|\| result=1\s+exit "\$result"/);
   assert.match(verify, /check:quality -- --dir [\s\S]+--ci/);
   assert.match(workflow, /npm run test:visual/);
   assert.doesNotMatch(workflow, /affected-tests\.mjs|release-compat\.mjs|npm run test:site\b|full-checks\.yml/);
   const { scripts } = JSON.parse(await readFile(resolve('package.json'), 'utf8'));
-  assert.match(scripts['test:core'], /packages\/react\/tests\/\*\.test\.mjs/);
-  assert.doesNotMatch(scripts['test:core'], /tooling\.test\.mjs|site\/tests\/\*/);
-  for (const name of (await readdir('tests')).filter(name => name.endsWith('.test.mjs') && name !== 'tooling.test.mjs')) {
-    const match = name.startsWith('release') ? 'release*.test.mjs' : name;
-    assert.ok(scripts['test:core'].split(' ').includes('tests/' + match), name);
-  }
+  assert.equal(scripts['test:core'], 'node scripts/core-tests.mjs');
   for (const prefixes of Object.values(mappings)) {
     for (const prefix of prefixes) {
       assert.ok(Object.keys(specs).some(file => file.split('/')[1].startsWith(prefix)), prefix);

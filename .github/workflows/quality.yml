@@ -39,17 +39,26 @@ jobs:
       # component evidence tests together against this exact package.
       - run: npm run build
       - run: npm run site:check
-      - run: npm run test:core
+      - run: npx playwright install --only-shell chromium
+      - name: Run core and smoke checks in parallel
         env:
-          NODE_OPTIONS: >-
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          CORE_REPORTERS: >-
             --test-reporter=spec --test-reporter-destination=stdout
             --test-reporter=${{ github.workspace }}/scripts/component-quality-reporter.mjs
             --test-reporter-destination=${{ runner.temp }}/unit.json
-      - run: npx playwright install --only-shell chromium
-      - run: npm run test:smoke -- --reporter=list,html,json
-        env:
           PLAYWRIGHT_HTML_OPEN: never
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/browser.json
+        run: |
+          NODE_OPTIONS="$CORE_REPORTERS" npm run test:core -- --base="$BASE" &
+          core=$!
+          npm run test:smoke -- --reporter=list,html,json &
+          smoke=$!
+          # Collect both reports even if one fails.
+          result=0
+          wait "$core" || result=1
+          wait "$smoke" || result=1
+          exit "$result"
       - name: Report component checks
         if: ${{ !cancelled() }}
         run: >-

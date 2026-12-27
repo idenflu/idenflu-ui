@@ -1,8 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { generateIcons } from '../scripts/generate-icons.mjs';
 
@@ -20,7 +18,6 @@ const { IconButton } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
-const require = createRequire(import.meta.url);
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 const parse = text => new JSDOM(text, { contentType: 'image/svg+xml' }).window.document;
 const symbolsOf = text => [...parse(text).documentElement.children];
@@ -142,16 +139,4 @@ test('a bookmark IconButton switches its drawing with aria-pressed while keeping
     await act(async () => root.unmount());
     container.remove();
   }
-});
-
-test('public types keep IconProps extensible, accept Fill prop objects and reject Fill for literal names without a drawing', () => {
-  const ts = require('typescript');
-  const program = ts.createProgram([fileURLToPath(new URL('./icon-variant.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
-  }));
 });

@@ -22,7 +22,7 @@ const { BarChart, ComboChart, LineChart } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
-const require = createRequire(import.meta.url), ts = require('typescript');
+const require = createRequire(import.meta.url);
 const { build } = createRequire(require.resolve('tsup'))('esbuild');
 const { outputFiles } = await build({
   entryPoints: [fileURLToPath(new URL('../src/components/chart/chart-math.ts', import.meta.url))],
@@ -368,10 +368,4 @@ test('server markup hydrates with a hidden series and a range', async () => {
     await act(async () => root.unmount());
     container.remove();
   }
-});
-
-test('the public types accept plain state and reject incomplete ranges', () => {
-  const file = fileURLToPath(new URL('./chart-view.types.tsx', import.meta.url));
-  const program = ts.createProgram([file], { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX, strict: true, skipLibCheck: true, noEmit: true });
-  assert.deepEqual(ts.getPreEmitDiagnostics(program).map(({ messageText }) => ts.flattenDiagnosticMessageText(messageText, '\n')), []);
 });

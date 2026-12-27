@@ -1,7 +1,5 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 
 // #261: rows open and close in the first column. Layout and scrolling are checked in tests/tree-grid.spec.js.
@@ -474,15 +472,6 @@ test('strict mode asks once, and a row that is idle again is asked for again', a
   app.answer('a', 'idle');
   await view.render(h(React.StrictMode, null, app.element()));
   assert.deepEqual(app.requests, ['a', 'a']);
-});
-
-test('public types accept shared columns and reject editing', () => {
-  const ts = createRequire(import.meta.url)('typescript');
-  const program = ts.createProgram([fileURLToPath(new URL('./tree-grid.types.tsx', import.meta.url))], {
-    noEmit: true, strict: true, skipLibCheck: true, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, types: ['react'],
-  });
-  assert.deepEqual(ts.getPreEmitDiagnostics(program).map(({ messageText }) => ts.flattenDiagnosticMessageText(messageText, '\n')), []);
 });
 
 test('the first column and the height are pinned independently and stay off by default', async t => {

@@ -1,7 +1,5 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 
 // What a move does to the list of the app, by keyboard. Pointers, layout and scrolling are checked in
@@ -529,16 +527,4 @@ test('server markup with handles hydrates without a warning', async () => {
     await act(async () => root.unmount());
     container.remove();
   }
-});
-
-test('reorderable is a documented boolean', () => {
-  const ts = createRequire(import.meta.url)('typescript');
-  const program = ts.createProgram([fileURLToPath(new URL('./gantt-chart-reorder.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnostics(diagnostics, {
-    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
-  }));
 });

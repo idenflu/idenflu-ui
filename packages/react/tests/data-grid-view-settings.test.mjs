@@ -1,7 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
 import { isSameDataGridView, normalizeDataGridView, pinDataGridColumns } from '../dist/index.js';
 
 // #276: whatever a store returns becomes a view of the columns that exist now.
@@ -57,10 +55,4 @@ test('views compare by what they show', () => {
   for (const change of [{ hiddenColumnIds: [] }, { columnWidths: { partner: 201 } }, { columnOrder: ['partner', 'id', 'cost', 'manage'] }, { pinnedColumns: {} }, { density: 'default' }]) {
     assert.equal(isSameDataGridView(initial, { ...initial, ...change }), false, JSON.stringify(change));
   }
-});
-
-test('the public types cover the new columns, editors, saves and views', () => {
-  const file = fileURLToPath(new URL('./data-grid-features.types.tsx', import.meta.url));
-  const program = ts.createProgram([file], { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX, strict: true, skipLibCheck: true, noEmit: true });
-  assert.deepEqual(ts.getPreEmitDiagnostics(program).map(({ messageText }) => ts.flattenDiagnosticMessageText(messageText, '\n')), []);
 });

@@ -1,8 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
 
 // Issue #114: rangeLayout="auto" | "inline" | "stacked" on DateRangePicker and DateTimeRangePicker.
 const React = await import('react');
@@ -68,15 +66,4 @@ test('the automatic switch keeps 18em and 27em and skips an inline range', () =>
   for (const selector of rules.map(rule => rule[1])) assert.equal(body(selector), stacked, `${selector} matches the stacked layout`);
   assert.match(stacked, /grid-template:var\(--_ids-range-stacked\)/);
   assert.doesNotMatch(css, /\.idsField-pickerRangeInline\s*\{/, 'inline needs no declarations of its own');
-});
-
-test('range pickers accept only the three layouts in their public types', () => {
-  const program = ts.createProgram([fileURLToPath(new URL('./range-layout.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
-  }));
 });

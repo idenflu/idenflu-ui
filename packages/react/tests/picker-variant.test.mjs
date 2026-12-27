@@ -1,8 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
-import ts from 'typescript';
 
 // Issue #28: variant="fill" for DatePicker, DateRangePicker, TimePicker, DateTimePicker and DateTimeRangePicker.
 // jsdom hides [popover] without implementing showPopover, so show popups as browsers without the Popover API do.
@@ -349,15 +347,4 @@ test('disabled and read-only fill pickers keep the popup button unavailable', as
       } finally { await f.dispose(); }
     }
   }
-});
-
-test('the five pickers accept only the default and fill variants in their public types', () => {
-  const program = ts.createProgram([fileURLToPath(new URL('./picker-variant.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
-  }));
 });

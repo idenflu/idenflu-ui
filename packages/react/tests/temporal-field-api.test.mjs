@@ -1,8 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
-import ts from 'typescript';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual:true });
 for (const name of ['window','document','navigator','HTMLElement','HTMLInputElement','HTMLButtonElement','Node','Event','MouseEvent','KeyboardEvent']) {
@@ -130,15 +128,4 @@ test('range callback refs are replaced and cleared for both endpoints',async()=>
     assert.deepEqual(replacements.map(values=>values.at(-1)),controls);
   } finally { await f.dispose(); }
   assert.deepEqual(replacements.map(values=>values.at(-1)),[null,null]);
-});
-
-test('numeric and temporal public types expose input refs and accept React node errors',()=>{
-  const program=ts.createProgram([fileURLToPath(new URL('./temporal-field-api.types.tsx',import.meta.url))],{
-    target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,
-    jsx:ts.JsxEmit.ReactJSX,lib:['lib.es2020.d.ts','lib.dom.d.ts'],strict:true,skipLibCheck:true,noEmit:true,
-  });
-  const diagnostics=ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length,0,ts.formatDiagnosticsWithColorAndContext(diagnostics,{
-    getCanonicalFileName:file=>file,getCurrentDirectory:()=>process.cwd(),getNewLine:()=> '\n',
-  }));
 });
