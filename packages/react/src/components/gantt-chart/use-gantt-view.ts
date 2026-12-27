@@ -11,25 +11,35 @@ export interface Layout {
   viewWidth: number;
   headHeight: number;
   nameWidth: number;
+  /** The names with the columns beside them, up to the axis. */
+  paneWidth: number;
   rows: readonly RowPosition[];
 }
-const noLayout: Layout = { width: 0, viewHeight: 0, viewWidth: 0, headHeight: 0, nameWidth: 0, rows: [] };
+const noLayout: Layout = { width: 0, viewHeight: 0, viewWidth: 0, headHeight: 0, nameWidth: 0, paneWidth: 0, rows: [] };
 const same = (a: Layout, b: Layout) =>
   a.width === b.width && a.viewHeight === b.viewHeight && a.viewWidth === b.viewWidth &&
-  a.headHeight === b.headHeight && a.nameWidth === b.nameWidth && a.rows.length === b.rows.length &&
+  a.headHeight === b.headHeight && a.nameWidth === b.nameWidth && a.paneWidth === b.paneWidth && a.rows.length === b.rows.length &&
   a.rows.every(({ top, height }, index) => top === b.rows[index].top && height === b.rows[index].height);
 
-/** The header of the names stands before the axis, on the right in right-to-left pages. */
-export const nameColumnWidth = (axis: HTMLElement) => (axis.previousElementSibling as HTMLElement).offsetWidth;
+/** The names stand before the axis, on the right in right-to-left pages. */
+export const nameColumnWidth = (axis: HTMLElement) => axis.parentElement!.querySelector<HTMLElement>(".idsGanttChart-corner")!.offsetWidth;
+/** Everything that stays beside the axis while it scrolls. */
+export function paneWidth(axis: HTMLElement) {
+  let width = 0;
+  for (let part = axis.previousElementSibling as HTMLElement | null; part; part = part.previousElementSibling as HTMLElement | null) width += part.offsetWidth;
+  return width;
+}
 
 /** Sizes of the chart and the day in the middle, which stays there while the scale or the period changes. */
-export function useGanttView({ ready, range, scale, today, virtual, refs }: {
+export function useGanttView({ ready, range, scale, today, beside, virtual, refs }: {
   /** Whether the first view can be chosen: there are rows and the day of the reader is known. */
   ready: boolean;
   range: DayRange | null;
   scale: string;
   /** Today while it is on the axis. */
   today: number | null;
+  /** Number of columns beside the names, which take their room from the axis. */
+  beside: number;
   virtual: boolean;
   refs: {
     scroller: React.RefObject<HTMLDivElement | null>;
@@ -76,7 +86,7 @@ export function useGanttView({ ready, range, scale, today, virtual, refs }: {
     const rows = virtual ? [] : [...body.current.querySelectorAll<HTMLElement>(":scope > [role=row]")]
       .map(({ offsetTop: top, offsetHeight: height }) => ({ top, height }));
     const next: Layout = {
-      width: axis.current.offsetWidth, nameWidth: nameColumnWidth(axis.current), headHeight: body.current.offsetTop,
+      width: axis.current.offsetWidth, nameWidth: nameColumnWidth(axis.current), paneWidth: paneWidth(axis.current), headHeight: body.current.offsetTop,
       viewHeight: scroller.current.clientHeight, viewWidth: scroller.current.clientWidth, rows,
     };
     setLayout((current) => (same(current, next) ? current : next));
@@ -89,7 +99,7 @@ export function useGanttView({ ready, range, scale, today, virtual, refs }: {
   });
   useClientLayoutEffect(() => {
     if (ready) scrollToCenter();
-  }, [ready, scale, first, days]);
+  }, [ready, scale, first, days, beside]);
   useClientLayoutEffect(() => {
     const box = scroller.current, Observer = box?.ownerDocument.defaultView?.ResizeObserver;
     if (!ready || !box || !Observer) return;

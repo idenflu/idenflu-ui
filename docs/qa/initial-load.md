@@ -88,6 +88,13 @@ npm --prefix packages/react run build
 UPDATE_BUNDLE_SIZE=1 node --test packages/react/tests/tree-shaking.test.mjs
 ```
 
+### 간트 차트 작업 정보 열과 드래그 안내
+
+Node.js 22.23.4에서 공통 CSS를 측정했습니다. 날짜 안내선, 막대 손잡이, 작업 정보 열을
+추가하면서 gzip 크기가 41,152 B에서 41,987 B로 늘었습니다. 작업 ID 고정 열과 복사 안내,
+진행률의 상태색과 밑선까지 포함한 크기는 42,227 B입니다. 공통 CSS 기준만 이 값으로
+갱신했습니다. 허용 증가량은 1,000 B로 유지했고 JS와 글꼴 기준도 그대로입니다.
+
 ### 간트 차트 작업 관리, 연결 편집과 내보내기
 
 Node.js 22.23.4에서 기존 기준과 새 빌드를 비교했습니다. 작업 관리와 선후 관계 편집,

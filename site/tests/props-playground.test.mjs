@@ -77,6 +77,8 @@ const combinations={
   GanttChart:[
     {onTaskListChange:true,editable:false},{onDependenciesChange:true,showCriticalPath:true},{exportable:true},
     {exportable:true,exportFormats:'pdf',editable:false},{amount:'1000',onTaskListChange:true,onDependenciesChange:true,exportable:true},
+    {taskColumns:true},{taskColumns:true,startColumn:false,durationColumn:false,editable:false},
+    {taskColumns:true,idColumn:true},{taskColumns:true,idColumn:true,taskIdMode:'sequence',onDependenciesChange:true},{taskColumns:true,idColumn:true,taskIdMode:'id',amount:'1000'},
   ],
   DateRangePicker:[{rangeLayout:'stacked',variant:'fill'}],
   DataGrid:[{sortable:false},{pagination:false}],
@@ -272,7 +274,19 @@ test('chart code writes only changed options and the data they read',()=>{
 
 test('each tool of the Gantt chart is written on its own and many tasks bring virtual scrolling',()=>{
   const {code,defaults}=playgrounds.GanttChart, chart=change=>code({...defaults,...change});
-  assert.doesNotMatch(chart({}),/onTaskListChange|onDependenciesChange|export(?:able|Formats)|virtualized|maxHeight/);
+  assert.doesNotMatch(chart({}),/onTaskListChange|onDependenciesChange|export(?:able|Formats)|virtualized|maxHeight|showBaseline|defaultColumns/);
+  assert.match(chart({showBaseline:true}),/^ {8}showBaseline$/m);
+  assert.match(chart({taskColumns:true}),/^ {8}defaultColumns=\{\["assignee","start","end","duration","progress"\]\}$/m);
+  assert.doesNotMatch(chart({taskColumns:true}),/"id"|taskIdMode/);
+  assert.match(chart({taskColumns:true,idColumn:true}),/^ {8}defaultColumns=\{\["id","assignee","start","end","duration","progress"\]\}$/m);
+  assert.doesNotMatch(chart({taskColumns:true,idColumn:true}),/taskIdMode/);
+  for(const mode of ['wbs','sequence','id']) assert.match(chart({taskColumns:true,idColumn:true,taskIdMode:mode}),new RegExp(`^ {8}taskIdMode="${mode}"$`,'m'));
+  // The format belongs to its column, and both go away with the columns.
+  const {controls}=playgrounds.GanttChart, chosen={...defaults,taskColumns:true,idColumn:true,taskIdMode:'id'};
+  assert.equal(changePlaygroundValue(chosen,'idColumn',false,controls,defaults).taskIdMode,'auto');
+  assert.deepEqual(changePlaygroundValue(chosen,'taskColumns',false,controls,defaults),defaults);
+  assert.match(chart({taskColumns:true,startColumn:false,progressColumn:false}),/defaultColumns=\{\["assignee","end","duration"\]\}/);
+  assert.match(chart({taskColumns:true,assigneeColumn:false,startColumn:false,endColumn:false,durationColumn:false,progressColumn:false}),/defaultColumns=\{\[\]\}/);
   assert.doesNotMatch(chart({editable:false}),/useState|setTasks/);
   assert.match(chart({editable:false,onTaskListChange:true}),/useState\(initialTasks\);[\s\S]+^ {8}onTaskListChange=\{setTasks\}$/m);
   assert.match(chart({onDependenciesChange:true}),/^ {8}onDependenciesChange=\{setTasks\}$/m);

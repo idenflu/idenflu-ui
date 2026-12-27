@@ -33,18 +33,6 @@ export interface GanttExportSource {
   tools: GanttExportTools;
 }
 
-/** Outline numbers such as 1, 1.1 and 1.2.1. They tell tasks of the same name apart. */
-export function taskNumbers(plans: readonly TaskPlan[]): string[] {
-  const numbers: string[] = [];
-  const used = new Map<number, number>();
-  for (const { parent } of plans) {
-    const next = (used.get(parent) ?? 0) + 1;
-    used.set(parent, next);
-    numbers.push(parent < 0 ? `${next}` : `${numbers[parent]}.${next}`);
-  }
-  return numbers;
-}
-
 /** Links by the row of the later task. */
 export function linksBefore(links: readonly TaskLink[]) {
   const found = new Map<number, TaskLink[]>();

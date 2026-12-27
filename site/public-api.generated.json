@@ -4241,8 +4241,16 @@
         "type": "readonly string[] | undefined",
         "optional": true
       },
+      "columns": {
+        "type": "readonly GanttChartColumn[] | undefined",
+        "optional": true
+      },
       "defaultCollapsed": {
         "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "defaultColumns": {
+        "type": "readonly GanttChartColumn[] | undefined",
         "optional": true
       },
       "defaultNameWidth": {
@@ -4303,6 +4311,10 @@
       },
       "onCollapsedChange": {
         "type": "((taskIds: string[]) => void) | undefined",
+        "optional": true
+      },
+      "onColumnsChange": {
+        "type": "((columns: GanttChartColumn[]) => void) | undefined",
         "optional": true
       },
       "onDependenciesChange": {
@@ -4379,6 +4391,10 @@
       },
       "showWeekdays": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "taskIdMode": {
+        "type": "GanttChartTaskIdMode | undefined",
         "optional": true
       },
       "tasks": {

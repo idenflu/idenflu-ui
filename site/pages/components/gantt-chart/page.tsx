@@ -1,9 +1,11 @@
 import { Alert, AlertDescription, AlertTitle, CodeBlock, Link } from "@idenflu/idf-ui-react";
+import { ExpandableExample } from "../../../components/ExpandableExample";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { APIReference, KeyboardReference } from "./api-reference";
 import { EquipmentSchedule } from "./baseline.example";
 import { AuditSchedule } from "./calendar.example";
+import { RenewalSchedule } from "./columns.example";
 import { IncompleteSchedule } from "./dates.example";
 import { DependencySchedule } from "./dependencies.example";
 import { PipeSchedule } from "./editing.example";
@@ -54,12 +56,37 @@ export function GanttChartPage() {
       </Section>
       <GanttChartPlaygroundDemos />
       <Section
+        id="gantt-chart-columns"
+        numbered={false}
+        title="작업 정보 열"
+        description="작업 ID, 담당자, 시작일, 종료일, 기간, 진행률을 열로 나눠 비교합니다. ‘열 설정’에서 필요한 열과 작업 ID 형식을 고르고, 작업 ID를 눌러 복사해 보세요. 차트가 좁으면 정보를 작업 이름 옆과 아래에 요약하며, 넓은 화면에서는 ‘넓게 보기’로 모든 열을 비교할 수 있습니다."
+      >
+        <ExpandableExample label="도서관 홈페이지 개편 일정"><RenewalSchedule /></ExpandableExample>
+        <ul>
+          <li>defaultColumns에 처음 표시할 열을 원하는 순서로 전달하면 사용자가 ‘열 설정’에서 켜고 끌 수 있습니다. 작업 이름은 항상 표시합니다.</li>
+          <li>작업 ID 열은 기본으로 표시하지 않습니다. 열 목록에 id를 넣으면 순서와 관계없이 작업 이름 앞에 고정합니다.</li>
+          <li>작업 ID는 계층 번호(1, 1.1), 자동 순번(1, 2, 3)과 실제 ID(tasks의 id) 가운데 하나로 표시합니다. 번호는 전체 작업의 순서로 정하므로 상위 작업을 접거나 스크롤해도 바뀌지 않습니다. 작업을 추가하거나 삭제하거나 순서를 바꾸면 다시 매깁니다.</li>
+          <li>taskIdMode를 생략하면 계층 번호로 시작하고 사용자가 ‘열 설정’에서 형식을 바꿀 수 있습니다. taskIdMode를 지정하면 그 형식으로 고정합니다. 어느 형식이든 작업의 실제 id는 바뀌지 않습니다.</li>
+          <li>작업 ID를 누르거나 작업에서 Ctrl+C/⌘C를 누르면 화면에 표시된 값을 그대로 복사하고 결과를 알립니다. 브라우저가 클립보드 쓰기를 허용해야 합니다. 나중에도 같은 작업을 가리켜야 하면 바뀔 수 있는 번호 대신 실제 ID를 사용하세요.</li>
+          <li>작업 ID 열을 켜면 작업 연결 툴팁과 ‘작업 연결’ 창에도 같은 번호를 표시합니다. 창에서 2.1처럼 번호를 입력해 선행 작업을 찾을 수 있습니다.</li>
+          <li>선택한 열을 앱에서 저장하려면 columns와 onColumnsChange를 함께 사용합니다. columns만 전달하면 열을 고정하고 ‘열 설정’을 표시하지 않습니다.</li>
+          <li>‘열 설정’은 도구 모음에 있으므로 showToolbar가 false이면 나오지 않습니다.</li>
+          <li>기간은 시작일과 종료일을 모두 포함한 달력 일수이며 주말과 휴일도 셉니다. 시작일이나 종료일이 없으면 그 날짜와 기간을 대시(–)로 표시합니다. 마일스톤은 시작일과 종료일에 같은 날을, 기간에 대시를 표시합니다.</li>
+          <li>진행률 아래의 선은 채운 길이로 진행률을 나타내고, 색은 일정 막대의 상태 색을 따릅니다. 진행률이 100%여도 완료로 바뀌지 않으므로 완료한 작업에는 status에 done을 지정하세요.</li>
+          <li>담당자 열에는 assignee를 표시합니다. description에 적은 담당자는 이 열에 나오지 않습니다.</li>
+          <li>열을 모두 끄거나 차트가 좁으면 날짜와 진행률을 작업 이름 아래에 요약합니다. 작업 ID는 이름 옆에 남깁니다. 좁아서 접힌 열은 차트가 넓어지면 다시 나타납니다.</li>
+          <li>열 선택은 화면에만 적용하며 내보낸 파일의 내용은 바꾸지 않습니다.</li>
+        </ul>
+        <CodeBlock language="tsx" copy maxHeight={320} aria-label="작업 정보 열 코드" code={sources["gantt-chart/columns"]} />
+      </Section>
+      <Section
         id="gantt-chart-editing"
         title="일정과 진행률 수정"
-        description="막대를 끌면 기간이 옮겨지고, 양 끝을 끌면 시작일과 종료일이, 막대 아래쪽의 둥근 손잡이를 끌면 진행률이 5% 단위로 바뀝니다. 끄는 동안 바뀔 날짜를 미리 보여 주고 Escape를 누르면 취소합니다."
+        description="막대를 끌면 기간이 옮겨지고, 양 끝을 끌면 시작일과 종료일이, 막대 아래쪽의 둥근 손잡이를 끌면 진행률이 5% 단위로 바뀝니다. Escape를 누르면 취소합니다."
       >
         <PipeSchedule />
         <ul>
+          <li>날짜를 끄는 동안 시간 축에 바뀔 날짜를 안내선으로 표시하고, 툴팁에 변경 전후의 날짜와 차이를 보여 줍니다. 끌고 있지 않은 손잡이는 손을 뗄 때까지 숨깁니다.</li>
           <li>키보드로는 작업에서 F2를 누르고, 터치로는 연필 버튼을 눌러 날짜와 진행률을 입력합니다. 앱의 편집 화면을 열려면 onTaskEdit을 전달하세요.</li>
           <li>터치에서는 작업을 한 번 누른 뒤에 막대를 끌 수 있습니다. 누르지 않은 작업에서는 차트가 스크롤됩니다.</li>
           <li>readOnly인 작업과 하위 작업이 있는 작업은 바꿀 수 없습니다. 막대가 48px보다 짧으면 진행률 손잡이를 숨기므로 수정 창에서 입력합니다.</li>
@@ -149,10 +176,11 @@ export function GanttChartPage() {
       <Section
         id="gantt-chart-baseline"
         title="기준 일정과 핵심 경로"
-        description="막대 아래의 회색 선은 처음 계획한 기간입니다. 핵심 경로는 하루만 늦어져도 전체 종료일이 늦어지는 작업이며 굵은 테두리와 화살표로 표시합니다."
+        description="showBaseline을 켜면 막대 아래에 처음 계획한 기간을 회색 선으로 표시합니다. 핵심 경로는 하루만 늦어져도 전체 종료일이 늦어지는 작업이며 굵은 테두리와 화살표로 표시합니다."
       >
         <EquipmentSchedule />
         <ul>
+          <li>showBaseline의 기본값이 true에서 false로 바뀌었습니다. 기준 일정을 계속 표시하려면 기존 앱에도 showBaseline을 지정하세요. 작업의 baselineStart와 baselineEnd는 그대로 사용합니다.</li>
           <li>전달한 날짜를 가장 빠른 일정으로 보고 마지막 종료일까지 남는 영업일이 없는 작업을 찾습니다. 날짜를 앞당길 수 있는지는 계산하지 않습니다.</li>
           <li>시작일이나 종료일이 없는 작업, 날짜가 잘못된 작업과 선후 관계가 순환하는 작업은 계산에서 제외합니다. 제외한 작업은 findGanttChartCriticalPath의 skippedTaskIds로 확인하세요.</li>
           <li>서로 이어지지 않은 일정을 함께 전달하면 가장 늦게 끝나는 일정만 핵심 경로로 표시합니다.</li>
@@ -221,7 +249,7 @@ export function GanttChartPage() {
       >
         <ExportSchedule />
         <ul>
-          <li>Excel에는 접힌 하위 작업과 표시 기간 밖의 날짜까지 모두 넣습니다. PDF와 PNG에는 펼친 작업을 현재 배율과 표시 기간으로 그립니다.</li>
+          <li>Excel에는 접힌 하위 작업과 표시 기간 밖의 날짜까지 모두 넣습니다. PDF와 PNG에는 펼친 작업을 현재 배율과 표시 기간으로 그립니다. 기준 일정은 세 형식 모두 showBaseline을 켰을 때만 넣습니다.</li>
           <li>파일은 브라우저에서 만들며 서버로 보내지 않습니다. 내보내기 권한은 앱에서 확인하고, 권한이 없으면 exportable을 생략하세요.</li>
           <li>형식을 줄이려면 exportFormats에 xlsx, pdf, png 가운데 필요한 값만 전달합니다. 파일 이름은 exportFileName으로 정하고 확장자는 적지 않습니다.</li>
         </ul>

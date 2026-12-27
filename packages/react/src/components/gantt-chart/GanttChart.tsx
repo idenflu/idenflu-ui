@@ -9,12 +9,15 @@ import { Button } from "../button/Button";
 import { useLocale } from "../locale/LocaleProvider";
 import { Segmented } from "../segmented/Segmented";
 import { GanttAxis, GanttBackdrop } from "./GanttAxis";
+import { GanttColumnHeads, GanttColumnSettings, useGanttColumns } from "./GanttColumns";
 import { GanttDetails } from "./GanttDetails";
 import { GanttEditor } from "./GanttEditor";
 import { GanttExport } from "./GanttExport";
+import { GanttAxisGuides, GanttGuides, guideDays } from "./GanttGuides";
 import { GanttLinkEditor, type LinkRequest } from "./GanttLinkEditor";
 import { GanttLinks, GanttPulledLink, type ShownLink } from "./GanttLinks";
 import { GanttNameHandle } from "./GanttNameHandle";
+import { GanttCopyNotice, useTaskIdCopy } from "./GanttTaskId";
 import { GanttRow, type RowActions } from "./GanttRow";
 import { useGanttTasks } from "./GanttTaskTools";
 import { workCalendar } from "./gantt-calendar";
@@ -31,7 +34,7 @@ import type { GanttChartProps, GanttChartScale, GanttChartTaskChangeType } from 
 import { useGanttDrag } from "./use-gantt-drag";
 import { useGanttLinkPull, type HitEnd, type LinkPull } from "./use-gantt-link-pull";
 import { defaultVirtualHeight, useGanttRows } from "./use-gantt-rows";
-import { nameColumnWidth, useGanttView } from "./use-gantt-view";
+import { nameColumnWidth, paneWidth, useGanttView } from "./use-gantt-view";
 
 export * from "./gantt-types";
 export { addGanttChartWorkdays, countGanttChartWorkdays } from "./gantt-calendar";
@@ -50,6 +53,8 @@ const leaveDelay = 120;
 /** Days around the tasks of an editable chart, so a bar can be dragged beyond them. */
 const editRoom = 7;
 
+/** Up to this width of the chart in px, a drag shows only what changes. The row beside it has the name and the period. */
+const briefWidth = 480;
 /** Px beside a bar where a pulled link still finds it. */
 const linkReach = 20;
 
@@ -70,6 +75,9 @@ function linksBy(links: readonly TaskLink[], side: "from" | "to") {
   }
   return found;
 }
+
+/** The name of a row, which may follow its ID. */
+const nameOf = (row: HTMLElement) => row.querySelector<HTMLElement>(".idsGanttChart-name")!;
 
 const focusVisible = (element: Element) => {
   try {
@@ -99,7 +107,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       showWeekdays = false,
       density = "default",
       tooltip = true,
-      showBaseline = true,
+      showBaseline = false,
       showCriticalPath = false,
       showIssues = false,
       collapsed: collapsedProp,
@@ -108,6 +116,10 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       nameWidth: nameWidthProp,
       defaultNameWidth,
       onNameWidthChange,
+      columns: columnsProp,
+      defaultColumns,
+      onColumnsChange,
+      taskIdMode,
       editable = false,
       onTasksChange,
       validateTaskChange,
@@ -193,16 +205,21 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     const range = React.useMemo(() => computed, [computed?.start, computed?.end]);
     const days = range ? range.end - range.start + 1 : 1;
     const shownToday = range !== null && mark !== null && mark >= range.start && mark <= range.end ? mark : null;
-    const shortDates = React.useMemo(() => sameYear(plans, [from, to]), [from, to, plans]);
+    const shortDates = React.useMemo(() => sameYear(plans, [from, to], showBaseline), [from, to, plans, showBaseline]);
     const texts = React.useMemo(() => taskText(text, formats, calendar, shortDates), [text, formats, calendar, shortDates]);
+
+    const columns = useGanttColumns({ columns: columnsProp, defaultColumns, onColumnsChange, taskIdMode, plans, shortDates, scroller });
+    const { ids } = columns;
+    /** The ID tells tasks of the same name apart wherever another row is named. */
+    const labelOf = (at: number) => (ids ? `${ids[at]} ${plans[at].task.name}` : plans[at].task.name);
 
     const { names, successors } = React.useMemo(() => {
       const joined = (side: "from" | "to", other: "from" | "to") => {
         const found = linksBy(links, side);
-        return lazily((at) => (found.get(at) ?? []).map((link) => texts.linked(plans[link[other]].task.name, link.type)).join(", "));
+        return lazily((at) => (found.get(at) ?? []).map((link) => texts.linked(labelOf(link[other]), link.type)).join(", "));
       };
       return { names: joined("to", "from"), successors: joined("from", "to") };
-    }, [plans, links, texts]);
+    }, [plans, links, texts, ids]);
     const problems = React.useMemo(() => {
       const own = new Map<number, PlanIssue[]>(), inside = new Map<number, number>();
       for (const issue of issues) {
@@ -246,7 +263,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     /* Sizes and scrolling. */
     const ready = localToday !== null && plans.length > 0;
     const { layout, view, span, scrollBy, showDay, onScroll } = useGanttView({
-      ready, range, scale, today: shownToday, virtual: !!virtualized, refs: { scroller, axis, body },
+      ready, range, scale, today: shownToday, beside: (columns.shown?.length ?? 0) + (columns.idColumn ? 0.5 : 0), virtual: !!virtualized, refs: { scroller, axis, body },
     });
     const dayWidth = layout.width / days;
     const compact = density === "compact";
@@ -262,7 +279,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     const axisView = () => {
       if (!scroller.current || !axis.current || !body.current) return null;
       const { box, width, sign } = view();
-      return { box, unit: width / days, sign, nameWidth: nameColumnWidth(axis.current), headHeight: body.current.offsetTop };
+      return { box, unit: width / days, sign, nameWidth: paneWidth(axis.current), headHeight: body.current.offsetTop };
     };
 
     /* Focus. */
@@ -271,7 +288,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     const keepInView = (row: HTMLElement, frames = 4) => {
       requestAnimationFrame(() => {
         if (row.ownerDocument.activeElement !== row) return;
-        row.firstElementChild!.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+        nameOf(row).scrollIntoView?.({ block: "nearest", inline: "nearest" });
         if (frames > 1) keepInView(row, frames - 1);
       });
     };
@@ -285,7 +302,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       }
       row.focus({ preventScroll: true });
       // The name never leaves sideways, so only the rows scroll here.
-      (row.firstElementChild as HTMLElement).scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      nameOf(row).scrollIntoView?.({ block: "nearest", inline: "nearest" });
       const bar = range && taskBar(plans[rows[index]], range);
       if (!range || !bar || typeof bar === "string") return;
       const { box, width, visible, sign } = view(), size = width / days, room = Math.min(24, visible / 4);
@@ -484,12 +501,12 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       const near = [target?.key, fixed.key].map((key) => (key === undefined ? undefined : placeOf.get(key)))
         .find((at) => at !== undefined && rowElement(rowOf[at]) !== null);
       if (near === undefined) return null;
-      const end = placeOf.get(fixed.key), name = end === undefined ? "" : plans[end].task.name;
+      const end = placeOf.get(fixed.key), name = end === undefined ? "" : labelOf(end);
       return (
         <GanttDetails
           key="link"
           id={`${baseId}-details`}
-          title={link ? text.linkPair(plans[link.from]?.task.name, plans[link.to]?.task.name) : moves === "to" ? text.linkPair(name, "…") : text.linkPair("…", name)}
+          title={link ? text.linkPair(labelOf(link.from), labelOf(link.to)) : moves === "to" ? text.linkPair(name, "…") : text.linkPair("…", name)}
           lines={[link ? text.linkType(link.type) : text.linkDrop]}
           problems={refusal ? [text[refusal]] : noMessages}
           row={() => rowElement(rowOf[near])}
@@ -516,7 +533,15 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       timer.current = setTimeout(action, delay);
     };
     React.useEffect(() => () => clearTimeout(timer.current), []);
-    useEscapeLayer(hint !== null && !drag, root, () => {
+    const pulling = pull !== null;
+    useClientLayoutEffect(() => {
+      if (!pulling) return;
+      // A bar entered between the press and the first move would show its hint after the release.
+      clearTimeout(timer.current);
+      setHovered(null);
+      setHint(null);
+    }, [pulling]);
+    useEscapeLayer(hint !== null && !drag && !pull, root, () => {
       clearTimeout(timer.current);
       // Removing the tooltip under the pointer need not fire mouseleave.
       setHovered(null);
@@ -544,6 +569,17 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       // The same words twice in a row are read out twice.
       say: (next) => setMessage((last) => (last === next ? `${next}\u00a0` : next)),
     });
+
+    const copied = useTaskIdCopy({
+      root, text,
+      // The same words twice in a row are read out twice.
+      say: (next) => setMessage((last) => (last === next ? `${next}\u00a0` : next)),
+    });
+    const copyId = (index: number) => {
+      const at = rows[index];
+      if (ids && at !== undefined) void copied.copy(plans[at].key, ids[at]);
+    };
+    const noticeRow = copied.notice && ids ? rowOfKey(copied.notice.key) : -1;
 
     const toggleRow = (index: number) => {
       const { id: taskId } = plans[rows[index]].task;
@@ -573,6 +609,16 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       },
       keyDown(event, index) {
         const { key } = event;
+        // With another keyboard layout the key has the letter of its language.
+        if (ids && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && !event.defaultPrevented &&
+          (key.toLowerCase() === "c" || (key > "\u007f" && event.code === "KeyC"))) {
+          const { target, currentTarget } = event, selection = currentTarget.ownerDocument.defaultView?.getSelection();
+          // Text that was marked is copied as usual.
+          if ((target !== currentTarget && !(target as Element).closest(".idsGanttChart-taskId")) || (selection && !selection.isCollapsed)) return;
+          event.preventDefault();
+          if (!event.repeat) copyId(index);
+          return;
+        }
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing) return;
         // Enter and Space press the buttons inside a row.
         const own = event.target === event.currentTarget, open = isSummary(plans[rows[index]]) ? !closed.has(plans[rows[index]].task.id) : undefined;
@@ -596,6 +642,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
         focusRow(index);
       },
       edit,
+      copyId,
       hover(key) {
         // Chromium can omit pointerout between a bar and a sticky cell. Track mouse
         // enter/leave as a pair and ignore the compatibility events following a tap.
@@ -627,6 +674,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       keyDown: (...args) => latest.current.keyDown(...args),
       toggle: (...args) => latest.current.toggle(...args),
       edit: (...args) => latest.current.edit(...args),
+      copyId: (...args) => latest.current.copyId(...args),
       hover: (...args) => latest.current.hover(...args),
       press: (...args) => latest.current.press(...args),
       link: (...args) => latest.current.link(...args),
@@ -635,22 +683,40 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
 
     const strongKey = drag?.key ?? hovered ?? focused;
     const strongRow = strongKey === null ? selectedRow : rowOfKey(strongKey);
-    const hintRow = drag ? rowOfKey(drag.key) : tooltip && hint ? rowOfKey(hint.key) : -1;
+    // A pulled link has a tooltip of its own. The focus or a late hover may still set a hint meanwhile.
+    const hintRow = drag ? rowOfKey(drag.key) : tooltip && hint && !pull ? rowOfKey(hint.key) : -1;
     const details = () => {
       const at = rows[hintRow], plan = plans[at];
       const props = {
-        id: `${baseId}-details`, title: plan.task.name, row: () => rowElement(hintRow), view: axisView,
+        id: `${baseId}-details`, title: labelOf(at), row: () => rowElement(hintRow), view: axisView,
       };
       if (drag) {
-        const value = drag.part === "progress" ? text.progress(drag.values.progress!) : [texts.period(drag.values), texts.workdays(drag.values)].filter(Boolean).join(", ");
+        const { part, values } = drag, brief = layout.viewWidth > 0 && layout.viewWidth <= briefWidth;
+        const change = texts.change(plan, values, part, brief);
+        // A moved period already stands in the change.
+        const facts = [change?.label && texts.period(values), !plan.milestone && texts.workdays(values)].filter(Boolean).join(", ");
+        const lines = !change ? [text.progress(values.progress!)] : brief || !facts ? noMessages : [facts];
         // Conflicts of the new dates, on this task and on those that wait for it.
-        const early = drag.part === "progress" ? [] : links.filter((link) => (link.from === at || link.to === at) && tooEarly(link) > 0);
+        const early = part === "progress" ? [] : links.filter((link) => (link.from === at || link.to === at) && tooEarly(link) > 0);
         const conflicts = early.slice(0, 3).map((link) => {
           const say = link.type === "FS" ? text.dateConflict : text.linkConflict;
           const message = say(texts.linked(plans[link.from].task.name, link.type), tooEarly(link));
           return link.to === at ? message : `${plans[link.to].task.name}: ${message}`;
         });
-        return <GanttDetails key="drag" {...props} lines={[value]} problems={[...(drag.reason ? [drag.reason] : noMessages), ...conflicts]} />;
+        return (
+          <GanttDetails
+            key="drag"
+            {...props}
+            title={brief ? undefined : labelOf(at)}
+            change={change}
+            lines={lines}
+            problems={[...(drag.reason ? [drag.reason] : noMessages), ...conflicts]}
+            // A finger would cover it there.
+            below={part === "move" && !touched.current}
+            side={part === "start" || part === "end" ? part : undefined}
+            inset={(unit === "day" && !brief ? dayWidth : 0) + 4}
+          />
+        );
       }
       const period = plan.issue ? text[plan.issue] : texts.period(plan);
       const lines = [
@@ -681,6 +747,9 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       );
     };
 
+    const guides = drag && range && measured && hintRow >= 0
+      ? { days: guideDays(drag, plans[rows[hintRow]].milestone, range), range, unit } : null;
+
     const parents = React.useMemo(() => plans.filter(isSummary).map(({ task }) => task.id), [plans]);
     const allClosed = parents.length > 0 && parents.every((taskId) => closed.has(taskId));
     const nextIssue = () => {
@@ -699,7 +768,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     };
 
     const visit = focusWithin({ onFocus, onBlur });
-    const width = `calc(var(${nameWidthVariable}) + ${days * dayWidths[scale]}px)`;
+    const width = `calc(var(--_ids-gantt-chart-pane-width) + ${days * dayWidths[scale]}px)`;
     const ownWidth = nameWidth !== undefined && Number.isFinite(nameWidth)
       ? { [nameWidthVariable]: `min(${Math.max(96, nameWidth)}px, 70cqi)` } as React.CSSProperties : undefined;
     const isEmpty = !plans.length;
@@ -709,7 +778,9 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
         ref={root}
         id={id}
         className={chartClasses({ className })}
-        style={ownWidth}
+        style={columns.style ? { ...ownWidth, ...columns.style } : ownWidth}
+        data-id-column={columns.idColumn || undefined}
+        data-columns={!!columns.shown || undefined}
         data-density={compact ? "compact" : undefined}
         data-tree={tree || undefined}
         // Receives the focus when the last focused task is gone.
@@ -773,6 +844,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
                   {shownToday !== null && scale !== "fit" && (
                     <Button size="sm" variant="outline" color="secondary" onClick={() => showDay(shownToday)}>{text.today}</Button>
                   )}
+                  {columns.adjustable && <GanttColumnSettings state={columns} text={text} />}
                   {exportable && (
                     <GanttExport
                       label={label}
@@ -787,11 +859,16 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
                 </div>
               </div>
             )}
+            {columns.probe}
             <div
               ref={scroller}
               className="idsGanttChart-scroll"
+              data-dragging={drag !== null || undefined}
               style={{ maxHeight: maxHeight ?? (virtualized ? defaultVirtualHeight : undefined) }}
-              onScroll={onScroll}
+              onScroll={() => {
+                onScroll();
+                copied.hide();
+              }}
             >
               <div className="idsGanttChart-canvas" style={{ minWidth: width }} data-resizable={resizable || undefined}>
                 {resizable && (
@@ -799,6 +876,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
                     label={text.resizeNames}
                     controls={`${baseId}-grid`}
                     width={layout.nameWidth}
+                    taken={layout.paneWidth - layout.nameWidth}
                     viewWidth={layout.viewWidth}
                     height={layout.viewHeight}
                     onChange={setNameWidth}
@@ -814,12 +892,16 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
                 >
                   <div role="rowgroup" className="idsGanttChart-head">
                     <div role="row" aria-rowindex={windowed.enabled ? 1 : undefined} className="idsGanttChart-headRow">
+                      {columns.idColumn && <div role="columnheader" className="idsGanttChart-idHead">{text.taskId}</div>}
                       <div role="columnheader" className="idsGanttChart-corner">{text.task}</div>
+                      {columns.shown && <GanttColumnHeads columns={columns.shown} text={text} />}
                       <GanttAxis ref={axis} range={range} unit={unit} dayWidth={dayWidth} today={shownToday} calendar={calendar} text={text} formats={formats} showWeekdays={showWeekdays} />
                     </div>
+                    {guides && <GanttAxisGuides {...guides} dayWidth={dayWidth} texts={texts} formats={formats} showWeekdays={showWeekdays} />}
                   </div>
                   <div role="rowgroup" className="idsGanttChart-body" ref={body}>
                     <GanttBackdrop range={range} unit={unit} today={shownToday} calendar={calendar} shadeWeeks={calendarProp !== undefined} />
+                    {guides && <GanttGuides {...guides} position={position(hintRow)} milestone={plans[rows[hintRow]].milestone} />}
                     {windowed.rows.map(({ index, space }) => {
                       const at = rows[index], plan = plans[at];
                       if (!plan) return null;
@@ -831,6 +913,9 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
                             index={index}
                             range={range}
                             texts={texts}
+                            columns={columns.shown}
+                            taskId={ids?.[at]}
+                            idColumn={columns.idColumn}
                             names={names(at)}
                             issues={problems.messages(at)}
                             critical={critical.has(at)}
@@ -845,9 +930,8 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
                             shortcuts={manager?.shortcuts(plan)}
                             target={manager !== null && at === manageAt}
                             dayWidth={editable ? Math.round(dayWidth * 10) / 10 : 0}
-                            preview={drag?.key === plan.key ? drag.values : undefined}
+                            preview={drag?.key === plan.key ? drag : undefined}
                             linkable={connecting}
-                            blocked={drag?.key === plan.key && !!drag.reason}
                             ariaRowIndex={windowed.enabled ? index + 2 : undefined}
                             rowClass={classNames.row}
                             nameClass={classNames.name}
@@ -902,12 +986,14 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
               </div>
             </div>
             {hintRow >= 0 && details()}
-            {pull && pullDetails(pull)}
+            {pull && !drag && pullDetails(pull)}
+            {copied.notice && noticeRow >= 0 && <GanttCopyNotice notice={copied.notice} row={() => rowElement(noticeRow)} />}
             {connecting && (
               <GanttLinkEditor
                 request={linkRequest}
                 plans={plans}
                 links={links}
+                ids={ids}
                 text={text}
                 texts={texts}
                 onSave={(next) => {
@@ -936,7 +1022,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
           </>
         )}
         {/* Stays while the last task goes and the first one comes. */}
-        {(editable || manager || connecting) && <div role="status" className="idsGanttChart-visuallyHidden">{message}</div>}
+        {(editable || manager || connecting || ids) && <div role="status" className="idsGanttChart-visuallyHidden">{message}</div>}
         {manager?.dialogs}
       </div>
     );

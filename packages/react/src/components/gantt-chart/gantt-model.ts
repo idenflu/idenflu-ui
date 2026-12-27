@@ -131,6 +131,18 @@ export function planTasks(tasks: readonly GanttChartTask[]): TaskPlan[] {
   return plans;
 }
 
+/** Outline numbers such as 1, 1.1 and 1.2.1. They tell tasks of the same name apart. */
+export function taskNumbers(plans: readonly TaskPlan[]): string[] {
+  const numbers: string[] = [];
+  const used = new Map<number, number>();
+  for (const { parent } of plans) {
+    const next = (used.get(parent) ?? 0) + 1;
+    used.set(parent, next);
+    numbers.push(parent < 0 ? `${next}` : `${numbers[parent]}.${next}`);
+  }
+  return numbers;
+}
+
 /** Positions of the rows outside collapsed parents. */
 export function openRows(plans: readonly TaskPlan[], collapsed: ReadonlySet<string>): number[] {
   const hidden = new Uint8Array(plans.length);

@@ -97,6 +97,29 @@ for (const [side, half, type] of [['F', 'left', 'FS'], ['S', 'left', 'SS'], ['F'
   });
 }
 
+test('a task that takes the focus during a pull keeps its details back until the pull ends', async ({ page }) => {
+  const errors = await mount(page);
+  const tips = page.getByRole('tooltip');
+  // Keys make the focus visible, which opens the details of a task at once.
+  await row(page, '현장 조사').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(tips).toHaveText(/^화면 설계/);
+  await pull(page, '화면 설계', 'S', await sideOf(page, '연동 개발', 'left'));
+  await expect(tips).toHaveText(/^화면 설계 → 연동 개발.*\(SS\)$/);
+  await page.keyboard.press('ArrowDown');
+  await expect(row(page, '연동 개발')).toBeFocused();
+  await row(page, '화면 설계').focus();
+  await expect(row(page, '화면 설계')).toBeFocused();
+  await expect(tips).toHaveText([/^화면 설계 → 연동 개발.*\(SS\)$/]);
+  // The details did open, so they show as soon as the pull is over.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.idsGanttChart-pulledLink')).toHaveCount(0);
+  await expect(tips).toHaveText([/^화면 설계1월/]);
+  await page.mouse.up();
+  expect(await saves(page)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
 test('Escape, empty space and links that cannot be leave the data alone', async ({ page }) => {
   await mount(page);
   const refused = async (from, side, to, half, reason) => {

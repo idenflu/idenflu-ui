@@ -91,7 +91,7 @@ test('files follow the theme and the scale, and closed parents stay closed', { t
     { id: 'e', name: '공개', start: '2027-01-27', milestone: true, dependsOn: ['c'] },
     { id: 'f', name: '날짜 오류', start: '2027-01-20', end: '2027-01-12' },
   ];
-  await mount(page, 'showIssues showCriticalPath showWeekdays', tasks);
+  await mount(page, 'showIssues showCriticalPath showBaseline showWeekdays', tasks);
   const dark = await page.evaluate(() => {
     document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     return document.documentElement.dataset.theme === 'dark';

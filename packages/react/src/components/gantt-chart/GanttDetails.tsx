@@ -3,20 +3,28 @@ import { WarningFillIcon } from "../../icons";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useTooltipPosition } from "../tooltip/tooltip-position";
 import { tooltipClasses, tooltipContent } from "../tooltip/tooltip-styles";
+import type { DateChange } from "./gantt-text";
 import type { AxisView } from "./use-gantt-drag";
 
 /**
  * Tooltip beside the bar of one row, or beside its name when the bar is out of sight. It
  * describes the task, and shows the new dates while the bar is dragged.
  */
-export function GanttDetails({ id, title, lines, problems, row, view, onMouseEnter, onMouseLeave }: {
+export function GanttDetails({ id, title, change, lines, problems, row, view, below = false, side, inset, onMouseEnter, onMouseLeave }: {
   id: string;
-  title: string;
+  title?: string;
+  /** Dates before and after a drag. */
+  change?: DateChange | null;
   lines: readonly string[];
   problems: readonly string[];
   /** Element of the row. */
   row: () => HTMLElement | null;
   view: () => AxisView | null;
+  /** Under the bar, so that the guides above it stay free. */
+  below?: boolean;
+  /** The end of the bar that is pulled, and the room in px to leave for its guide. */
+  side?: "start" | "end";
+  inset?: number;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
 }) {
@@ -26,7 +34,7 @@ export function GanttDetails({ id, title, lines, problems, row, view, onMouseEnt
   latest.current = () => {
     const element = row(), axis = view();
     if (!element || !axis || !bubble.current) return;
-    const name = element.firstElementChild as HTMLElement;
+    const name = element.querySelector<HTMLElement>(".idsGanttChart-name")!;
     const bar = element.querySelector<HTMLElement>(".idsGanttChart-bar");
     const area = axis.box.getBoundingClientRect(), place = (bar ?? name).getBoundingClientRect();
     const low = area.left + (axis.sign > 0 ? axis.nameWidth : 0), high = area.right - (axis.sign < 0 ? axis.nameWidth : 0);
@@ -43,7 +51,9 @@ export function GanttDetails({ id, title, lines, problems, row, view, onMouseEnt
     window?.addEventListener("scroll", update, true);
     return () => window?.removeEventListener("scroll", update, true);
   }, []);
-  useTooltipPosition(true, "top", anchor, bubble);
+  // The direction is only known once the chart is on screen, which it is before a drag.
+  const edge = side && ((side === "end") === ((view()?.sign ?? 1) > 0) ? "right" : "left");
+  useTooltipPosition(true, below ? "bottom" : "top", anchor, bubble, edge, inset);
   return (
     <div className="idsGanttChart-details">
       <span className={tooltipClasses()} data-open="true">
@@ -55,7 +65,17 @@ export function GanttDetails({ id, title, lines, problems, row, view, onMouseEnt
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
         >
-          <span className="idsGanttChart-detailTitle">{title}</span>
+          {title && <span className="idsGanttChart-detailTitle">{title}</span>}
+          {change && (
+            <span className="idsGanttChart-detail">
+              <bdi>
+                {change.label && `${change.label} `}
+                {change.before && <><span className="idsGanttChart-detailDates">{change.before}</span>{" → "}</>}
+                <span className="idsGanttChart-detailDates" data-current="true">{change.after}</span>
+                {change.shift && ` (${change.shift.replace(/ /g, "\u00a0")})`}
+              </bdi>
+            </span>
+          )}
           {lines.map((line) => <span key={line} className="idsGanttChart-detail">{line}</span>)}
           {problems.map((line) => (
             <span key={line} className="idsGanttChart-detail" data-invalid="true"><WarningFillIcon /><span>{line}</span></span>

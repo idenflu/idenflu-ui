@@ -76,6 +76,10 @@ export interface GanttChartMessages {
   changed: (task: string, value: string) => string;
   /** Read out when a change was cancelled or refused. */
   kept: (task: string) => string;
+  /** Calendar days that a dragged date moved, after the old and the new date. An app may leave these out. */
+  dayShift?: (days: number) => string;
+  /** The old value of a date that the task did not have. */
+  noDate?: string;
   /** Task management. These came after the first dictionaries, so an app may leave them out. */
   addTask?: string;
   /** Button and menu of the current task. */
@@ -174,6 +178,27 @@ export interface GanttChartMessages {
   /** Issue of a link that is not FS. */
   linkConflict?: (names: string, days: number) => string;
   predecessorNotStarted?: (names: string) => string;
+  /** Columns beside the names. An app may leave these out too. */
+  columnSettings?: string;
+  /** Tells why no column shows while the chart is narrow. */
+  columnsFolded?: string;
+  durationHeader?: string;
+  /** Calendar days from the start to the end, both included. */
+  durationDays?: (days: number) => string;
+  /** Header and choice of the column before the names. */
+  taskId?: string;
+  taskIdFormat?: string;
+  /** Outline number, position in the whole tree and the id of the data. */
+  taskIdWbs?: string;
+  taskIdSequence?: string;
+  taskIdData?: string;
+  /** Tells why the ID stands inside the names while the chart is narrow. */
+  taskIdBesideName?: string;
+  /** Accessible name of an ID, which copies itself. */
+  copyTaskId?: (id: string) => string;
+  /** Shown and read out after copying. */
+  taskIdCopied?: (id: string) => string;
+  taskIdNotCopied?: string;
 }
 
 export const koMessages: Required<GanttChartMessages> = {
@@ -235,6 +260,8 @@ export const koMessages: Required<GanttChartMessages> = {
   cancel: "취소",
   changed: (task, value) => `${task} 변경: ${value}`,
   kept: (task) => `${task} 일정을 바꾸지 않았습니다.`,
+  dayShift: (days) => `${days > 0 ? "+" : ""}${days}일`,
+  noDate: "미정",
   addTask: "작업 추가",
   manageTask: "작업 관리",
   manageTaskOf: (task) => `${task} 작업 관리`,
@@ -307,6 +334,19 @@ export const koMessages: Required<GanttChartMessages> = {
   linksKept: "작업 연결을 바꾸지 않았습니다.",
   linkConflict: (names, days) => `연결 기준보다 ${days}일 빠름: ${names}`,
   predecessorNotStarted: (names) => `선행 작업 미시작: ${names}`,
+  columnSettings: "열 설정",
+  columnsFolded: "차트가 좁아 열 대신 작업 이름 아래에 요약합니다.",
+  durationHeader: "기간",
+  durationDays: (days) => `${days}일`,
+  taskId: "작업 ID",
+  taskIdFormat: "작업 ID 형식",
+  taskIdWbs: "계층 번호",
+  taskIdSequence: "자동 순번",
+  taskIdData: "실제 ID",
+  taskIdBesideName: "차트가 좁아 작업 ID를 작업 이름 앞에 표시합니다.",
+  copyTaskId: (id) => `작업 ID ${id} 복사`,
+  taskIdCopied: (id) => `작업 ID를 복사했습니다: ${id}`,
+  taskIdNotCopied: "작업 ID를 복사하지 못했습니다. 다시 시도하세요.",
 };
 
 const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
@@ -372,6 +412,8 @@ export const enMessages: Required<GanttChartMessages> = {
   cancel: "Cancel",
   changed: (task, value) => `${task} changed: ${value}`,
   kept: (task) => `The schedule of ${task} did not change.`,
+  dayShift: (count) => `${count > 0 ? "+" : ""}${count} ${Math.abs(count) === 1 ? "day" : "days"}`,
+  noDate: "none",
   addTask: "Add task",
   manageTask: "Manage task",
   manageTaskOf: (task) => `Manage ${task}`,
@@ -446,4 +488,17 @@ export const enMessages: Required<GanttChartMessages> = {
   linksKept: "The links did not change.",
   linkConflict: (names, count) => `${days(count)} earlier than the link allows: ${names}`,
   predecessorNotStarted: (names) => `Predecessor not started: ${names}`,
+  columnSettings: "Columns",
+  columnsFolded: "The chart is too narrow for columns, so each task lists these below its name.",
+  durationHeader: "Duration",
+  durationDays: days,
+  taskId: "Task ID",
+  taskIdFormat: "Task ID format",
+  taskIdWbs: "Outline number",
+  taskIdSequence: "Sequence number",
+  taskIdData: "Actual ID",
+  taskIdBesideName: "The chart is narrow, so the task ID is shown before the task name.",
+  copyTaskId: (id) => `Copy task ID ${id}`,
+  taskIdCopied: (id) => `Task ID copied: ${id}`,
+  taskIdNotCopied: "The task ID could not be copied. Try again.",
 };

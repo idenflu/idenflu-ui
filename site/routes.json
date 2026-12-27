@@ -467,7 +467,7 @@
       "Gantt chart"
     ],
     "description": "실험 단계의 간트 차트로 작업을 추가하고 연결하며, 기간과 진행률을 조절하고 일정 충돌을 확인합니다.",
-    "searchTerms": "프로젝트 일정 작업 일정 주간 일정 공정 타임라인 선후 관계 선행 작업 의존 관계 진행률 배율 오늘 마일스톤 핵심 경로 기준 일정 간트 편집 영업일 휴일 날짜 충돌 가상 스크롤 작업 추가 작업 수정 작업 삭제 작업 복제 하위 작업 작업 연결 연결 방식 FS SS FF SF 일정 내보내기 엑셀 Excel xlsx PDF PNG GanttChartTask GanttChartDependency gantt schedule dependency milestone critical path"
+    "searchTerms": "프로젝트 일정 작업 일정 주간 일정 공정 타임라인 선후 관계 선행 작업 의존 관계 진행률 배율 오늘 마일스톤 핵심 경로 기준 일정 간트 편집 영업일 휴일 날짜 충돌 가상 스크롤 작업 추가 작업 수정 작업 삭제 작업 복제 하위 작업 작업 연결 연결 방식 FS SS FF SF 일정 내보내기 엑셀 Excel xlsx PDF PNG 작업 정보 열 작업 ID 작업 번호 계층 번호 WBS 자동 순번 실제 ID 번호 복사 표시 열 열 설정 담당자 시작일 종료일 기간 GanttChartColumn GanttChartTaskIdMode GanttChartTask GanttChartDependency gantt schedule dependency milestone critical path"
   },
   {
     "route": "components/typography",

@@ -100,6 +100,8 @@ export function changePlaygroundValue<V extends PlaygroundValues>(
   if (values[name] === value) return values;
   const next: Record<string, string | boolean> = { ...values, [name]: value };
   for (const control of controls) if (control.belongsTo?.name === name) next[control.name] = defaults[control.name];
+  // An option of an option that went away goes with it.
+  for (const control of controls) if (!isControlShown(control, next as V)) next[control.name] = defaults[control.name];
   return next as V;
 }
 
@@ -185,6 +187,7 @@ const newEntryId = () => `${Date.now()}-${entries++}`;
 export function PropsPlayground<V extends PlaygroundValues>({
   label,
   minPreviewWidth,
+  widePreview = false,
   controls,
   defaults,
   code,
@@ -195,6 +198,8 @@ export function PropsPlayground<V extends PlaygroundValues>({
   label: string;
   /** Smallest usable width in pixels for an example with fixed-width controls. */
   minPreviewWidth?: number;
+  /** Puts the controls below the preview, for a component that changes in a narrow one. */
+  widePreview?: boolean;
   controls: readonly PlaygroundControl<V>[];
   /** Initial values. Use the defaults of the component's public API. */
   defaults: V;
@@ -386,7 +391,7 @@ export function PropsPlayground<V extends PlaygroundValues>({
 
   const editor = (
     <>
-      <div className="site-playground-workspace">
+      <div className="site-playground-workspace" data-wide={widePreview || undefined}>
         {/* The width belongs to the frame: resizing keeps the values, and resetting them keeps the width. */}
         <PreviewWidth
           minWidth={minPreviewWidth}

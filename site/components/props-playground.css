@@ -284,6 +284,27 @@
   }
 }
 
+/* The preview takes the whole width and the controls share the rows below it. */
+.site-playground-workspace[data-wide] {
+  grid-template-columns: minmax(0, 1fr);
+
+  & .preview-width-bar {
+    border-start-end-radius: var(--site-playground-inner-radius);
+  }
+
+  & > .site-playground-controls {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    border-inline-start: 0;
+    border-top: 1px solid var(--ids-border);
+    border-start-end-radius: 0;
+    border-end-start-radius: var(--site-playground-inner-radius);
+  }
+
+  & .site-playground-reset {
+    grid-column: 1 / -1;
+  }
+}
+
 /* The two views of an editor on the playground page. */
 .site-playground-panel {
   display: grid;

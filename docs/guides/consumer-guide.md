@@ -86,6 +86,9 @@ export function ProjectField() {
 - `GanttChart`에 `editable`을 켜고 `onTasksChange`에서 바뀐 작업의 시작일, 종료일, 진행률을 원본에 반영합니다. 종료일도 작업 기간에 포함합니다.
 - 작업 추가·수정·복제·삭제는 `onTaskListChange`, 선후 관계 편집은 `onDependenciesChange`를 전달하면 켜집니다. 둘 다 새 작업 목록을 받으므로 `setTasks`를 그대로 전달할 수 있습니다. 새 작업의 ID를 서버에서 정하면 `parentId`, `dependsOn`, `dependencies`에 적힌 ID도 함께 바꿉니다.
 - 종료 후 시작이 아닌 관계는 `dependsOn` 대신 `dependencies`에 `{ taskId, type }`으로 적습니다. `dependencies`가 있으면 `dependsOn`은 사용하지 않으므로 저장할 때 `dependencies`를 먼저 확인합니다.
+- 담당자, 시작일, 종료일, 기간, 진행률을 열로 나눠 비교하려면 `defaultColumns`에 `['assignee', 'start', 'end', 'duration', 'progress']` 가운데 필요한 값을 표시할 순서로 전달합니다. 선택한 열을 저장하려면 `columns`와 `onColumnsChange`를 함께 사용합니다. 차트가 좁으면 열을 접고 작업 이름 아래에 요약하지만 선택한 값은 유지합니다. 세 속성을 모두 생략하면 기존 배치 그대로입니다. [작업 정보 열 예제](https://idenflu.github.io/idenflu-ui/#/components/gantt-chart?section=gantt-chart-columns-title)
+- 작업을 번호로 찾고 이야기하려면 열 목록에 `'id'`를 추가합니다. 작업 이름 앞에 계층 번호를 표시하고, 사용자가 **열 설정**에서 자동 순번이나 실제 ID로 바꿀 수 있습니다. 작업 ID를 누르거나 작업에서 Ctrl+C/⌘C를 누르면 표시된 값을 복사하며, 브라우저가 클립보드 쓰기를 허용해야 합니다. 형식을 고정하려면 `taskIdMode`에 `'wbs'`, `'sequence'`, `'id'` 중 하나를 전달합니다. 계층 번호와 순번은 작업을 추가하거나 순서를 바꾸면 달라지므로 저장하거나 다른 시스템과 연결할 때는 작업의 `id`를 사용합니다. 표시 형식은 `id` 값과 내보낸 파일에 영향을 주지 않습니다.
+- 기준 일정은 `showBaseline`을 켤 때만 표시합니다. 기본값이 `true`에서 `false`로 바뀌었으므로, `baselineStart`와 `baselineEnd`를 전달해 기준 일정을 표시하던 앱은 `showBaseline`을 추가해야 합니다. 데이터는 바꾸지 않아도 됩니다. Excel, PDF, PNG 파일에도 켰을 때만 기준 일정을 넣습니다.
 - 간트 차트를 파일로 저장하려면 `exportable`을 켭니다. `exportFormats`로 `xlsx`, `pdf`, `png` 가운데 필요한 형식만 고릅니다. 이 세 기능의 버튼은 도구 모음에 있어 `showToolbar={false}`이면 표시하지 않습니다.
 - `KanbanBoard`의 `onCardsChange`에서는 같은 ID의 상태와 담당자, 순서를 갱신합니다. 검색으로 카드를 숨길 때는 전체 목록을 `cards`로 넘기고 `filterCard`를 사용하면 숨긴 카드도 열의 한도에 포함됩니다.
 - 작업이 많으면 두 컴포넌트에 `virtualized`를 켭니다. 간트 차트는 `maxHeight`로, 칸반 보드는 `className`이나 `style`로 높이를 정합니다. 파일로 저장할 때는 화면 밖 작업도 포함하도록 필터를 적용한 데이터를 사용합니다.

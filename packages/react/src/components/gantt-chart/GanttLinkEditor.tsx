@@ -29,6 +29,8 @@ const optionCount = 50;
 interface Props {
   plans: readonly TaskPlan[];
   links: readonly TaskLink[];
+  /** IDs by position in the plans while the chart shows them. */
+  ids: readonly string[] | null;
   text: Required<GanttChartMessages>;
   texts: TaskText;
   /** Receives the rows that changed, with all of their links. */
@@ -50,7 +52,7 @@ export function GanttLinkEditor({ request, ...form }: Props & { request: LinkReq
   );
 }
 
-function LinkForm({ request, plans, links, text, texts, onSave, onClose, firstRef }: Props & {
+function LinkForm({ request, plans, links, ids, text, texts, onSave, onClose, firstRef }: Props & {
   request: LinkRequest;
   firstRef: React.RefObject<HTMLInputElement | null>;
 }) {
@@ -120,6 +122,7 @@ function LinkForm({ request, plans, links, text, texts, onSave, onClose, firstRe
             ref={firstRef}
             label={text.linkTask}
             plans={plans}
+            ids={ids}
             value={key}
             texts={texts}
             refusal={(row) => (plans[row].task.readOnly ? text.linkLocked : null)}
@@ -137,6 +140,7 @@ function LinkForm({ request, plans, links, text, texts, onSave, onClose, firstRe
                   others={others}
                   plans={plans}
                   places={places}
+                  ids={ids}
                   text={text}
                   texts={texts}
                   onChange={(next) => change(rows.map((row) => (row === draft ? next : row)))}
@@ -174,7 +178,7 @@ function LinkForm({ request, plans, links, text, texts, onSave, onClose, firstRe
   );
 }
 
-function LinkFields({ number, at, draft, focus, others, plans, places, text, texts, onChange, onRemove }: {
+function LinkFields({ number, at, draft, focus, others, plans, places, ids, text, texts, onChange, onRemove }: {
   number: number;
   at: number;
   draft: Draft;
@@ -182,6 +186,7 @@ function LinkFields({ number, at, draft, focus, others, plans, places, text, tex
   others: (row: number, draft: Draft) => TaskLink[];
   plans: readonly TaskPlan[];
   places: ReadonlyMap<string, number>;
+  ids: readonly string[] | null;
   text: Required<GanttChartMessages>;
   texts: TaskText;
   onChange: (next: Draft) => void;
@@ -206,6 +211,7 @@ function LinkFields({ number, at, draft, focus, others, plans, places, text, tex
         ref={task}
         label={text.linkPredecessor}
         plans={plans}
+        ids={ids}
         value={draft.from}
         texts={texts}
         refusal={refusal}
@@ -224,36 +230,40 @@ function LinkFields({ number, at, draft, focus, others, plans, places, text, tex
   );
 }
 
-/** Finds a task by its name. Those that cannot be chosen say why. */
+/** Finds a task by its name, or by the ID that the chart shows. Those that cannot be chosen say why. */
 const TaskSelect = React.forwardRef<HTMLInputElement, {
   label: string;
   plans: readonly TaskPlan[];
+  ids: readonly string[] | null;
   /** Key of the chosen task. */
   value: string;
   texts: TaskText;
   refusal: (at: number) => string | null;
   error?: string;
   onValueChange: (value: string) => void;
-}>(function TaskSelect({ label, plans, value, texts, refusal, error, onValueChange }, ref) {
+}>(function TaskSelect({ label, plans, ids, value, texts, refusal, error, onValueChange }, ref) {
   const [query, setQuery] = React.useState("");
+  const nameAt = (at: number) => (ids ? `${ids[at]} ${plans[at].task.name}` : plans[at].task.name);
   const option = (at: number) => {
     const plan = plans[at], reason = plan.key === value ? null : refusal(at);
     const place = [plan.parent >= 0 && plans[plan.parent].task.name, texts.period(plan)].filter(Boolean).join(", ");
-    return { value: plan.key, label: plan.task.name, disabled: reason !== null, description: reason ?? (place || undefined) };
+    return { value: plan.key, label: nameAt(at), disabled: reason !== null, description: reason ?? (place || undefined) };
   };
   const { rows, more } = React.useMemo(() => {
-    const wanted = searchKey(query), seen = new Set<string>(), found: number[] = [];
-    let rest = 0;
+    const wanted = searchKey(query), seen = new Set<string>();
+    // The task with this ID comes first, then those whose ID begins with it, such as its subtasks.
+    const found: number[][] = [[], [], []];
     plans.forEach(({ task }, at) => {
       // A repeated ID always means its first task.
       if (seen.has(task.id)) return;
       seen.add(task.id);
-      if (!searchKey(task.name).includes(wanted)) return;
-      if (found.length < optionCount) found.push(at);
-      else rest += 1;
+      const id = ids && wanted ? searchKey(ids[at]) : "";
+      if (id && id.startsWith(wanted)) found[id === wanted ? 0 : 1].push(at);
+      else if (searchKey(nameAt(at)).includes(wanted)) found[2].push(at);
     });
-    return { rows: found, more: rest };
-  }, [plans, query]);
+    const all = found.flat();
+    return { rows: all.slice(0, optionCount), more: Math.max(0, all.length - optionCount) };
+  }, [plans, ids, query]);
   const chosen = plans.findIndex((plan) => plan.key === value);
   return (
     <SearchSelect

@@ -1,4 +1,4 @@
-import { linksBefore, taskNumbers, type GanttExportSource } from "./gantt-export";
+import { linksBefore, type GanttExportSource } from "./gantt-export";
 import type { LinkSpace } from "./gantt-links";
 import type { AxisPart, DayRange, TaskPlan, TickUnit } from "./gantt-model";
 
@@ -146,7 +146,7 @@ export function createPainter(source: GanttExportSource, theme: PaintTheme, cont
 
   /* Rows. */
   const nameWidth = Math.round(Math.min(360, Math.max(compact ? 220 : 260, source.nameWidth)));
-  const numbers = taskNumbers(plans), before = linksBefore(source.links);
+  const numbers = source.tools.taskNumbers(plans), before = linksBefore(source.links);
   const typed = source.links.some(({ type }) => type !== "FS");
   const rowText = (at: number): RowText => {
     const plan = plans[at], { task } = plan, summary = isSummary(plan);

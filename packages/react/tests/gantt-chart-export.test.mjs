@@ -106,7 +106,7 @@ const chart = props => h(GanttChart, { label: '구축 일정', tasks, today: '20
 
 test('Excel keeps dates, progress, outline and link types of every task', async () => {
   // The parent is closed, few rows are drawn and the period leaves most tasks out.
-  const f = await mount(chart({ defaultCollapsed: ['secret-parent'], virtualized: true, rangeStart: '2027-01-04', rangeEnd: '2027-01-10', exportFileName: ' 일정:1분기.pdf ' }));
+  const f = await mount(chart({ showBaseline: true, defaultCollapsed: ['secret-parent'], virtualized: true, rangeStart: '2027-01-04', rangeEnd: '2027-01-10', exportFileName: ' 일정:1분기.pdf ' }));
   await f.save('Excel');
   assert.equal(saved[0].name, '일정_1분기.xlsx');
   const book = await sheet(saved[0].blob);
@@ -127,12 +127,22 @@ test('Excel keeps dates, progress, outline and link types of every task', async 
   assert.equal(book.value(3, '선행 작업'), '1.1 =조사 & <확인> [시작 후 시작(SS)]');
   assert.equal(book.value(4, '선행 작업'), '1.2 설계 [종료 후 시작(FS)]\n1 준비 [종료 후 시작(FS)]');
   assert.deepEqual([book.value(1, '구분'), book.value(3, '구분'), book.value(4, '구분')], ['상위 작업', '작업', '마일스톤']);
+  assert.equal(book.value(3, '기준 시작일'), serial('2027-01-06'));
   assert.equal(book.value(3, '기준 종료일'), serial('2027-01-12'));
   // A date that cannot be read stays as it was given, next to the reason.
   assert.equal(book.value(5, '시작일'), '2027/03/01');
   assert.equal(book.value(5, '종료일'), serial('2027-03-02'));
   assert.equal(book.value(5, '확인할 내용'), '날짜 형식을 확인하세요.');
   assert.equal(book.value(6, '시작일'), undefined);
+  await f.dispose();
+});
+
+test('Excel has the baseline only when the chart shows it', async () => {
+  const f = await mount(chart());
+  await f.save('Excel');
+  const book = await sheet(saved[0].blob);
+  assert.ok(book.headers.includes('종료일'));
+  assert.ok(!book.headers.some(header => header.startsWith('기준')));
   await f.dispose();
 });
 

@@ -7,6 +7,18 @@ import type { FocusWithinProps } from "../../shared/forwarded-props";
  */
 export type GanttChartScale = "day" | "week" | "month" | "quarter" | "fit";
 
+/**
+ * 작업 이름 옆에 나누어 표시할 수 있는 정보입니다. id는 작업 ID, assignee는 담당자, start는 시작일, end는 종료일,
+ * duration은 종료일까지 포함한 달력일수, progress는 진행률입니다.
+ */
+export type GanttChartColumn = "id" | "assignee" | "start" | "end" | "duration" | "progress";
+
+/**
+ * 작업 ID 열에 표시할 값입니다. wbs는 1, 1.1 같은 계층 번호, sequence는 접힌 작업까지 포함해 전체 순서대로 1부터
+ * 매긴 번호, id는 작업 데이터의 id입니다.
+ */
+export type GanttChartTaskIdMode = "wbs" | "sequence" | "id";
+
 /** 작업의 상태입니다. normal은 정상 진행, delayed는 지연, done은 완료, onHold는 보류입니다. */
 export type GanttChartTaskStatus = "normal" | "delayed" | "done" | "onHold";
 
@@ -85,8 +97,8 @@ export interface GanttChartTask {
    */
   assignee?: string | null;
   /**
-   * 처음 계획한 시작일입니다. YYYY-MM-DD로 적습니다. baselineEnd와 함께 지정하면 막대 아래에 기준 일정을
-   * 표시합니다.
+   * 처음 계획한 시작일입니다. YYYY-MM-DD로 적습니다. baselineEnd와 함께 지정하고 showBaseline을 켜면
+   * 막대 아래에 기준 일정을 표시합니다.
    * @defaultValue undefined
    */
   baselineStart?: string | null;
@@ -291,8 +303,9 @@ export interface GanttChartProps extends FocusWithinProps {
    */
   tooltip?: boolean;
   /**
-   * 기준 일정이 있는 작업의 막대 아래에 기준 일정을 함께 표시합니다.
-   * @defaultValue true
+   * 기준 일정이 있는 작업의 막대 아래에 기준 일정을 표시하고, 종료일의 차이를 행과 툴팁에 적습니다.
+   * 끄면 표시 기간을 정할 때도 기준 일정을 제외합니다. 내보낸 파일에도 켰을 때만 넣습니다.
+   * @defaultValue false
    */
   showBaseline?: boolean;
   /**
@@ -323,7 +336,7 @@ export interface GanttChartProps extends FocusWithinProps {
   onCollapsedChange?: (taskIds: string[]) => void;
   /**
    * 앱이 관리하는 이름 칸의 너비(px)입니다. 96px보다 좁거나 차트 너비의 70%보다 넓으면 그 안으로 맞춰
-   * 표시합니다.
+   * 표시합니다. 작업 정보 열이 있으면 열까지 합쳐 70%를 넘지 않습니다.
    * @defaultValue undefined
    */
   nameWidth?: number;
@@ -339,6 +352,30 @@ export interface GanttChartProps extends FocusWithinProps {
    * @defaultValue undefined
    */
   onNameWidthChange?: (width: number) => void;
+  /**
+   * 앱이 관리하는 작업 정보 열입니다. 적은 순서대로 작업 이름 옆에 표시하고 같은 열은 한 번만 표시합니다. id는
+   * 순서와 관계없이 작업 이름 앞에 표시하며, 차트가 좁으면 이름 칸 안으로 옮깁니다. 빈 배열이거나 차트가 좁아 열을 놓을 수 없으면 작업 이름 아래에 요약합니다. onColumnsChange 없이 지정하면 열을
+   * 고정합니다.
+   * @defaultValue undefined
+   */
+  columns?: readonly GanttChartColumn[];
+  /**
+   * columns를 생략했을 때 처음 표시할 작업 정보 열입니다. 지정하면 도구 모음에 열 설정 버튼을 표시합니다.
+   * @defaultValue undefined
+   */
+  defaultColumns?: readonly GanttChartColumn[];
+  /**
+   * 열 설정에서 열을 켜거나 끄면 표시할 열의 전체 목록을 전달합니다. 지정하면 도구 모음에 열 설정 버튼을
+   * 표시합니다. 차트가 좁아 열을 접을 때는 호출하지 않습니다.
+   * @defaultValue undefined
+   */
+  onColumnsChange?: (columns: GanttChartColumn[]) => void;
+  /**
+   * 작업 ID로 표시할 값입니다. columns나 defaultColumns에 id가 있거나 열 설정에서 켰을 때 사용합니다. 지정하면
+   * 형식을 고정하고, 생략하면 계층 번호로 시작해 열 설정에서 바꿀 수 있습니다. 작업 데이터의 id는 바꾸지 않습니다.
+   * @defaultValue undefined, 처음에는 'wbs'
+   */
+  taskIdMode?: GanttChartTaskIdMode;
   /**
    * 막대를 끌거나 입력 창을 열어 일정과 진행률을 바꿀 수 있게 합니다. 하위 작업에서 계산하는 상위 작업은
    * 바꿀 수 없습니다.

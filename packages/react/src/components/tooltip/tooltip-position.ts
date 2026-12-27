@@ -14,12 +14,17 @@ const oppositeSide: Record<TooltipSide, TooltipSide> = {
   right: "left",
 };
 
-/** Raises the bubble while open and keeps it beside its trigger, on the other side when that has more room. */
+/**
+ * Raises the bubble while open and keeps it beside its trigger, on the other side when that has more room.
+ * Above or below it stands in the middle, or `inset` px inside the given edge.
+ */
 export function useTooltipPosition(
   open: boolean,
   placement: TooltipSide,
   trigger: React.RefObject<HTMLElement | null>,
-  bubble: React.RefObject<HTMLElement | null>
+  bubble: React.RefObject<HTMLElement | null>,
+  edge?: "left" | "right",
+  inset = 0
 ) {
   const position = React.useCallback(
     (
@@ -67,6 +72,10 @@ export function useTooltipPosition(
           ? trigger.left - gapX - bounds.width
           : side === "right"
           ? trigger.right + gapX
+          : edge === "left"
+          ? trigger.left + inset
+          : edge === "right"
+          ? trigger.right - inset - bounds.width
           : trigger.left + (trigger.width - bounds.width) / 2;
       const top =
         side === "top"
@@ -94,7 +103,7 @@ export function useTooltipPosition(
         topLayer ? viewportTop : (viewportTop - bounds.top) / scaleY
       }px`;
     },
-    [placement]
+    [placement, edge, inset]
   );
   useAnchoredPopup(open, trigger, bubble, position);
 }

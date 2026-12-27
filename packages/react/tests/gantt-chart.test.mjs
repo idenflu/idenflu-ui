@@ -305,7 +305,7 @@ test('statuses, milestones and the baseline are written out and not left to colo
     { id: 'b', name: '개발', start: '2027-01-11', end: '2027-01-12', status: 'onHold', baselineStart: '2027-01-08', baselineEnd: '2027-01-04' },
     { id: 'm', name: '공개', start: '2027-01-15', end: '2027-01-15', milestone: true, status: 'done' },
     { id: 'n', name: '모름', start: '2027-01-15', end: '2027-01-15', status: 'other' },
-  ] }));
+  ], showBaseline: true }));
   try {
     assert.match(f.text('설계'), /지연, 1월 4일 ~ 1월 8일기준보다 2일 늦게 종료/);
     assert.match(f.text('개발'), /보류/);
@@ -317,6 +317,29 @@ test('statuses, milestones and the baseline are written out and not left to colo
     await f.render(chart({ tasks: [{ ...tasks[0], baselineStart: '2027-01-04', baselineEnd: '2027-01-06' }], showBaseline: false }));
     assert.equal(f.all('.idsGanttChart-baseline').length, 0);
     assert.doesNotMatch(f.text('설계'), /기준/);
+  } finally { await f.dispose(); }
+});
+
+test('the baseline stays out of the chart until it is turned on', async () => {
+  const props = { rangeEnd: '2027-01-17', tasks: [{ ...tasks[0], baselineStart: '2026-12-21', baselineEnd: '2027-01-06' }] };
+  const f = await fixture(chart(props));
+  const details = async () => {
+    await act(async () => f.rows()[0].focus());
+    const text = document.querySelector('[role="tooltip"]').textContent;
+    await act(async () => f.rows()[0].blur());
+    return text;
+  };
+  try {
+    assert.equal(f.all('.idsGanttChart-baseline').length, 0);
+    assert.doesNotMatch(f.text('설계'), /기준/);
+    assert.match(f.axis(), /^일정, 2027년 1월 4일 ~/, 'a hidden baseline does not widen the period');
+    assert.doesNotMatch(await details(), /기준/);
+    assert.match(f.text('설계'), /설계1월 4일 ~ 1월 8일/, 'a hidden baseline of another year does not add the year');
+    await f.render(chart({ ...props, showBaseline: true }));
+    assert.equal(f.all('.idsGanttChart-baseline').length, 1);
+    assert.match(f.text('설계'), /2027년 1월 4일 ~ 2027년 1월 8일[\s\S]*기준보다 2일 늦게 종료/);
+    assert.match(f.axis(), /^일정, 2026년 12월 21일 ~/);
+    assert.match(await details(), /기준 일정: [\s\S]+기준보다 2일 늦게 종료/);
   } finally { await f.dispose(); }
 });
 

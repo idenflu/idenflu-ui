@@ -1,6 +1,7 @@
 import type { GanttChartMessages } from "../locale/gantt-chart-messages";
 import type { WorkCalendar } from "./gantt-calendar";
-import { dayDate, type DateFormats } from "./gantt-dates";
+import { dayDate, dayText, type DateFormats } from "./gantt-dates";
+import type { BarPart } from "./gantt-changes";
 import type { PlanIssue } from "./gantt-issues";
 import type { TaskPlan, TaskValues } from "./gantt-model";
 import type { GanttChartDependencyType, GanttChartTaskStatus } from "./gantt-types";
@@ -10,7 +11,7 @@ const issueNames = 3;
 const yearOf = (day: number) => dayDate(day).getUTCFullYear();
 
 /** Whether every date on screen shares one year, so the rows can leave it out. */
-export function sameYear(plans: readonly TaskPlan[], given: readonly (number | null)[] = []) {
+export function sameYear(plans: readonly TaskPlan[], given: readonly (number | null)[], showBaseline: boolean) {
   let first = Infinity, last = -Infinity;
   const add = (day: number | null) => {
     if (day === null) return;
@@ -21,7 +22,7 @@ export function sameYear(plans: readonly TaskPlan[], given: readonly (number | n
   for (const { start, end, baseline } of plans) {
     add(start);
     add(end);
-    if (!baseline) continue;
+    if (!showBaseline || !baseline) continue;
     add(baseline.start);
     add(baseline.end);
   }
@@ -65,10 +66,35 @@ export function taskText(text: Required<GanttChartMessages>, formats: DateFormat
       return [...say((kind) => kind[0] === "F", text.predecessorIncomplete), ...say((kind) => kind[0] === "S", text.predecessorNotStarted)];
     return related.length ? [text[type](list(related.map((at) => plans[at].task.name)))] : [];
   };
+  /** The dates that a drag changes, as they were and as they are now. Within one month brief dates are only days. */
+  const change = (from: TaskValues, to: TaskValues, part: BarPart, brief = false) => {
+    if (part === "progress") return null;
+    const whole = part === "move" && from.start !== null && from.end !== null;
+    const side = part === "move" ? (from.start !== null ? "start" : "end") : part;
+    const daysOf = (values: TaskValues) =>
+      (whole ? [values.start, values.end] : [values[side]]).filter((day): day is number => day !== null);
+    const before = daysOf(from), after = daysOf(to), all = [...before, ...after];
+    const shared = (unit: number) => new Set(all.map((day) => dayText(day).slice(0, unit))).size === 1;
+    // The rows may leave out the year, but a drag can cross it.
+    const daysOnly = brief && shared(7);
+    const write = daysOnly ? formats.dayOnly : shared(4) ? date : formats.full;
+    const say = (days: readonly number[]) => {
+      const [first, last = first] = days.map((day) => write(day).replace(/ /g, "\u00a0"));
+      return first === last ? first : text.period(first, last);
+    };
+    const days = before.length ? after[0] - before[0] : null;
+    return {
+      label: whole || (daysOnly && before.length > 0) ? null : side === "start" ? text.startDate : text.endDate,
+      before: days === 0 ? null : before.length ? say(before) : text.noDate,
+      after: say(after),
+      shift: days ? text.dayShift(days) : null,
+    };
+  };
   return {
     text,
     date,
     period,
+    change,
     shift,
     workdays,
     holidays,
@@ -81,3 +107,4 @@ export function taskText(text: Required<GanttChartMessages>, formats: DateFormat
   };
 }
 export type TaskText = ReturnType<typeof taskText>;
+export type DateChange = NonNullable<ReturnType<TaskText["change"]>>;

@@ -1,4 +1,4 @@
-import { linksBefore, taskNumbers, type GanttExportSource } from "./gantt-export";
+import { linksBefore, type GanttExportSource } from "./gantt-export";
 import type { TaskPlan } from "./gantt-model";
 
 /** Excel counts days from 1899-12-30. Its calendar is wrong before March 1900 and ends with 9999. */
@@ -50,7 +50,7 @@ const sheetNameOf = (label: string, fallback: string) =>
 
 /** One row for every task, also inside collapsed parents and outside the shown period. */
 export function ganttXlsx({ label, plans, links, calendar, critical, issues, showBaseline, text, texts, tools }: GanttExportSource): Uint8Array {
-  const { columnName, isSummary, maxTextLength, parseDay, spreadsheetNamespace, spreadsheetText, workbookFile, xmlDeclaration } = tools;
+  const { columnName, isSummary, maxTextLength, parseDay, spreadsheetNamespace, spreadsheetText, taskNumbers, workbookFile, xmlDeclaration } = tools;
   if (plans.length >= maxRows) throw new RangeError("Excel은 헤더를 포함해 최대 1,048,576개의 행을 지원합니다.");
   /** A date that the chart cannot draw stays in the file as it was given. */
   const givenDay = (value: string | null | undefined) => {

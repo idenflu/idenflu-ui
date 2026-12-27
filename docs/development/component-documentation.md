@@ -79,7 +79,7 @@
   - 화면을 가려 나란히 둘 수 없는 컴포넌트는 `separateComponents`에 이유를 적습니다.
   - 대비는 화면에 칠해진 색을 읽어 [공용 판정](../../site/pages/foundations/states/contrast.ts)으로 확인합니다. 보이는 글자, 포커스 표시, 입력 오류 테두리만 판정합니다.
   - 보기 설정은 공유 링크의 `props`에 `_view`, `_by`, `_themes`로 적으므로 `controls`의 `name`을 `_`로 시작하지 않습니다.
-- **미리보기 너비** — 편집기에 [PreviewWidth](../../site/components/PreviewWidth.tsx)가 들어 있으므로 다시 감싸지 않습니다. 버튼처럼 작은 컴포넌트는 가운데에 원래 크기로 놓입니다. 필드나 표가 너비를 채워야 하면 미리보기와 복사 코드의 바깥 `Box`에 `width="100%"`를 지정합니다. 고정 너비 요소가 있는 예제에는 `minPreviewWidth`로 드래그할 수 있는 최소 너비를 지정합니다. Grid 구간은 예제에 `container`를 지정한 Grid가 있을 때만 표시됩니다.
+- **미리보기 너비** — 편집기에 [PreviewWidth](../../site/components/PreviewWidth.tsx)가 들어 있으므로 다시 감싸지 않습니다. 버튼처럼 작은 컴포넌트는 가운데에 원래 크기로 놓입니다. 필드나 표가 너비를 채워야 하면 미리보기와 복사 코드의 바깥 `Box`에 `width="100%"`를 지정합니다. 고정 너비 요소가 있는 예제에는 `minPreviewWidth`로 드래그할 수 있는 최소 너비를 지정합니다. 폭이 좁으면 배치가 달라져 기본 폭에서 비교하기 어려운 컴포넌트는 `widePreview`로 속성을 미리보기 아래에 둡니다. Grid 구간은 예제에 `container`를 지정한 Grid가 있을 때만 표시됩니다.
 - **검사** — 대표 조합을 [조합 편집기 검사](../../site/tests/props-playground.test.mjs)에 추가합니다. 변경 표시, 너비 조절, 링크 복원은 [공통 회귀 검사](../../site/playground-sharing.spec.cjs)가 확인합니다. 새 편집기 이름은 [코드 실행 검사](../../site/playground-live-code.spec.cjs)의 목록에 추가합니다. 상태 표본을 추가하면 [상태 비교 검사](../../site/playground-states.spec.cjs)의 `interactive`에도 실제로 조작할 부분을 적습니다. 이 검사는 표본의 색과 테두리를 실제 마우스·키보드 조작 결과와 대조합니다. 표본 설정은 [단위 검사](../../site/tests/playground-states.test.mjs)가 확인합니다.
 
 ## API 표

@@ -45,6 +45,7 @@ export function dateFormats(locale: string) {
     full: format({ year: "numeric", month: "short", day: "numeric" }),
     short: format({ month: "short", day: "numeric" }),
     month: format({ year: "numeric", month: "long" }),
+    dayOnly: format({ day: "numeric" }),
     monthOnly: format({ month: "short" }),
     year: format({ year: "numeric" }),
     weekday: format({ weekday: "short" }),

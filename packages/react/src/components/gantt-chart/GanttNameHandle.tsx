@@ -1,20 +1,22 @@
 import * as React from "react";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
+import { paneShare } from "./gantt-columns";
 
-/** Narrowest name column in px, and the largest share of the chart it may take. */
+/** Narrowest name column in px. */
 const smallest = 96;
-const share = 0.7;
 const step = 8;
 
 /**
  * The handle of Splitter on the edge of the name column. The names stay a sticky column of
  * one grid, so the handle lies over the grid instead of between two panels.
  */
-export function GanttNameHandle({ label, controls, width, viewWidth, height, onChange, initial }: {
+export function GanttNameHandle({ label, controls, width, taken, viewWidth, height, onChange, initial }: {
   label: string;
   controls: string;
   /** Current width of the column. */
   width: number;
+  /** Width of the columns beside the names, which share the room with them. */
+  taken: number;
   viewWidth: number;
   /** Visible height of the chart. */
   height: number;
@@ -25,7 +27,7 @@ export function GanttNameHandle({ label, controls, width, viewWidth, height, onC
   const [drag, setDrag] = React.useState<{
     handle: HTMLDivElement; id: number; x: number; width: number; sign: number;
   } | null>(null);
-  const most = Math.max(smallest, Math.floor(viewWidth * share));
+  const most = Math.max(smallest, Math.floor(viewWidth * paneShare) - taken);
   const shown = Math.round(Math.min(most, Math.max(smallest, width)));
   const change = (next: number) => {
     const bounded = Math.round(Math.min(most, Math.max(smallest, next)));
