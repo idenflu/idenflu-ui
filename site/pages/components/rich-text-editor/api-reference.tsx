@@ -17,13 +17,13 @@ export function APIReference() {
           ["label", "필수", "편집기의 이름입니다. 문자열이나 React 노드를 전달합니다."],
           ["hideLabel", "false", "화면에서 라벨을 숨기고 접근 가능한 이름은 유지합니다."],
           ["labelPosition", "'top'", "라벨을 편집기 위(top) 또는 왼쪽(left)에 둡니다. 화면 너비가 600px 이하이면 위쪽 배치를 사용합니다."],
-          ["value", "undefined", "앱이 관리하는 문서입니다. onValueChange로 받은 값을 반영해야 화면에 남습니다. 다른 문서로 바꾸면 실행 취소 기록을 비웁니다."],
+          ["value", "undefined", "앱이 관리하는 문서입니다. onValueChange로 받은 값을 반영해야 화면에 남습니다. 다른 문서로 바꾸면 실행 취소 기록을 비우고 올리던 이미지를 취소합니다."],
           ["defaultValue", "빈 문서", "value를 생략했을 때의 처음 문서입니다. 폼을 초기화하면 이 문서로 돌아갑니다."],
           ["onValueChange", "undefined", "내용이 바뀌면 새 문서를 전달합니다. 한글을 조합하는 동안에도 호출합니다."],
           ["onImageUpload", "undefined", "이미지를 올리고 주소를 돌려주는 함수입니다. 취소하면 signal이 중단됩니다. 생략하면 이미지를 base64로 문서에 넣습니다."],
           ["onUploadingChange", "undefined", "이미지를 올리기 시작하면 true, 모두 끝나거나 취소되면 false를 전달합니다."],
           ["allowImages", "true", "이미지 첨부, 붙여넣기, 끌어다 놓기를 허용합니다. false여도 문서에 이미 있는 이미지는 유지합니다."],
-          ["maxImageBytes", "5242880 (5MB)", "첨부할 이미지 하나의 최대 바이트 수입니다. 넘는 파일은 이유를 안내하고 넣지 않습니다."],
+          ["maxImageBytes", "5242880 (5MB)", "첨부하거나 붙여넣을 이미지 하나의 최대 바이트 수입니다. 붙여넣은 HTML의 base64 이미지에도 적용합니다. 넘으면 이유를 안내하고 넣지 않으며, 문서에 이미 있는 이미지는 유지합니다."],
           ["placeholder", "undefined", "본문이 비어 있을 때 표시하는 안내입니다. 라벨을 대신하지 않습니다."],
           ["rows", "8, 읽기 전용이면 1", "본문 영역의 최소 높이를 본문 글자 줄 수로 정합니다."],
           ["maxRows", "undefined", "본문 영역이 늘어날 최대 줄 수입니다. 넘는 내용은 본문 안에서 스크롤합니다."],
@@ -32,7 +32,7 @@ export function APIReference() {
           ["required", "false", "빈 내용의 제출을 막고 라벨 옆에 필수 표시를 추가합니다. 공백과 빈 줄만 있어도 빈 내용입니다."],
           ["requiredMark", "LocaleProvider의 requiredMark, 없으면 field.required 문구", "필수 라벨 옆에 표시할 내용입니다. false나 null은 표시를 숨깁니다."],
           ["readOnly", "false", "도구 모음을 숨기고 내용만 표시합니다. 포커스하고 복사하고 링크를 열 수 있으며 폼에 제출합니다."],
-          ["disabled", "false", "편집을 막고 FormData에서 제외합니다."],
+          ["disabled", "false", "편집을 막고 FormData에서 제외합니다. 본문의 링크는 글자만 표시하며 포커스하거나 열 수 없습니다. 본문이 스크롤될 때만 키보드로 읽을 수 있게 본문에 포커스할 수 있습니다."],
           ["helperText", "undefined", "편집기 아래에 표시하고 설명으로 연결하는 도움말입니다."],
           ["error", "undefined", "편집기 아래에 표시하는 외부 오류입니다. 폼 제출은 막지 않습니다."],
           ["onFocus / onBlur", "undefined", "포커스가 편집기에 들어오거나 도구 모음과 팝업까지 모두 벗어날 때 한 번 호출합니다."],
@@ -58,7 +58,7 @@ export function APIReference() {
         label="변환 함수"
         rows={[
           ["richTextToHtml", "(document) => string", "", "허용한 태그와 주소만 담은 HTML을 만듭니다. 서버에서도 실행할 수 있습니다."],
-          ["richTextFromHtml", "(html) => RichTextDocument", "", "HTML에서 지원하는 구조와 서식만 읽습니다. DOMParser를 쓰므로 브라우저에서 실행합니다."],
+          ["richTextFromHtml", "(html) => RichTextDocument", "", "HTML에서 지원하는 구조와 서식만 읽습니다. 병합한 셀은 첫 칸에 내용을 두고 나머지는 빈 셀로 채웁니다. DOMParser를 쓰므로 브라우저에서 실행합니다."],
           ["richTextToText", "(document) => string", "", "서식을 뺀 글자만 돌려줍니다. 글자 수를 세거나 검색용 글을 만들 때 사용합니다."],
           ["isRichTextEmpty", "(document) => boolean", "", "글자, 이미지, 표가 하나도 없는지 확인합니다."],
         ]}
@@ -108,7 +108,7 @@ export function KeyboardReference() {
           ["Enter / Shift+Enter", "본문", "새 문단·줄바꿈", "빈 목록 항목에서 Enter를 누르면 한 단계씩 목록을 벗어납니다. 표의 셀에서는 줄을 바꿉니다."],
           ["Tab / Shift+Tab", "목록", "들여쓰기·내어쓰기", "더 바꿀 단계가 없으면 편집기 밖으로 이동합니다."],
           ["Tab / Shift+Tab", "표", "다음·이전 셀", "마지막 셀이나 첫 셀에서는 편집기 밖으로 이동합니다."],
-          ["Escape, Tab", "본문", "편집기 벗어나기", "목록이나 표 안에서도 Tab을 이동에 사용합니다."],
+          ["Escape, Tab", "본문", "편집기 벗어나기", "목록이나 표 안에서도 Tab을 이동에 사용합니다. Dialog 안의 목록이나 표에서는 Escape를 한 번 더 눌러야 창이 닫힙니다."],
           ["방향키", "이미지 옆", "이미지 선택", "이미지를 선택한 뒤 Delete로 지우고 Enter로 아래에 문단을 추가합니다."],
           ["ArrowUp / ArrowLeft", "맨 앞의 표나 이미지", "앞에 문단 추가", "첫 셀의 맨 앞이나 선택한 이미지에서 누릅니다."],
         ]}

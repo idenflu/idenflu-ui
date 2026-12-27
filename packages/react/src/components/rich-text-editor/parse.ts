@@ -35,6 +35,51 @@ const blockTags = /* @__PURE__ */ new Set([
 ]);
 const isElement = (node: Node): node is HTMLElement => node.nodeType === 1;
 
+/** Largest grid built from HTML. A few merged cells can otherwise ask for a million cells. */
+const tableLimits = { rows: 1000, columns: 100, cells: 10_000 };
+const unlimited: typeof tableLimits = { rows: Infinity, columns: Infinity, cells: Infinity };
+/** Empty columns that a span may add when no other row has cells there. */
+const maxTail = 50;
+
+const spanOf = (cell: HTMLElement, name: "colspan" | "rowspan") => {
+  const value = cell.getAttribute(name);
+  // rowspan="0" reaches the end of the row group.
+  if (name === "rowspan" && value?.trim() === "0") return Infinity;
+  return Math.max(1, Math.trunc(Number(value)) || 1);
+};
+
+/** Finds the column of every cell before anything is built, or null when the grid is over the limits. */
+function placeCells(rows: readonly HTMLTableRowElement[], cells: readonly HTMLElement[][], limits: typeof tableLimits) {
+  // Rows that a cell above still covers, by column.
+  let covered: number[] = [];
+  let count = 0, columns = 0, needed = 0;
+  const places: (number[] | null)[] = [];
+  for (let row = 0; row < rows.length; row++) {
+    if (rows[row].parentNode !== rows[row - 1]?.parentNode) covered = [];
+    const next = covered.map((left) => left - 1);
+    const place: number[] = [];
+    let column = 0;
+    for (const cell of cells[row]) {
+      while (covered[column] > 0) column++;
+      if (column >= limits.columns) return null;
+      const width = Math.min(1000, spanOf(cell, "colspan")), height = spanOf(cell, "rowspan");
+      place.push(column);
+      needed = Math.max(needed, column + 1);
+      columns = Math.max(columns, column + Math.min(maxTail, width));
+      if (height > 1)
+        for (let at = column; at < Math.min(column + width, limits.columns); at++) next[at] = height - 1;
+      column += width;
+    }
+    // A row without cells of its own still counts under a merged cell.
+    const kept = place.length > 0 || covered.some((left) => left > 0);
+    if (kept && ++count > limits.rows) return null;
+    places.push(kept ? place : null);
+    covered = next;
+  }
+  if (columns > limits.columns || count * columns > limits.cells) columns = needed;
+  return count * columns > limits.cells ? null : { places, columns, size: count * columns };
+}
+
 function marksFor(element: HTMLElement, marks: Marks): Marks {
   const next = { ...marks };
   switch (element.tagName) {
@@ -80,7 +125,7 @@ function marksFor(element: HTMLElement, marks: Marks): Marks {
 /**
  * Reads nodes into blocks. Only the tags, marks and addresses known here come through,
  * and nothing from the source is ever put into the page. `preserve` keeps spaces as they
- * are, for reading the editor itself.
+ * are, for reading the editor itself. `onImage` decides on each image of pasted content.
  */
 export function parseNodes(
   roots: Iterable<Node>,
@@ -91,6 +136,8 @@ export function parseNodes(
   let kind: Kind = { type: "paragraph" };
   // A line break asked for by a block tag is written once more text follows.
   let pendingBreak = false;
+  // Shared by every table, so many small ones cannot pass the limit together.
+  let cellsLeft = tableLimits.cells;
 
   const lastLetter = () => spans[spans.length - 1]?.text.slice(-1) ?? "";
   const take = (keepSpaces: boolean): RichTextContent => {
@@ -129,7 +176,7 @@ export function parseNodes(
   };
 
   function table(element: HTMLElement, context: Context) {
-    const rows = Array.from(element.querySelectorAll("tr"));
+    const rows = Array.from(element.querySelectorAll<HTMLTableRowElement>("tr"));
     const cells = rows.map((row) =>
       Array.from(row.children).filter((cell): cell is HTMLElement => /^T[DH]$/.test(cell.tagName))
     );
@@ -139,32 +186,46 @@ export function parseNodes(
       for (const child of Array.from(element.childNodes)) walk(child, { ...context, inline: false });
       return;
     }
+    // The editor's own table, and a stored one that needs no filling, are as large as their source.
+    const whole =
+      preserve ||
+      (!onImage &&
+        cells.every(
+          (row) =>
+            row.length === cells[0].length &&
+            row.every((cell) => spanOf(cell, "colspan") === 1 && spanOf(cell, "rowspan") === 1)
+        ));
+    const grid = placeCells(rows, cells, whole ? unlimited : { ...tableLimits, cells: cellsLeft });
+    if (grid && !whole) cellsLeft -= grid.size;
     const images: RichTextImage[] = [];
-    const grid = cells.map((row) =>
-      row.flatMap((cell) => {
-        const own = parseNodes(cell.childNodes, { preserve: context.preserve, onImage });
-        const content = own.flatMap((block): RichTextContent[] => {
-          if (block.type === "image") images.push(block);
-          return block.type === "image" || block.type === "table" ? [] : [block.content];
-        });
-        const text = join(...content.flatMap((part, i) => (i ? [[{ text: "\n" }], part] : [part])));
-        // A cell that spans columns keeps the later columns in place.
-        const span = Math.min(50, Math.max(1, Number(cell.getAttribute("colspan")) || 1));
-        return [text, ...Array.from({ length: span - 1 }, (): RichTextContent => [])];
-      })
-    );
-    const columns = Math.max(...grid.map((row) => row.length));
-    blocks.push(
-      {
+    const read = (cell: HTMLElement): RichTextContent => {
+      const own = parseNodes(cell.childNodes, { preserve: context.preserve, onImage });
+      const content = own.flatMap((block): RichTextContent[] => {
+        if (block.type === "image") images.push(block);
+        return block.type === "image" || block.type === "table" ? [] : [block.content];
+      });
+      return join(...content.flatMap((part, i) => (i ? [[{ text: "\n" }], part] : [part])));
+    };
+    if (grid)
+      blocks.push({
         type: "table",
         headerRow: cells[0].length > 0 && cells[0].every((cell) => cell.tagName === "TH"),
-        rows: grid.filter((row) => row.length).map((row) => [
-          ...row,
-          ...Array.from({ length: columns - row.length }, (): RichTextContent => []),
-        ]),
-      },
-      ...images
-    );
+        rows: grid.places.flatMap((place, row) => {
+          if (!place) return [];
+          // Merged cells keep their text in the first place and leave the others empty.
+          const line = Array.from({ length: grid.columns }, (): RichTextContent => []);
+          place.forEach((column, index) => (line[column] = read(cells[row][index])));
+          return [line];
+        }),
+      });
+    // A table over the limits keeps its text: a line for each row, with tabs between the cells.
+    else
+      for (const row of cells) {
+        const content = join(...row.flatMap((cell, i) => (i ? [[{ text: "\t" }], read(cell)] : [read(cell)])));
+        if (content.some((span) => span.text.trim())) blocks.push({ type: "paragraph", content });
+      }
+    // One by one: spreading a long list into push can overflow the stack.
+    for (const found of images) blocks.push(found);
   }
 
   function block(element: HTMLElement, next: Kind, context: Context, force: boolean) {
@@ -274,7 +335,8 @@ export function htmlToBlocks(html: string, onImage?: (src: string) => boolean): 
 
 /**
  * HTML을 편집기 문서로 바꿉니다. 지원하는 구조와 서식, 안전한 주소만 남기고 스크립트, 이벤트 속성과
- * 스타일은 버립니다. DOMParser를 쓰므로 브라우저에서 실행합니다.
+ * 스타일은 버립니다. 병합한 셀은 첫 칸에 내용을 두고 나머지를 빈 셀로 채우며, 채운 결과가 너무 큰 표는
+ * 행마다 한 문단으로 바꿉니다. DOMParser를 쓰므로 브라우저에서 실행합니다.
  */
 export const richTextFromHtml = (html: string): RichTextDocument => createDocument(htmlToBlocks(html));
 

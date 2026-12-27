@@ -106,10 +106,11 @@ export function useImageUploads(
     void turn.then(() => controller.bookmarks.delete(place));
   };
 
+  const tooLarge = (name: string) => report(text.imageTooLarge(name, formatLimit(maxBytes, locale)));
   const add = (files: readonly File[]) => {
     const accepted = files.filter((file) => {
       if (!imageTypes.includes(file.type)) report(text.imageType(file.name));
-      else if (file.size > maxBytes) report(text.imageTooLarge(file.name, formatLimit(maxBytes, locale)));
+      else if (file.size > maxBytes) tooLarge(file.name);
       else return true;
       return false;
     });
@@ -122,9 +123,9 @@ export function useImageUploads(
     session.current = new AbortController();
     controller.bookmarks.clear();
     setPending(0);
-    setProblems([]);
+    setProblems((list) => (list.length ? [] : list));
   }, [controller]);
   React.useEffect(() => cancel, [cancel]);
 
-  return { pending, problems, add, cancel, dismiss, report };
+  return { pending, problems, add, cancel, dismiss, report, tooLarge };
 }

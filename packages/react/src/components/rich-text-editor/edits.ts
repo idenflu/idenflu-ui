@@ -1,4 +1,5 @@
 import {
+  cleanText,
   createDocument,
   isTextBlock,
   join,
@@ -195,7 +196,9 @@ export function marksAt(doc: RichTextDocument, at: Point): Marks {
   return link && before?.link === link && after?.link === link ? { ...marks, link } : marks;
 }
 
-export function insertContent(edit: Edit, content: RichTextContent): Edit {
+export function insertContent(edit: Edit, added: RichTextContent): Edit {
+  // Cleaned as values are, so a copy of the document that an app hands back is equal to it.
+  const content = added.map((span) => ({ ...span, text: cleanText(span.text) }));
   const { doc, selection } = deleteSelection(edit);
   const at = selection.focus;
   const current = contentAt(doc, at);

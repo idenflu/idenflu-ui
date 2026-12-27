@@ -1,4 +1,4 @@
-import { chunkBlocks, chunkTree, contentTree, toDom } from "./render";
+import { chunkBlocks, chunkTree, contentTree, toDom, type RenderMode } from "./render";
 import { join, lengthOf, slice, type Marks, type RichTextBlock, type RichTextContent, type RichTextDocument } from "./model";
 import { parseNodes } from "./parse";
 import { comparePoints, contentAt, isCollapsed, ordered, point, sameLeaf, type Point, type Selection } from "./edits";
@@ -43,6 +43,7 @@ export class EditorView {
   private chunks: Chunk[] = [];
   private changed = new Set<Node>();
   private observer: MutationObserver | null;
+  private mode: RenderMode = "editor";
 
   constructor(readonly root: HTMLElement, onForeignChange: () => void) {
     const { MutationObserver: Observer } = root.ownerDocument.defaultView!;
@@ -68,7 +69,7 @@ export class EditorView {
   }
 
   private build(blocks: readonly RichTextBlock[], signature = signatureOf(blocks)): Chunk {
-    const element = toDom(chunkTree(blocks, "editor")[0], this.root.ownerDocument) as HTMLElement;
+    const element = toDom(chunkTree(blocks, this.mode)[0], this.root.ownerDocument) as HTMLElement;
     const type = blocks[0].type;
     const texts =
       type === "image"
@@ -80,7 +81,7 @@ export class EditorView {
   }
 
   private fill(element: HTMLElement, content: RichTextContent) {
-    const next = contentTree(content, "editor").map((tree) => toDom(tree, this.root.ownerDocument));
+    const next = contentTree(content, this.mode).map((tree) => toDom(tree, this.root.ownerDocument));
     element.normalize();
     next.forEach((node, index) => {
       const current = element.childNodes[index];
@@ -94,8 +95,12 @@ export class EditorView {
   }
 
   /** Redraws what differs from the document, including anything the browser changed. */
-  render(doc: RichTextDocument) {
+  render(doc: RichTextDocument, mode: RenderMode) {
     this.collect(this.observer?.takeRecords() ?? []);
+    if (mode !== this.mode) {
+      this.mode = mode;
+      for (const { element } of this.chunks) this.changed.add(element);
+    }
     const next = chunkBlocks(doc.blocks);
     const old = this.chunks;
     const unchanged = (chunk: Chunk | undefined, blocks: readonly RichTextBlock[] | undefined) =>

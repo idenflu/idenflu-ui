@@ -54,7 +54,8 @@ export interface RichTextEditorProps extends FocusWithinProps, LabelPositionProp
   hideLabel?: boolean;
   /**
    * 앱이 관리하는 문서입니다. onValueChange로 받은 값을 반영해야 화면에 남습니다. 지원하지 않는
-   * 블록과 안전하지 않은 주소는 표시하기 전에 버립니다.
+   * 블록과 안전하지 않은 주소는 표시하기 전에 버립니다. 다른 문서로 바꾸면 실행 취소 기록을 비우고
+   * 올리던 이미지를 취소합니다.
    * @defaultValue undefined
    */
   value?: RichTextDocument;
@@ -86,7 +87,8 @@ export interface RichTextEditorProps extends FocusWithinProps, LabelPositionProp
    */
   allowImages?: boolean;
   /**
-   * 첨부할 이미지 하나의 최대 바이트 수입니다.
+   * 첨부하거나 붙여넣을 이미지 하나의 최대 바이트 수입니다. 붙여넣은 HTML의 base64 이미지에도
+   * 적용하고, 문서에 이미 있는 이미지는 유지합니다.
    * @defaultValue 5242880 (5MB)
    */
   maxImageBytes?: number;
@@ -173,6 +175,26 @@ const rootClasses = cva("idsControl idsField-root idsRichTextEditor-root", {
     hideLabel: { true: "idsField-labelHidden", false: null },
   },
 });
+/** Whether an area without anything to focus scrolls, so that the keyboard needs a stop on it. */
+function useScrolls(ref: React.RefObject<HTMLElement | null>, active: boolean) {
+  const [scrolls, setScrolls] = React.useState(false);
+  useClientLayoutEffect(() => {
+    const area = ref.current;
+    if (!active || !area) return setScrolls(false);
+    const measure = () =>
+      setScrolls(area.scrollWidth > area.clientWidth || area.scrollHeight > area.clientHeight);
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(area);
+    // Images grow the text without resizing an area that has reached maxRows.
+    area.addEventListener("load", measure, true);
+    return () => {
+      observer?.disconnect();
+      area.removeEventListener("load", measure, true);
+    };
+  });
+  return scrolls;
+}
 const extra = (name: string | undefined) => (name ? ` ${name}` : "");
 
 /** ref는 글을 쓰는 본문 요소입니다. */
@@ -247,22 +269,28 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
     controller.options = {
       // A disabled fieldset around the editor reaches the native control only.
       editable: () => editable && !native.current?.matches(":disabled"),
+      disabled,
       allowImages,
+      maxImageBytes,
       uploadsImages: !!onImageUpload,
       onChange: (next) => onValueChange?.(next),
       onFiles: uploads.add,
       onImagesDropped: () => uploads.report(text.imagesDropped),
+      onImageTooLarge: uploads.tooLarge,
+      onReplace: cancel,
       onLink: () => setOpen("link"),
       onToolbar: () =>
         toolbar.current?.querySelector<HTMLElement>('[data-ids-rich-text-tool][tabindex="0"]')?.focus(),
     };
     // The controller owns the nodes below the content element after this first render.
     const [firstNodes] = React.useState(() =>
-      toReact(chunkBlocks(initial.blocks).flatMap((chunk) => chunkTree(chunk, "editor")))
+      toReact(chunkBlocks(initial.blocks).flatMap((chunk) => chunkTree(chunk, disabled ? "disabled" : "editor")))
     );
     useClientLayoutEffect(() => controller.attach(content.current!), [controller]);
+    // Links lose their address while the editor is disabled.
+    useClientLayoutEffect(() => controller.paint(), [controller, disabled]);
     useClientLayoutEffect(() => {
-      if (value !== undefined) controller.receive(normalizeDocument(value));
+      if (value !== undefined) controller.receive(value);
     });
     useFormReset(root, () => {
       setAttempted(false);
@@ -272,8 +300,11 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
       update();
     });
 
+    const scrolls = useScrolls(content, disabled);
+
     const { doc } = controller;
     const empty = isRichTextEmpty(doc);
+    const serialized = React.useMemo(() => (name && !empty ? JSON.stringify(doc) : ""), [name, empty, doc]);
     const missing = attempted && required && editable && empty;
     const externalError = hasFieldError(error);
     const message = externalError ? error : missing ? text.required : null;
@@ -344,7 +375,7 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
               // A disabled editor shows its links without following them.
               if (disabled) event.preventDefault();
             }}
-            tabIndex={disabled ? undefined : 0}
+            tabIndex={disabled && !scrolls ? undefined : 0}
             className={`idsRichTextEditor-content${extra(classNames?.input)}`}
             style={
               {
@@ -355,11 +386,13 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
           >
             {firstNodes}
           </div>
+          {/* A text area lays out its whole value, which takes seconds for an embedded image. It only
+              carries validation, and the empty value; a hidden input submits everything else. */}
           <textarea
             ref={native}
             className="idsRichTextEditor-native"
-            name={name}
-            value={empty ? "" : name ? JSON.stringify(doc) : "1"}
+            name={empty ? name : undefined}
+            value={empty ? "" : "1"}
             required={required && !readOnly}
             disabled={disabled}
             tabIndex={-1}
@@ -369,6 +402,7 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
             onFocus={() => controller.focus()}
             onInvalid={() => setAttempted(true)}
           />
+          {name && !empty && <input type="hidden" name={name} value={serialized} disabled={disabled} />}
           {(uploading || uploads.problems.length > 0) && (
             <div className="idsRichTextEditor-status">
               {uploading && (

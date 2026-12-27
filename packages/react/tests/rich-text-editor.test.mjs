@@ -11,7 +11,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot, hydrateRoot } = await import('react-dom/client');
 const { renderToString } = await import('react-dom/server');
-const { RichTextEditor, LocaleProvider, isRichTextEmpty, richTextFromHtml, richTextToHtml, richTextToText } = await import('../dist/index.js');
+const { Dialog, RichTextEditor, LocaleProvider, isRichTextEmpty, richTextFromHtml, richTextToHtml, richTextToText } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -582,4 +582,253 @@ test('it renders on a server, hydrates, translates and forwards its attributes',
   assert.ok(node.querySelector('.own .l') && node.querySelector('.t[role="toolbar"]') && ref.current.classList.contains('i'));
   assert.ok(node.querySelector('button[aria-label="Bold"]'));
   assert.equal(document.getElementById(ref.current.getAttribute('aria-labelledby')).textContent, 'Body');
+});
+
+/** An owner that keeps every change, and shows another document when `open` is called. */
+function owned(first, props = {}, answer = value => value) {
+  const owner = {};
+  owner.App = function App() {
+    const [value, setValue] = React.useState(first);
+    owner.open = next => act(async () => setValue(next));
+    owner.value = value;
+    return h(RichTextEditor, { label: '본문', ...props, value, onValueChange: next => { owner.sent = next; answer(next, setValue); } });
+  };
+  return owner;
+}
+const keep = (next, set) => set(next);
+const copy = value => JSON.parse(JSON.stringify(value));
+const kinds = value => value.blocks.map(block => block.alt ?? richTextToText(doc(block)));
+const pressText = (f, name) => act(async () => [...f.node.querySelectorAll('button')].find(entry => entry.textContent === name).click());
+
+test('another document ends the uploads and retries of the one before', async () => {
+  const requests = [], states = [];
+  const owner = owned(doc(p('문서 A')), {
+    onUploadingChange: busy => states.push(busy),
+    onImageUpload: (source, { signal }) => new Promise((resolve, reject) => requests.push({ signal, resolve, reject })),
+  }, keep);
+  const f = await mount({}, () => h(owner.App));
+  await f.select(0, 1);
+  await f.paste({}, [file('실패.png'), file('늦음.png')]);
+  await settle();
+  await act(async () => requests[0].reject(new Error('network')));
+  await settle();
+  assert.equal(f.node.querySelectorAll('[role="alert"]').length, 1);
+  await owner.open(doc(p('문서 B')));
+  assert.equal(requests[1].signal.aborted, true);
+  assert.equal(f.node.querySelectorAll('[role="alert"]').length, 0);
+  assert.deepEqual(states, [true, false]);
+  await act(async () => requests[1].resolve({ src: '/files/a.png' }));
+  await settle();
+  assert.equal(f.html, '<p>문서 B</p>');
+  assert.deepEqual(owner.value, doc(p('문서 B')));
+});
+
+test('a value that echoes changes, even as a copy or late, keeps uploads and undo', async () => {
+  for (const [name, answer] of [
+    ['same object', keep],
+    ['copy', (next, set) => set(copy(next))],
+    ['late copy', (next, set) => setTimeout(() => set(copy(next)), 5)],
+  ]) {
+    const requests = [];
+    const owner = owned(doc(p('가')), {
+      onImageUpload: (source, { signal }) => new Promise(resolve => requests.push({ signal, resolve })),
+    }, answer);
+    const f = await mount({}, () => h(owner.App));
+    await f.select(0, 1);
+    await f.paste({}, [file('현장.png')]);
+    await settle();
+    // Zero-width letters are left out of values, so the copy still equals what was typed.
+    await f.input('insertText', '나\u200b');
+    await settle();
+    assert.equal(f.html, '<p>가나</p>', name);
+    assert.equal(requests[0].signal.aborted, false, name);
+    await act(async () => requests[0].resolve({ src: '/files/a.png', alt: '현장' }));
+    await settle();
+    assert.deepEqual(kinds(owner.value), ['가나', '현장', ''], name);
+    await f.click('실행 취소');
+    await settle();
+    await f.click('실행 취소');
+    await settle();
+    assert.equal(f.html, '<p>가</p>', name);
+    assert.equal(f.button('다시 실행').disabled, false, name);
+  }
+});
+
+test('an owner that refuses typing does not stop an upload', async () => {
+  const requests = [];
+  const f = await mount({
+    value: doc(p('가')),
+    onImageUpload: (source, { signal }) => new Promise(resolve => requests.push({ signal, resolve })),
+  });
+  await f.select(0, 1);
+  await f.paste({}, [file('현장.png')]);
+  await settle();
+  await f.type('나다');
+  await f.render({ value: doc(p('가')) });
+  assert.equal(requests[0].signal.aborted, false);
+  await act(async () => requests[0].resolve({ src: '/files/a.png' }));
+  await settle();
+  assert.deepEqual(kinds(f.last), ['가', '현장', '']);
+});
+
+test('merged cells keep the cells beside and below them in their columns', () => {
+  const read = source => richTextFromHtml(`<table>${source}</table>`).blocks[0];
+  assert.deepEqual(read('<tr><td rowspan="2">구역</td><td>1</td></tr><tr><td>2</td></tr><tr><td>끝</td><td>3</td></tr>'),
+    table([['구역', '1'], ['', '2'], ['끝', '3']]));
+  assert.deepEqual(read('<tr><td>a</td><td rowspan="2" colspan="2">b</td><td>c</td></tr><tr><td>d</td><td>e</td></tr>'),
+    table([['a', 'b', '', 'c'], ['d', '', '', 'e']]));
+  // A merged cell ends with its row group, and rowspan 0 reaches exactly that far.
+  assert.deepEqual(read('<thead><tr><th rowspan="9">h</th><th>i</th></tr></thead><tbody><tr><td rowspan="0">a</td><td>b</td></tr><tr><td>c</td></tr></tbody><tbody><tr><td>d</td><td>e</td></tr></tbody>'),
+    table([['h', 'i'], ['a', 'b'], ['', 'c'], ['d', 'e']], true));
+  // A row that only continues merged cells is still a row.
+  assert.deepEqual(read('<tr><td rowspan="2">a</td><td rowspan="2">b</td></tr><tr></tr><tr><td>c</td><td>d</td></tr>'),
+    table([['a', 'b'], ['', ''], ['c', 'd']]));
+  // Columns after a very wide cell are not cut at an arbitrary place.
+  assert.equal(read('<tr><td colspan="60">a</td><td>b</td></tr>').rows[0][60][0].text, 'b');
+});
+
+test('small HTML cannot grow into a huge table, and large tables keep their text', () => {
+  const cells = value => value.blocks.reduce((sum, block) => sum + (block.type === 'table' ? block.rows.length * block.rows[0].length : 0), 0);
+  const wide = '<table>' + `<tr>${'<td colspan=1000>x'.repeat(20)}</tr>` + '<tr><td>y</tr>'.repeat(1900) + '</table>';
+  assert.ok(wide.length < 28 * 1024);
+  const read = richTextFromHtml(wide);
+  assert.equal(cells(read), 0);
+  assert.equal(read.blocks.length, 1901);
+  assert.equal(richTextToText(read).split('\n')[0].split('\t').length, 20);
+  // Many tables share one limit.
+  const many = ('<table><tr><td>a<td rowspan=99 colspan=50>b</tr>' + '<tr><td>c</tr>'.repeat(98) + '</table>').repeat(18);
+  assert.ok(many.length < 28 * 1024);
+  assert.ok(cells(richTextFromHtml(many)) <= 10_000);
+  // A total over every column does not make a long table wider than it is.
+  const long = '<table>' + '<tr><td>a</td><td>b</td><td>c</td></tr>'.repeat(500) + '<tr><td colspan="99">합계</td></tr></table>';
+  assert.equal(cells(richTextFromHtml(long)), 501 * 3);
+  // A stored document reads back whole, whatever its size.
+  const stored = doc(table(Array.from({ length: 1500 }, (_, row) => [`${row}`, 'b', 'c', 'd', 'e', 'f', 'g', 'h'])), p(''));
+  assert.deepEqual(richTextFromHtml(html(stored)), stored);
+});
+
+test('a pasted table over the limit becomes lines of text', async () => {
+  const f = await mount();
+  await f.focus();
+  await f.paste({ 'text/html': `<table>${'<tr><td>a</td><td>b</td></tr>'.repeat(1001)}</table>`, 'text/plain': 'a\tb' });
+  assert.equal(f.last.blocks.length, 1001);
+  assert.deepEqual(f.last.blocks[0], p('a\tb'));
+});
+
+test('images inside pasted HTML follow maxImageBytes, and those of the document stay', async () => {
+  const data = (bytes, type = 'data:image/png') => `${type};base64,${Buffer.alloc(bytes, 1).toString('base64')}`;
+  const large = { type: 'image', src: data(301), alt: '기존' };
+  const f = await mount({ defaultValue: doc(p('글'), large, p('끝')), maxImageBytes: 300 });
+  assert.equal(f.text.querySelectorAll('img').length, 1);
+  await f.select(0, 1);
+  const before = f.changes.length;
+  await f.paste({ 'text/html': `<img src="${data(302)}">` });
+  await f.paste({ 'text/html': `<img src="${data(302, 'DATA:image/PNG')}">` });
+  assert.equal(f.changes.length, before);
+  assert.match(f.node.querySelector('[role="alert"]').textContent, /이하의 이미지만.*image-1\.png/);
+  for (const size of [298, 299, 300]) await f.paste({ 'text/html': `<img src="${data(size)}">` });
+  assert.equal(f.last.blocks.filter(block => block.type === 'image').length, 4);
+  // An image of the document can be cut and pasted, although it is over the limit.
+  await f.key('a', { ctrlKey: true });
+  const stored = html(f.last);
+  await f.input('deleteContentBackward');
+  await f.paste({ 'text/html': stored });
+  assert.ok(f.last.blocks.some(block => block.src === large.src));
+});
+
+test('embedded images over the limit do not reach the upload', async () => {
+  const files = [];
+  const f = await mount({ maxImageBytes: 300, onImageUpload: async source => { files.push(source); return { src: '/files/a.png' }; } });
+  await f.focus();
+  const data = bytes => `data:image/png;base64,${Buffer.alloc(bytes, 1).toString('base64')}`;
+  await f.paste({ 'text/html': `<img src="${data(301)}"><img src="${data(300)}">` });
+  await settle();
+  assert.deepEqual(files.map(source => [source.name, source.size, source.type]), [['image-2.png', 300, 'image/png']]);
+  assert.match(f.node.querySelector('[role="alert"]').textContent, /image-1\.png/);
+});
+
+test('the form always submits the current document without giving it to the text area', async () => {
+  const picture = { type: 'image', src: `data:image/png;base64,${'A'.repeat(2 * 1024 * 1024)}`, alt: '큰 사진' };
+  const f = await mount({ name: 'body', required: true, defaultValue: doc(p('글'), picture, p('')) }, element =>
+    h('form', null, h('input', { name: 'before', defaultValue: '1' }), h('fieldset', null, element), h('input', { name: 'after', defaultValue: '2' })));
+  const form = f.node.querySelector('form');
+  const sent = () => JSON.parse(new FormData(form).get('body'));
+  assert.deepEqual(sent(), doc(p('글'), picture, p('')));
+  assert.ok(f.node.querySelector('textarea').value.length < 10);
+  await f.select(0, 1);
+  // Read right after each change, without waiting for a pause.
+  for (const letter of '나다') { await f.type(letter); assert.deepEqual(sent(), f.last); }
+  await f.key('z', { ctrlKey: true });
+  assert.deepEqual(sent(), doc(p('글'), picture, p('')));
+  await f.click('다시 실행');
+  assert.deepEqual(sent(), f.last);
+  assert.deepEqual([...new FormData(form).keys()], ['before', 'body', 'after']);
+  assert.equal(form.checkValidity(), true);
+  form.querySelector('fieldset').disabled = true;
+  assert.equal(new FormData(form).has('body'), false);
+  form.querySelector('fieldset').disabled = false;
+  await f.key('a', { ctrlKey: true });
+  await f.input('deleteContentBackward');
+  assert.deepEqual(new FormData(form).getAll('body'), ['']);
+  assert.equal(form.checkValidity(), false);
+  assert.equal(form.elements.namedItem('body').validity.valueMissing, true);
+  await f.key('z', { ctrlKey: true });
+  assert.equal(new FormData(form).getAll('body').length, 1);
+  assert.equal(form.checkValidity(), true);
+});
+
+test('in a dialog Escape first releases Tab or leaves the toolbar, then closes', async t => {
+  const { prototype } = dom.window.HTMLDialogElement;
+  const { showModal, close } = prototype;
+  t.after(() => Object.assign(prototype, { showModal, close }));
+  prototype.showModal = function () { this.setAttribute('open', ''); };
+  prototype.close = function () { this.removeAttribute('open'); };
+  const closed = [];
+  const f = await mount({ defaultValue: doc(p('글'), item('항목'), table([['가', '나']]), p('')) }, element =>
+    h(Dialog, { open: true, onOpenChange: next => closed.push(next) }, element));
+  const cell = [...f.text.querySelectorAll('p, td')].findIndex(entry => entry.textContent === '가');
+  await f.select(cell, 1);
+  assert.equal(await f.key('Escape'), true);
+  assert.equal(closed.length, 0);
+  // Shift goes down before Shift+Tab and does not take the release back.
+  await f.key('Shift', { shiftKey: true });
+  assert.equal(document.activeElement, f.text);
+  await f.key('Escape');
+  assert.equal(closed.length, 1);
+  await f.key('F10', { altKey: true });
+  await f.key('Escape');
+  assert.equal(document.activeElement, f.text);
+  assert.equal(closed.length, 1);
+  // Link popup: only the popup closes.
+  await f.select(0, 1);
+  await f.key('k', { ctrlKey: true });
+  assert.equal(document.activeElement.tagName, 'INPUT');
+  await f.key('Escape');
+  assert.equal(f.node.querySelector('[role="dialog"]:not([hidden]) input'), null);
+  assert.equal(closed.length, 1);
+  // Nothing to release in a paragraph, so one press closes.
+  await f.select(0, 0);
+  await f.key('Escape');
+  assert.equal(closed.length, 2);
+});
+
+test('links of a disabled editor cannot take focus and come back when it is enabled', async () => {
+  const value = doc({ type: 'paragraph', content: [{ text: '문서 ' }, { text: '기준', link: 'https://example.com/' }] });
+  const element = disabled => h(RichTextEditor, { label: '본문', disabled, defaultValue: value });
+  assert.doesNotMatch(renderToString(element(true)), /href/);
+  const f = await mount({ defaultValue: value, disabled: true });
+  const links = () => f.text.querySelectorAll('a[href]').length;
+  assert.equal(links(), 0);
+  assert.equal(f.text.textContent, '문서 기준');
+  assert.equal(f.text.querySelectorAll('a').length, 1);
+  await f.render({ disabled: false });
+  assert.equal(links(), 1);
+  await f.render({ disabled: true });
+  assert.equal(links(), 0);
+  await f.render({ disabled: false, readOnly: true });
+  assert.equal(links(), 1);
+  assert.equal(f.changes.length, 0);
+  const controlled = await mount({ value, disabled: true });
+  await controlled.render({ value: doc(p('새'), ...value.blocks) });
+  assert.equal(controlled.text.querySelectorAll('a[href]').length, 0);
 });

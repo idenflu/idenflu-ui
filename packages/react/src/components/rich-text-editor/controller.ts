@@ -34,6 +34,7 @@ import {
   createDocument,
   isTextBlock,
   lengthOf,
+  normalizeDocument,
   richTextToText,
   safeLink,
   same,
@@ -50,19 +51,29 @@ interface Snapshot {
   doc: RichTextDocument;
   selection: Selection;
 }
+/** Everything an owner's answer to a change can bring back. */
+interface State extends Snapshot {
+  undo: readonly Snapshot[];
+  redo: readonly Snapshot[];
+}
 /** A place that follows its block while the document changes, for work that ends later. */
 export interface Bookmark {
   block: number;
 }
 export interface ControllerOptions {
   editable: () => boolean;
+  disabled: boolean;
   allowImages: boolean;
+  maxImageBytes: number;
   /** Base64 images from the clipboard go through the app's upload when it has one. */
   uploadsImages: boolean;
   onChange: (doc: RichTextDocument) => void;
   onFiles: (files: File[]) => void;
   /** Images in pasted content that the editor could not keep. */
   onImagesDropped: () => void;
+  onImageTooLarge: (name: string) => void;
+  /** The owner switched to another document, so work started for the old one ends. */
+  onReplace: () => void;
   onLink: () => void;
   onToolbar: () => void;
 }
@@ -74,11 +85,15 @@ const start = /* @__PURE__ */ point(0);
 const imageFiles = (data: DataTransfer | null) =>
   Array.from(data?.files ?? []).filter((file) => file.type.startsWith("image/"));
 
-function dataFile(src: string, index: number): File {
-  const [head, body] = src.split(",");
-  const type = head.slice(5, head.indexOf(";"));
-  const bytes = Uint8Array.from(atob(body), (letter) => letter.charCodeAt(0));
-  return new File([bytes], `image-${index + 1}.${type.slice(6)}`, { type });
+const dataType = (src: string) => src.slice(5, src.indexOf(";")).toLowerCase();
+/** Bytes in a base64 address, counted without decoding it. */
+const dataSize = (src: string) => {
+  const length = src.length - src.indexOf(",") - 1;
+  return Math.floor((length * 3) / 4) - (src.endsWith("==") ? 2 : src.endsWith("=") ? 1 : 0);
+};
+function dataFile({ src, name }: { src: string; name: string }): File {
+  const bytes = Uint8Array.from(atob(src.slice(src.indexOf(",") + 1)), (letter) => letter.charCodeAt(0));
+  return new File([bytes], name, { type: dataType(src) });
 }
 
 /**
@@ -98,7 +113,10 @@ export class EditorController {
   private group = "";
   private groupTime = 0;
   /** State before changes that a controlled owner has not accepted yet. */
-  private unconfirmed: (Snapshot & { undo: readonly Snapshot[]; redo: readonly Snapshot[] }) | null = null;
+  private unconfirmed: State | null = null;
+  /** Changes reported to the owner and not seen in its value yet. The value may follow some renders later. */
+  private reported: readonly State[] = [];
+  private received: unknown;
   private leaveWithTab = false;
 
   constructor(public doc: RichTextDocument, private readonly notify: () => void) {}
@@ -154,10 +172,10 @@ export class EditorController {
     return !!root && (root.getRootNode() as Document | ShadowRoot).activeElement === root;
   }
 
-  private paint(reveal = false) {
+  paint(reveal = false) {
     const { view } = this;
     if (!view || this.composing) return;
-    view.render(this.doc);
+    view.render(this.doc, this.options.disabled ? "disabled" : "editor");
     view.mark(this.doc, this.selection);
     if (!this.hasFocus || !this.options.editable()) return;
     view.select(this.selection);
@@ -180,13 +198,20 @@ export class EditorController {
     this.group = group;
     this.groupTime = now;
     this.replace(edit.doc, edit.selection);
+    this.report();
+  }
+
+  private get state(): State {
+    return { doc: this.doc, selection: this.selection, undo: this.undoStack, redo: this.redoStack };
+  }
+  private holdUnconfirmed() {
+    this.unconfirmed ??= this.state;
+  }
+  private report() {
+    this.reported = [...this.reported.slice(1 - historyLimit), this.state];
     this.paint(true);
     this.options.onChange(this.doc);
     this.notify();
-  }
-
-  private holdUnconfirmed() {
-    this.unconfirmed ??= { doc: this.doc, selection: this.selection, undo: this.undoStack, redo: this.redoStack };
   }
 
   private replace(doc: RichTextDocument, selection: Selection) {
@@ -209,16 +234,37 @@ export class EditorController {
     this.pending = null;
   }
 
-  /** Takes the value a controlled owner rendered with, which may refuse or replace a change. */
-  receive(doc: RichTextDocument) {
+  /**
+   * Takes the value a controlled owner rendered with. It is the current document, a refusal of
+   * the last changes, or an earlier change that arrives late: those keep the history. Only a
+   * document that never came from here replaces this one.
+   */
+  receive(value: unknown) {
+    const doc = normalizeDocument(value);
+    const last = (list: readonly State[], test: (state: State) => boolean) => list.map(test).lastIndexOf(true);
+    if (same(doc, this.doc)) {
+      if (this.composing) return;
+      this.unconfirmed = null;
+      // The value of the render before says nothing about newer changes.
+      if (value !== this.received)
+        this.reported = this.reported.slice(last(this.reported, (state) => state.doc === this.doc) + 1);
+      this.received = value;
+      return;
+    }
+    const held = this.unconfirmed && same(this.unconfirmed.doc, doc) ? this.unconfirmed : null;
+    const index = held ? -1 : last(this.reported, (state) => same(state.doc, doc));
+    const known = held ?? this.reported[index];
+    // Uploads stop now even if the text waits for the end of a syllable.
+    if (!known) this.options.onReplace();
     if (this.composing) return;
-    const held = this.unconfirmed;
+    this.received = value;
     this.unconfirmed = null;
-    if (same(doc, this.doc)) return;
-    if (held && same(held.doc, doc)) {
-      this.replace(held.doc, held.selection);
-      this.undoStack = held.undo;
-      this.redoStack = held.redo;
+    if (known) {
+      this.replace(known.doc, known.selection);
+      this.undoStack = known.undo;
+      this.redoStack = known.redo;
+      this.group = "";
+      this.reported = this.reported.slice(index + 1);
     } else this.load(doc);
     this.paint();
     this.notify();
@@ -230,6 +276,7 @@ export class EditorController {
     this.undoStack = this.redoStack = [];
     this.group = "";
     this.unconfirmed = null;
+    this.reported = [];
     this.paint();
   }
 
@@ -243,9 +290,7 @@ export class EditorController {
     this.redoStack = back ? [...this.redoStack, here] : from.slice(0, -1);
     this.group = "";
     this.replace(target.doc, target.selection);
-    this.paint(true);
-    this.options.onChange(this.doc);
-    this.notify();
+    this.report();
   }
 
   /** Reads what the browser wrote into the document. */
@@ -468,9 +513,15 @@ export class EditorController {
     }
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (key === "Escape") {
+      // Where Tab works on the text, the first Escape only releases it. A dialog around the
+      // editor closes with the next one, or at once where there is nothing to release.
+      if (!this.leaveWithTab && (currentTable(this) || canIndent(this, 1) || canIndent(this, -1)))
+        event.preventDefault();
       this.leaveWithTab = true;
       return;
     }
+    // Pressed on the way to Shift+Tab.
+    if (key === "Shift") return;
     if (key === "Tab") {
       // Tab always gets out in the end: past the last cell, at the deepest level or after Escape.
       if (this.leaveWithTab) return;
@@ -546,13 +597,23 @@ export class EditorController {
     if (!data) return;
     const html = data.getData("text/html"), text = data.getData("text/plain");
     const files = imageFiles(data);
-    const embedded: string[] = [];
-    let dropped = false;
-    const { allowImages, uploadsImages } = this.options;
+    const embedded: { src: string; name: string }[] = [];
+    const tooLarge: string[] = [];
+    let dropped = false, found = 0;
+    const { allowImages, uploadsImages, maxImageBytes } = this.options;
     const blocks = html
       ? htmlToBlocks(html, (src) => {
-          if (!src || !allowImages) dropped = true;
-          else if (uploadsImages && src.startsWith("data:")) embedded.push(src);
+          if (!src || !allowImages) {
+            dropped = true;
+            return false;
+          }
+          if (!/^data:/i.test(src)) return true;
+          const name = `image-${++found}.${dataType(src).slice(6)}`;
+          if (dataSize(src) > maxImageBytes) {
+            // An image that the document already had can be cut, copied and moved.
+            if (this.has(src)) return true;
+            tooLarge.push(name);
+          } else if (uploadsImages) embedded.push({ src, name });
           else return true;
           return false;
         })
@@ -573,6 +634,14 @@ export class EditorController {
     else if (!embedded.length && text) this.commit(insertBlocks(this, textToBlocks(text)));
     if (embedded.length) this.options.onFiles(embedded.map(dataFile));
     if (dropped) this.options.onImagesDropped();
+    tooLarge.forEach(this.options.onImageTooLarge);
+  }
+
+  /** Whether an image is in the document, or was before a change that can be undone. */
+  private has(src: string) {
+    return [this.doc, ...this.undoStack.map((step) => step.doc)].some((doc) =>
+      doc.blocks.some((block) => block.type === "image" && block.src === src)
+    );
   }
 
   private dragOver = (event: DragEvent) => {

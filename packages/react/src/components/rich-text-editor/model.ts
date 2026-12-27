@@ -68,7 +68,8 @@ export type TextBlock = Exclude<RichTextBlock, RichTextImage | RichTextTable>;
 
 export const markNames: readonly RichTextMark[] = ["bold", "italic", "underline", "strike"];
 export const maxDepth = 5;
-const zeroWidth = /[\u200b\ufeff]/g;
+/** One kind of line break, and no zero-width letters. */
+export const cleanText = (text: string) => text.replace(/\r\n?/g, "\n").replace(/[\u200b\ufeff]/g, "");
 
 /* Addresses */
 
@@ -156,7 +157,7 @@ function cleanContent(value: unknown): RichTextContent {
   return join(
     value.map((span: Partial<RichTextSpan> | null) => {
       const next: RichTextSpan = {
-        text: typeof span?.text === "string" ? span.text.replace(/\r\n?/g, "\n").replace(zeroWidth, "") : "",
+        text: typeof span?.text === "string" ? cleanText(span.text) : "",
       };
       for (const name of markNames) if (span?.[name] === true) next[name] = true;
       const link = safeLink(span?.link);

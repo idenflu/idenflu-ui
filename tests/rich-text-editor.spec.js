@@ -307,6 +307,51 @@ test('long text scrolls inside maxRows and keeps the caret in view', { tag: '@mo
   expect(state).toMatchObject({ inside: true, scrolled: true });
 });
 
+test('in a dialog Escape releases Tab in a table before it closes the dialog', async ({ page }) => {
+  await mountPackage(page, `
+    export default function () {
+      const [open, setOpen] = React.useState(true);
+      return <ui.Dialog open={open} onOpenChange={setOpen} aria-label="점검">
+        <ui.RichTextEditor label="점검 내용" defaultValue={${JSON.stringify({ blocks: [cells(['항목', '값']), p('끝')] })}} />
+        <ui.Button>저장</ui.Button>
+      </ui.Dialog>;
+    }
+  `);
+  const dialog = page.getByRole('dialog', { name: '점검', exact: true });
+  await caretAfter(page, '항목');
+  await settled(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: '저장' })).toBeFocused();
+  await caretAfter(page, '끝');
+  await settled(page);
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.getByRole('dialog', { name: '링크' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: '링크' })).toBeHidden();
+  await expect(dialog).toBeVisible();
+  await caretAfter(page, '끝');
+  await settled(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('Tab passes over the links of a disabled editor', async ({ page }) => {
+  await mount(page, full, 'disabled');
+  await expect(editor(page)).toContainText('점검 기준');
+  await page.getByRole('link', { name: '앞 링크' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: '뒤 링크' })).toBeFocused();
+  // Text that scrolls is itself a stop, so the keyboard reaches all of it.
+  await page.setViewportSize({ width: 320, height: 740 });
+  await expect(editor(page)).toHaveAttribute('tabindex', '0');
+  await page.keyboard.press('Shift+Tab');
+  await expect(editor(page)).toBeFocused();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(editor(page)).not.toHaveAttribute('tabindex');
+});
+
 test('a form submits JSON, and an empty required editor takes focus', async ({ page }) => {
   await mountPackage(page, `
     export default function () {

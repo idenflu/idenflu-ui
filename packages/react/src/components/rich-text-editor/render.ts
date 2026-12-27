@@ -10,8 +10,11 @@ const node = (tag: string, children: readonly Tree[], attributes: Record<string,
   children,
 });
 
-/** editor adds the wrappers that caret placement needs. */
-export type RenderMode = "editor" | "html";
+/**
+ * editor adds the wrappers that caret placement needs. disabled is the same without link
+ * addresses: such a link cannot take focus or be opened in any way.
+ */
+export type RenderMode = "editor" | "disabled" | "html";
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
@@ -48,7 +51,7 @@ export function contentTree(content: RichTextContent, mode: RenderMode): Tree[] 
     if (link === undefined) result.push(...run);
     else
       result.push(
-        node("a", run, { href: link, ...(/^https?:/i.test(link) ? external : {}) })
+        node("a", run, mode === "disabled" ? {} : { href: link, ...(/^https?:/i.test(link) ? external : {}) })
       );
   }
   // A last line break shows only when another one follows it.
@@ -109,8 +112,8 @@ export function chunkTree(chunk: readonly RichTextBlock[], mode: RenderMode): Tr
       return [
         node(
           "figure",
-          [node("img", [], { src: block.src, alt: block.alt, ...(mode === "editor" ? { draggable: "false" } : {}) })],
-          mode === "editor" ? { contenteditable: "false" } : {}
+          [node("img", [], { src: block.src, alt: block.alt, ...(mode === "html" ? {} : { draggable: "false" }) })],
+          mode !== "html" ? { contenteditable: "false" } : {}
         ),
       ];
     case "table": {
