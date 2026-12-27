@@ -170,6 +170,8 @@
   .idsField-label,
   .idsField-helper,
   .idsFileUpload-dropzone,
+  .idsGanttChart-root,
+  .idsKanbanBoard-root,
   .idsList-root,
   .idsSelectableList-root,
   .idsSegmented-item,
@@ -183,6 +185,7 @@
   .idsTimePicker-empty,
   .idsToast-message,
   .idsTooltip-content,
+  .idsTransferList-root,
   .idsTree-root,
   .idsTreeGrid-table
 ) {

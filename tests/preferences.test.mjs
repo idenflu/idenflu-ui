@@ -191,6 +191,38 @@ test('ranges snap to permitted steps and enforce font-linked line and control mi
   });
 });
 
+test('densities match the package presets and leave type, color and storage format alone', async () => {
+  const source = await readFile(new URL('../packages/react/src/theme.ts', import.meta.url), 'utf8');
+  const presets = source.slice(source.indexOf('export const densityPresets'), source.indexOf('};', source.indexOf('export const densityPresets')));
+  const published = Object.fromEntries([...presets.matchAll(/(\w+): \{ "--ids-control-base-height": "(\d+)px", "--ids-space-unit": "([\d.]+)rem" \}/g)]
+    .map(([, name, height, unit]) => [name, { controlHeight: Number(height), spacing: Number(unit) * 400 }]));
+  assert.equal(Object.keys(published).length, 3);
+  assert.deepEqual(plain(engine().api.densities), published);
+
+  const colors = {light:{'--ids-primary':'#2255aa'}};
+  const app = engine();
+  assert.equal(app.api.density(), 'default');
+  app.api.set({radius:4, colors});
+  assert.deepEqual(plain(app.api.setDensity('compact')), {...defaults, radius:4, controlHeight:32, spacing:75, colors});
+  assert.equal(app.styles.get('--ids-space-unit'), '3px');
+  assert.equal(engine({stored:app.storage.get(storageKey)}).api.density(), 'compact');
+  for (const name of ['dense', '__proto__', 'toString', null]) assert.equal(app.api.setDensity(name).controlHeight, 32);
+  app.api.set({controlHeight:44});
+  assert.equal(app.api.density(), null);
+  app.api.reset();
+  assert.equal(app.api.density(), 'default');
+});
+
+test('a density stays chosen while larger type raises its control height', () => {
+  const app = engine();
+  app.api.setDensity('compact');
+  assert.equal(app.api.set({fontSize:18, lineHeight:28}).controlHeight, 36);
+  assert.equal(app.api.density(), 'compact');
+  assert.equal(engine({stored:app.storage.get(storageKey)}).api.density(), 'compact');
+  assert.equal(app.api.set({fontSize:14}).controlHeight, 32);
+  assert.equal(app.api.density(), 'compact');
+});
+
 test('successful updates apply CSS, persist exact state and return exportable current CSS', () => {
   const app = engine();
   assert.deepEqual(plain(app.api.set(custom)), custom);

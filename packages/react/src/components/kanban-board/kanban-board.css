@@ -1,0 +1,282 @@
+/*
+ * The board scrolls sideways and a column scrolls only when the app limits the height of the
+ * board. Rings and markers stay inside the padding of the area that clips them.
+ */
+.idsKanbanBoard-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--ids-text);
+
+  &:where([data-moving="true"]) {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+/* Hidden labels inside the cards are absolute. Both scroll areas contain them. */
+.idsKanbanBoard-columns {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--ids-space-03);
+  min-height: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: -2px;
+  }
+}
+
+/* Two columns do not fit on a phone, so the edge of the next one stays in view. */
+.idsKanbanBoard-column {
+  display: flex;
+  flex: 1 0 min(17rem, 88%);
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 24rem;
+  max-height: 100%;
+  border: 1px solid var(--ids-border-subtle);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-surface);
+
+  /* An outline, so an app class that sets the border and the background keeps the state. */
+  &:where([data-over="true"]) {
+    border-color: var(--ids-border-accent);
+    outline: 1px solid var(--ids-border-accent);
+    outline-offset: -2px;
+  }
+
+  &:where([data-blocked="true"]) {
+    border-color: var(--ids-border-danger);
+    outline-color: var(--ids-border-danger);
+  }
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: -2px;
+  }
+}
+
+.idsKanbanBoard-columnHeader {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ids-space-02);
+  padding: var(--ids-space-03) var(--ids-space-03) var(--ids-space-01);
+}
+
+.idsKanbanBoard-columnTitle {
+  min-width: 0;
+  font-size: var(--ids-font-size-body);
+  font-weight: var(--ids-font-weight-semibold);
+  line-height: var(--ids-line-height-body);
+}
+
+.idsKanbanBoard-count {
+  flex: none;
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ids-line-height-caption);
+
+  &:where([data-exceeded="true"]) {
+    color: var(--ids-text-danger);
+    font-weight: var(--ids-font-weight-semibold);
+  }
+}
+
+.idsKanbanBoard-reason,
+.idsKanbanBoard-empty {
+  flex: none;
+  margin: 0;
+  padding: var(--ids-space-01) var(--ids-space-03);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.idsKanbanBoard-reason {
+  color: var(--ids-text-danger);
+}
+
+.idsKanbanBoard-empty {
+  color: var(--ids-text-secondary);
+}
+
+.idsKanbanBoard-list {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--ids-space-02);
+  min-height: var(--ids-space-12);
+  margin: 0;
+  padding: var(--ids-space-02);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.idsKanbanBoard-card {
+  display: grid;
+  flex: none;
+  gap: var(--ids-space-02);
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: var(--ids-space-03);
+  border: 1px solid var(--ids-border);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-surface-raised);
+
+  &:where([data-movable="true"]) {
+    cursor: grab;
+  }
+
+  &:where([data-movable="true"]:hover) {
+    border-color: var(--ids-border-hover);
+  }
+
+  /* The place the card leaves. The marker shows where it goes. */
+  &:where([data-moving="true"]) {
+    outline: 1px dashed var(--ids-border-accent);
+    outline-offset: -1px;
+    background: var(--ids-surface-selected);
+    cursor: grabbing;
+  }
+}
+
+.idsKanbanBoard-cardHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ids-space-02);
+  min-width: 0;
+}
+
+.idsKanbanBoard-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--ids-font-size-body);
+  font-weight: var(--ids-font-weight-medium);
+  line-height: var(--ids-line-height-body);
+}
+
+/* The buttons sit in the corner, so a one-line title keeps the height of its line. */
+.idsKanbanBoard-tools {
+  display: flex;
+  flex: none;
+  margin-block: calc(var(--ids-space-01) * -1);
+  margin-inline-end: calc(var(--ids-space-02) * -1);
+}
+
+.idsKanbanBoard-tool {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--ids-space-07);
+  height: var(--ids-space-07);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ids-control-radius);
+  background: transparent;
+  color: var(--ids-text-secondary);
+  font: inherit;
+  cursor: pointer;
+
+  @media (pointer: coarse) {
+    width: var(--ids-space-09);
+    height: var(--ids-space-09);
+  }
+
+  &:where(:hover) {
+    background: var(--ids-surface-hover);
+    color: var(--ids-text);
+  }
+
+  &[aria-expanded="true"],
+  &[aria-pressed="true"] {
+    background: var(--ids-surface-selected);
+    color: var(--ids-text-accent);
+  }
+
+  &[aria-disabled="true"] {
+    background: transparent;
+    color: var(--ids-text-disabled);
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: -2px;
+  }
+}
+
+/* A finger on the handle moves the card. Elsewhere it scrolls. */
+.idsKanbanBoard-handle {
+  touch-action: none;
+  cursor: inherit;
+}
+
+.idsKanbanBoard-menuReason {
+  display: block;
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.idsKanbanBoard-content {
+  min-width: 0;
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+/* Lies in the gap between two cards without moving them. */
+.idsKanbanBoard-marker {
+  flex: none;
+  height: 3px;
+  margin-block: calc((var(--ids-space-02) + 3px) / -2);
+  background: var(--ids-primary);
+  pointer-events: none;
+
+  @media (forced-colors: active) {
+    background: Highlight;
+  }
+}
+
+/* Follows the pointer. The browser reads the column below it. */
+.idsKanbanBoard-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--ids-z-tooltip);
+  box-sizing: border-box;
+  max-width: 24rem;
+  padding: var(--ids-space-03);
+  border: 1px solid var(--ids-border-accent);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-surface-raised);
+  box-shadow: var(--ids-shadow-popup);
+  font-size: var(--ids-font-size-body);
+  font-weight: var(--ids-font-weight-medium);
+  line-height: var(--ids-line-height-body);
+  pointer-events: none;
+
+  &:where([data-blocked="true"]) {
+    border-color: var(--ids-border-danger);
+  }
+}
+
+/* Announced while a card is held and after it moves. */
+.idsKanbanBoard-status {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

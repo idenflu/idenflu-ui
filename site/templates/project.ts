@@ -16,6 +16,12 @@ const loaders: Record<TemplateId, () => Promise<{ default: ProjectFiles }>> = {
   notifications: () => import("../dist/template-notifications.json"),
   "advanced-search": () => import("../dist/template-advanced-search.json"),
   calendar: () => import("../dist/template-calendar.json"),
+  support: () => import("../dist/template-support.json"),
+  reservations: () => import("../dist/template-reservations.json"),
+  surveys: () => import("../dist/template-surveys.json"),
+  quotes: () => import("../dist/template-quotes.json"),
+  inspections: () => import("../dist/template-inspections.json"),
+  attendance: () => import("../dist/template-attendance.json"),
 };
 
 /** The files of a template as they are, or with the edited theme in them. */

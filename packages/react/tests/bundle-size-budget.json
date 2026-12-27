@@ -17,11 +17,11 @@
     },
     "form": {
       "allowance": 500,
-      "gzip": 21809,
+      "gzip": 23883,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/chunk-*.js": 1529,
-        "@idenflu/idf-ui-react/dist/index.js": 68542,
+        "@idenflu/idf-ui-react/dist/index.js": 76833,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -38,11 +38,11 @@
     },
     "data-grid": {
       "allowance": 1000,
-      "gzip": 65898,
+      "gzip": 68876,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/chunk-*.js": 3325,
-        "@idenflu/idf-ui-react/dist/index.js": 161350,
+        "@idenflu/idf-ui-react/dist/index.js": 173404,
         "@tanstack/react-virtual": 1900,
         "@tanstack/virtual-core": 32804,
         "class-variance-authority": 642,
@@ -68,12 +68,12 @@
     },
     "code-block": {
       "allowance": 1000,
-      "gzip": 57866,
+      "gzip": 60650,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/chunk-*.js": 991,
         "@idenflu/idf-ui-react/dist/highlight-code.js": 142323,
-        "@idenflu/idf-ui-react/dist/index.js": 32696,
+        "@idenflu/idf-ui-react/dist/index.js": 44251,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -132,12 +132,12 @@
     },
     "code-block-route": {
       "allowance": 1000,
-      "gzip": 58020,
+      "gzip": 60787,
       "deferredGzip": 131,
       "modules": {
         "@idenflu/idf-ui-react/dist/chunk-*.js": 991,
         "@idenflu/idf-ui-react/dist/highlight-code.js": 142323,
-        "@idenflu/idf-ui-react/dist/index.js": 32696,
+        "@idenflu/idf-ui-react/dist/index.js": 44251,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -151,7 +151,7 @@
     },
     "styles": {
       "allowance": 1000,
-      "gzip": 34589,
+      "gzip": 37751,
       "deferredGzip": 0,
       "fonts": {
         "count": 1,

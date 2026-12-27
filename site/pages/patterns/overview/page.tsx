@@ -31,6 +31,12 @@ const patternGuides: Partial<Record<string, string>> = {
   "patterns/notifications": "여러 업무에서 온 소식을 한곳에서 읽고 해당 업무로 이동할 때",
   "patterns/advanced-search": "정해진 조회 조건으로는 부족해 AND나 OR로 조건을 만들고 저장해 두어야 할 때",
   "patterns/calendar": "날짜와 시간을 기준으로 일정을 비교하고 등록하거나 옮길 때",
+  "patterns/support": "고객 정보와 지난 상담을 보며 응대하고, 다른 담당자에게 끊김 없이 넘겨야 할 때",
+  "patterns/reservations": "여러 공간의 빈 시간을 비교해 예약하고 같은 시간의 중복을 막아야 할 때",
+  "patterns/surveys": "답에 따라 질문이 달라지는 설문을 만들고 응답을 집계할 때",
+  "patterns/quotes": "품목별 할인과 세금을 계산해 거래처에 보낼 문서로 인쇄할 때",
+  "patterns/inspections": "정해진 항목을 검사하고 불량을 시정 조치까지 추적할 때",
+  "patterns/attendance": "출퇴근 기록을 확인하고 교대근무와 휴가를 함께 집계할 때",
 };
 
 /** The usual order of work: find an item, correct it, then keep the change safely. */

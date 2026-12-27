@@ -85,6 +85,10 @@
 | 분류 | React 컴포넌트 | 문서 |
 | --- | --- | --- |
 | 데이터 시각화 | `BarChart`, `LineChart`, `ComboChart`, `Sparkline`, `ProportionBar`, `PieChart`, `ChartMarker` | [Charts](https://idenflu.github.io/idenflu-ui/#/components/charts) · [API](https://idenflu.github.io/idenflu-ui/#/components/charts?section=charts-api-title) · [설계 결정](charts.md) |
+| 업무 데이터 | `KanbanBoard` | [KanbanBoard](https://idenflu.github.io/idenflu-ui/#/components/kanban-board) · [API](https://idenflu.github.io/idenflu-ui/#/components/kanban-board?section=kanban-board-api-title) |
+| 업무 데이터 | `GanttChart` | [GanttChart](https://idenflu.github.io/idenflu-ui/#/components/gantt-chart) · [API](https://idenflu.github.io/idenflu-ui/#/components/gantt-chart?section=gantt-chart-api-title) |
+| 입력 | `TransferList` | [TransferList](https://idenflu.github.io/idenflu-ui/#/components/transfer-list) · [API](https://idenflu.github.io/idenflu-ui/#/components/transfer-list?section=transfer-list-api-title) |
+| 입력 | `RichTextEditor` | [RichTextEditor](https://idenflu.github.io/idenflu-ui/#/components/rich-text-editor) · [API](https://idenflu.github.io/idenflu-ui/#/components/rich-text-editor?section=rich-text-editor-api-title) |
 
 ## 공통 API 규칙
 
@@ -140,7 +144,7 @@ const [amountValid, setAmountValid] = React.useState(true);
 | `closable` · `closeLabel` · `onClose` | 닫기 버튼 표시 · 닫기 버튼 이름 · 닫기 처리기 | `Chip`, `Tabs`와 탭 항목, `Toast`, `useToast`의 `show()` 옵션 |
 | `open` · `defaultOpen` · `onOpenChange` | 열림 상태. [열림 상태](#열림-상태) | `Dialog`, `Drawer`, `ImageViewer`, `Popover`, `DropdownMenu`, `Tooltip` |
 | `motion` | 여닫기, 선택 전환, 차트의 첫 표시와 값 변경에 모션을 적용할지 여부. 기본값은 `true`이며, `false`이거나 동작 줄이기를 켜면 바로 바뀝니다. | `Dialog`, `ConfirmDialog`, `Drawer`, `ImageViewer`, `Segmented`, `BarChart`, `LineChart`, `ComboChart`, `PieChart`, `ProportionBar`, `Sparkline` |
-| `value` · `defaultValue` · `onValueChange` | 입력·선택 값. `Slides`는 `index`·`defaultIndex`·`onIndexChange`, `DataState`는 `query`·`defaultQuery`·`onQueryChange`로 같은 방식을 따릅니다. | 입력·선택 컴포넌트, `Tabs`, `Tree`, `Segmented`, `CheckboxGroup`, `RadioGroup` |
+| `value` · `defaultValue` · `onValueChange` | 입력·선택 값. `Slides`는 `index`·`defaultIndex`·`onIndexChange`, `DataState`는 `query`·`defaultQuery`·`onQueryChange`로 같은 방식을 따릅니다. | 입력·선택 컴포넌트, `Tabs`, `Tree`, `Segmented`, `CheckboxGroup`, `RadioGroup`, `TransferList`, `RichTextEditor` |
 | `onValidityChange` | 입력한 글자를 값으로 확정할 수 있는지 알리는 처리기. [값과 이벤트](#값과-이벤트) | `NumberField`, 날짜·시간·일시 필드 |
 | `gap` · `rowGap` · `columnGap` | 숫자는 px, 문자열은 CSS 길이입니다. Grid는 space-01~space-20 이름도 받습니다. | `Box`, `Grid` |
 
@@ -237,7 +241,7 @@ import { AsteriskSquareIcon } from '@idenflu/idf-ui-react/icons';
 
 ### 필드 공통 속성
 
-라벨이 있는 입력 컴포넌트는 같은 이름의 속성을 같은 요소에 적용합니다. 대상은 `TextField`, `TextArea`, `NumberField`, `Select`, `SearchSelect`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `FileUpload`입니다. `labelPosition`은 `TreeSelect`, `CheckboxGroup`, `RadioGroup`에도 같은 배치로 적용합니다.
+라벨이 있는 입력 컴포넌트는 같은 이름의 속성을 같은 요소에 적용합니다. 대상은 `TextField`, `TextArea`, `NumberField`, `Select`, `SearchSelect`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `FileUpload`입니다. `labelPosition`은 `TreeSelect`, `CheckboxGroup`, `RadioGroup`, `RichTextEditor`에도 같은 배치로 적용합니다.
 
 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
@@ -272,6 +276,8 @@ import { AsteriskSquareIcon } from '@idenflu/idf-ui-react/icons';
 | `Select`, `SearchSelect`, `MultiSelect` | `label` · `trigger` · `popup` · `option` · `helperText` · `error`. 네이티브 입력이 없으므로 보이는 입력 상자를 `trigger`로 지정합니다. |
 | `Checkbox`, `Radio`, `Switch` | `label` · `input` · `description` |
 | `CheckboxGroup`, `RadioGroup` | `label` · `helperText` · `error`. `label`은 묶음 제목인 `legend`입니다. |
+| `TransferList` | `label` · `list` · `item` · `helperText` · `error`. `label`은 묶음 제목인 `legend`입니다. |
+| `RichTextEditor` | `label` · `toolbar` · `input` · `helperText` · `error`. `input`은 글을 쓰는 본문입니다. |
 | `Slider` | `label` · `input` |
 
 `Checkbox`·`Radio`·`Switch`도 `className`을 바깥 요소에 적용하고 `hideLabel`을 지원합니다. 필수 여부와 오류는 `CheckboxGroup`·`RadioGroup`의 `required`·`error`로 묶음 단위로 표시하므로 개별 `error`는 없습니다. 두 묶음은 `className`을 `fieldset`에 적용하고 `hideLabel`로 제목을 숨깁니다. `Slider`는 `label`을 지정하면 라벨과 입력을 감싼 필드 요소를 만들고 `className`을 그 바깥 요소에 적용합니다. `label`이 없으면 `input` 자체가 바깥 요소이므로 `className`도 `input`에 붙고, 이름은 `aria-label`이나 `aria-labelledby`로 붙입니다. 라벨 유무와 관계없이 입력에는 `classNames.input`, 라벨에는 `classNames.label`을 사용합니다. `Segmented`는 라벨과 문구가 없는 단일 컨트롤이므로 `className`을 그룹 루트에 적용하며 `classNames`·`hideLabel`은 없습니다. 항목을 같은 너비로 한 줄에 놓을 수 없으면 줄바꿈하므로, 좁은 영역에서는 높이가 늘어날 수 있습니다.
@@ -320,7 +326,8 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | `TextField`, `TextArea`, `NumberField`, `DatePicker`, `TimePicker`, `DateTimePicker`, `FileUpload`, `Checkbox`, `Radio`, `Switch`, `Slider`, `CommandPalette`, `DataGridCellEditor` | 실제 입력 |
 | `DateRangePicker`, `DateTimeRangePicker` | 시작 입력. `id`는 두 입력에 `-start`와 `-end`를 붙여 전달합니다. |
 | `Select`, `SearchSelect`, `MultiSelect`, `TreeSelect` | 목록을 여는 버튼이나 검색 입력 |
-| `CheckboxGroup`, `RadioGroup` | `fieldset` |
+| `CheckboxGroup`, `RadioGroup`, `TransferList` | `fieldset` |
+| `RichTextEditor` | 글을 쓰는 본문 `div` |
 | `Popover`, `DropdownMenu`, `Tooltip` | 트리거를 감싼 바깥 요소 |
 | 그 밖의 컴포넌트 | 바깥 요소 |
 
@@ -358,7 +365,9 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | `Pagination` · `Stepper` · `List` · `ListItem` · `Card` | `nav` · `ol` · `ul` · `li` · `article` |
 | `Slides`, `DataState` | 영역을 감싼 `section`. `SlideTitle`·`SlideDescription`은 제목·문단 요소입니다. |
 | `Tree` / `Spinner`와 형상별 스피너 | 트리 루트 `div` / `status` 역할의 `span` |
-| `CheckboxGroup`, `RadioGroup` | 묶음 `fieldset` |
+| `CheckboxGroup`, `RadioGroup`, `TransferList` | 묶음 `fieldset` |
+| `KanbanBoard`, `GanttChart` | 바깥 `div` |
+| `RichTextEditor` | 글을 쓰는 본문 `div` |
 | `BarChart`, `LineChart`, `ComboChart`, `ProportionBar`, `PieChart` / `Sparkline` / `ChartMarker` | 차트를 감싼 `div` / `span` / `svg` |
 | `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `EmptyState`, `DescriptionList`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
 

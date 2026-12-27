@@ -69,4 +69,8 @@ export const componentStyles = [
   "src/components/code-block/code-block.css",
   "src/components/grid/grid.css",
   "src/components/chart/chart.css",
+  "src/components/kanban-board/kanban-board.css",
+  "src/components/gantt-chart/gantt-chart.css",
+  "src/components/transfer-list/transfer-list.css",
+  "src/components/rich-text-editor/rich-text-editor.css",
 ];

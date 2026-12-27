@@ -19,6 +19,12 @@ const apps: Record<TemplateId, () => Promise<{ App: React.ComponentType }>> = {
   notifications: () => import("./notifications/App"),
   "advanced-search": () => import("./advanced-search/App"),
   calendar: () => import("./calendar/App"),
+  support: () => import("./support/App"),
+  reservations: () => import("./reservations/App"),
+  surveys: () => import("./surveys/App"),
+  quotes: () => import("./quotes/App"),
+  inspections: () => import("./inspections/App"),
+  attendance: () => import("./attendance/App"),
 };
 
 /** The CSS each screen has in a download. Like the screen itself, only the opened one is loaded. */
@@ -34,6 +40,12 @@ const styles: Record<TemplateId, () => Promise<{ default: { css: string } }>> = 
   notifications: () => import("../dist/template-styles-notifications.json"),
   "advanced-search": () => import("../dist/template-styles-advanced-search.json"),
   calendar: () => import("../dist/template-styles-calendar.json"),
+  support: () => import("../dist/template-styles-support.json"),
+  reservations: () => import("../dist/template-styles-reservations.json"),
+  surveys: () => import("../dist/template-styles-surveys.json"),
+  quotes: () => import("../dist/template-styles-quotes.json"),
+  inspections: () => import("../dist/template-styles-inspections.json"),
+  attendance: () => import("../dist/template-styles-attendance.json"),
 };
 
 /**

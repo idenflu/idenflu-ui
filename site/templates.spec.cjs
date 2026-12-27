@@ -16,6 +16,12 @@ const titles = {
   notifications: '알림 센터',
   'advanced-search': '고급 검색',
   calendar: '일정 관리',
+  support: '고객 상담 관리',
+  reservations: '시설 예약 관리',
+  surveys: '설문 제작 및 결과 분석',
+  quotes: '견적서 작성',
+  inspections: '품질 검사 관리',
+  attendance: '근태 관리',
 };
 const ids = Object.keys(titles);
 const both = {tag: ['@mobile']};

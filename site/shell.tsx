@@ -8,6 +8,7 @@ import {
 } from "@idenflu/idf-ui-react";
 import { XIcon } from "@idenflu/idf-ui-react/icons";
 import { SiteSettings, ThemeControl, usePreferences } from "./controls";
+import { DensityControl } from "./density-control";
 import { DocumentContents } from "./components/DocumentContents";
 import { DocumentSearch } from "./components/DocumentSearch";
 import { holdInert } from "./inert";
@@ -452,6 +453,21 @@ export function DocumentShell({
     return () => document.removeEventListener("keydown", keyboard);
   }, [mobile, menuOpen]);
 
+  const showCurrentDocument = () => {
+    const active = nav.current?.querySelector<HTMLElement>(
+      '[aria-current="page"]'
+    );
+    if (!active || !nav.current) return;
+    const bounds = active.getBoundingClientRect(),
+      viewport = nav.current.getBoundingClientRect();
+    if (bounds.bottom > viewport.bottom)
+      nav.current.scrollTop += bounds.bottom - viewport.bottom;
+    else if (bounds.top < viewport.top)
+      nav.current.scrollTop -= viewport.top - bounds.top;
+  };
+  // Another density resizes every item above the current document.
+  React.useLayoutEffect(showCurrentDocument, [values.controlHeight, values.spacing]);
+
   React.useLayoutEffect(() => {
     setExpanded((previous) => openCurrentGroups(previous, current.group));
     restoreFocus.current = false;
@@ -483,17 +499,7 @@ export function DocumentShell({
     const moveFocus = !initialRoute.current;
     initialRoute.current = false;
     const frame = requestAnimationFrame(() => {
-      const active = nav.current?.querySelector<HTMLElement>(
-        '[aria-current="page"]'
-      );
-      if (active && nav.current) {
-        const bounds = active.getBoundingClientRect(),
-          viewport = nav.current.getBoundingClientRect();
-        if (bounds.bottom > viewport.bottom)
-          nav.current.scrollTop += bounds.bottom - viewport.bottom;
-        else if (bounds.top < viewport.top)
-          nav.current.scrollTop -= viewport.top - bounds.top;
-      }
+      showCurrentDocument();
       if (current.section) {
         if (!pageRestoresFocus(current.route)) focusSection(current.section);
       } else if (moveFocus && !pageRestoresFocus(current.route)) focusHeading();
@@ -632,6 +638,7 @@ export function DocumentShell({
           </nav>
           <div className="docs-topbar-tools">
             <DocumentSearch documents={menuRoutes} onSelect={openSearchResult} />
+            <DensityControl values={values} />
             <SiteSettings tooltipPlacement="bottom" />
             <ThemeControl tooltipPlacement="bottom" />
             <Button

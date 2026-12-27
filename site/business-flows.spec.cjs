@@ -10,6 +10,12 @@ const flows = {
   notifications: '알림 센터',
   'advanced-search': '고급 검색',
   calendar: '일정 관리',
+  support: '고객 상담 관리',
+  reservations: '시설 예약 관리',
+  surveys: '설문 제작 및 결과 분석',
+  quotes: '견적서 작성',
+  inspections: '품질 검사 관리',
+  attendance: '근태 관리',
 };
 const both = {tag: ['@mobile']};
 const all = {tag: ['@mobile', '@theme']};
@@ -69,7 +75,7 @@ test('a template and its pattern lead to each other', both, async ({page}) => {
     await page.locator(`#template-${id}`).getByRole('link', {name: `${title} 패턴`, exact: true}).click();
     await expect(page).toHaveURL(new RegExp(`#/patterns/${id}$`));
     await expect(page.getByRole('heading', {level: 1, name: title, exact: true})).toBeFocused();
+    await page.locator(`#${id}-example`).getByRole('link', {name: 'Templates', exact: true}).click();
+    await expect(page).toHaveURL(/#\/templates\?section=templates-theme$/);
   }
-  await page.locator('#calendar-example').getByRole('link', {name: 'Templates', exact: true}).click();
-  await expect(page).toHaveURL(/#\/templates\?section=templates-theme$/);
 });

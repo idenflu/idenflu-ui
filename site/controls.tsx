@@ -2,7 +2,9 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { Button, Dialog, IconButton, Segmented, Select, Slider, TextField, type CodeBlockHighlight } from '@idenflu/idf-ui-react';
 import { SettingsIcon, XIcon, MoonIcon, SunIcon } from '@idenflu/idf-ui-react/icons';
+import type { ScreenDensity } from '@idenflu/idf-ui-react/theme';
 import { CodeHighlightSelect } from './components/CodeHighlightSelect';
+import { DensityField } from './density-control';
 import { ComponentContrastTable, useComponentContrast } from './pages/foundations/states/component-contrast';
 import { formatRatio, reviewComponentContrast } from './pages/foundations/states/contrast';
 
@@ -89,7 +91,7 @@ function ColorField({token,label,value,custom,onChange,onReset}:{token:ColorToke
     </div>
   </div>;
 }
-declare global { interface Window { IdenfluTheme: { get():Theme; set(theme:Theme):void }; IdenfluPreferences: { get():PreferenceValues; set(value:PreferenceUpdate):PreferenceValues; reset():PreferenceValues; cssText():string; contrastRatio(foreground:string,background:string):number|null; ranges:Record<PreferenceKey, {min:number;max:number;step:number}>; fonts:readonly {value:PreferenceFont;label:string;family:string}[] } } }
+declare global { interface Window { IdenfluTheme: { get():Theme; set(theme:Theme):void }; IdenfluPreferences: { get():PreferenceValues; set(value:PreferenceUpdate):PreferenceValues; reset():PreferenceValues; density():ScreenDensity|null; setDensity(value:ScreenDensity):PreferenceValues; cssText():string; contrastRatio(foreground:string,background:string):number|null; ranges:Record<PreferenceKey, {min:number;max:number;step:number}>; fonts:readonly {value:PreferenceFont;label:string;family:string}[] } } }
 export function usePreferences() {
   const [values, setValues] = React.useState(() => window.IdenfluPreferences.get());
   React.useEffect(() => {
@@ -152,6 +154,7 @@ export function SiteSettings({ tooltipPlacement }: { tooltipPlacement?: 'bottom'
         </section>
         <section aria-labelledby="site-layout-title">
           <h3 id="site-layout-title" className="site-preferences-section-title">크기·간격</h3>
+          <DensityField values={values} />
           {fields.map(([key, label]) => {
           const range = window.IdenfluPreferences.ranges[key];
           const min = key === 'lineHeight' ? Math.max(range.min, values.fontSize + 4) : key === 'controlHeight' ? Math.max(range.min, Math.ceil((values.fontSize + 18) / 2) * 2) : range.min;

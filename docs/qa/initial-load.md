@@ -88,6 +88,17 @@ npm --prefix packages/react run build
 UPDATE_BUNDLE_SIZE=1 node --test packages/react/tests/tree-shaking.test.mjs
 ```
 
+### 실험 컴포넌트 4종
+
+Node.js 22.23.4에서 `9e9bd7bd`와 KanbanBoard, GanttChart, TransferList,
+RichTextEditor를 추가한 빌드를 비교했습니다. 공통 번역 문구가 늘면서 gzip JS가
+폼은 21,809 B에서 23,883 B로, DataGrid는 66,802 B에서 68,876 B로 늘었습니다.
+CodeBlock은 58,560 B에서 60,650 B로, 지연 로드 표본의 첫 화면은 58,704 B에서
+60,787 B로 늘었습니다. 네 컴포넌트의 스타일을 더한 CSS는 34,589 B에서 37,751 B로 늘었습니다.
+이 다섯 표본의 기준을 갱신하고 허용 증가량과 글꼴 기준은 유지했습니다.
+Button, 폼, DataGrid 표본에서는 네 컴포넌트의 클래스가 빠지는지 검사합니다.
+Button 표본에서는 새 번역 문구와 편집기 아이콘도 빠집니다.
+
 ### ImageViewer와 Splitter
 
 Node.js 22.23.4에서 Splitter를 반영한 `f600dcd8`과 ImageViewer를 추가한 빌드를 비교했습니다.

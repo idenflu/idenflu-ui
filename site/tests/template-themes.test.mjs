@@ -26,7 +26,7 @@ const charted={...plain,name:'Chart-App',density:'compact',radius:0,chart:{light
 const added=['src/theme/theme.css','src/theme/theme.json'], changed=['README.md','index.html','src/main.tsx'];
 
 test('a themed project adds the theme and leaves every screen source and setting alone',()=>{
-  assert.equal(templates.length,11);
+  assert.deepEqual(Object.keys(projects).sort(),templates.map(({id})=>id).sort());
   for(const {id} of templates) for(const settings of [plain,charted]) {
     const files=projects[id], before=structuredClone(files), themed=theme.themedProject(files,settings);
     assert.deepEqual(files,before,'the default project is not touched');

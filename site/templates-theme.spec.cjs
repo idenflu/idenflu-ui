@@ -17,6 +17,12 @@ const templates = {
   notifications: {title: '알림 센터'},
   'advanced-search': {title: '고급 검색'},
   calendar: {title: '일정 관리'},
+  support: {title: '고객 상담 관리'},
+  reservations: {title: '시설 예약 관리'},
+  surveys: {title: '설문 제작 및 결과 분석'},
+  quotes: {title: '견적서 작성'},
+  inspections: {title: '품질 검사 관리'},
+  attendance: {title: '근태 관리'},
 };
 const settings = {brand: {name: 'spring-app', common: {'--ids-control-radius': '6px'}, light: {'--ids-primary': '#176545', '--ids-chart-series-1': '#7a1fa2'}, dark: {'--ids-primary': '#88e6bd', '--ids-chart-series-1': '#ffb000'}}, density: 'comfortable'};
 const green = {light: '#176545', dark: '#88e6bd'}, blue = {light: '#1062d3'};
@@ -107,6 +113,8 @@ test('a theme edited in the editor reaches the templates, a reload and the downl
 
 for (const [id, {title, compared}] of Object.entries(templates)) {
   test(`${id}: both themes show the same screen, situation and width`, all, async ({page}) => {
+    // Both previews seed their data from the time they open, sometimes a minute or a day apart.
+    await page.clock.setFixedTime(new Date(2026, 11, 16, 12));
     await themed(page);
     await page.goto('/index.html#/templates');
     const mode = await page.evaluate(() => document.documentElement.dataset.theme);

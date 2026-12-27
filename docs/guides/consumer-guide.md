@@ -447,6 +447,10 @@ TextField·TextArea·NumberField, Select 계열, 날짜·시간 선택이 함께
 | `CheckboxGroup`, `RadioGroup` | `label` · `helperText` · `error` | 묶음 제목인 `legend` · 항목 아래의 도움말 · 오류 문구. `className`은 `fieldset`에 붙습니다. |
 | `DescriptionListItem` | `label` · `value` | 항목 이름인 `dt` · 값인 `dd`. `className`은 둘을 감싼 `div`에 붙습니다. |
 | `Slider` | `label` · `input` | 라벨 · 실제 range `input`. `label`이 없으면 `className`도 `input`에 붙습니다. |
+| `TransferList` | `label` · `list` · `item` · `helperText` · `error` | 묶음 제목인 `legend` · 항목이 스크롤되는 두 영역 · 각 항목 · 목록 아래의 도움말 · 오류 문구. `className`은 `fieldset`에 붙습니다. |
+| `RichTextEditor` | `label` · `toolbar` · `input` · `helperText` · `error` | 라벨 · 읽기 전용이 아닐 때의 서식 도구 모음 · 글을 쓰는 본문 영역 · 편집기 아래의 도움말 · 오류 문구. `className`은 바깥 `div`에 붙습니다. |
+| `KanbanBoard` | `column` · `card` | 제목과 카드 목록을 포함한 열 · 카드인 `li` |
+| `GanttChart` | `row` · `name` · `bar` | 작업 행 · 이름과 기간이 있는 셀 · 기간 막대 |
 | `BarChart`, `LineChart`, `PieChart` | `legend` · `plot` · `tooltip` | 계열이나 항목 이름 · 포커스를 받는 그림 영역 · 가리키거나 고른 항목의 값 |
 | `ProportionBar` | `legend` · `plot` · `tooltip` | 구간 이름 · 막대와 기호가 있는 영역 · 가리키거나 누른 구간의 값 |
 

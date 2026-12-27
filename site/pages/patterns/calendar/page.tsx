@@ -30,6 +30,7 @@ export function CalendarPattern() {
         </ul>
         <h3>관련 패턴</h3>
         <ul>
+          <li><a href={documentHref("patterns/reservations")}>시설 예약 관리</a> · 날짜보다 공간별 빈 시간을 먼저 비교해야 할 때 봅니다.</li>
           <li><a href={documentHref("patterns/form/project", "form-booking")}>일정 예약</a> · 비어 있는 날짜와 시간을 고르는 입력만 필요할 때 봅니다.</li>
           <li><a href={documentHref("patterns/layout")}>앱 레이아웃</a> · 설비 점검 일정이 들어간 전체 업무 화면을 비교합니다.</li>
         </ul>

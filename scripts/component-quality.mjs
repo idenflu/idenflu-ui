@@ -159,6 +159,10 @@ export const layouts = [
   ['Sparkline ChartMarker', browser('chart', 'forced colors keep bars, lines, segments and trends visible')],
   ['ComboChart', browser('combo-chart', 'both axes, their units and every mark fit at each width and theme', sizes)],
   ['PieChart', browser('chart', 'a pie keeps its numbers inside the slices and in line, its legend in reach and every slice at 3:1', sizes)],
+  ['KanbanBoard', browser('kanban-board', 'columns scroll inside a limited height and long text stays inside its card', sizes)],
+  ['GanttChart', browser('gantt-chart', 'names stay readable beside the scrolling axis and pass axe', sizes)],
+  ['TransferList', browser('transfer-list', 'every state fits its width, keeps long names whole and passes axe', sizes)],
+  ['RichTextEditor', browser('rich-text-editor', 'the editor fits the screen and passes axe in every state', sizes)],
 ];
 
 const display = (file, title) => ({ type: 'display', contract: unit(file, title) });
@@ -250,6 +254,22 @@ export const existing = {
   ProportionBar: control('chart', 'ProportionBar keeps real shares and explains totals it cannot divide'),
   PieChart: control('chart', 'PieChart is one stop that reads slices with keys, a pointer and the app'),
   ChartMarker: display('chart', 'ChartMarker is decorative and accepts a color'),
+  KanbanBoard: control('kanban-board', 'the menu offers every move without dragging and keeps the focus on its button',
+    unit('kanban-board', 'the handle picks a card up, chooses a place with the arrow keys and drops it once')),
+  GanttChart: control('gantt-chart', 'bars follow the inclusive dates on whole weeks and the rows describe them',
+    unit('gantt-chart', 'one row is in the tab order, keys move it and focus survives removed tasks')),
+  TransferList: {
+    type: 'field',
+    contract: unit('transfer-list', 'a controlled owner may reject a change; undo and checks stay with the value in effect'),
+    form: unit('transfer-list', 'a native reset restores the default value, order, checks, searches and history'),
+    keyboard: unit('transfer-list', 'arrow keys, Space, ranges, Enter and Alt+arrows work without leaving the list'),
+  },
+  RichTextEditor: {
+    type: 'field',
+    contract: unit('rich-text-editor', 'a controlled owner can accept, refuse and replace the document'),
+    form: unit('rich-text-editor', 'the form gets JSON, checks required content and resets to the first document'),
+    keyboard: unit('rich-text-editor', 'the toolbar is one Tab stop that arrows, Alt+F10 and Escape move through'),
+  },
   DataGridCellEditor: control('data-grid-tools', 'cell editor links validation errors and recovers after editing before commit'),
 };
 

@@ -19,7 +19,7 @@ const {createZip}=await import(`data:text/javascript;base64,${Buffer.from(zipMod
 
 test('every template has a folder, a standalone screen, a download and a searchable section',async()=>{
   const ids=templates.map(item=>item.id);
-  assert.equal(new Set(ids).size,11);
+  assert.equal(new Set(ids).size,17);
   const folders=(await readdir(join(siteRoot,'templates'),{withFileTypes:true})).filter(item=>item.isDirectory()&&item.name!=='shared').map(item=>item.name);
   assert.deepEqual(folders.sort(),[...ids].sort());
   const routes=JSON.parse(await readFile(join(siteRoot,'routes.json'),'utf8')), route=routes.find(item=>item.route==='templates');

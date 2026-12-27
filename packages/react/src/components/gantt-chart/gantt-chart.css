@@ -1,0 +1,401 @@
+/*
+ * Rows of a sticky name and a time axis. Bars, weeks and today are placed in percent of the
+ * axis, so the chart fills a wide screen and scrolls on a narrow one.
+ */
+.idsGanttChart-root {
+  --_ids-gantt-chart-name-width: clamp(calc(var(--ids-space-unit) * 28), 38cqi, calc(var(--ids-space-unit) * 64));
+
+  display: grid;
+  gap: var(--ids-space-03);
+  width: 100%;
+  min-width: 0;
+  color: var(--ids-text);
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-body);
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: 2px;
+  }
+}
+
+.idsGanttChart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-02);
+}
+
+.idsGanttChart-scroll {
+  /* The width that the name column takes its share of. */
+  container-type: inline-size;
+  isolation: isolate;
+  min-width: 0;
+  box-sizing: border-box;
+  border-block: 1px solid var(--ids-border);
+  background: var(--ids-canvas);
+  overflow: auto;
+  /* Rows stop below the sticky axis when the keyboard moves to them. */
+  scroll-padding-block-start: calc(var(--ids-space-unit) * 19);
+}
+
+.idsGanttChart-grid {
+  position: relative;
+}
+
+.idsGanttChart-headRow,
+.idsGanttChart-row {
+  display: grid;
+  grid-template-columns: var(--_ids-gantt-chart-name-width) minmax(0, 1fr);
+}
+
+.idsGanttChart-head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
+  border-block-end: 1px solid var(--ids-border);
+  background: var(--ids-surface);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.idsGanttChart-corner {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: end;
+  box-sizing: border-box;
+  padding: var(--ids-space-02) var(--ids-space-03);
+  border-inline-end: 1px solid var(--ids-border);
+  background: var(--ids-surface);
+  color: var(--ids-text);
+  font-weight: var(--ids-font-weight-semibold);
+}
+
+.idsGanttChart-axis {
+  position: relative;
+  min-width: 0;
+}
+
+.idsGanttChart-months,
+.idsGanttChart-ticks {
+  position: relative;
+  height: calc(var(--ids-space-unit) * 7);
+}
+
+.idsGanttChart-month,
+.idsGanttChart-tick {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.idsGanttChart-month {
+  border-inline-start: 1px solid var(--ids-border);
+  color: var(--ids-text);
+  font-weight: var(--ids-font-weight-semibold);
+  /* clip instead of hidden: the label below still sticks to the scrolling area. */
+  overflow: clip;
+
+  /* The month stays readable while its first day is scrolled away. */
+  & > :where(span) {
+    position: sticky;
+    inset-inline-start: var(--_ids-gantt-chart-name-width);
+    padding-inline: var(--ids-space-02);
+  }
+
+  /* The name column already draws the line where the axis begins. */
+  &:where(:first-child) {
+    border-inline-start-style: none;
+  }
+}
+
+.idsGanttChart-tick {
+  justify-content: center;
+  border-block-start: 1px solid var(--ids-border-subtle);
+  font-variant-numeric: tabular-nums;
+
+  &:where([data-weekend="true"]) {
+    color: var(--ids-text-muted);
+  }
+}
+
+.idsGanttChart-todayRow {
+  position: relative;
+  height: calc(var(--ids-space-unit) * 5);
+}
+
+.idsGanttChart-todayLabel {
+  position: absolute;
+  inset-block-end: 0;
+  padding-inline: var(--ids-space-01);
+  background: var(--ids-surface-inverse);
+  color: var(--ids-text-on-color);
+  font-weight: var(--ids-font-weight-semibold);
+  white-space: nowrap;
+  transform: translateX(-50%);
+
+  &:where(:dir(rtl)) {
+    transform: translateX(50%);
+  }
+}
+
+.idsGanttChart-body {
+  position: relative;
+}
+
+/* Over the row colors and under the bars. */
+.idsGanttChart-backdrop {
+  position: absolute;
+  inset: 0;
+  inset-inline-start: var(--_ids-gantt-chart-name-width);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.idsGanttChart-weekLine,
+.idsGanttChart-weekend {
+  position: absolute;
+  inset-block: 0;
+}
+
+.idsGanttChart-weekLine {
+  box-sizing: border-box;
+  border-inline-start: 1px solid var(--ids-border-subtle);
+
+  &:where(:first-child) {
+    border-inline-start-style: none;
+  }
+}
+
+.idsGanttChart-weekend {
+  background: color-mix(in srgb, var(--ids-text) 4%, transparent);
+}
+
+.idsGanttChart-todayLine {
+  position: absolute;
+  inset-block: 0;
+  border-inline-start: 2px solid var(--ids-surface-inverse);
+  margin-inline-start: -1px;
+}
+
+.idsGanttChart-row {
+  --_ids-gantt-chart-row-bg: var(--ids-canvas);
+
+  background: var(--_ids-gantt-chart-row-bg);
+  outline: none;
+
+  &:where(:not(:last-of-type)) {
+    border-block-end: 1px solid var(--ids-border-subtle);
+  }
+
+  &:where([data-interactive="true"]) {
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    &:where([data-interactive="true"]:hover) {
+      --_ids-gantt-chart-row-bg: var(--ids-surface-hover);
+    }
+  }
+
+  &[data-selected="true"] {
+    --_ids-gantt-chart-row-bg: var(--ids-surface-selected);
+
+    /* Repeated for the selection to win over a color of the app. */
+    background: var(--_ids-gantt-chart-row-bg);
+
+    @media (hover: hover) {
+      &:where(:hover) {
+        --_ids-gantt-chart-row-bg: var(--ids-surface-selected-hover);
+      }
+    }
+  }
+
+  /* The row is far wider than the screen, so its name and bar carry the ring. */
+  &:focus-visible > :where(.idsGanttChart-name) {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: calc(-1 * var(--_ids-focus-width));
+  }
+
+  &:focus-visible > :where(.idsGanttChart-cell) > :where(.idsGanttChart-bar) {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: 2px;
+  }
+}
+
+.idsGanttChart-name {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--ids-space-02) var(--ids-space-03);
+  border-inline-end: 1px solid var(--ids-border);
+  /* Covers the bars that scroll under it in the color of its row. */
+  background: inherit;
+
+  /* The selection does not rest on the row color alone. */
+  :where([data-selected="true"]) > &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 3px;
+    background: var(--ids-primary);
+  }
+}
+
+.idsGanttChart-title {
+  font-weight: var(--ids-font-weight-medium);
+}
+
+.idsGanttChart-meta {
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+  font-variant-numeric: tabular-nums;
+
+  /* Secondary text falls short of 4.5:1 on the dark selection. */
+  :where([data-selected="true"]) > :where(.idsGanttChart-name) > & {
+    color: var(--ids-text);
+  }
+}
+
+.idsGanttChart-percent {
+  white-space: nowrap;
+}
+
+.idsGanttChart-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.idsGanttChart-note {
+  position: sticky;
+  inset-inline-start: var(--_ids-gantt-chart-name-width);
+  z-index: 1;
+  /* As wide as the part of the axis in view, so a long note wraps there. */
+  max-width: calc(100cqi - var(--_ids-gantt-chart-name-width));
+  box-sizing: border-box;
+  padding: var(--ids-space-01) var(--ids-space-03);
+  /* Keeps the lines of the axis out of the text. */
+  background: var(--_ids-gantt-chart-row-bg);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+
+  &[data-invalid="true"] {
+    color: var(--ids-text-danger);
+  }
+}
+
+.idsGanttChart-bar {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  height: 20px;
+  border: 1px solid var(--ids-primary);
+  background: var(--ids-surface-selected);
+  overflow: hidden;
+
+  /* A missing date leaves that side open. */
+  &:where([data-open="true"]) {
+    border-style: dashed;
+  }
+
+  /* The task goes on beyond the shown period. */
+  &:where([data-cut-start="true"]) {
+    border-inline-start-style: none;
+  }
+
+  &:where([data-cut-end="true"]) {
+    border-inline-end-style: none;
+  }
+}
+
+.idsGanttChart-done {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--ids-primary);
+}
+
+.idsGanttChart-links {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: var(--_ids-gantt-chart-name-width) 0;
+  z-index: 2;
+  width: calc(100% - var(--_ids-gantt-chart-name-width));
+  height: 100%;
+  color: var(--ids-border-hover);
+  overflow: hidden;
+  pointer-events: none;
+
+  &:where(:dir(rtl)) {
+    transform: scaleX(-1);
+  }
+
+  & > :where([data-active="true"]) {
+    color: var(--ids-text);
+  }
+}
+
+.idsGanttChart-link {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.idsGanttChart-arrow {
+  fill: currentColor;
+}
+
+.idsGanttChart-empty {
+  padding: var(--ids-space-08) var(--ids-space-04);
+  border-block: 1px solid var(--ids-border);
+  color: var(--ids-text-secondary);
+  text-align: center;
+}
+
+.idsGanttChart-visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Forced colors drop the fills that carry progress, selection and today. */
+@media (forced-colors: active) {
+  .idsGanttChart-bar {
+    border-color: CanvasText;
+  }
+
+  .idsGanttChart-done {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .idsGanttChart-name:where([data-selected="true"] > *)::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .idsGanttChart-todayLabel {
+    border: 1px solid CanvasText;
+  }
+
+  .idsGanttChart-links {
+    color: CanvasText;
+  }
+}

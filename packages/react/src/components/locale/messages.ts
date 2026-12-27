@@ -1,3 +1,31 @@
+import {
+  enMessages as kanbanBoardEnglish,
+  koMessages as kanbanBoardKorean,
+  type KanbanBoardMessages,
+} from "./kanban-board-messages";
+import {
+  enMessages as ganttChartEnglish,
+  koMessages as ganttChartKorean,
+  type GanttChartMessages,
+} from "./gantt-chart-messages";
+import {
+  enMessages as transferListEnglish,
+  koMessages as transferListKorean,
+  type TransferListMessages,
+} from "./transfer-list-messages";
+import {
+  enMessages as richTextEditorEnglish,
+  koMessages as richTextEditorKorean,
+  type RichTextEditorMessages,
+} from "./rich-text-editor-messages";
+
+export type {
+  KanbanBoardMessages,
+  GanttChartMessages,
+  TransferListMessages,
+  RichTextEditorMessages,
+};
+
 /** Text and date labels of DatePicker and DateRangePicker. Months are 1-12. */
 export interface DatePickerMessages {
   openCalendar: string;
@@ -517,6 +545,10 @@ export interface LocaleMessages {
   descriptionList?: DescriptionListMessages;
   dialog?: DialogMessages;
   imageViewer?: ImageViewerMessages;
+  kanbanBoard?: KanbanBoardMessages;
+  ganttChart?: GanttChartMessages;
+  transferList?: TransferListMessages;
+  richTextEditor?: RichTextEditorMessages;
 }
 
 /** Any subset of messages. Missing entries keep the inherited or built-in value. */
@@ -922,6 +954,10 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     rotated: (degrees) => `회전 각도 ${degrees}°`,
     resetDone: "처음 상태로 되돌렸습니다.",
   },
+  kanbanBoard: kanbanBoardKorean,
+  ganttChart: ganttChartKorean,
+  transferList: transferListKorean,
+  richTextEditor: richTextEditorKorean,
 };
 
 export const englishMessages: BuiltInMessages<LanguageMessages> = {
@@ -1301,4 +1337,8 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     rotated: (degrees) => `Rotated ${degrees}°`,
     resetDone: "View reset.",
   },
+  kanbanBoard: kanbanBoardEnglish,
+  ganttChart: ganttChartEnglish,
+  transferList: transferListEnglish,
+  richTextEditor: richTextEditorEnglish,
 };

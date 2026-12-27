@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', pretendToBeVisual: true });
-for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'HTMLInputElement', 'HTMLDialogElement', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent', 'PointerEvent', 'FocusEvent', 'MutationObserver']) {
+for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'HTMLInputElement', 'HTMLDialogElement', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent', 'PointerEvent', 'FocusEvent', 'MutationObserver', 'getComputedStyle']) {
   Object.defineProperty(globalThis, name, { configurable: true, value: dom.window[name] });
 }
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -50,6 +50,10 @@ const cases = [
   ['DataState', { load: async () => [], matches: () => true, renderItem: () => null, getKey: () => 'a' }, null, { focus: true }],
   ['CommandPalette', { label: '명령', items: [{ id: 'a', label: '가' }], onSelect() {} }, null, { focus: true }],
   ['Splitter', { label: '너비', start: '왼쪽', end: '오른쪽' }, null, { focus: true }],
+  ['KanbanBoard', { label: '작업', columns: [{ id: 'a', title: '할 일' }], cards: [{ id: '1', title: '점검', columnId: 'a' }] }],
+  ['GanttChart', { label: '일정', tasks: [{ id: 'a', name: '설계', start: '2027-01-04', end: '2027-01-08' }] }, null, { focus: true }],
+  ['TransferList', { ...field, items: options }, null, { focus: true }],
+  ['RichTextEditor', field, null, { focus: true }],
   ['Popover', { trigger: button, label: '팝오버' }, '내용', {}],
   ['DropdownMenu', { trigger: button, label: '메뉴' }, h(ui.DropdownMenuItem, { value: 'a' }, '가'), {}],
   ['Tooltip', { content: '설명' }, button, {}],

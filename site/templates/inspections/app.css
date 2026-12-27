@@ -1,0 +1,178 @@
+.qc-list,
+.qc-items,
+.qc-photos,
+.qc-history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qc-list {
+  border-top: 1px solid var(--ids-border);
+}
+
+.qc-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px 104px;
+  align-items: center;
+  gap: var(--ids-space-02) var(--ids-space-06);
+  padding: var(--ids-space-04) var(--ids-space-02);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+.qc-list > li > :last-child {
+  justify-self: end;
+}
+
+.qc-list-main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.qc-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: var(--ids-space-08) var(--ids-space-10);
+}
+
+.qc-main {
+  gap: var(--ids-space-08);
+}
+
+.qc-progress,
+.qc-saved {
+  color: var(--ids-text-secondary);
+}
+
+.qc-items {
+  border-top: 1px solid var(--ids-border);
+}
+
+.qc-items > li {
+  padding-block: var(--ids-space-05);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+/* 부적합 내용과 앞선 회차의 기록은 어느 항목에 속하는지 왼쪽 선으로 묶습니다. */
+.qc-defect,
+.qc-finding,
+.qc-history > li {
+  padding-inline-start: var(--ids-space-04);
+  border-inline-start: 2px solid var(--ids-border-strong);
+}
+
+.qc-defect {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+.qc-finding {
+  gap: var(--ids-space-03);
+  overflow-wrap: anywhere;
+}
+
+.qc-history {
+  display: grid;
+  gap: var(--ids-space-04);
+}
+
+.qc-photo-field {
+  gap: var(--ids-space-03);
+}
+
+.qc-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ids-space-03);
+}
+
+.qc-photos > li {
+  position: relative;
+}
+
+.qc-photo {
+  display: block;
+  padding: 0;
+  border: 1px solid var(--ids-border-strong);
+  background: var(--ids-surface);
+  cursor: zoom-in;
+}
+
+.qc-photo:hover {
+  border-color: var(--ids-border-accent);
+}
+
+.qc-photo:focus-visible {
+  outline: 2px solid var(--ids-focus);
+  outline-offset: 2px;
+}
+
+.qc-photo > img {
+  display: block;
+  width: 112px;
+  height: 84px;
+  object-fit: cover;
+}
+
+/* 사진 위에서도 삭제 버튼이 보이도록 화면 배경색을 채웁니다. */
+.qc-photo-remove {
+  position: absolute;
+  inset: var(--ids-space-01) var(--ids-space-01) auto auto;
+  background: var(--ids-canvas);
+}
+
+.qc-preview {
+  display: grid;
+  gap: var(--ids-space-03);
+  margin: 0;
+}
+
+.qc-preview > img {
+  width: 100%;
+  max-height: min(60dvh, 520px);
+  aspect-ratio: 4 / 3;
+  background: var(--ids-surface);
+  object-fit: contain;
+}
+
+.qc-preview > figcaption {
+  color: var(--ids-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.qc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ids-space-02);
+}
+
+.qc-saved {
+  flex: 1 1 auto;
+}
+
+.qc-pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+
+@media (max-width: 860px) {
+  .qc-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .qc-list > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: 0;
+  }
+
+  .qc-list-main {
+    grid-column: 1 / -1;
+  }
+
+  .qc-saved {
+    flex-basis: 100%;
+  }
+}

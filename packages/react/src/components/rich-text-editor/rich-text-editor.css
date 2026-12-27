@@ -1,0 +1,285 @@
+.idsRichTextEditor-root {
+  min-width: 0;
+}
+
+.idsRichTextEditor-frame {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--ids-field-border, var(--_ids-boundary-context, var(--ids-border-field, var(--_ids-field-border))));
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-field-bg, var(--ids-surface-raised));
+  color: var(--ids-field-text, var(--ids-text));
+
+  &[data-readonly="true"] {
+    border-color: var(--ids-border);
+    background: var(--ids-surface-readonly);
+  }
+
+  &[data-disabled="true"] {
+    border-color: var(--ids-border-disabled);
+    background: var(--ids-surface-disabled);
+    color: var(--ids-text-disabled);
+  }
+
+  &[data-invalid="true"] {
+    border-color: var(--ids-border-danger);
+  }
+}
+
+/* Toolbar */
+
+.idsRichTextEditor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ids-space-01) var(--ids-space-02);
+  padding: var(--ids-space-01);
+  border-block-end: 1px solid var(--ids-border);
+}
+
+.idsRichTextEditor-group {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* The width of the longest style name, so the tools beside it stay in place. */
+.idsRichTextEditor-kind {
+  justify-content: space-between;
+  min-width: 104px;
+}
+
+.idsRichTextEditor-unchecked {
+  visibility: hidden;
+}
+
+.idsRichTextEditor-popup {
+  cursor: auto;
+}
+
+.idsRichTextEditor-form {
+  display: grid;
+  gap: var(--ids-space-03);
+}
+
+.idsRichTextEditor-formRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ids-space-03);
+}
+
+.idsRichTextEditor-formActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ids-space-02);
+}
+
+.idsRichTextEditor-openLink {
+  margin-inline-end: auto;
+  color: var(--ids-text-accent);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+/* Text */
+
+.idsRichTextEditor-content {
+  --_ids-rich-text-editor-rows: 8;
+  --_ids-rich-text-editor-max-rows: initial;
+  --_ids-rich-text-editor-padding: var(--ids-space-03);
+
+  position: relative;
+  box-sizing: border-box;
+  min-height: calc(var(--_ids-rich-text-editor-rows) * 1lh + 2 * var(--_ids-rich-text-editor-padding));
+  max-height: calc(var(--_ids-rich-text-editor-max-rows) * 1lh + 2 * var(--_ids-rich-text-editor-padding));
+  padding: var(--_ids-rich-text-editor-padding);
+  /* Wide tables scroll here too: this element takes keyboard focus, a wrapper would not. */
+  overflow: auto;
+  font-size: max(var(--_ids-field-min-font-size), var(--ids-font-size-body));
+  line-height: var(--ids-line-height-body);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  /* Spaces and line breaks stay as typed. */
+  white-space: pre-wrap;
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: -1px;
+  }
+
+  &[aria-disabled="true"] {
+    cursor: var(--_ids-disabled-cursor);
+  }
+
+  &:where([data-empty="true"][data-placeholder])::before {
+    content: attr(data-placeholder);
+    position: absolute;
+    inset-inline: var(--_ids-rich-text-editor-padding);
+    color: var(--ids-text-muted);
+    pointer-events: none;
+  }
+
+  /* App styles for page headings and lists do not reach the text. */
+  & :where(p, h2, h3, h4, blockquote, ul, ol, figure, table) {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font-family: inherit;
+  }
+
+  & > :where(* + *) {
+    margin-block-start: var(--ids-space-02);
+  }
+
+  & > :where(h2, h3, h4) {
+    font-weight: var(--ids-font-weight-semibold);
+  }
+
+  & > :where(* + :is(h2, h3, h4)) {
+    margin-block-start: var(--ids-space-04);
+  }
+
+  & > :where(h2) {
+    font-size: var(--ids-font-size-heading);
+    line-height: var(--ids-line-height-heading);
+  }
+
+  & > :where(h3) {
+    font-size: var(--ids-font-size-title);
+    line-height: var(--ids-line-height-title);
+  }
+
+  & > :where(h4) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  & :where(strong) {
+    font-weight: var(--ids-font-weight-bold);
+  }
+
+  & :where(em) {
+    font-style: italic;
+  }
+
+  & :where(a) {
+    color: var(--ids-text-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  &:where([aria-disabled="true"]) :where(a) {
+    color: inherit;
+    cursor: inherit;
+  }
+
+  & :where(blockquote) {
+    padding-inline-start: var(--ids-space-03);
+    border-inline-start: 3px solid var(--ids-border-strong);
+    color: var(--ids-text-secondary);
+  }
+
+  & :where(ul, ol) {
+    padding-inline-start: var(--ids-space-06);
+  }
+
+  & :where(ul) {
+    list-style: disc;
+  }
+
+  & :where(ol) {
+    list-style: decimal;
+  }
+
+  & :where(li ul) {
+    list-style: circle;
+  }
+
+  & :where(li ol) {
+    list-style: lower-alpha;
+  }
+
+  & :where(li) {
+    margin: 0;
+  }
+
+  & :where(figure) {
+    width: fit-content;
+    max-width: 100%;
+    line-height: 0;
+  }
+
+  & :where(figure[data-selected="true"]) {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: 2px;
+  }
+
+  & :where(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    /* A file that cannot be shown still has its alternative text and a place to press. */
+    min-width: var(--ids-space-06);
+    min-height: var(--ids-space-06);
+    line-height: var(--ids-line-height-body);
+  }
+
+  & :where(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: inherit;
+  }
+
+  & :where(th, td) {
+    min-width: 64px;
+    padding: var(--ids-space-01) var(--ids-space-02);
+    border: 1px solid var(--ids-border-strong);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  & :where(th) {
+    background: var(--ids-surface);
+    font-weight: var(--ids-font-weight-semibold);
+  }
+}
+
+/* Follows native validation without a visible control. */
+.idsRichTextEditor-native {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  resize: none;
+  pointer-events: none;
+}
+
+.idsRichTextEditor-status {
+  display: grid;
+  gap: var(--ids-space-02);
+  padding: var(--ids-space-02) var(--ids-space-03);
+  border-block-start: 1px solid var(--ids-border);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.idsRichTextEditor-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-02);
+  min-width: 0;
+}
+
+.idsRichTextEditor-problem {
+  flex: 1 1 160px;
+  min-width: 0;
+  color: var(--ids-field-error-text, var(--ids-text-danger));
+  overflow-wrap: anywhere;
+}

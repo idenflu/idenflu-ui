@@ -1,0 +1,195 @@
+.att-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ids-space-03) var(--ids-space-06);
+}
+
+.att-jump {
+  width: 160px;
+}
+
+.att-range {
+  width: 320px;
+  max-width: 100%;
+}
+
+.att-flat {
+  margin: 0;
+}
+
+.att-list,
+.att-days {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ids-border);
+  list-style: none;
+}
+
+.att-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.6fr) minmax(0, 1.2fr) 210px;
+  align-items: start;
+  gap: var(--ids-space-02) var(--ids-space-05);
+  padding: var(--ids-space-03) var(--ids-space-02);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+.att-list strong {
+  font-weight: var(--ids-font-weight-semibold);
+}
+
+.att-leave-list > li {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) 100px 190px;
+}
+
+.att-actions {
+  justify-content: flex-end;
+}
+
+/* 근무조마다 연한 배경과 표시선을 씁니다. 뜻은 칸 안의 글로도 알립니다. */
+.att-shift {
+  --att-surface: transparent;
+  --att-line: var(--ids-border);
+
+  display: grid;
+  align-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  padding: var(--ids-space-01) var(--ids-space-02);
+  border: 0;
+  border-inline-start: 3px solid var(--att-line);
+  background: var(--att-surface);
+  color: var(--ids-text);
+  font: inherit;
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+  text-align: start;
+  cursor: pointer;
+}
+
+.att-shift[data-shift="day"] {
+  --att-surface: var(--ids-info-lightest);
+  --att-line: var(--ids-info);
+}
+
+.att-shift[data-shift="evening"] {
+  --att-surface: var(--ids-warning-lightest);
+  --att-line: var(--ids-warning);
+}
+
+.att-shift[data-shift="night"] {
+  --att-surface: var(--ids-surface-hover);
+  --att-line: var(--ids-text);
+}
+
+.att-shift[data-shift="custom"] {
+  --att-surface: var(--ids-success-lightest);
+  --att-line: var(--ids-success);
+}
+
+.att-shift[data-shift="leave"] {
+  --att-line: var(--ids-text-secondary);
+}
+
+.att-shift[data-shift="off"] {
+  color: var(--ids-text-secondary);
+}
+
+.att-shift:hover {
+  text-decoration: underline;
+}
+
+.att-shift:focus-visible {
+  outline: 2px solid var(--ids-focus);
+  outline-offset: 1px;
+}
+
+.att-board {
+  min-width: 1000px;
+  table-layout: fixed;
+}
+
+.att-board :is(th, td) {
+  padding: var(--ids-space-01);
+}
+
+.att-board th[aria-current="date"] {
+  color: var(--ids-text-accent);
+  box-shadow: inset 0 -2px var(--ids-primary);
+}
+
+.att-days > li {
+  display: grid;
+  gap: var(--ids-space-02);
+  padding-block: var(--ids-space-03);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+.att-pair,
+.att-period {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--ids-space-03);
+}
+
+.att-notes {
+  margin: 0;
+  padding-inline-start: var(--ids-space-05);
+}
+
+.att-times {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--ids-space-03);
+}
+
+.att-hint {
+  min-height: calc(2 * var(--ids-line-height-caption));
+  margin: 0;
+}
+
+.att-history {
+  gap: var(--ids-space-02);
+}
+
+.att-history > h3 {
+  margin: 0;
+  font: inherit;
+  font-weight: var(--ids-font-weight-semibold);
+}
+
+.att-dialog-actions > :first-child:nth-last-child(3) {
+  margin-inline-end: auto;
+}
+
+@media (max-width: 860px) {
+  .att-list > li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: 0;
+  }
+
+  .att-list > li > :first-child,
+  .att-leave-list > li > :nth-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  .att-day-list > li > :first-child {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .att-times,
+  .att-period {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .att-period > :only-child {
+    grid-column: 1 / -1;
+  }
+}

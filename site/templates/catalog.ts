@@ -1,6 +1,7 @@
 export type TemplateId =
   | "dashboard" | "members" | "orders" | "permissions" | "contracts"
-  | "approvals" | "jobs" | "excel-import" | "notifications" | "advanced-search" | "calendar";
+  | "approvals" | "jobs" | "excel-import" | "notifications" | "advanced-search" | "calendar"
+  | "support" | "reservations" | "surveys" | "quotes" | "inspections" | "attendance";
 
 export type Template = {
   id: TemplateId;
@@ -134,5 +135,71 @@ export const templates: readonly Template[] = [
       "일정을 끌거나 메뉴로 다른 날짜로 옮기고, 필요하면 바로 되돌립니다.",
     ],
     pattern: "patterns/calendar",
+  },
+  {
+    id: "support",
+    title: "고객 상담 관리",
+    description: "고객 정보와 지난 상담을 함께 보며 답변하고, 다른 담당자에게 넘깁니다.",
+    tasks: [
+      "상담 내역 옆에서 고객 정보와 같은 고객의 다른 상담을 확인합니다.",
+      "답변과 내부 메모를 따로 적고, 보내지 못해도 적은 내용을 이어서 씁니다.",
+      "담당자와 사유를 골라 이관하고, 예제 사용자를 바꿔 넘겨받은 상담을 확인합니다.",
+    ],
+    pattern: "patterns/support",
+  },
+  {
+    id: "reservations",
+    title: "시설 예약 관리",
+    description: "시설마다 비어 있는 시간을 비교해 예약하고, 같은 시간에 두 번 예약되는 것을 막습니다.",
+    tasks: [
+      "필요한 시간과 정원, 시설 종류로 예약할 수 있는 시간을 찾습니다.",
+      "다른 예약과 겹치면 같은 시설의 다른 시간이나 같은 시간에 비어 있는 시설을 고릅니다.",
+      "내 예약에서 시간과 시설을 바꾸거나 예약을 취소합니다.",
+    ],
+    pattern: "patterns/reservations",
+  },
+  {
+    id: "surveys",
+    title: "설문 제작 및 결과 분석",
+    description: "문항과 조건부 질문으로 설문을 만들어 응답을 받고, 문항별로 결과를 비교합니다.",
+    tasks: [
+      "문항을 추가하고 순서를 바꾸며, 앞에서 고른 답에 따라 나타날 질문을 정합니다.",
+      "미리 응답으로 조건을 확인한 뒤 게시하고, 응답하기에서 답을 제출합니다.",
+      "문항별 응답 비율을 보고, 특정 답을 고른 사람의 결과만 모아 봅니다.",
+    ],
+    pattern: "patterns/surveys",
+  },
+  {
+    id: "quotes",
+    title: "견적서 작성",
+    description: "품목별 할인과 세금을 계산해 견적서를 만들고, 발행한 견적서를 인쇄합니다.",
+    tasks: [
+      "품목의 수량, 단가와 할인율을 바꾸면 공급가액과 합계를 바로 다시 계산합니다.",
+      "부가세 별도·포함과 면세를 바꿔 금액을 비교합니다.",
+      "견적서를 발행한 뒤 인쇄하거나 PDF로 저장합니다.",
+    ],
+    pattern: "patterns/quotes",
+  },
+  {
+    id: "inspections",
+    title: "품질 검사 관리",
+    description: "체크리스트로 품질을 검사하고, 부적합은 사진과 시정 조치를 남겨 재검사까지 이어갑니다.",
+    tasks: [
+      "항목마다 합격 기준을 보고 적합이나 부적합을 판정합니다.",
+      "부적합 항목에 불량 사유와 사진을 남기고 크게 확인합니다.",
+      "시정 조치를 기록해 재검사를 요청하고, 부적합이었던 항목만 다시 검사합니다.",
+    ],
+    pattern: "patterns/inspections",
+  },
+  {
+    id: "attendance",
+    title: "근태 관리",
+    description: "출퇴근 기록을 확인해 바로잡고, 교대근무와 휴가를 직원별로 집계합니다.",
+    tasks: [
+      "퇴근 기록이 빠진 날을 찾아 사유를 적고 바로잡습니다.",
+      "직원별 교대근무를 배정하고 겹치는 근무나 부족한 휴식을 확인합니다.",
+      "휴가를 등록하고 기간별 근무 시간과 남은 연차를 확인합니다.",
+    ],
+    pattern: "patterns/attendance",
   },
 ];

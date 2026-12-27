@@ -104,7 +104,7 @@
   --ids-line-height-control: 20px;
   --ids-control-radius: 0px;
 }
-.docs-topbar :is(.theme-toggle,.site-settings-open) { flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; padding: 7px; }
+.docs-topbar :is(.theme-toggle,.site-settings-open,.site-density-open) { flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; padding: 7px; }
 .docs-topbar-tools { gap: 12px; }
 .mobile-topbar-actions { flex: 0 0 auto; gap: 6px; }
 .mobile-topbar-actions #open-menu { min-height: 32px; padding: 6px 8px; font-size: 14px; line-height: 20px; white-space: nowrap; }
@@ -113,6 +113,18 @@
   .mobile-brand { gap: 8px; margin-bottom: 12px; }
   .mobile-brand > a { min-width: 0; flex: 0 1 auto; font-size: 16px; line-height: 24px; letter-spacing: .3px; white-space: nowrap; }
 }
+/* The choices stay under the pointer while the density around them changes. */
+.site-density-popup {
+  --ids-control-base-height: 36px;
+  --ids-space-02: 8px;
+  --ids-space-03: 12px;
+  --ids-space-04: 16px;
+}
+.site-density-choices { width: 100%; }
+.site-density p { margin: 8px 0 0; color: var(--ids-text-secondary); font-size: 12px; line-height: 18px; }
+.site-density-status { margin: 4px 0 0; color: var(--ids-text-danger); font-size: 12px; line-height: 18px; }
+.site-density-status:empty { display: none; }
+.site-preferences-body .site-density { margin-bottom: 12px; }
 @media (max-width: 380px) {
   .docs-topbar { padding-inline: 16px; }
   .site-preferences-header { padding-inline: 16px; }

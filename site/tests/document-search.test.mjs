@@ -32,6 +32,21 @@ test('the Charts preview takes precedence over passing mentions of charts', () =
   assert.ok(found('차트').includes('installation'));
 });
 
+test('experimental components are found by their Korean and English names and listed under 실험', () => {
+  for (const [route, queries] of Object.entries({
+    'kanban-board': ['칸반', '칸반 보드', '칸반보드', 'KanbanBoard', 'kanban board', '카드 이동', 'moveKanbanBoardCard'],
+    'gantt-chart': ['간트', '간트 차트', '간트차트', 'GanttChart', 'gantt chart', '선후 관계', 'GanttChartTask'],
+    'transfer-list': ['트랜스퍼리스트', '트랜스퍼 리스트', '트랜스퍼', '이동 목록', '항목 옮기기', 'TransferList', 'transfer list', '듀얼 리스트', 'TransferListItem'],
+    'rich-text-editor': ['리치텍스트 에디터', '리치 텍스트 에디터', '리치텍스트에디터', '리치텍스트', '리치 텍스트 편집기', '서식 편집기', 'RichTextEditor', 'rich text editor', '위지윅',
+      'richTextFromHtml', 'richTextToHtml', 'richTextToText', 'isRichTextEmpty'],
+  })) for (const query of queries) {
+    assert.equal(documentSearchTarget(searchDocuments(menu, query), query)?.route, `components/${route}`, query);
+  }
+  const marked = menu.filter(item => item.previewLabel === '실험').map(item => item.route);
+  assert.ok(marked.length > 1 && marked.includes('components/charts'));
+  assert.deepEqual(found('실험'), marked);
+});
+
 test('the playground and the theme editor are found by the names readers use', () => {
   for (const [route, queries] of Object.entries({
     playground: ['플레이그라운드', '컴포넌트 플레이그라운드', 'Playground', '조합 편집기'],
@@ -133,6 +148,9 @@ test('a business flow opens its pattern first and keeps the runnable template in
     approvals: ['전자결재', '재상신', '반려 사유'], jobs: ['대량 작업 관리', '백그라운드 작업'],
     'excel-import': ['엑셀 일괄 등록', '엑셀 업로드', '열 매핑'], notifications: ['알림 센터', '알림함', '읽지 않음'],
     'advanced-search': ['고급 검색', '조건 저장'], calendar: ['일정 관리', '업무 캘린더'],
+    support: ['고객 상담 관리', '상담 이력', '이관'], reservations: ['시설 예약 관리', '회의실 예약', '중복 방지'],
+    surveys: ['설문 제작 및 결과 분석', '설문조사', '조건부 질문'], quotes: ['견적서 작성', '부가세', '인쇄'],
+    inspections: ['품질 검사 관리', '체크리스트', '시정 조치'], attendance: ['근태 관리', '출퇴근', '교대근무', '휴가'],
   })) {
     for (const query of queries) assert.ok(found(query).includes(`patterns/${route}`), query);
     const [title] = queries;

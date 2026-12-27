@@ -77,9 +77,57 @@
         "section": "template-calendar",
         "title": "일정 관리",
         "aliases": ["일정 템플릿", "업무 캘린더"]
+      },
+      {
+        "section": "template-support",
+        "title": "고객 상담 관리",
+        "aliases": [
+          "상담 관리",
+          "고객 상담"
+        ]
+      },
+      {
+        "section": "template-reservations",
+        "title": "시설 예약 관리",
+        "aliases": [
+          "시설 예약",
+          "회의실 예약"
+        ]
+      },
+      {
+        "section": "template-surveys",
+        "title": "설문 제작 및 결과 분석",
+        "aliases": [
+          "설문조사",
+          "설문 관리"
+        ]
+      },
+      {
+        "section": "template-quotes",
+        "title": "견적서 작성",
+        "aliases": [
+          "견적서",
+          "견적 관리"
+        ]
+      },
+      {
+        "section": "template-inspections",
+        "title": "품질 검사 관리",
+        "aliases": [
+          "품질 검사",
+          "검사 관리"
+        ]
+      },
+      {
+        "section": "template-attendance",
+        "title": "근태 관리",
+        "aliases": [
+          "출퇴근 관리",
+          "교대근무표"
+        ]
       }
     ],
-    "description": "바로 실행해 볼 수 있는 업무 화면 11종을 확인하고 전체 프로젝트를 내려받습니다.",
+    "description": "바로 실행해 볼 수 있는 업무 화면 17종을 확인하고 전체 프로젝트를 내려받습니다.",
     "searchTerms": "업무 화면 관리자 어드민 예제 앱 소스 내려받기 다운로드 스타터 시작 프로젝트 admin dashboard template starter boilerplate download zip"
   },
   {
@@ -230,6 +278,20 @@
     "searchTerms": "숫자 정수 소수 금액 수량 number 천 단위 콤마 grouping decimals step min max selectOnFocus onValueChange FormData 속성 이벤트 스타일 키보드 바인딩"
   },
   {
+    "route": "components/rich-text-editor",
+    "title": "RichTextEditor",
+    "group": "Components / 입력",
+    "previewLabel": "실험",
+    "aliases": [
+      "리치 텍스트 에디터",
+      "리치 텍스트 편집기",
+      "서식 편집기",
+      "Rich text editor"
+    ],
+    "description": "실험 단계의 편집기로 글에 서식을 적용하고 표와 이미지를 넣습니다.",
+    "searchTerms": "에디터 본문 편집 글쓰기 위지윅 굵게 기울임 밑줄 취소선 글머리 기호 번호 목록 링크 실행 취소 이미지 첨부 표 편집 붙여넣기 인용문 HTML 변환 richTextFromHtml richTextToHtml richTextToText isRichTextEmpty editor wysiwyg formatting toolbar bold italic"
+  },
+  {
     "route": "components/segmented",
     "title": "Segmented",
     "group": "Components / 입력",
@@ -269,6 +331,20 @@
     "group": "Components / 입력",
     "description": "시간을 직접 입력하거나 시·분 목록에서 선택합니다.",
     "searchTerms": "시간 시각 시 분 타임 피커 time picker HH:mm 알림 예약 minute step 속성 이벤트 스타일"
+  },
+  {
+    "route": "components/transfer-list",
+    "title": "TransferList",
+    "group": "Components / 입력",
+    "previewLabel": "실험",
+    "aliases": [
+      "트랜스퍼 리스트",
+      "이동 목록",
+      "항목 옮기기",
+      "Transfer list"
+    ],
+    "description": "실험 단계의 이동 목록으로 두 목록 사이에서 항목을 옮겨 선택합니다.",
+    "searchTerms": "양쪽 목록 듀얼 리스트 권한 배정 담당자 배정 선택 항목 전체 이동 순서 변경 표시할 열 되돌리기 TransferListItem dual listbox shuttle assign"
   },
   {
     "route": "components/tree-select",
@@ -343,7 +419,8 @@
     "previewLabel": "실험",
     "aliases": [
       "차트",
-      "chart"
+      "chart",
+      "실험"
     ],
     "description": "실험 단계의 차트로 주별 실적과 채널별 추이를 비교합니다.",
     "searchTerms": "개발 중 그래프 시각화 막대 꺾은선 스파크라인 비율 구성비 파이 도넛 원형 BarChart LineChart Sparkline ProportionBar PieChart ChartMarker pie donut 계열 숨기기 범례 토글 구간 확대 기간 확대 복합 차트 이중 축 ComboChart 차트별 지원 기능 비교"
@@ -380,6 +457,19 @@
     "searchTerms": "상세 정보 항목 이름 값 목록 설명 목록 라벨 빈 값 여러 열 DescriptionListItem description list definition key value dl dt dd"
   },
   {
+    "route": "components/gantt-chart",
+    "title": "GanttChart",
+    "group": "Components / 데이터 표시",
+    "previewLabel": "실험",
+    "aliases": [
+      "간트 차트",
+      "간트",
+      "Gantt chart"
+    ],
+    "description": "실험 단계의 간트 차트로 작업 기간, 진행률과 선후 관계를 확인합니다.",
+    "searchTerms": "프로젝트 일정 작업 일정 주간 일정 공정 타임라인 선후 관계 선행 작업 의존 관계 진행률 배율 오늘 GanttChartTask gantt schedule dependency"
+  },
+  {
     "route": "components/typography",
     "title": "Heading · Text · Caption",
     "group": "Components / 데이터 표시",
@@ -388,6 +478,19 @@
     ],
     "description": "Heading, Text, Caption으로 제목과 본문, 보조 설명을 표시합니다.",
     "searchTerms": "타이포그래피 헤딩 텍스트 캡션 문단 말줄임 여러 줄 숫자 정렬 truncate lineClamp tabularNums"
+  },
+  {
+    "route": "components/kanban-board",
+    "title": "KanbanBoard",
+    "group": "Components / 데이터 표시",
+    "previewLabel": "실험",
+    "aliases": [
+      "칸반 보드",
+      "칸반",
+      "Kanban board"
+    ],
+    "description": "실험 단계의 칸반 보드로 작업 카드를 상태별로 나누고 옮깁니다.",
+    "searchTerms": "작업 보드 업무 보드 카드 이동 상태별 작업 담당자 변경 이동 제한 드래그 앤 드롭 moveKanbanBoardCard KanbanBoardCard KanbanBoardColumn kanban board drag drop column card"
   },
   {
     "route": "components/list",
@@ -729,5 +832,47 @@
     "group": "Patterns / 업무 흐름",
     "description": "월간·주간·일간으로 일정을 보고 등록하거나 다른 날짜로 옮깁니다.",
     "searchTerms": "캘린더 업무 캘린더 달력 월간 주간 일간 일정 등록 일정 이동 시간 겹침 calendar schedule month week day event move"
+  },
+  {
+    "route": "patterns/support",
+    "title": "고객 상담 관리",
+    "group": "Patterns / 업무 흐름",
+    "description": "고객 정보와 지난 상담을 보며 답변하고, 사유를 남겨 다른 담당자에게 넘깁니다.",
+    "searchTerms": "고객센터 문의 응대 상담 이력 고객 정보 담당자 이관 배정 내부 메모 답변 customer support ticket helpdesk inbox transfer handoff"
+  },
+  {
+    "route": "patterns/reservations",
+    "title": "시설 예약 관리",
+    "group": "Patterns / 업무 흐름",
+    "description": "공간별 빈 시간을 비교해 예약하고 같은 시간의 중복 예약을 막습니다.",
+    "searchTerms": "회의실 예약 공간 예약 자원 예약 시간표 시간대 빈 시간 중복 방지 수용 인원 예약 취소 facility room booking reservation timeline conflict"
+  },
+  {
+    "route": "patterns/surveys",
+    "title": "설문 제작 및 결과 분석",
+    "group": "Patterns / 업무 흐름",
+    "description": "문항과 조건부 질문을 구성하고 받은 응답을 문항별 통계로 확인합니다.",
+    "searchTerms": "설문조사 설문지 문항 편집 질문 추가 선택지 조건부 질문 분기 응답 통계 만족도 조사 결과 집계 survey questionnaire builder conditional branching response analytics"
+  },
+  {
+    "route": "patterns/quotes",
+    "title": "견적서 작성",
+    "group": "Patterns / 업무 흐름",
+    "description": "품목별 할인과 세금을 계산해 견적서를 저장하고 인쇄합니다.",
+    "searchTerms": "견적 품목 추가 수량 단가 할인율 공급가액 부가세 세금 계산 합계 인쇄 PDF quote quotation estimate line items discount tax vat print"
+  },
+  {
+    "route": "patterns/inspections",
+    "title": "품질 검사 관리",
+    "group": "Patterns / 업무 흐름",
+    "description": "체크리스트로 검사하고 불량 사진과 시정 조치를 남겨 완료까지 확인합니다.",
+    "searchTerms": "품질 관리 점검 체크리스트 적합 부적합 불량 사진 첨부 시정 조치 재검사 기한 quality inspection checklist defect photo corrective action qc"
+  },
+  {
+    "route": "patterns/attendance",
+    "title": "근태 관리",
+    "group": "Patterns / 업무 흐름",
+    "description": "출퇴근을 기록하고 교대근무와 휴가를 직원별로 집계합니다.",
+    "searchTerms": "출근 퇴근 출퇴근 기록 근무 시간 지각 교대 근무 근무표 휴가 연차 집계 정정 attendance time clock shift schedule leave vacation timesheet"
   }
 ]

@@ -1,6 +1,8 @@
 const { test, expect } = require('@playwright/test');
 const {openDocumentSearch} = require('./document-search.helper.cjs');
-const componentRoutes = require('./routes.json').map(item => item.route).filter(route => route.startsWith('components/'));
+const routes = require('./routes.json');
+const componentRoutes = routes.map(item => item.route).filter(route => route.startsWith('components/'));
+const flowRoutes = routes.filter(item => item.group === 'Patterns / 업무 흐름').map(item => item.route);
 
 test('document chrome includes the original home, breadcrumb and footer', { tag: '@mobile' }, async ({ page, isMobile }) => {
   await page.goto('/index.html#/overview');
@@ -219,8 +221,11 @@ test('TOC and document pagination move focus and use the visible menu order', { 
   await expect(page.getByRole('navigation', {name:'현재 위치'})).toContainText('TimePicker');
   // The next document crosses from one heading, and from one menu, to the next.
   await page.locator('#next-doc').click();
-  await expect(page).toHaveURL(/#\/components\/tree-select$/);
+  await expect(page).toHaveURL(/#\/components\/transfer-list$/);
   await expect(page.locator('#previous-doc')).toHaveAttribute('href','#/components/time-picker');
+  await page.locator('#next-doc').click();
+  await expect(page).toHaveURL(/#\/components\/tree-select$/);
+  await expect(page.locator('#previous-doc')).toHaveAttribute('href','#/components/transfer-list');
   await expect(page.locator('#next-doc')).toHaveAttribute('href','#/components/buttons');
   await page.goto('/index.html#/components/tabs');
   await expect(page.locator('#next-doc')).toHaveAttribute('href','#/patterns/overview');
@@ -230,8 +235,25 @@ test('TOC and document pagination move focus and use the visible menu order', { 
     await page.goto('/index.html#/patterns/' + route);
     await expect(page.locator('#next-doc')).toHaveAttribute('href','#/patterns/' + following);
   }
+});
+
+test('the business flows follow permissions in menu order and end the documents', { tag: '@mobile' }, async ({ page }) => {
+  expect(flowRoutes[0]).toBe('patterns/approvals');
+  expect(flowRoutes.at(-1)).toBe('patterns/attendance');
+  const flows = page.locator('#site-nav .docs-tree-summary').filter({hasText:/^업무 흐름$/}).locator('..').locator('a');
+  const next = page.locator('#next-doc');
   await page.goto('/index.html#/patterns/permissions');
-  await expect(page.locator('#next-doc')).toHaveCount(0);
+  await expect.poll(() => flows.evaluateAll(items => items.map(item => item.getAttribute('href').slice(2)))).toEqual(flowRoutes);
+  let previous = 'patterns/permissions';
+  for (const route of flowRoutes) {
+    await expect(next).toHaveAttribute('href', `#/${route}`);
+    await next.click();
+    await expect(page).toHaveURL(new RegExp(`#/${route}$`));
+    await expect(page.getByRole('heading', {level:1})).toBeFocused();
+    await expect(page.locator('#previous-doc')).toHaveAttribute('href', `#/${previous}`);
+    previous = route;
+  }
+  await expect(next).toHaveCount(0);
 });
 
 test('preferences update sidebar, overview and footer summaries together', async ({ page }) => {

@@ -59,6 +59,10 @@ import { MenuDemos } from "./components/dropdown-menu/page";
 import { PopoverDemos } from "./components/popover/page";
 import { DrawerDemos } from "./components/drawer/page";
 import { ImageViewerPage } from "./components/image-viewer/page";
+import { KanbanBoardPage } from "./components/kanban-board/page";
+import { GanttChartPage } from "./components/gantt-chart/page";
+import { TransferListPage } from "./components/transfer-list/page";
+import { RichTextEditorPage } from "./components/rich-text-editor/page";
 import { AvatarDemos } from "./components/avatar/page";
 import { StepperDemos } from "./components/stepper/page";
 import { CardDemos } from "./components/card/page";
@@ -80,6 +84,12 @@ import { ExcelImportPattern } from "./patterns/excel-import/page";
 import { NotificationsPattern } from "./patterns/notifications/page";
 import { AdvancedSearchPattern } from "./patterns/advanced-search/page";
 import { CalendarPattern } from "./patterns/calendar/page";
+import { SupportPattern } from "./patterns/support/page";
+import { ReservationsPattern } from "./patterns/reservations/page";
+import { SurveysPattern } from "./patterns/surveys/page";
+import { QuotesPattern } from "./patterns/quotes/page";
+import { InspectionsPattern } from "./patterns/inspections/page";
+import { AttendancePattern } from "./patterns/attendance/page";
 import { BasicFormPage } from "./patterns/form/basic/page";
 import { ProjectFormPage } from "./patterns/form/project/page";
 import { DataStatesPattern, usage as dataStatesPatternUsage } from "./patterns/data-states/page";
@@ -146,6 +156,10 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/popover": { Page: PopoverDemos },
   "components/drawer": { Page: DrawerDemos },
   "components/image-viewer": { Page: ImageViewerPage },
+  "components/kanban-board": { Page: KanbanBoardPage },
+  "components/gantt-chart": { Page: GanttChartPage },
+  "components/transfer-list": { Page: TransferListPage },
+  "components/rich-text-editor": { Page: RichTextEditorPage },
   "components/avatar": { Page: AvatarDemos },
   "components/stepper": { Page: StepperDemos },
   "components/card": { Page: CardDemos },
@@ -165,6 +179,12 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "patterns/notifications": { Page: NotificationsPattern },
   "patterns/advanced-search": { Page: AdvancedSearchPattern },
   "patterns/calendar": { Page: CalendarPattern },
+  "patterns/support": { Page: SupportPattern },
+  "patterns/reservations": { Page: ReservationsPattern },
+  "patterns/surveys": { Page: SurveysPattern },
+  "patterns/quotes": { Page: QuotesPattern },
+  "patterns/inspections": { Page: InspectionsPattern },
+  "patterns/attendance": { Page: AttendancePattern },
   "patterns/page-header": { Page: PageHeaderDemos },
   "patterns/layout": { Page: LayoutPattern },
   "patterns/form/basic": { Page: BasicFormPage, inlineUsage: true },
