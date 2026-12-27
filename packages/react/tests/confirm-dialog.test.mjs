@@ -162,3 +162,68 @@ test('ConfirmDialog server markup hydrates and is named by its title and descrip
     assert.deepEqual([...dialog.querySelectorAll('button')].map(button => button.textContent), ['Cancel', 'Confirm']);
   } finally { await act(async () => root.unmount()); node.remove(); }
 });
+
+test('without pending a confirmation that fails at once can be retried', async () => {
+  const f = fixture(), log = [];
+  const props = { title:'삭제', open:true, onOpenChange() {} };
+  function Failing() {
+    const [error, setError] = React.useState('');
+    return h(ConfirmDialog, { ...props, error, onConfirm:() => { log.push('confirm'); setError('실패'); } });
+  }
+  try {
+    await f.render(h(Failing));
+    for (let count = 1; count <= 3; count++) {
+      await click(f.confirm);
+      assert.equal(log.length, count, 'the same error again does not lock the button');
+    }
+    await click(f.confirm, 2);
+    assert.equal(log.length, 3, 'the second click of a double click is still ignored');
+    await act(async () => { f.confirm.click(); f.confirm.click(); });
+    assert.equal(log.length, 4, 'clicks before the next render send one request');
+    await f.render(h(ConfirmDialog, { ...props, onConfirm:() => { log.push('quiet'); } }));
+    await click(f.confirm);
+    await click(f.confirm);
+    assert.equal(log.filter(entry => entry === 'quiet').length, 2, 'a handler that changes nothing can run again');
+  } finally { await f.dispose(); }
+});
+
+test('a pending confirmation survives unrelated renders but cannot lock a reopened dialog', async () => {
+  const f = fixture();
+  const finishes = [];
+  const props = {
+    title:'삭제', open:true, onOpenChange() {},
+    onConfirm:() => new Promise(resolve => finishes.push(resolve)),
+  };
+  try {
+    await f.render(h(ConfirmDialog, props));
+    await click(f.confirm);
+    await f.render(h(ConfirmDialog, { ...props, description:'삭제하는 중' }));
+    await click(f.confirm);
+    assert.equal(finishes.length, 1);
+    await f.render(h(ConfirmDialog, { ...props, open:false }));
+    await f.render(h(ConfirmDialog, props));
+    await click(f.confirm);
+    assert.equal(finishes.length, 2);
+    await act(async () => finishes[0]());
+    await click(f.confirm);
+    assert.equal(finishes.length, 2, 'the first request belongs to the previous dialog');
+    await act(async () => finishes[1]());
+    await click(f.confirm);
+    assert.equal(finishes.length, 3, 'a completed request can be retried');
+    finishes[2]();
+  } finally { await f.dispose(); }
+});
+
+test('a rejected confirmation can be retried with pending explicitly false', async () => {
+  const f = fixture();
+  let calls = 0;
+  try {
+    await f.render(h(ConfirmDialog, {
+      title:'삭제', open:true, pending:false, onOpenChange() {},
+      onConfirm:async () => { calls++; throw new Error('offline'); },
+    }));
+    await click(f.confirm);
+    await click(f.confirm);
+    assert.equal(calls, 2);
+  } finally { await f.dispose(); }
+});

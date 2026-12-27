@@ -414,3 +414,34 @@
     content: none;
   }
 }
+
+/*
+ * Forced colors drop box-shadow and repaint other backgrounds, so the selected tab draws
+ * its own bar in a system color, also while the moving indicator would replace it.
+ */
+@media (forced-colors: active) {
+  .idsTabs-indicator {
+    display: none;
+  }
+
+  .idsTabs-tab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    background: Highlight;
+  }
+
+  :where(.idsTabs-horizontal > .idsTabs-list) .idsTabs-tab[aria-selected="true"]::after {
+    inset: auto 0 0;
+    height: 3px;
+  }
+
+  :where(.idsTabs-vertical > .idsTabs-list) .idsTabs-tab[aria-selected="true"]::after {
+    inset-block: 0;
+    inset-inline: auto 0;
+    width: 3px;
+  }
+
+  .idsTabs-tab:where([aria-selected="true"]):disabled::after {
+    background: GrayText;
+  }
+}

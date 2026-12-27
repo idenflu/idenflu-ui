@@ -55,6 +55,7 @@ export interface SliderProps
 export type SliderClassNames = Pick<FieldClassNames, "label" | "input">;
 
 const sliderClasses = cva("idsSlider-root idsControl");
+const valueKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"];
 const fieldClasses = cva("idsField-root", {
   variants: { hideLabel: { true: "idsField-labelHidden", false: null } },
 });
@@ -119,7 +120,22 @@ export const Slider = React.forwardRef<
       value={current}
       style={sliderStyle}
       data-size={size}
-      onChange={(event) => setValue(event.currentTarget.valueAsNumber)}
+      aria-readonly={props.readOnly || props["aria-readonly"]}
+      // A range input ignores readonly, so the keys and the pointer that move it stop here.
+      onKeyDown={(event) => {
+        props.onKeyDown?.(event);
+        if (props.readOnly && valueKeys.includes(event.key)) event.preventDefault();
+      }}
+      onPointerDown={(event) => {
+        props.onPointerDown?.(event);
+        if (!props.readOnly || props.disabled) return;
+        event.preventDefault();
+        event.currentTarget.focus({ preventScroll: true });
+      }}
+      // React puts the value back when a touch or assistive technology still moves it.
+      onChange={(event) => {
+        if (!props.readOnly) setValue(event.currentTarget.valueAsNumber);
+      }}
     />
   );
   if (!labelled) return control;

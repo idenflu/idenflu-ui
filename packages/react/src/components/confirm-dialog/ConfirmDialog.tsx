@@ -35,8 +35,8 @@ export type ConfirmDialogProps = Omit<
   /** 창의 제목이자 접근 가능한 이름입니다. */
   title: React.ReactNode;
   /**
-   * 확인 버튼을 누르면 한 번 호출합니다. 요청을 시작할 때 여기에서 바로 pending을 켜고, 성공하면
-   * open을 false로, 실패하면 pending을 끄고 error를 전달합니다.
+   * 확인 버튼을 누르면 한 번 호출합니다. Promise를 반환하면 완료까지 중복 확인을 막습니다.
+   * 처리 중 표시와 닫기 방지는 pending으로 제어합니다. 성공하면 창을 닫고 실패하면 error를 전달합니다.
    */
   onConfirm: () => void;
   /**
@@ -115,12 +115,26 @@ export const ConfirmDialog = React.forwardRef<
   const id = React.useId();
   const cancelButton = React.useRef<HTMLButtonElement>(null);
   const confirmButton = React.useRef<HTMLButtonElement>(null);
-  // Holds until the app renders again without pending, so a second click that arrives before
-  // that render cannot repeat the request.
-  const requested = React.useRef(false);
+  // Block reentrant clicks for this event and, for async callbacks, until settlement.
+  // Closing the dialog starts a new session. An older request cannot unlock that session.
+  const requested = React.useRef<object | null>(null);
   useClientLayoutEffect(() => {
-    if (!pending) requested.current = false;
-  });
+    if (!open) requested.current = null;
+  }, [open]);
+  const confirm = () => {
+    const request = {};
+    requested.current = request;
+    const release = () => {
+      if (requested.current === request) requested.current = null;
+    };
+    try {
+      // The app owns pending and the error message. Both outcomes permit retry.
+      void Promise.resolve(onConfirm()).then(release, release);
+    } catch (failure) {
+      release();
+      throw failure;
+    }
+  };
   const descriptionId = shownContent(description) ? `${id}-description` : undefined;
   const errorId = shownContent(error) ? `${id}-error` : undefined;
   return (
@@ -184,8 +198,7 @@ export const ConfirmDialog = React.forwardRef<
           onClick={(event) => {
             // The second click of a double click reports detail 2.
             if (!open || pending || requested.current || event.detail > 1) return;
-            requested.current = true;
-            onConfirm();
+            confirm();
           }}
         >
           {errorId ? retryLabel ?? text.retry : confirmLabel ?? text.confirm}

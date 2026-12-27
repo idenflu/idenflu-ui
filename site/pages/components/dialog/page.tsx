@@ -381,7 +381,8 @@ export function DialogDemos() {
         <ConfirmDeleteProjectExample />
         <ul>
           <li>열림 상태, 요청 실행, pending과 error는 앱이 관리합니다. onConfirm에서 바로 pending을 켜고, 성공하면 open을 false로, 실패하면 pending을 끄고 error를 전달합니다.</li>
-          <li>취소는 onOpenChange(false), 확인은 onConfirm으로 구분합니다. 연속 클릭과 Enter를 길게 누르는 입력은 한 번만 전달하고, pending 동안에는 취소·Escape·배경 클릭으로 닫지 않습니다.</li>
+          <li>취소는 onOpenChange(false), 확인은 onConfirm으로 구분합니다. 더블 클릭과 Enter를 길게 누르는 입력은 한 번만 전달하고, pending 동안에는 취소·Escape·배경 클릭으로 닫지 않습니다.</li>
+          <li>onConfirm에서 Promise를 반환하면 요청이 끝날 때까지 중복 확인을 막습니다. 같은 오류가 다시 발생해도 완료 후에는 재시도할 수 있습니다. 실패 이유는 앱에서 처리해 error로 전달합니다.</li>
           <li>destructive면 취소에, 아니면 확인 버튼에 처음 포커스를 둡니다.</li>
           <li>닫히면 호출한 버튼으로 돌아갑니다. 성공한 작업이 그 버튼을 없애면 앱이 다음 작업 대상으로 포커스를 옮깁니다.</li>
           <li>서버는 같은 요청이 다시 와도 한 번만 처리해야 합니다. 화면의 중복 방지는 새로고침이나 다른 창의 요청까지 막지 않습니다.</li>

@@ -266,3 +266,39 @@ test('group render functions stay named and server markup keeps the legend link'
   assert.equal(container.querySelector('input[value=daily]').hasAttribute('checked'), true);
   assert.deepEqual([...container.querySelectorAll('input')].map(item => item.name), ['cycle', 'cycle']);
 });
+
+test('readOnly choices keep their value, focus and form entry without change callbacks', async () => {
+  const f = fixture(), calls = [];
+  const record = name => () => calls.push(name);
+  const tree = readOnly => h('form', null,
+    h(Checkbox, { label:'동의', name:'agree', value:'yes', defaultChecked:true, readOnly, onChange:record('checkbox'), onClick:record('click') }),
+    h(Switch, { label:'알림', name:'alerts', value:'on', readOnly, onChange:record('switch') }),
+    h(CheckboxGroup, { label:'채널', name:'channel', defaultValue:['email'], onValueChange:record('group') },
+      h(Checkbox, { label:'이메일', value:'email', readOnly }), h(Checkbox, { label:'문자', value:'sms', readOnly })),
+    h(RadioGroup, { label:'주기', name:'cycle', defaultValue:'daily', onValueChange:record('radio') },
+      h(Radio, { label:'매일', value:'daily', readOnly }), h(Radio, { label:'매주', value:'weekly', readOnly })));
+  try {
+    await f.render(tree(true));
+    const form = f.container.querySelector('form');
+    const before = [...new dom.window.FormData(form)];
+    for (const value of ['yes', 'on', 'email', 'sms', 'weekly']) {
+      input(f.container, value).focus();
+      await click(input(f.container, value));
+      await act(() => new Promise(resolve => setTimeout(resolve)));
+      assert.equal(document.activeElement, input(f.container, value));
+    }
+    await click(input(f.container, 'yes').closest('label'));
+    await act(() => new Promise(resolve => setTimeout(resolve)));
+    assert.deepEqual([...new dom.window.FormData(form)], before);
+    assert.deepEqual(checkedValues(f.container), ['yes', 'email', 'daily']);
+    assert.deepEqual([...new Set(calls)], ['click']);
+    assert.equal(input(f.container, 'yes').getAttribute('aria-readonly'), 'true');
+    assert.equal(input(f.container, 'daily').hasAttribute('aria-readonly'), false);
+    // The first press after readOnly is lifted still counts.
+    await f.render(tree(false));
+    calls.length = 0;
+    for (const value of ['yes', 'on', 'sms', 'weekly']) await click(input(f.container, value));
+    assert.deepEqual(calls.filter(name => name !== 'click'), ['checkbox', 'switch', 'group', 'radio']);
+    assert.deepEqual(checkedValues(f.container), ['on', 'email', 'sms', 'weekly']);
+  } finally { await f.dispose(); }
+});

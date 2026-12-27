@@ -89,3 +89,32 @@ test('a labelled Slider hydrates server markup with the same input ID', async ()
     node.remove();
   }
 });
+
+test('a readOnly Slider keeps its value, focus and form entry against keys, pointer and input', async () => {
+  const calls = [];
+  const f = await mount(h('form', null, h(Slider, { label:'음량', name:'volume', defaultValue:40, readOnly:true, onValueChange:value => calls.push(value) })));
+  try {
+    const input = f.node.querySelector('input');
+    assert.equal(input.getAttribute('aria-readonly'), 'true');
+    for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']) {
+      const event = new KeyboardEvent('keydown', { key, bubbles:true, cancelable:true });
+      await act(async () => { input.dispatchEvent(event); });
+      assert.equal(event.defaultPrevented, true, key);
+    }
+    const tab = new KeyboardEvent('keydown', { key:'Tab', bubbles:true, cancelable:true });
+    await act(async () => { input.dispatchEvent(tab); });
+    assert.equal(tab.defaultPrevented, false);
+    const press = new MouseEvent('pointerdown', { bubbles:true, cancelable:true });
+    await act(async () => { input.dispatchEvent(press); });
+    assert.equal(press.defaultPrevented, true, 'the pointer cannot drag the thumb');
+    assert.equal(document.activeElement, input);
+    // A change the browser makes anyway is put back.
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '80');
+      input.dispatchEvent(new Event('input', { bubbles:true }));
+    });
+    assert.equal(input.value, '40');
+    assert.deepEqual(calls, []);
+    assert.equal(new dom.window.FormData(f.node.querySelector('form')).get('volume'), '40');
+  } finally { await f.dispose(); }
+});

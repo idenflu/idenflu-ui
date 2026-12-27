@@ -5347,6 +5347,10 @@
         "type": "React.ChangeEventHandler<HTMLInputElement, HTMLInputElement> | undefined",
         "optional": true
       },
+      "readOnly": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "ref": {
         "type": "React.Ref<HTMLInputElement> | undefined",
         "optional": true
@@ -5405,6 +5409,10 @@
         "type": "React.ChangeEventHandler<HTMLInputElement, HTMLInputElement> | undefined",
         "optional": true
       },
+      "readOnly": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "ref": {
         "type": "React.Ref<HTMLInputElement> | undefined",
         "optional": true
@@ -5461,6 +5469,10 @@
       },
       "onChange": {
         "type": "React.ChangeEventHandler<HTMLInputElement, HTMLInputElement> | undefined",
+        "optional": true
+      },
+      "readOnly": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "ref": {
@@ -5715,6 +5727,10 @@
       },
       "onValueChange": {
         "type": "((value: number) => void) | undefined",
+        "optional": true
+      },
+      "readOnly": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "ref": {

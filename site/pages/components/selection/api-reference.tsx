@@ -20,6 +20,7 @@ export function APIReference() {
           ["name / value", "undefined / on", "제출 필드의 이름과 선택 시 제출할 값입니다. CheckboxGroup·RadioGroup이 선택을 관리할 때는 묶음 안에서 항목을 구분하는 고유한 value를 지정합니다."],
           ["onChange", "undefined", "선택 상태가 바뀌면 입력 이벤트를 전달합니다. event.currentTarget.checked로 상태를 읽습니다."],
           ["disabled / required", "false", "조작과 제출을 막거나 네이티브 필수값 검증을 사용합니다."],
+          ["readOnly", "false", "클릭과 키로 선택을 바꾸지 못하며 onChange와 묶음의 onValueChange를 호출하지 않습니다. 포커스와 폼 제출은 유지합니다. Checkbox와 Switch는 입력에 aria-readonly를 지정합니다. 라디오 묶음 전체를 읽기 전용으로 만들려면 모든 Radio에 지정합니다."],
           ["ref", "undefined", "실제 input을 가리킵니다."],
           ["size", "상위 컨트롤 크기", "sm·md·lg 크기입니다. 지정하지 않으면 상위 컨트롤 크기를 따릅니다."],
           ["hideLabel", "false", "레이블 글자를 화면에서 숨기고 입력의 접근 가능한 이름으로 유지합니다. 표의 행 선택처럼 주변 문맥이 레이블을 대신할 때 사용합니다."],

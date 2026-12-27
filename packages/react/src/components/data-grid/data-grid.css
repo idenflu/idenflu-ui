@@ -833,9 +833,9 @@
 /*
  * The editor stays on the row hover, keyboard focus and selected backgrounds
  * while focus moves to save or cancel, so its boundary moves one step further
- * from them: light Neutral 550 keeps 3.48:1 on the selected hover row and dark
- * Neutral 500 keeps 3.46:1 on the row hover. Field hover still moves past it,
- * and --ids-field-border(-hover) still win.
+ * from them: light Neutral 550 keeps 3.48:1 and dark Neutral 450 keeps 3.23:1 on the
+ * selected hover row, the closest background in each theme. Field hover still moves
+ * past it, and --ids-field-border(-hover) still win.
  */
 .idsDataGrid-editor {
   --_ids-boundary-context: var(--ids-color-neutral-550);
@@ -869,7 +869,7 @@
 
 @scope ([data-theme="dark"]) to ([data-theme="light"]) {
   .idsDataGrid-editor:where(:scope, :scope *) {
-    --_ids-boundary-context: var(--ids-color-neutral-500);
+    --_ids-boundary-context: var(--ids-color-neutral-450);
   }
 }
 

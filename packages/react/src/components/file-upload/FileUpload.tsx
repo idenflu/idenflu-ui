@@ -247,6 +247,7 @@ export const FileUpload = React.forwardRef<
   classNames,
   "aria-describedby": describedBy,
   "aria-invalid": ariaInvalid,
+  onClick,
   ...props
 }, ref) {
   const { locale, messages } = useLocale();
@@ -341,10 +342,26 @@ export const FileUpload = React.forwardRef<
     setInternalFiles(next);
     onFilesChange?.(next);
   };
+  // A browser reports no change when the same paths are picked again, even after the
+  // files were edited. The input is emptied while its dialog is open and gets the listed
+  // files back if nothing is picked.
+  const picking = React.useRef(false);
+  const listedFiles = React.useRef(files);
+  listedFiles.current = files;
+  React.useEffect(() => {
+    const element = input.current;
+    if (!element) return;
+    const cancel = () => {
+      picking.current = false;
+      setInputFiles(element, listedFiles.current);
+    };
+    element.addEventListener("cancel", cancel);
+    return () => element.removeEventListener("cancel", cancel);
+  }, []);
   // The submitted input.files, the list and the callbacks describe one selection.
   React.useEffect(() => {
     if (!input.current) return;
-    setInputFiles(input.current, files);
+    if (!picking.current) setInputFiles(input.current, files);
     if (storedValidation && !validation) {
       input.current.setCustomValidity("");
       setValidation(null);
@@ -383,6 +400,7 @@ export const FileUpload = React.forwardRef<
       ?.focus();
   });
   useControlFormReset(input, () => {
+    picking.current = false;
     input.current?.setCustomValidity("");
     setValidation(null);
     setInternalFiles([]);
@@ -390,7 +408,7 @@ export const FileUpload = React.forwardRef<
     if (controlled && files.length) onFilesChange?.([]);
   });
   /** Validates the picked or dropped files; in append mode they join the listed files. */
-  const validate = (selection: File[]) => {
+  const validate = (selection: File[], reopened = false) => {
     const accept = (props.accept || "")
       .split(",")
       .map((token) => token.trim().toLowerCase())
@@ -411,11 +429,16 @@ export const FileUpload = React.forwardRef<
       if (element) setInputFiles(element, files);
       return;
     }
+    // Emptying the input lets an unchanged pick through, which changes nothing.
+    const repeated =
+      !appending &&
+      selection.length === files.length &&
+      selection.every((file, index) => fileKey(file) === fileKey(files[index]));
     // Replacing checks the new files alone; append checks them with the listed files.
     const next = appending ? appendFiles(files, selection) : selection;
     // Picking only listed files adds nothing, so no change is reported and no
     // limit can newly be exceeded.
-    const changed = !appending || next.length > files.length;
+    const changed = appending ? next.length > files.length : !(reopened && repeated);
     const message = selection.some((file) => !matches(file))
       ? text.unsupportedType
       : maxSizeBytes != null &&
@@ -455,9 +478,12 @@ export const FileUpload = React.forwardRef<
     onInvalidFiles?.(message);
     onFilesChange?.([]);
   };
+  // A disabled fieldset locks the input without setting the disabled prop.
+  const locked = () => !input.current || input.current.matches(":disabled");
   const removeFile = (index: number) => {
     const element = input.current;
-    if (!element || disabled) return;
+    if (!element || locked()) return;
+    picking.current = false;
     const next = files.filter((_, fileIndex) => fileIndex !== index);
     setInputFiles(element, next);
     element.setCustomValidity("");
@@ -500,7 +526,7 @@ export const FileUpload = React.forwardRef<
           className="idsFileUpload-dropzone"
           data-dragging={showDragHint ? true : undefined}
           onDragOver={(event) => {
-            if (!disabled && event.dataTransfer.types.includes("Files")) {
+            if (!locked() && event.dataTransfer.types.includes("Files")) {
               event.preventDefault();
               setDragging(true);
             }
@@ -512,7 +538,8 @@ export const FileUpload = React.forwardRef<
           onDrop={(event) => {
             event.preventDefault();
             setDragging(false);
-            if (disabled || !input.current) return;
+            if (locked()) return;
+            picking.current = false;
             const dropped = Array.from(event.dataTransfer.files);
             if (dropped.length === 0) return;
             validate(props.multiple ? dropped : dropped.slice(0, 1));
@@ -538,9 +565,24 @@ export const FileUpload = React.forwardRef<
                 }`}
                 aria-describedby={described}
                 aria-invalid={invalid ? true : ariaInvalid}
-                onChange={(event) =>
-                  validate(Array.from(event.currentTarget.files || []))
-                }
+                onClick={(event) => {
+                  onClick?.(event);
+                  const element = event.currentTarget;
+                  // Without DataTransfer the listed files could not be put back.
+                  if (
+                    event.defaultPrevented ||
+                    !element.files?.length ||
+                    typeof DataTransfer !== "function"
+                  )
+                    return;
+                  picking.current = true;
+                  element.value = "";
+                }}
+                onChange={(event) => {
+                  const reopened = picking.current;
+                  picking.current = false;
+                  validate(Array.from(event.currentTarget.files || []), reopened);
+                }}
               />
             </span>
             <p className="idsFileUpload-dragHint" aria-live="polite">

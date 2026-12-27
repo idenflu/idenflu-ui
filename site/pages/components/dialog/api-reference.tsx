@@ -42,7 +42,7 @@ export function APIReference() {
           ["open", "필수", "열림 상태입니다. 앱이 요청 결과에 따라 바꿉니다."],
           ["onOpenChange", "필수", "취소 버튼, Escape, 배경 클릭으로 취소하면 false를 전달합니다. pending 동안에는 호출하지 않습니다."],
           ["title", "필수", "창의 제목이자 접근 가능한 이름입니다."],
-          ["onConfirm", "필수", "확인 버튼을 누르면 한 번 호출합니다. 요청을 시작할 때 여기에서 바로 pending을 켭니다."],
+          ["onConfirm", "필수", "확인할 때 호출합니다. Promise를 반환하면 처리 중에 다시 호출하지 않습니다. 진행 표시와 닫기 방지는 pending으로 제어합니다."],
           ["description", "undefined", "작업의 대상과 결과를 설명하고 창의 설명으로 연결합니다."],
           ["confirmLabel", "dialog.confirm 문구", "확인 버튼의 문구입니다."],
           ["cancelLabel", "dialog.cancel 문구", "취소 버튼의 문구입니다."],

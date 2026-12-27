@@ -136,6 +136,25 @@ export function SelectionField({
             name={inputProps.name ?? group?.name}
             required={inputProps.required ?? group?.required}
             {...groupSelection}
+            // Checkboxes and radios ignore readonly. A canceled click restores the choice.
+            {...(inputProps.readOnly && {
+              onClick: (event: React.MouseEvent<HTMLInputElement>) => {
+                inputProps.onClick?.(event);
+                event.preventDefault();
+                // React read the toggled choice before the browser restored it. Writing
+                // the restored value afterwards keeps the first change after readOnly.
+                const input = event.currentTarget;
+                const previous = !input.checked;
+                setTimeout(() => {
+                  input.checked = kind === "radio" ? input.checked : previous;
+                });
+              },
+              // Keeps the app and group handlers from reporting a change that is undone.
+              onChange: () => {},
+            })}
+            aria-readonly={
+              (kind !== "radio" && inputProps.readOnly) || inputProps["aria-readonly"]
+            }
             ref={inputRef}
             id={inputId}
             type={kind === "radio" ? "radio" : "checkbox"}

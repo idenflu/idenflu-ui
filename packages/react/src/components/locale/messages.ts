@@ -142,6 +142,8 @@ export interface SelectMessages {
   retry?: string;
   /** Server search list without results while the search text is empty. */
   searchPrompt?: string;
+  /** List without any item to choose and without search text. */
+  noOptions?: string;
   /** List item that uses the typed text as a value (allowCustomValue). */
   customValue?: (text: string) => string;
   /** Field message for selected values that are disabled, so the form does not submit them. */
@@ -658,6 +660,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     searchFailed: "검색 결과를 불러오지 못했습니다.",
     retry: "다시 시도",
     searchPrompt: "검색어를 입력하세요.",
+    noOptions: "선택할 항목이 없습니다.",
     customValue: (text) => `‘${text}’ 직접 입력`,
     unavailableSelected: (labels) => `제출에서 제외된 항목(${labels.join(", ")})`,
     selectedGroup: (label) => `${label} 선택 항목`,
@@ -1035,6 +1038,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     searchFailed: "Couldn't load results.",
     retry: "Try again",
     searchPrompt: "Type to search.",
+    noOptions: "No options to choose from.",
     customValue: (text) => `Use “${text}”`,
     unavailableSelected: (labels) => `Excluded from submission (${labels.join(", ")})`,
     selectedGroup: (label) => `Selected ${label}`,

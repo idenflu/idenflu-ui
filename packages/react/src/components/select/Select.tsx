@@ -923,7 +923,9 @@ const SelectCore = ({
       ? null
       : server && !query.trim()
       ? text.searchPrompt
-      : text.noResults;
+      : query.trim()
+      ? text.noResults
+      : text.noOptions;
   const optionClass = classNames?.option ? ` ${classNames.option}` : "";
   const popup = (
     <PopupLayer

@@ -44,3 +44,21 @@ test('stored and new namesakes stay distinct through form submission, restoratio
   expect(await input.evaluate(node => node.validity.valueMissing)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('the native file chooser submits edited contents when the path stays the same', async ({ page }, testInfo) => {
+  const { writeFile } = require('node:fs/promises');
+  const path = testInfo.outputPath('report.txt');
+  const errors = await mountPackage(page, `
+    export default function () {
+      return <form><ui.FileUpload label="보고서" name="file"/></form>;
+    }
+  `);
+  const input = page.locator('input[type=file]');
+  for (const text of ['first', 'updated']) {
+    await writeFile(path, text);
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), input.click()]);
+    await chooser.setFiles(path);
+    await expect.poll(() => input.evaluate(el => new FormData(el.form).get('file').text())).toBe(text);
+  }
+  expect(errors).toEqual([]);
+});

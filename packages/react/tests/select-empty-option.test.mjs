@@ -129,3 +129,11 @@ test('server search offers the empty item only without search text', async () =>
     assert.deepEqual(f.rows(), []);
   } finally { await f.dispose(); }
 });
+
+test('a list without any item says so without mentioning a search', async () => {
+  const f = await mount(h(Select, { label:'상태', options:[] }));
+  try {
+    await act(async () => f.node.querySelector('[role="combobox"]').click());
+    assert.equal(document.querySelector('.idsSelect-empty').textContent, '선택할 항목이 없습니다.');
+  } finally { await f.dispose(); }
+});
