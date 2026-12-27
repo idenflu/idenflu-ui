@@ -398,6 +398,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       linkRequests.current += 1;
       setLinkRequest({ id: linkRequests.current, key, from: predecessor });
     };
+    const openLinksOf = ({ key, task }: TaskPlan) => openLinks(task.readOnly ? "" : key);
     const written = (own: readonly TaskLink[]) => own.map((link) => `${link.type} ${plans[link.from].key}`).join("\n");
     // The app may refuse these too.
     const [linkResult, setLinkResult] = React.useState<readonly (readonly [key: string, links: string])[] | null>(null);
@@ -470,6 +471,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       cancelled(refusal) {
         setMessage([refusal && text[refusal], text.linksKept].filter(Boolean).join(" "));
       },
+      tapped: (key) => openLinksOf(plans[placeOf.get(key)!]),
     });
     const beginLink = (event: React.PointerEvent<Element>, start: Pick<LinkPull, "fixed" | "moves" | "old">) => {
       clearTimeout(timer.current);
@@ -616,8 +618,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       },
       openLinks(index) {
         if (endsPull()) return;
-        const plan = plans[rows[index]];
-        openLinks(plan.task.readOnly ? "" : plan.key);
+        openLinksOf(plans[rows[index]]);
       },
     };
     const actions = React.useMemo<RowActions>(() => ({

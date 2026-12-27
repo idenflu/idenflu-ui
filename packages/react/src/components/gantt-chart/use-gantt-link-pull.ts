@@ -7,6 +7,8 @@ import type { AxisView } from "./use-gantt-drag";
 
 /** Pointer travel that turns a press on an end into a new link. */
 const threshold = 4;
+/** Time in ms after the release of a tap in which a click still belongs to it. */
+const clickDelay = 1000;
 /** Distance from the edges of the chart where a pull keeps scrolling, and the travel of one frame. */
 const edge = 32;
 const speed = 8;
@@ -43,6 +45,8 @@ interface Options {
   check: (link: TaskLink, moves: LinkPull["moves"], old: TaskLink | null) => LinkRefusal | null;
   commit: (old: TaskLink | null, link: TaskLink) => void;
   cancelled: (refusal: LinkRefusal | null) => void;
+  /** An end was pressed and released without a pull. */
+  tapped: (key: string) => void;
 }
 
 interface Press extends Pick<LinkPull, "fixed" | "moves" | "old"> {
@@ -63,6 +67,7 @@ export function useGanttLinkPull(options: Options) {
   const press = React.useRef<Press | null>(null);
   const line = React.useRef<SVGPathElement>(null);
   const ignoreClick = React.useRef(false);
+  const tap = React.useRef<AbortController | null>(null);
   const latest = React.useRef(options);
   latest.current = options;
 
@@ -70,7 +75,34 @@ export function useGanttLinkPull(options: Options) {
     press.current?.events.abort();
     press.current = null;
   };
-  useClientLayoutEffect(() => end, []);
+  useClientLayoutEffect(() => () => {
+    end();
+    tap.current?.abort();
+  }, []);
+
+  /**
+   * A tap acts on its release, because touch browsers may send no click after it. One that does
+   * come would press what has opened under the finger, so it is dropped wherever it lands.
+   */
+  const dropClick = (release: PointerEvent, doc: Document) => {
+    const events = new (doc.defaultView?.AbortController ?? AbortController)();
+    const listeners = { capture: true, signal: events.signal };
+    tap.current?.abort();
+    tap.current = events;
+    doc.addEventListener("pointerdown", () => events.abort(), listeners);
+    doc.addEventListener("click", (next) => {
+      // Keys and scripts click without a pointer.
+      if (next.detail === 0) return;
+      events.abort();
+      next.preventDefault();
+      next.stopImmediatePropagation();
+    }, listeners);
+    // Keeps the mouse events of a touch from moving the focus out of the dialog.
+    if (release.pointerType === "touch") doc.addEventListener("touchend", (next) => {
+      if (next.cancelable) next.preventDefault();
+    }, { ...listeners, once: true, passive: false });
+    setTimeout(() => events.abort(), clickDelay);
+  };
 
   const cancel = () => {
     const pulled = press.current?.pull;
@@ -203,8 +235,15 @@ export function useGanttLinkPull(options: Options) {
       }, listeners);
       doc.addEventListener("pointerup", (next) => {
         if (next.pointerId !== pointerId) return;
-        if (current.pull) handlers.current.drop();
-        else end();
+        if (current.pull) {
+          handlers.current.drop();
+          return;
+        }
+        end();
+        // The end of an existing link is only pulled.
+        if (current.old || latest.current.find(current.fixed.key) < 0) return;
+        dropClick(next, doc);
+        latest.current.tapped(current.fixed.key);
       }, listeners);
       doc.addEventListener("pointercancel", (next) => {
         if (next.pointerId === pointerId) interrupt();

@@ -278,7 +278,8 @@ function LinkDots({ style, milestone, wide, cutStart, cutEnd, pull, open }: {
       data-side={side}
       onPointerDown={(event) => pull(event, side)}
       onClick={(event) => {
-        // The row is not selected with it.
+        // The row is not selected with it. A press on the dot has opened the links on its release,
+        // so only a click without one arrives here.
         event.stopPropagation();
         open();
       }}

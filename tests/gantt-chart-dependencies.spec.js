@@ -36,6 +36,24 @@ const sideOf = async (page, name, side) => {
   const box = await bar(page, name).boundingBox();
   return { x: box.x + (side === 'left' ? 3 : box.width - 3), y: box.y + box.height / 2 };
 };
+/** Keeps what the page received from a finger or the mouse, which a failed test prints. */
+const record = page => page.evaluate(() => {
+  window.received = [];
+  const name = node => node?.className?.baseVal ?? node?.className ?? node?.nodeName ?? String(node);
+  for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'gotpointercapture', 'lostpointercapture', 'touchstart', 'touchend', 'touchcancel', 'mousedown', 'click', 'blur'])
+    window.addEventListener(type, event => {
+      const { clientX: x, clientY: y } = event.changedTouches?.[0] ?? event;
+      window.received.push([Math.round(event.timeStamp), type, event.pointerType ?? '', name(event.target), x === undefined ? '' : `${x},${y} on ${name(document.elementFromPoint(x, y))}`,
+        document.querySelector('.idsGanttChart-row[tabindex="0"] .idsGanttChart-title')?.textContent, document.querySelectorAll('dialog[open]').length].join(' | '));
+    }, true);
+});
+test.afterEach(async ({ page }, testInfo) => {
+  if (testInfo.status === testInfo.expectedStatus || page.isClosed()) return;
+  const received = await page.evaluate(() => window.received?.join('\n')).catch(() => null);
+  if (!received) return;
+  console.log(`${testInfo.title}\n${received}`);
+  await testInfo.attach('received-events', { body: received, contentType: 'text/plain' });
+});
 /** Presses the dot beside a bar and moves to a point without letting go. */
 async function pull(page, name, side, goal) {
   await row(page, name).hover({ position: { x: 20, y: 10 } });
@@ -274,6 +292,7 @@ test('a press on a dot that pulls nothing opens the links of its task, also righ
 
 test('a finger pulls a link after its row was tapped', { tag: ['@mobile', '@mobile-only'] }, async ({ page }) => {
   await mount(page, 'defaultScale="week"');
+  await record(page);
   await row(page, '화면 설계').locator('.idsGanttChart-name').tap();
   await expect(dot(page, '화면 설계', 'F')).toHaveCSS('opacity', '1');
   await expect(dot(page, '연동 개발', 'F')).toHaveCSS('opacity', '0');
@@ -290,3 +309,66 @@ test('a finger pulls a link after its row was tapped', { tag: ['@mobile', '@mobi
   await dot(page, '화면 설계', 'F').tap();
   await expect(page.getByRole('dialog', { name: '작업 연결' }).getByRole('combobox', { name: '연결할 작업' })).toHaveValue('화면 설계');
 });
+
+for (const clicks of ['no click', 'a late click']) {
+  test(`a tap on a dot opens its links once with ${clicks} after it`, { tag: '@mobile' }, async ({ page, hasTouch }) => {
+    const errors = await mount(page, 'defaultScale="week" selectionMode="single"');
+    const dialog = page.getByRole('dialog', { name: '작업 연결' }), field = dialog.getByRole('combobox', { name: '연결할 작업' });
+    const scroll = page.locator('.idsGanttChart-scroll');
+    await record(page);
+    await page.evaluate((late) => {
+      // Every opening builds the fields again.
+      window.opened = 0;
+      new MutationObserver(list => {
+        for (const { addedNodes } of list) for (const node of addedNodes) if (node.querySelector?.('form') || node.matches?.('form')) window.opened += 1;
+      }).observe(document.body, { childList: true, subtree: true });
+      window.lose = event => event.stopImmediatePropagation();
+      if (!late) window.addEventListener('click', window.lose, true);
+      // The click that a browser may still send after a touch lands on whatever is there by then.
+      // The mouse sends its own.
+      else document.addEventListener('pointerup', ({ clientX, clientY, pointerType }) => {
+        if (window.late && pointerType === 'touch') requestAnimationFrame(() => document.elementFromPoint(clientX, clientY).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX, clientY })));
+      }, true);
+      window.late = late;
+    }, clicks === 'a late click');
+    await row(page, '화면 설계').focus();
+    await scroll.evaluate(node => { node.scrollLeft = 0; });
+    await expect(dot(page, '화면 설계', 'F')).toHaveCSS('opacity', '1');
+    const { x, y } = middle(await dot(page, '화면 설계', 'F').boundingBox());
+    const session = hasTouch && await page.context().newCDPSession(page);
+    const touch = (type, ...points) => session.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    const ways = hasTouch
+      ? [() => dot(page, '화면 설계', 'F').tap(), async () => { await touch('touchStart', { x, y }); await touch('touchEnd'); }, () => page.mouse.click(x, y)]
+      : [() => page.mouse.click(x, y)];
+    for (const [index, way] of ways.entries()) {
+      await way();
+      await expect(field).toHaveValue('화면 설계');
+      await expect(field).toBeFocused();
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      await expect(dialog).toHaveCount(1);
+      await expect(field).toBeFocused();
+      expect(await page.evaluate(() => window.opened)).toBe(index + 1);
+      // The next click is a new one and arrives.
+      await page.evaluate(() => { window.removeEventListener('click', window.lose, true); window.late = false; });
+      const cancel = dialog.getByRole('button', { name: '취소' });
+      await (hasTouch ? cancel.tap() : cancel.click());
+      await expect(dialog).toHaveCount(0);
+      await page.evaluate((late) => { if (late) window.late = true; else window.addEventListener('click', window.lose, true); }, clicks === 'a late click');
+    }
+    if (hasTouch) {
+      // The browser takes the finger away, or it comes back from a pull.
+      await touch('touchStart', { x, y });
+      await touch('touchCancel');
+      await touch('touchStart', { x, y });
+      await touch('touchMove', { x: x + 20, y });
+      await touch('touchMove', { x, y });
+      await touch('touchEnd');
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      await expect(dialog).toHaveCount(0);
+      expect(await page.evaluate(() => window.opened)).toBe(ways.length);
+    }
+    expect(await saves(page)).toBe(0);
+    await expect(page.locator('.idsGanttChart-row[aria-selected="true"]')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}
