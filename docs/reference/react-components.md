@@ -2,6 +2,8 @@
 
 컴포넌트별 속성·기본값·이벤트·키보드 동작과 실행 예제는 [문서 사이트](https://idenflu.github.io/idenflu-ui/#/overview)의 컴포넌트 문서를 기준으로 합니다. 사이트의 API 표는 `npm run check:api`가 공개 타입 선언과 대조합니다. 이 문서는 컴포넌트별 문서 위치, 여러 컴포넌트에 공통인 API 규칙, `styles.css`의 색·단계 토큰 기본값을 정리합니다.
 
+`data-theme="light"`와 `data-theme="dark"` 영역은 겹쳐 둘 수 있으며 가장 가까운 영역이 색을 정합니다([중첩 테마](../guides/consumer-guide.md#중첩-테마와-앱-스타일)). 0.24.0 이후 달라진 점은 [업그레이드 가이드](../migrations/upgrade-from-0.24.md)를 확인합니다.
+
 설치·스타일 불러오기·테마·Provider 설정은 [Installation](https://idenflu.github.io/idenflu-ui/#/installation)을, 공개 CSS 변수와 적용 순서는 [Customization](https://idenflu.github.io/idenflu-ui/#/customization)을, `classNames`와 브랜드 색을 조정하는 방법은 [프로젝트 적용 가이드](../guides/consumer-guide.md#테마와-스타일-조정)를 확인합니다.
 
 ## 목차
@@ -123,6 +125,8 @@ const [amountValid, setAmountValid] = React.useState(true);
 `FilterBar`에서 조건을 적용한 후 결과만 넘길 때는 `DataGrid`의 `externalConditions`에 적용 여부와 초기화 함수를 전달합니다. `active`는 마지막으로 조회한 조건을 기준으로 정합니다. 조회 중과 실패 시 남아 있는 건수는 이전 결과로 표시하며, 재시도 후에는 사용자가 이미 옮긴 포커스를 유지합니다.
 
 `TreeGrid`에서 [행 선택](https://idenflu.github.io/idenflu-ui/#/components/tree-grid?section=tree-grid-selection)은 행 ID를 따릅니다. 상위 행을 접어도 하위 행의 선택은 유지됩니다. 정렬은 같은 부모 아래에서만 적용합니다. [하위 행을 나중에 조회](https://idenflu.github.io/idenflu-ui/#/components/tree-grid?section=tree-grid-lazy)하려면 부모별 상태를 `getChildRowsStatus`로 알려 주고 `onLoadChildRows`에서 요청을 시작합니다.
+
+`TreeGrid`에서 [첫 열과 머리글 고정](https://idenflu.github.io/idenflu-ui/#/components/tree-grid?section=tree-grid-sticky)은 각각 `stickyFirstColumn`과 `maxHeight`로 설정합니다. 첫 열과 나머지 열을 함께 볼 폭이 부족하면 첫 열 고정을 풉니다. `TreeSelect`에서 [상위 항목 선택](https://idenflu.github.io/idenflu-ui/#/components/tree-select?section=tree-select-selectable-parents)을 켜면 이름을 눌러 선택하고 화살표로 펼칩니다.
 
 [저장된 첨부](https://idenflu.github.io/idenflu-ui/#/components/file-upload?section=file-upload-attachments)는 `FileUpload`의 `attachments`로 전달합니다. 삭제 요청은 `onAttachmentRemove`에서 ID로 처리합니다. `onFilesChange`와 폼의 파일 입력에는 새로 선택한 파일만 들어갑니다.
 

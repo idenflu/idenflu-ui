@@ -30,11 +30,26 @@ const documentAliases = (item:SearchableDocument) =>
 const documentText = (item:SearchableDocument) =>
   normalizeDocumentSearch(`${item.title} ${item.description} ${item.searchTerms} ${item.route} ${groupText(item.group)} ${documentAliases(item).join(' ')}`);
 
-/** Documents whose title, description, synonyms, route or group names contain the query. */
+/** The separate words of a query. A CSS variable name stays one word. */
+const queryWords = (query:string) => query.trim().split(/\s+/).map(normalizeDocumentSearch).filter(Boolean);
+
+/**
+ * Documents whose title, description, synonyms, route or group names contain the query.
+ * When none holds the whole query, documents that contain every word of it in different
+ * places are listed, such as 버튼 로딩.
+ */
 export function searchDocuments<T extends SearchableDocument>(documents:readonly T[], query:string):T[] {
   // Keep the ordinary document matches beside the exact CSS variable result.
-  const needle = normalizeDocumentSearch(query.trim().replace(/^--ids-(?=[a-z0-9])/i, ''));
-  return needle ? documents.filter(item => documentText(item).includes(needle)) : [...documents];
+  const plain = query.trim().replace(/^--ids-(?=[a-z0-9])/i, '');
+  const needle = normalizeDocumentSearch(plain);
+  if (!needle) return [...documents];
+  const together = documents.filter(item => documentText(item).includes(needle));
+  const words = queryWords(plain);
+  if (together.length || words.length < 2) return together;
+  return documents.filter(item => {
+    const text = documentText(item);
+    return words.every(word => text.includes(word));
+  });
 }
 
 /** The title, and each component of a joined title such as Table · Pagination. */
@@ -104,16 +119,37 @@ function matchQuality(text:string, needle:string) {
   return whole.includes(needle) ? 3 : -1;
 }
 
+/** A section holding at least one word of the query, with every other word in it or its document. */
+function wordsMatch<T extends SearchableSection>(item:T, words:readonly string[], documentTitle:string) {
+  const fields:[SectionMatchField, string][] = [
+    ['title', item.title],
+    ...item.names.map((name):[SectionMatchField, string] => ['name', name]),
+    ...item.keywords.map((keyword):[SectionMatchField, string] => ['keyword', keyword]),
+  ];
+  const owner = normalizeDocumentSearch(documentTitle);
+  const found:{field:SectionMatchField; match:string}[] = [];
+  for (const word of words) {
+    const match = fields.find(([, text]) => normalizeDocumentSearch(text).includes(word));
+    if (match) found.push({field:match[0], match:match[1]});
+    else if (!owner.includes(word)) return undefined;
+  }
+  const first = found[0];
+  // Past every score of a text that holds the whole query.
+  return first && {result:{item, field:first.field, match:first.match}, score:100 - found.length};
+}
+
 /**
  * Sections whose title, table item names or example keywords contain the query, best
  * first: how closely the text matches comes before which field matched, and the title
  * before names before keywords. A word found only inside an example keyword is listed
  * last, so names such as selectedOptions or a section title such as Outline과 Fill lead.
- * Ties keep the navigation order of the index.
+ * Ties keep the navigation order of the index. Sections that hold the words of a query only
+ * apart, or with the rest in the title of their document, follow all of these.
  */
-export function searchSections<T extends SearchableSection>(sections:readonly T[], query:string):SectionResult<T>[] {
+export function searchSections<T extends SearchableSection>(sections:readonly T[], query:string, documentTitle:(route:string) => string = () => ''):SectionResult<T>[] {
   const needle = normalizeDocumentSearch(query.trim());
   if (needle.length < minimumSectionQuery) return [];
+  const words = queryWords(query);
   const ranked:{result:SectionResult<T>; score:number; index:number}[] = [];
   sections.forEach((item, index) => {
     let best:{result:SectionResult<T>; score:number} | undefined;
@@ -126,6 +162,7 @@ export function searchSections<T extends SearchableSection>(sections:readonly T[
     consider('title', item.title);
     for (const name of item.names) consider('name', name);
     for (const keyword of item.keywords) consider('keyword', keyword);
+    if (!best && words.length > 1) best = wordsMatch(item, words, documentTitle(item.route));
     if (best) ranked.push({...best, index});
   });
   return ranked.sort((a, b) => a.score - b.score || a.index - b.index).map(entry => entry.result);

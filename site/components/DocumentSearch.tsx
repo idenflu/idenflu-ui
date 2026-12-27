@@ -82,7 +82,7 @@ function searchResults(
       group: searching ? "문서" : item.group,
       description: item.previewLabel ?? (searching ? item.group : undefined),
     })),
-    ...searchSections(sections, query)
+    ...searchSections(sections, query, (route) => titles.get(route) ?? "")
       .filter(({ item }) => titles.has(item.route) && `${item.route}?${item.section}` !== example?.id)
       .slice(0, sectionResultLimit)
       .map(({ item, field, match }) => ({

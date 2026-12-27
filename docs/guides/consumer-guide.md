@@ -26,6 +26,8 @@ export function Settings() {
 
 고정 아이콘은 `@idenflu/idf-ui-react/icons`에서 가져옵니다. 목록과 이름 타입은 `/icons/names`, 실행 중 이름을 정하는 `Icon`은 `/icons/dynamic`에 있습니다. 아이콘의 ref 대상은 `SVGSVGElement`입니다.
 
+0.24.0을 쓰는 앱은 [업그레이드 가이드](../migrations/upgrade-from-0.24.md)에서 달라진 점을 먼저 확인합니다.
+
 ## 이전 HTML 구현에서 전환하기
 
 HTML 소비자용 `IdenfluMono` 런타임과 바닐라 어댑터는 제거했습니다. 기존 `<script>` 로드와 `IdenfluMono.init/get/destroy` 호출을 제거하고 React 컴포넌트를 렌더링합니다. 컴포넌트가 unmount될 때 내부 리스너와 타이머를 정리합니다.
@@ -84,8 +86,9 @@ export function ProjectField() {
 [프로젝트 일정 관리](https://idenflu.github.io/idenflu-ui/#/patterns/project-planning) 예제처럼 작업 목록을 한 곳에서 관리합니다. 작업의 `id`는 카드를 옮기거나 목록을 정렬한 뒤에도 같아야 합니다.
 
 - `GanttChart`에 `editable`을 켜고 `onTasksChange`에서 바뀐 작업의 시작일, 종료일, 진행률을 원본에 반영합니다. 종료일도 작업 기간에 포함합니다.
-- 작업 추가·수정·복제·삭제는 `onTaskListChange`, 선후 관계 편집은 `onDependenciesChange`를 전달하면 켜집니다. 둘 다 새 작업 목록을 받으므로 `setTasks`를 그대로 전달할 수 있습니다. 새 작업의 ID를 서버에서 정하면 `parentId`, `dependsOn`, `dependencies`에 적힌 ID도 함께 바꿉니다.
+- 작업 추가·수정·복제·삭제는 `onTaskListChange`, 선후 관계 편집은 `onDependenciesChange`를 전달하면 켜집니다. 둘 다 첫 번째 인자로 새 작업 목록을 받으므로 `setTasks`를 그대로 전달할 수 있습니다. 바뀐 작업만 서버에 보내려면 두 번째 인자의 `type`과 대상을 확인합니다. 새 작업의 ID를 서버에서 정하면 `parentId`, `dependsOn`, `dependencies`에 적힌 ID도 함께 바꿉니다.
 - 작업의 순서와 상위 작업을 끌어서 바꾸게 하려면 `onTaskListChange`와 함께 `reorderable`을 켭니다. 하위 작업까지 함께 옮기며 `parentId`와 목록 순서만 바뀌므로, 서버에는 바뀐 `parentId`와 순서를 함께 저장합니다. 최상위로 옮긴 작업의 `parentId`는 `null`입니다. 작업의 `id`와 선후 관계는 그대로입니다. 사용자는 **이동 실행 취소**로 마지막 이동 한 번을 되돌릴 수 있으며, 이때도 `onTaskListChange`를 호출합니다. 저장에 실패하면 이전 작업 목록을 다시 전달합니다. [작업 순서와 단계 변경 예제](https://idenflu.github.io/idenflu-ui/#/components/gantt-chart?section=gantt-chart-reorder-title)
+- 권한이 없거나 마감한 화면에는 `GanttChart`와 `KanbanBoard`에 `readOnly`를 지정합니다. 변경 콜백을 그대로 두어도 데이터를 바꿀 수 없고 조회와 보기 설정은 사용할 수 있습니다. 작업 하나는 `readOnly`, 카드 하나는 `disabled`로 막습니다. 서버에서도 권한을 확인합니다.
 - 종료 후 시작이 아닌 관계는 `dependsOn` 대신 `dependencies`에 `{ taskId, type }`으로 적습니다. `dependencies`가 있으면 `dependsOn`은 사용하지 않으므로 저장할 때 `dependencies`를 먼저 확인합니다.
 - 담당자, 시작일, 종료일, 기간, 진행률을 열로 나눠 비교하려면 `defaultColumns`에 `['assignee', 'start', 'end', 'duration', 'progress']` 가운데 필요한 값을 표시할 순서로 전달합니다. 선택한 열을 저장하려면 `columns`와 `onColumnsChange`를 함께 사용합니다. 차트가 좁으면 열을 접고 작업 ID는 작업 이름 위에, 나머지는 아래에 표시하지만 선택한 값은 유지합니다. 세 속성을 모두 생략하면 기존 배치 그대로입니다. [작업 정보 열 예제](https://idenflu.github.io/idenflu-ui/#/components/gantt-chart?section=gantt-chart-columns-title)
 - 작업을 번호로 찾고 이야기하려면 열 목록에 `'id'`를 추가합니다. 작업 이름 앞에 계층 번호를 표시하고, 사용자가 **열 설정**에서 자동 순번이나 실제 ID로 바꿀 수 있습니다. 작업 ID를 누르거나 작업에서 Ctrl+C/⌘C를 누르면 표시된 값을 복사하며, 브라우저가 클립보드 쓰기를 허용해야 합니다. 형식을 고정하려면 `taskIdMode`에 `'wbs'`, `'sequence'`, `'id'` 중 하나를 전달합니다. 계층 번호와 순번은 작업을 추가하거나 순서를 바꾸면 달라지므로 저장하거나 다른 시스템과 연결할 때는 작업의 `id`를 사용합니다. 표시 형식은 `id` 값과 내보낸 파일에 영향을 주지 않습니다.

@@ -358,3 +358,15 @@ test('each example of the joined form documents is found by its title and first 
     assert.ok(contents.every(item => !/코드/.test(item.title)), route);
   }
 });
+
+test('two words may sit in different fields of a section or in the title of its document', () => {
+  const sections = [
+    { route:'components/buttons', section:'loading', title:'로딩 상태', names:['loading'], keywords:['저장 버튼'] },
+    { route:'components/select', section:'api', title:'API', names:['loading'], keywords:[] },
+  ];
+  const titles = route => route === 'components/buttons' ? 'Button' : 'Select';
+  const ids = query => searchSections(sections, query, titles).map(result => result.item.section);
+  assert.deepEqual(ids('로딩 저장'), ['loading']);
+  assert.deepEqual(ids('Select loading'), ['api']);
+  assert.deepEqual(ids('Select 저장'), []);
+});

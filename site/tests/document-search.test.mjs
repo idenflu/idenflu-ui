@@ -192,3 +192,14 @@ test('every exported component and hook name finds a document', async () => {
   const missing = [...names].filter(name => !/^(?:[A-Z_]+|.*(?:Context|Props))$/.test(name) && !found(name).length);
   assert.deepEqual(missing, []);
 });
+
+test('two words find a document that holds them in different places when no text holds both together', () => {
+  const list = [
+    { route:'components/buttons', title:'Button', group:'Components / 동작', description:'명령을 실행합니다.', searchTerms:'로딩 버튼' },
+    { route:'components/spinner', title:'Spinner', group:'Components / 피드백', description:'버튼 안에서 로딩을 표시합니다.', searchTerms:'' },
+  ];
+  assert.deepEqual(searchDocuments(list, 'Button 로딩').map(item => item.route), ['components/buttons']);
+  assert.deepEqual(searchDocuments(list, '로딩 버튼').map(item => item.route), ['components/buttons']);
+  assert.deepEqual(searchDocuments(list, '표시 버튼').map(item => item.route), ['components/spinner']);
+  assert.deepEqual(searchDocuments(list, 'Button 달력'), []);
+});
