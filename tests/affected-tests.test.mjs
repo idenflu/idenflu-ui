@@ -239,18 +239,28 @@ test('the base comparison reports renames and refuses an unknown commit', async 
   }
 });
 
-test('smoke tags stay inside the smoke files and the workflow runs both', async () => {
+test('quality builds once, runs the core evidence and smoke checks and leaves wider checks manual', async () => {
   const smokeConfig = createRequire(import.meta.url)('../playwright.smoke.config.cjs');
   assert.equal(smokeConfig.testMatch.length, 3);
   for (const [file, source] of Object.entries(specs)) {
     if (/tag:[^\n]*@smoke/.test(source)) assert.match(file, /^tests\/(browser|package-style-contracts|style-policy-)/);
   }
   const workflow = await readFile(resolve('.github/workflows/quality.yml'), 'utf8');
-  assert.ok(workflow.indexOf('npm run test:smoke') < workflow.indexOf('node scripts/affected-tests.mjs'));
-  assert.match(workflow, /affected-tests\.mjs --mode direct/);
-  assert.doesNotMatch(workflow, /steps\.build\.outcome|release-compat\.mjs/);
-  assert.match(workflow, /fetch-depth: 0/);
-  assert.match(workflow, /--smoke "\$RUNNER_TEMP\/browser\.json"/);
+  const verify = workflow.split('\n  visual-scope:')[0];
+  assert.match(workflow, /push:\s+branches: \[main\]/);
+  assert.match(workflow, /pull_request:\s+branches: \[main, dev\]/);
+  assert.equal(verify.match(/run: npm run build\b/g)?.length, 1);
+  assert.match(verify, /run: npm run build[\s\S]+run: npm run test:core[\s\S]+run: npm run test:smoke/);
+  assert.match(verify, /check:quality -- --dir [\s\S]+--ci/);
+  assert.match(workflow, /npm run test:visual/);
+  assert.doesNotMatch(workflow, /affected-tests\.mjs|release-compat\.mjs|npm run test:site\b|full-checks\.yml/);
+  const { scripts } = JSON.parse(await readFile(resolve('package.json'), 'utf8'));
+  assert.match(scripts['test:core'], /packages\/react\/tests\/\*\.test\.mjs/);
+  assert.doesNotMatch(scripts['test:core'], /tooling\.test\.mjs|site\/tests\/\*/);
+  for (const name of (await readdir('tests')).filter(name => name.endsWith('.test.mjs') && name !== 'tooling.test.mjs')) {
+    const match = name.startsWith('release') ? 'release*.test.mjs' : name;
+    assert.ok(scripts['test:core'].split(' ').includes('tests/' + match), name);
+  }
   for (const prefixes of Object.values(mappings)) {
     for (const prefix of prefixes) {
       assert.ok(Object.keys(specs).some(file => file.split('/')[1].startsWith(prefix)), prefix);
@@ -258,18 +268,25 @@ test('smoke tags stay inside the smoke files and the workflow runs both', async 
   }
 });
 
-test('release uses a read-only full run and Pages rebuilds the checked source without repeated checks', async () => {
+test('full checks only run on dispatch and publishing checks the exact release source without Playwright', async () => {
   const read = name => readFile(resolve(`.github/workflows/${name}.yml`), 'utf8');
   const full = await read('full-checks');
-  assert.match(full, /workflow_dispatch:/);
-  assert.match(full, /workflow_call:/);
+  assert.match(full, /on:\s+workflow_dispatch:\s+permissions:/);
+  assert.doesNotMatch(full, /workflow_call:|schedule:|for_publish/);
+  for (const command of ['npm test', 'npm run test:unit', 'npm run test:site', 'npm run test:compat -- --project=firefox --project=webkit']) {
+    assert.ok(full.includes('run: ' + command + '\n'), command);
+  }
   assert.match(full, /affected-tests\.mjs --mode full/);
   assert.match(full, /release-compat\.mjs/);
   assert.doesNotMatch(full, /: write|--smoke /);
   const publish = await read('publish-react');
-  assert.match(publish, /uses: \.\/\.github\/workflows\/full-checks\.yml/);
-  assert.match(publish, /publish:\s+needs: full-checks/);
-  assert.match(publish, /RELEASE_CHECKED_SHA: .*needs\.full-checks\.outputs\.sha/);
+  assert.doesNotMatch(publish, /full-checks|playwright|affected-tests/);
+  const preflight = publish.split('\n  publish:')[0];
+  assert.doesNotMatch(preflight, /: write|RELEASE_PUSH_TOKEN/);
+  assert.match(preflight, /releaseCheckSource\(git, process\.env\.GITHUB_SHA, release\)[\s\S]+\.quality\(source\)[\s\S]+checkout', '--detach', source/);
+  assert.match(preflight, /git rev-parse HEAD[\s\S]+npm run build[\s\S]+node scripts\/release-compat\.mjs/);
+  assert.match(publish, /publish:\s+needs: preflight/);
+  assert.match(publish, /RELEASE_CHECKED_SHA: .*needs\.preflight\.outputs\.sha/);
   const pages = await read('pages');
   assert.match(pages, /node scripts\/pages-source\.mjs/);
   assert.match(pages, /run: npm run build/);

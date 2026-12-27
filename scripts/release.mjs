@@ -104,7 +104,7 @@ export async function runRelease({ git, services, repo, sha, checkedSha, ref, bu
     state = { status: 'ready', version, bump: chosen, previous: previous.version, base: previous.source, source: sha, run };
   }
   const { version, previous, source } = state;
-  requireThat(checkedSha === source, '전체 브라우저 검사 커밋과 게시 원본이 다릅니다.');
+  requireThat(checkedSha === source, '품질 검사 확인 커밋과 게시 원본이 다릅니다.');
   requireThat(version === nextVersion(previous, state.bump), '준비된 버전이 올바르지 않습니다.');
   // A resumed release may have a different source and version from this dispatch.
   Object.assign(summary, { version, previous, source });

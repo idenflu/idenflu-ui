@@ -63,7 +63,7 @@ npm run test:package-isolation -- --release
 
 1. `main`의 게시 대상 커밋에서 **Design system quality** 성공을 확인합니다.
 2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 **버전 유형**을 선택합니다. 기본값 `auto`는 [커밋으로 정한 최소 유형](#버전과-변경-이력)을 사용합니다. 직전 버전이 `0.16.1`이면 `patch`는 `0.16.2`, `minor`는 `0.17.0`, `major`는 `1.0.0`입니다.
-3. [전체 브라우저 검사](testing.md#전체-브라우저-검사)가 자동으로 실행됩니다. 검사 실패 또는 검사 커밋과 게시 원본의 불일치가 있으면 게시가 중단됩니다. 중단된 게시의 재시도는 처음 준비한 원본을 검사합니다.
+3. 읽기 전용 사전 검사에서 게시 원본의 품질 검사 성공을 확인하고 [공개 API와 스타일의 변경 보고서](release-compatibility.md)를 만듭니다. 게시 단계에서 원본 커밋이 일치해야 합니다. 재시도에는 처음 준비한 원본을 사용합니다. [전체 검사](testing.md#전체-브라우저-검사)는 필요할 때 별도로 실행합니다.
 4. 실행 요약에서 패키지, 태그, GitHub Release와 게시 기록을 확인합니다. 이어서 **Deploy GitHub Pages**의 성공과 문서 사이트 하단 버전을 확인합니다.
 
 ### 버전과 변경 이력

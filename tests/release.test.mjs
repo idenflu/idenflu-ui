@@ -88,11 +88,11 @@ function fixture(t) {
     run: (changes = {}) => runRelease({ ...args, checkedSha: changes.sha ?? sha, ...changes }) };
 }
 
-test('publication requires full browser checks on exactly the release source', async t => {
+test('publication requires preflight approval for exactly the release source', async t => {
   const { run, events, args, git } = fixture(t);
   assert.equal(releaseCheckSource(git, args.sha), args.sha);
   for (const checkedSha of [undefined, '', args.first.source]) {
-    await assert.rejects(run({ checkedSha }), /전체 브라우저 검사 커밋/);
+    await assert.rejects(run({ checkedSha }), /품질 검사 확인 커밋/);
   }
   assert.deepEqual(events, []);
   assert.equal(git.branches().release, undefined);
@@ -161,7 +161,7 @@ test('pending publish is pinned even if main advances and the user selects a dif
   const checkedSha = releaseCheckSource(git, sha, commit);
   assert.equal(checkedSha, args.sha);
   await assert.rejects(run({ sha, checkedSha, first: { ...args.first, version: '0.15.0' } }), /기준/);
-  await assert.rejects(run({ sha, checkedSha: sha }), /전체 브라우저 검사 커밋/);
+  await assert.rejects(run({ sha, checkedSha: sha }), /품질 검사 확인 커밋/);
   const result = await run({ sha, checkedSha, bump: 'major' });
   assert.equal(result.commit, commit);
   assert.equal(result.source, args.sha);

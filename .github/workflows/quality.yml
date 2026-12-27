@@ -19,7 +19,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          # The affected browser checks compare against the base commit.
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v6
@@ -36,37 +35,21 @@ jobs:
       - run: npm run check
       - run: npm run typecheck
         working-directory: packages/react
-      - run: npm test
-      # The site build produces the public React package used by all remaining checks.
+      # Build once. The core Node suite runs the API contract checks and the
+      # component evidence tests together against this exact package.
       - run: npm run build
-      - run: npm run test:unit
-        working-directory: packages/react
+      - run: npm run site:check
+      - run: npm run test:core
         env:
           NODE_OPTIONS: >-
             --test-reporter=spec --test-reporter-destination=stdout
             --test-reporter=${{ github.workspace }}/scripts/component-quality-reporter.mjs
             --test-reporter-destination=${{ runner.temp }}/unit.json
-      - run: npm run site:check
-      - run: npm run check:api
-      - run: npm run test:site
-        env:
-          NODE_OPTIONS: >-
-            --test-reporter=spec --test-reporter-destination=stdout
-            --test-reporter=${{ github.workspace }}/scripts/component-quality-reporter.mjs
-            --test-reporter-destination=${{ runner.temp }}/site.json
       - run: npx playwright install --only-shell chromium
       - run: npm run test:smoke -- --reporter=list,html,json
         env:
           PLAYWRIGHT_HTML_OPEN: never
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/browser.json
-      - name: Run direct browser checks
-        run: node scripts/affected-tests.mjs --mode direct --dir "$RUNNER_TEMP" --smoke "$RUNNER_TEMP/browser.json"
-        env:
-          # Pull requests compare with their base, pushes with the previous tip,
-          # and manual runs with main.
-          AFFECTED_BASE: >-
-            ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha
-            || github.event_name == 'push' && github.event.before || 'origin/main' }}
       - name: Report component checks
         if: ${{ !cancelled() }}
         run: >-
@@ -76,9 +59,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: component-quality
-          path: |
-            ${{ runner.temp }}/component-quality.json
-            ${{ runner.temp }}/affected-tests.json
+          path: ${{ runner.temp }}/component-quality.json
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v7

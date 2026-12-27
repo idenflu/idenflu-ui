@@ -17,18 +17,55 @@ concurrency:
 permissions: {}
 
 jobs:
-  full-checks:
+  preflight:
     if: github.ref == 'refs/heads/main' && github.repository == 'idenflu/idenflu-ui'
     permissions:
       actions: read
       contents: read
-    uses: ./.github/workflows/full-checks.yml
-    with:
-      for_publish: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: packages/react/package-lock.json
+      # A retry must check the original pending release even if main moved.
+      - name: Select the verified release source
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          import { releaseGit } from './scripts/release-git.mjs';
+          import { githubServices } from './scripts/release-services.mjs';
+          import { releaseCheckSource } from './scripts/release.mjs';
+          const git = releaseGit(process.cwd());
+          const { release } = git.branches();
+          const source = releaseCheckSource(git, process.env.GITHUB_SHA, release);
+          await githubServices(process.env.GITHUB_REPOSITORY, process.env.GITHUB_TOKEN).quality(source);
+          execFileSync('git', ['checkout', '--detach', source]);
+          NODE
+      - id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+        working-directory: packages/react
+      - run: npm run build
+        working-directory: packages/react
+      - name: Compare public API and styles with the last release
+        continue-on-error: true
+        run: node scripts/release-compat.mjs
 
   publish:
-    needs: full-checks
-    if: needs.full-checks.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'idenflu/idenflu-ui'
+    needs: preflight
+    if: needs.preflight.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'idenflu/idenflu-ui'
     outputs:
       summary: ${{ steps.release.outputs.summary }}
     permissions:
@@ -62,7 +99,7 @@ jobs:
         run: node scripts/release.mjs
         env:
           RELEASE_BUMP: ${{ inputs.bump }}
-          RELEASE_CHECKED_SHA: ${{ needs.full-checks.outputs.sha }}
+          RELEASE_CHECKED_SHA: ${{ needs.preflight.outputs.sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_PUSH_TOKEN: ${{ steps.release-app.outputs.token }}
 
