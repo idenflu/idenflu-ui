@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cva } from 'class-variance-authority';
+import { feedbackIcons } from '../../shared/status-icons';
 import { ControlSizeContext } from '../../shared/control-size';
 import { Button } from '../button/Button';
 import { Chip } from '../chip/Chip';
@@ -289,7 +290,14 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const renderValue = (row: T, column: DataGridColumn<T>) => {
     const editor = renderEditor(row, column);
     if (editor) return editor;
-    const content = column.cell ? column.cell(row) : column.accessor(row) ?? <span className="idsDataGrid-emptyValue">—</span>;
+    const value = column.cell ? column.cell(row) : column.accessor(row) ?? <span className="idsDataGrid-emptyValue">—</span>;
+    const format = column.conditionalFormat?.(row);
+    const content = format ? (
+      <Chip size="sm" color={format.tone}>
+        {React.createElement(feedbackIcons[format.tone], { size: 14, 'aria-hidden': true })}
+        <span>{value} · {format.label}</span>
+      </Chip>
+    ) : value;
     const editButton = renderEditButton(row, column);
     // A card has room for the whole value.
     return column.truncate && !cards ? <DataGridTruncatedCell action={editButton}>{content}</DataGridTruncatedCell> : <div className="idsDataGrid-cellContent"><span>{content}</span>{editButton}</div>;

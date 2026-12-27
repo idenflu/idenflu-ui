@@ -14,14 +14,40 @@
   --ids-z-dialog: 1100;
   --ids-z-toast: 1200;
   --ids-z-tooltip: 1300;
+}
 
+/* Nested previews can return to the standard timings inside a shorter or still area. */
+:where(:root), :where([data-motion="smooth"]) {
   --ids-motion-fast: 120ms;
   --ids-motion-normal: 240ms;
   --ids-motion-slow: 320ms;
+}
+
+:where(:root) {
   /* State changes such as hover, focus and selection. */
   --ids-motion-easing: ease-in-out;
   /* Panels that appear and values that settle. */
   --ids-motion-easing-out: ease-out;
+}
+
+:where([data-motion="quick"]) {
+  --ids-motion-fast: 60ms;
+  --ids-motion-normal: 120ms;
+  --ids-motion-slow: 160ms;
+}
+
+:where([data-motion="none"]) {
+  --ids-motion-fast: 0ms;
+  --ids-motion-normal: 0ms;
+  --ids-motion-slow: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(:root, [data-motion]) {
+    --ids-motion-fast: 0ms;
+    --ids-motion-normal: 0ms;
+    --ids-motion-slow: 0ms;
+  }
 }
 
 :where(:root) {

@@ -134,6 +134,7 @@ const columnProps: readonly PropertyRow[] = [
   ['sortAccessor','undefined','정렬할 때 accessor 대신 비교할 값을 반환합니다. 처리 단계나 우선순위처럼 표시하는 글자와 순서가 다른 열에 순번을 반환합니다. 화면·검색·필터·편집·CSV·XLSX는 바꾸지 않습니다. 비교 방법과 null·undefined·빈 문자열·NaN을 마지막에 두는 규칙은 accessor와 같으며, accessor에 값이 있어도 sortAccessor가 빈 값이면 마지막에 표시합니다.'],
   ['exportAccessor','undefined','CSV·XLSX에만 저장할 값을 반환합니다. 코드값을 이름으로 내보낼 때 사용하며 화면·검색·정렬·필터·편집은 바꾸지 않습니다. 생략하면 accessor 값을 저장하고, null·undefined를 반환하면 빈 셀로 저장합니다.'],
   ['exportable','true','false이면 열이 보이더라도 CSV·XLSX에서 제외합니다. 동작 버튼만 있는 열에 사용합니다. 내보내기 버튼은 DataGrid의 exportable로 표시합니다.'],
+  ['conditionalFormat','undefined','행별로 tone(success·warning·danger·info)과 label을 반환하면 값에 상태 색·아이콘·문구를 덧붙입니다. null이나 undefined면 원래 값을 표시합니다. 편집과 정렬·필터·내보내기에는 적용하지 않습니다.'],
   ['cell','undefined','화면에 표시할 셀만 바꿉니다. 생략하면 accessor의 값을 표시하고 null·undefined는 대시로 표시합니다.'],
   ['sortable','true','false이면 정렬 버튼을 표시하지 않고 이 열의 정렬 모델도 적용하지 않습니다.'],
   ['align',"'start'",'헤더와 셀의 텍스트 정렬입니다. 금액·수량에는 end를 사용합니다.'],

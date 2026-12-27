@@ -4,6 +4,8 @@ import { Button, Dialog, IconButton, Segmented, Select, Slider, TextField, type 
 import { SettingsIcon, XIcon, MoonIcon, SunIcon } from '@idenflu/idf-ui-react/icons';
 import type { ScreenDensity } from '@idenflu/idf-ui-react/theme';
 import { CodeHighlightSelect } from './components/CodeHighlightSelect';
+import { MotionControl } from './motion-control';
+import type { Motion } from './motion';
 import { SurfaceControl } from './surface-control';
 import type { SurfaceSettings } from './surface';
 import { DensityField } from './density-control';
@@ -14,7 +16,7 @@ type PreferenceKey = 'fontSize' | 'lineHeight' | 'spacing' | 'controlHeight' | '
 type PreferenceFont = 'pretendard' | 'wanted-sans';
 type Theme = 'light' | 'dark';
 type ColorToken = '--ids-primary' | '--ids-text' | '--ids-text-secondary' | '--ids-surface' | '--ids-border' | '--ids-primary-control' | '--ids-canvas' | '--ids-danger' | '--ids-success' | '--ids-warning' | '--ids-info';
-export type PreferenceValues = Record<PreferenceKey, number> & SurfaceSettings & { fontFamily:PreferenceFont; codeHighlight:CodeBlockHighlight; colors?: Partial<Record<Theme, Partial<Record<ColorToken, string>>>> };
+export type PreferenceValues = Record<PreferenceKey, number> & SurfaceSettings & { motion?:Motion; fontFamily:PreferenceFont; codeHighlight:CodeBlockHighlight; colors?: Partial<Record<Theme, Partial<Record<ColorToken, string>>>> };
 type PreferenceUpdate = Partial<Omit<PreferenceValues, 'colors'>> & { colors?: Partial<Record<Theme, Partial<Record<ColorToken, string | null>>>> };
 const baseColors: [ColorToken, string][] = [['--ids-primary','Primary'],['--ids-text','Text Primary'],['--ids-text-secondary','Text Secondary'],['--ids-surface','Surface'],['--ids-border','Border'],['--ids-primary-control','Control Primary'],['--ids-canvas','Canvas']];
 const semanticColors: [ColorToken, string][] = [['--ids-danger','Danger'],['--ids-success','Success'],['--ids-warning','Warning'],['--ids-info','Info']];
@@ -156,6 +158,9 @@ export function SiteSettings({ tooltipPlacement }: { tooltipPlacement?: 'bottom'
         </section>
         <section>
           <SurfaceControl settings={values} onChange={change => window.IdenfluPreferences.set(change)} />
+        </section>
+        <section>
+          <MotionControl motion={values.motion} onChange={window.IdenfluPreferences.set} />
         </section>
         <section aria-labelledby="site-layout-title">
           <h3 id="site-layout-title" className="site-preferences-section-title">크기·간격</h3>

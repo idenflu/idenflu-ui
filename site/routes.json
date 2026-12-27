@@ -206,7 +206,7 @@
     "title": "Motion",
     "group": "Foundations",
     "description": "전환 시간과 속도 곡선이 동작에 미치는 영향을 확인합니다.",
-    "searchTerms": "모션 움직임 줄이기 시간 곡선 애니메이션 reduced motion duration easing transition"
+    "searchTerms": "모션 모션설정 모션 설정 간결하게 부드럽게 data-motion 움직임 줄이기 시간 곡선 애니메이션 reduced motion duration easing transition"
   },
   {
     "route": "foundations/icons",
@@ -447,7 +447,7 @@
     "title": "DataGrid",
     "group": "Components / 데이터 표시",
     "description": "데이터를 검색·필터·정렬하고 열을 조정하거나 셀을 편집합니다.",
-    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 검색 필터 날짜 기간 필터 정렬 행 선택 컬럼 열 고정 기본 열 복원 표시 열 페이지 바로 이동 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화 DataGridCellEditor 서버 페이지 페이징 열 순서 끝 고정 보기 저장 날짜 편집 비동기 저장 외부 조회 조건 빈 결과 재시도"
+    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 조건부 서식 조건부서식 conditionalFormat 검색 필터 날짜 기간 필터 정렬 행 선택 컬럼 열 고정 기본 열 복원 표시 열 페이지 바로 이동 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화 DataGridCellEditor 서버 페이지 페이징 열 순서 끝 고정 보기 저장 날짜 편집 비동기 저장 외부 조회 조건 빈 결과 재시도"
   },
   {
     "route": "components/description-list",

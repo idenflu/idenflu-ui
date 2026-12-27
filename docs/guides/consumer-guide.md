@@ -328,6 +328,25 @@ import { BellIcon, CheckCircleIcon } from '@idenflu/idf-ui-react/icons';
 }
 ```
 
+### 앱과 영역별 모션 설정
+
+앱의 최상위 요소나 영역에 `data-motion`을 지정합니다. 가장 가까운 설정을 따르며 생략하면 기존 전환 시간을 유지합니다. 운영체제에서 움직임 줄이기를 켜면 모션을 끕니다.
+
+| 설정 | 짧은 전환 | 일반 전환 | 긴 전환 | 반복 로딩 표시 |
+| --- | ---: | ---: | ---: | --- |
+| `smooth` 부드럽게 | 120ms | 240ms | 320ms | 기본 속도 |
+| `quick` 간결하게 | 60ms | 120ms | 160ms | 기본 속도 |
+| `none` 없음 | 0ms | 0ms | 0ms | 정지 |
+
+```tsx
+<section data-motion="quick">
+  <Progress value={65} aria-label="처리율" />
+  <div data-motion="none"><RingSpinner label="조회 중" /></div>
+</section>
+```
+
+표시는 즉시 갱신되며 작업 완료나 오류 알림을 생략하지 않습니다. 앱에서 만든 전환도 같은 설정을 따르려면 `--ids-motion-fast`, `--ids-motion-normal`, `--ids-motion-slow`를 사용합니다.
+
 ### Dialog·Drawer 모션
 
 Dialog와 Drawer는 창과 모달 배경에 여닫는 모션을 함께 적용합니다. 열 때는 `--ids-motion-normal`, 닫을 때는 `--ids-motion-fast`를 사용합니다. 모션 없이 바로 여닫으려면 `motion={false}`를 지정합니다. 사용자가 동작 줄이기를 켰다면 지정하지 않아도 바로 여닫습니다.
@@ -360,6 +379,24 @@ const askDelete = (project: Project) => { setTarget(project); setOpen(true); };
 ### Spinner 변수
 
 `--ids-spinner-color`, `--ids-spinner-track`, `--ids-spinner-duration`은 [Spinner의 스타일](https://idenflu.github.io/idenflu-ui/#/components/spinner?section=spinner-styles-title)에 있습니다.
+
+### DataGrid 조건부 서식
+
+열의 `conditionalFormat`에서 행마다 색과 문구를 고릅니다. `tone`은 `danger`, `warning`, `success`, `info` 중 하나이며 상태 아이콘이 함께 표시됩니다. 색을 구분하기 어려운 사용자도 판단할 수 있게 `label`에 짧은 설명을 씁니다.
+
+```tsx
+const stock: DataGridColumn<{ stock: number | null; minimum: number }> = {
+  id: "stock", header: "재고", accessor: row => row.stock, align: "end",
+  conditionalFormat: ({ stock, minimum }) => {
+    if (stock === null) return null;
+    if (stock === 0) return { tone: "danger", label: "품절" };
+    if (stock < minimum) return { tone: "warning", label: "부족" };
+    return { tone: "success", label: "충분" };
+  },
+};
+```
+
+표와 카드 모두 `cell`로 가공한 값에 서식을 붙입니다. 서식을 생략하거나 `null` 또는 `undefined`를 반환하면 원래 표시를 유지합니다. 편집 중에는 서식을 숨기며 검색·정렬·내보내기 기준은 그대로입니다.
 
 ### Table과 DataGrid의 세로선
 

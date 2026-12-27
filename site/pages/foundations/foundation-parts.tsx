@@ -136,10 +136,13 @@ export function useRootSnapshot<T>(read: () => T): T {
   React.useEffect(() => {
     const update = () => setValue(reader.current());
     const observer = new MutationObserver(update);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style"] });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-motion", "style"] });
+    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    media?.addEventListener("change", update);
     document.addEventListener("preferenceschange", update);
     update();
     return () => {
+      media?.removeEventListener("change", update);
       observer.disconnect();
       document.removeEventListener("preferenceschange", update);
     };

@@ -2049,6 +2049,10 @@
         "type": "((row: T) => React.ReactNode) | undefined",
         "optional": true
       },
+      "conditionalFormat": {
+        "type": "((row: T) => { tone: \"danger\" | \"info\" | \"success\" | \"warning\"; label: string; } | null | undefined) | undefined",
+        "optional": true
+      },
       "editable": {
         "type": "((row: T) => boolean) | boolean | undefined",
         "optional": true

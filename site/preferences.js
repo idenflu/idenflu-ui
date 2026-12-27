@@ -6,8 +6,8 @@
   const defaultsVersion = 3;
   const root = document.documentElement;
   const defaults = Object.freeze({ fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: "pretendard", codeHighlight: "default" });
-  const surfaceOptions = { surfaceStyle: ["flat", "outline", "shadow"], shadowStrength: ["weak", "medium", "strong"] };
-  const validSurface = (partial, key) => own(partial, key) && surfaceOptions[key].includes(partial[key]);
+  const displayOptions = { motion: ["none", "quick", "smooth"], surfaceStyle: ["flat", "outline", "shadow"], shadowStrength: ["weak", "medium", "strong"] };
+  const validDisplay = (partial, key) => own(partial, key) && displayOptions[key].includes(partial[key]);
   const validHighlight = value => ["default", "subtle", "vivid", false].includes(value);
   const fonts = Object.freeze([
     Object.freeze({ value: "pretendard", label: "Pretendard", family: '"Pretendard Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }),
@@ -68,7 +68,7 @@
     if (Object.keys(colors).length) next.colors = colors;
     else delete next.colors;
     if (object(partial)) {
-      for (const key of Object.keys(surfaceOptions)) if (validSurface(partial, key)) next[key] = partial[key];
+      for (const key of Object.keys(displayOptions)) if (validDisplay(partial, key)) next[key] = partial[key];
       if (own(partial, "fontFamily") && font(partial.fontFamily)) next.fontFamily = partial.fontFamily;
       if (own(partial, "codeHighlight") && validHighlight(partial.codeHighlight)) next.codeHighlight = partial.codeHighlight;
       keys.forEach((key) => {
@@ -253,21 +253,21 @@
       appliedColors.add(property);
     });
   }
-  function applySurface(settings) {
+  function applyDisplay(settings) {
     // Standalone templates own their root attributes, including during storage events.
     if (window.location && new URLSearchParams(window.location.search).has("template")) return;
-    for (const key of Object.keys(surfaceOptions)) {
+    for (const key of Object.keys(displayOptions)) {
       if (settings[key]) root.dataset[key] = settings[key];
       else delete root.dataset[key];
     }
   }
   function apply() {
-    applySurface(values);
+    applyDisplay(values);
     cssValues().forEach(([property, value]) => root.style.setProperty(property, value));
     applyColors();
   }
   function clear() {
-    applySurface(defaults);
+    applyDisplay(defaults);
     Object.values(properties).forEach((property) => root.style.removeProperty(property));
     applyColors();
   }
@@ -280,7 +280,7 @@
   }
   function valid(partial) {
     if (!object(partial)) return false;
-    if (Object.keys(surfaceOptions).some(key => validSurface(partial, key))) return true;
+    if (Object.keys(displayOptions).some(key => validDisplay(partial, key))) return true;
     if (own(partial, "fontFamily") && font(partial.fontFamily)) return true;
     if (own(partial, "codeHighlight") && validHighlight(partial.codeHighlight)) return true;
     if (keys.some(key => own(partial, key) && numeric(partial[key]))) return true;
@@ -343,6 +343,7 @@
   }
   function cssText() {
     const attrs = [
+      values.motion && `data-motion="${values.motion}"`,
       values.surfaceStyle && `data-surface-style="${values.surfaceStyle}"`,
       values.shadowStrength && `data-shadow-strength="${values.shadowStrength}"`,
     ].filter(Boolean);

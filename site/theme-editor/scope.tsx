@@ -33,6 +33,7 @@ const baseline = `:where(.${scopeClass}) {\n${[...defaults, ...unset.map((name) 
 export const themeScope = (settings: ThemeSettings, mode: ThemeMode): PreviewStage => ({
   className: scopeClass,
   "data-theme": mode,
+  "data-motion": "smooth",
   "data-surface-style": "outline",
   "data-shadow-strength": "medium",
   ...themeAttributes(settings),

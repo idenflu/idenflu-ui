@@ -184,9 +184,11 @@ test('each FilterBar workflow can be found by its heading', () => {
 // #129: examples without an explicit id are found at the address the contents link to.
 test('DataGrid examples are found by their contents title and numbered address', () => {
   const contents = documents.find(item => item.route === 'components/data-grid').contents;
-  for (const title of ['셀 편집과 값 바인딩', '가상 스크롤', '반응형 열 너비']) {
+  // Optional examples have their own address so existing numbered links do not move.
+  assert.equal(address(found('조건부 서식')[0]), 'components/data-grid?section=data-grid-conditional-format');
+  for (const [title, number] of [['셀 편집과 값 바인딩', 6], ['가상 스크롤', 7], ['반응형 열 너비', 9]]) {
     const heading = contents.find(item => item.title === title);
-    assert.match(heading.id, /^doc-components-data-grid-section-\d+$/, title);
+    assert.equal(heading.id, 'doc-components-data-grid-section-' + number, title);
     assert.equal(heading.section, heading.id, title);
     const [first] = found(title);
     assert.equal(address(first), `components/data-grid?section=${heading.id}`, title);

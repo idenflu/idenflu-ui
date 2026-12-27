@@ -10,6 +10,8 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@idenflu/idf-ui-react";
+import { MotionControl, useReducedMotion } from "../../../motion-control";
+import { usePreferences } from "../../../controls";
 import { Section } from "../../../components/Section";
 import { scaleUses } from "../foundation-scales";
 import {
@@ -32,20 +34,6 @@ const tracks = [
   { key: "normal", label: "--ids-motion-normal · --ids-motion-easing-out", duration: "--ids-motion-normal", easing: "--ids-motion-easing-out" },
   { key: "slow", label: "--ids-motion-slow · --ids-motion-easing", duration: "--ids-motion-slow", easing: "--ids-motion-easing" },
 ] as const;
-
-const reducedQuery = "(prefers-reduced-motion: reduce)";
-
-function useReducedMotion() {
-  const [reduced, setReduced] = React.useState(() => matchMedia(reducedQuery).matches);
-  React.useEffect(() => {
-    const media = matchMedia(reducedQuery);
-    const update = () => setReduced(media.matches);
-    media.addEventListener("change", update);
-    update();
-    return () => media.removeEventListener("change", update);
-  }, []);
-  return reduced;
-}
 
 const motionCss = `/* app.css: styles.css 다음에 불러옵니다. */
 .detailPanel {
@@ -100,6 +88,7 @@ const related = [
 ] as const;
 
 export function MotionDemos() {
+  const preferences = usePreferences();
   const [moved, setMoved] = React.useState(false);
   const reduced = useReducedMotion();
   const current = useRootSnapshot(() => readTexts(motionTokens));
@@ -124,6 +113,8 @@ export function MotionDemos() {
         title="어떤 차이가 보이는가"
         description="같은 거리를 이동하는 움직임을 전환 없이, 그리고 시간과 곡선을 달리해 비교합니다."
       >
+        <MotionControl motion={preferences.motion} onChange={window.IdenfluPreferences.set} />
+        <p className="site-caption">이 선택은 화면 조정에 저장됩니다. 앱 전체나 특정 영역에는 <code>data-motion="none"</code>, <code>data-motion="quick"</code> 또는 <code>data-motion="smooth"</code>를 지정하세요. 안쪽 영역의 설정이 우선합니다.</p>
         <div className="site-example foundation-motion-example">
           <div className="site-row">
             <Button variant="outline" aria-pressed={moved} onClick={() => setMoved((value) => !value)}>
@@ -139,7 +130,7 @@ export function MotionDemos() {
                 <span className="foundation-motion-track">
                   <span
                     className="foundation-motion-dot"
-                    data-motion={track.key}
+                    data-track={track.key}
                     style={{
                       transition: track.duration
                         ? `inset-inline-start var(${track.duration}) var(${track.easing})`

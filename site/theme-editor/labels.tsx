@@ -1,3 +1,4 @@
+import { motionNames } from "../motion";
 import { surfaceText } from "../surface";
 import tokens from "@idenflu/idf-ui-react/tokens.json";
 import { densityPresets, type ScreenDensity } from "@idenflu/idf-ui-react/theme";
@@ -38,6 +39,7 @@ export function ThemeSummary({ settings }: { settings: ThemeSettings }) {
       <span>모서리 {settings.radius}px</span>
       <span>밀도 {densityNames[settings.density]}</span>
       <span>표면 {surfaceText(settings)}</span>
+      <span>모션 {motionNames[settings.motion ?? "smooth"]}</span>
       {modes.flatMap((mode) => chartVariables.map((variable) => {
         const color = settings.chart?.[mode]?.[variable];
         return color && <span key={mode + variable}><Swatch color={color} />{modeNames[mode]} 차트 {chartNumber(variable)} {color}</span>;

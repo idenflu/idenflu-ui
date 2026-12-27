@@ -1148,3 +1148,32 @@ test('replacement page navigation respects bounds, edit refusal, disabled pagina
     assert.ok(button(f.node, '더 보기'));
   } finally { await f.dispose(); }
 });
+
+test('conditional formatting preserves cell output, numeric sorting and raw exports', async () => {
+  const f = fixture(), originalPicker = window.showSaveFilePicker;
+  let csv;
+  const amount = {
+    ...columns[1],
+    cell: row => row.amount === null ? '미집계' : row.amount + '개',
+    conditionalFormat: row => row.amount === null ? null : row.amount < 10
+      ? {tone:'warning', label:'부족'} : {tone:'success', label:'충분'},
+  };
+  try {
+    window.showSaveFilePicker = async () => ({createWritable:async () => ({
+      write:async blob => {csv = await blob.text();}, close:async () => {},
+    })});
+    await f.render(h(DataGrid, {...props, exportable:true, columns:[columns[0],amount]}));
+    assert.equal(f.node.querySelector('tbody .idsChip-success').textContent, '10개 · 충분');
+    assert.equal(f.node.querySelectorAll('tbody .idsChip-warning svg[aria-hidden="true"]').length, 2);
+    await click(button(f.node, '금액'));
+    assert.deepEqual(names(f.node), ['Beta','Delta','Alpha','Gamma']);
+    assert.equal(f.node.querySelector('tbody tr:last-child td:last-child').textContent.trim(), '미집계');
+    await click(button(f.node, 'CSV 내보내기'));
+    assert.deepEqual(csv.trimEnd().split('\r\n').slice(1), ['Beta,2','Delta,2','Alpha,10','Gamma,']);
+    await f.render(h(DataGrid, {...props, columns:[columns[0],{...amount, conditionalFormat:() => undefined}]}));
+    assert.equal(f.node.querySelectorAll('tbody .idsChip-root').length, 0);
+  } finally {
+    window.showSaveFilePicker = originalPicker;
+    await f.dispose();
+  }
+});

@@ -874,3 +874,20 @@ test('surface preferences restore before rendering, ignore unknown choices and r
   assert.deepEqual(restored.dataset, { theme: 'light' });
   assert.doesNotMatch(restored.api.cssText(), /data-surface-style/);
 });
+
+test('motion is optional, persistent and independent of density and surfaces', () => {
+  const view = engine({stored: JSON.stringify({motion:'quick', surfaceStyle:'flat'})});
+  assert.equal(view.dataset.motion, 'quick');
+  view.api.setDensity('compact');
+  view.api.set({motion:'constructor'});
+  assert.equal(view.api.get().motion, 'quick');
+  view.api.set({motion:'none'});
+  const other = engine({stored:view.storage.get(storageKey)});
+  assert.deepEqual(other.dataset, {theme:'light', surfaceStyle:'flat', motion:'none'});
+  assert.match(other.api.cssText(), /data-motion="none"/);
+  other.storageEvent({key:storageKey, newValue:JSON.stringify({motion:'smooth'})});
+  assert.equal(other.dataset.motion, 'smooth');
+  other.api.reset();
+  assert.equal(other.dataset.motion, undefined);
+  assert.doesNotMatch(other.api.cssText(), /data-motion/);
+});

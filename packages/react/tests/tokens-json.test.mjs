@@ -158,6 +158,7 @@ test('a control size path that is missing or malformed is named', () => {
   const shared = edit => () => createTokenJson(withCss('src/styles/shared.css', edit));
   assert.throws(shared(css => css.replace('--_ids-control-height: var(--ids-control-base-height, 36px);', '')), /control\.sizes\.md\.height: 값이 없습니다/);
   assert.throws(shared(css => css.replace('--_ids-control-height: var(--ids-control-base-height, 36px);', '--_ids-control-height: calc(36px + var(--_ids-control-step) * 4px);')), /내부 변수를 읽습니다 \(--_ids-control-step\)/);
+  assert.throws(shared(css => css + '\n:where([data-motion="none"]) { --ids-control-radius: 2px; }'), /루트와 테마 영역에만 선언합니다/);
   assert.throws(shared(css => css.replace('[data-size="lg"]', '[data-size="xl"]')), /tokens\.json에 없는 컨트롤 크기입니다: \.idsControl:where\(\[data-size="xl"\]\)/);
   assert.throws(shared(css => `${css}\n.idsControl { --ids-control-gap: 4px; }`), /루트와 테마 영역에만 선언합니다: src\/styles\/shared\.css의 \.idsControl → --ids-control-gap/);
   assert.throws(shared(css => `${css}\n:root { --control-radius: var(--ids-canvas); }`), /control-radius: 공개하지 않는 이름입니다/);

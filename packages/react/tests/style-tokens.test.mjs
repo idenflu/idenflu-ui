@@ -122,9 +122,15 @@ const scaleTokens = [
 ];
 
 test('layer, motion and shadow scales are root defaults, and shadows have a dark value', () => {
+  // The three duration tokens also follow the closest motion setting and reduced motion.
+  const motionScopes = [
+    ':where(:root), :where([data-motion="smooth"])', ':where([data-motion="quick"])',
+    ':where([data-motion="none"])', ':where(:root, [data-motion])',
+  ];
   for (const name of scaleTokens) {
     // :where() lets an app :root value win regardless of import order.
-    const expected = name.startsWith('--ids-shadow-') ? themeRoots : [':where(:root)'];
+    const expected = name.startsWith('--ids-shadow-') ? themeRoots :
+      /^--ids-motion-(fast|normal|slow)$/.test(name) ? motionScopes : [':where(:root)'];
     assert.deepEqual(selectorsOf(name), expected, `${name} is scoped to its roots`);
   }
 });

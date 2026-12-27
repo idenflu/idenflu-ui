@@ -73,7 +73,7 @@
  * no width: it is the known fill, so a value grows from the start of the track.
  */
 .idsProgress-root:indeterminate {
-  background: linear-gradient(var(--_ids-progress-fill), var(--_ids-progress-fill)) left / 0% 100%
+  --_ids-progress-still: linear-gradient(var(--_ids-progress-fill), var(--_ids-progress-fill)) left / 0% 100%
       no-repeat,
     repeating-linear-gradient(
         135deg,
@@ -81,6 +81,7 @@
         transparent 6px 12px
       ),
     var(--_ids-progress-track-color);
+  background: var(--_ids-progress-still);
 
   &::-webkit-progress-bar,
   &::-webkit-progress-value {
@@ -106,6 +107,13 @@
     &:where(:dir(rtl)) {
       animation-direction: reverse;
     }
+  }
+}
+
+@scope ([data-motion="none"]) to ([data-motion]) {
+  .idsProgress-root:indeterminate {
+    background: var(--_ids-progress-still);
+    animation: none;
   }
 }
 

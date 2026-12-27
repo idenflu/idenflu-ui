@@ -1,3 +1,4 @@
+import { motionNames, type Motion } from "../motion";
 import { surfaceNames, strengthNames, type SurfaceSettings } from "../surface";
 import tokens from "@idenflu/idf-ui-react/tokens.json";
 import {
@@ -24,6 +25,7 @@ export type ThemeSettings = Readonly<SurfaceSettings & {
   /** Control radius in px. */
   radius: number;
   density: ScreenDensity;
+  motion?: Motion;
   /** Only the chart colors that differ from the package's. Missing while none does. */
   chart?: ChartSettings;
 }>;
@@ -67,6 +69,7 @@ export function brandTheme(settings: ThemeSettings): BrandTheme {
 export const themeAttributes = (settings: ThemeSettings) => ({
   "data-brand": settings.name,
   "data-screen-density": settings.density,
+  ...(settings.motion && { "data-motion": settings.motion }),
   ...(settings.surfaceStyle && { "data-surface-style": settings.surfaceStyle }),
   ...(settings.shadowStrength && { "data-shadow-strength": settings.shadowStrength }),
 });
@@ -154,8 +157,8 @@ export const themeCssFile = (settings: ThemeSettings) =>
   `/* styles.css 다음에 불러오고 앱의 최상위 요소에 ${attributeText(settings)}를 지정합니다. */\n${createThemeOutput(settings).css}\n`;
 
 function themeFile(settings: ThemeSettings) {
-  const { density, surfaceStyle, shadowStrength } = settings;
-  return { brand: brandTheme(settings), density, surfaceStyle, shadowStrength };
+  const { density, motion, surfaceStyle, shadowStrength } = settings;
+  return { brand: brandTheme(settings), density, motion, surfaceStyle, shadowStrength };
 }
 
 /** The settings file. brand is the argument of createThemeCss. */
@@ -214,7 +217,7 @@ export function parseThemeSettings(text: string): { settings: ThemeSettings } | 
       throw new SettingsError("JSON 형식이 아닙니다. 괄호와 쉼표, 따옴표를 확인해주세요.");
     }
     if (!isRecord(input)) throw new SettingsError("테마 설정은 { }로 감싼 객체 하나여야 합니다.");
-    const file = "brand" in input ? readGroup(input, "설정", ["brand", "density", "surfaceStyle", "shadowStrength"]) : { brand: input };
+    const file = "brand" in input ? readGroup(input, "설정", ["brand", "density", "motion", "surfaceStyle", "shadowStrength"]) : { brand: input };
     const brand = readGroup(file.brand ?? {}, "brand", ["name", "common", "light", "dark"]);
     const { name } = brand;
     if (typeof name !== "string" || !isThemeName(name))
@@ -234,9 +237,11 @@ export function parseThemeSettings(text: string): { settings: ThemeSettings } | 
     const corner = pixels ? Number(pixels[1] ?? 0) : NaN;
     if (!(corner >= radiusRange.min && corner <= radiusRange.max))
       throw new SettingsError(`brand.common.${radius}는 ${radiusRange.min}px부터 ${radiusRange.max}px까지의 정수여야 합니다.`);
-    const { density = defaultThemeSettings.density, surfaceStyle, shadowStrength } = file as Record<string, unknown>;
+    const { density = defaultThemeSettings.density, motion, surfaceStyle, shadowStrength } = file as Record<string, unknown>;
     if (!densities.includes(density as ScreenDensity))
       throw new SettingsError(`density는 ${densities.join(", ")} 중 하나여야 합니다.`);
+    if (motion !== undefined && (typeof motion !== "string" || !Object.prototype.hasOwnProperty.call(motionNames, motion)))
+      throw new SettingsError("motion은 none, quick, smooth 중 하나여야 합니다.");
     const surface: SurfaceSettings = {};
     if (surfaceStyle !== undefined) {
       if (typeof surfaceStyle !== "string" || !Object.prototype.hasOwnProperty.call(surfaceNames, surfaceStyle))
@@ -248,7 +253,7 @@ export function parseThemeSettings(text: string): { settings: ThemeSettings } | 
         throw new SettingsError("shadowStrength는 weak, medium, strong 중 하나여야 합니다.");
       surface.shadowStrength = shadowStrength as keyof typeof strengthNames;
     }
-    return { settings: { name, light, dark, radius: corner, density: density as ScreenDensity, ...surface, ...(chart && { chart }) } };
+    return { settings: { name, light, dark, radius: corner, density: density as ScreenDensity, ...(motion && { motion: motion as Motion }), ...surface, ...(chart && { chart }) } };
   } catch (error) {
     if (error instanceof SettingsError) return { error: error.message };
     throw error;

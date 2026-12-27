@@ -80,6 +80,15 @@ export interface DataGridColumn<T> {
    */
   cell?: (row: T) => React.ReactNode;
   /**
+   * 행의 값에 따라 셀에 상태 색, 아이콘과 짧은 설명을 함께 표시합니다.
+   * null이나 undefined를 반환하면 원래 표시를 유지합니다. 편집과 내보내기에는 적용하지 않습니다.
+   * @defaultValue undefined
+   */
+  conditionalFormat?: (row: T) => {
+    tone: 'success' | 'warning' | 'danger' | 'info';
+    label: string;
+  } | null | undefined;
+  /**
    * false이면 정렬 버튼을 표시하지 않고 이 열을 가리키는 정렬 조건도 적용하지 않습니다.
    * @defaultValue true
    */

@@ -10,6 +10,7 @@ import { DataGridMultiFilterDemo } from './multi-filter-demo';
 import { DataGridDateFilterDemo } from './date-filter-demo';
 import {ProjectStatusChip} from '../../../status-definitions';
 import {DataGridStatusDemos} from '../../foundations/icons/status-demos';
+import { DataGridConditionalFormatDemo } from './conditional-format-demo';
 import { DataGridFooterDemo } from './footer-demo';
 import { DataGridSelectionScopeDemo } from './selection-scope-demo';
 import { DataGridColumnResetDemo } from './column-reset-demo';
@@ -208,6 +209,7 @@ const [sortModel, setSortModel] = useState<DataGridSort[]>([{ columnId: "name", 
     </Section>
     <DataGridMultiFilterDemo />
     <DataGridDateFilterDemo />
+    <DataGridConditionalFormatDemo />
     <DataGridFooterDemo />
     <DataGridSlotsDemo />
     <Section title="셀 편집과 값 바인딩" description="텍스트·숫자 편집, 입력 검증과 읽기 전용 행을 비교합니다. 저장한 값은 React 상태에 반영되어 다시 검색·정렬할 수 있습니다.">

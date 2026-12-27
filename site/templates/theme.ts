@@ -1,4 +1,5 @@
 import tokens from "@idenflu/idf-ui-react/tokens.json";
+import { motionNames } from "../motion";
 import { surfaceText } from "../surface";
 import { chartNumber, chartVariables } from "../theme-editor/chart-palette";
 import { densityNames, modeNames, modes } from "../theme-editor/labels";
@@ -40,10 +41,33 @@ export const projectName = (id: TemplateId, settings: ThemeSettings | null) =>
 const cssFile = "src/theme/theme.css";
 const jsonFile = "src/theme/theme.json";
 
+// ZIPs still install 0.24.0. Supply the chosen timings and stop its recurring
+// loaders without interfering with the reveal delay for short requests.
+function templateMotionCss(motion: ThemeSettings["motion"]) {
+  if (!motion || motion === "smooth") return "";
+  const scale = motion === "quick" ? 0.5 : 0;
+  const durations = (["fast", "normal", "slow"] as const).map((key) => {
+    const token = `--ids-motion-${key}` as const;
+    return `    ${token}: ${tokens.motion[token].light.value * scale}ms;`;
+  });
+  return `
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root[data-motion="${motion}"]) {
+${durations.join("\n")}
+  }
+}
+` + (motion === "none" ? `
+:root[data-motion="none"] :is(progress:indeterminate, [aria-hidden="true"], [aria-hidden="true"] *, [role="status"] *),
+:root[data-motion="none"] [aria-hidden="true"]::after {
+  animation: none;
+}
+` : "");
+}
+
 // The published package used by ZIPs predates Card surface presets. Use the same public
 // palette and shadow values on the template's panels in both the preview and the download.
 export function templateThemeCss(settings: ThemeSettings) {
-  const css = themeCssFile(settings);
+  const css = themeCssFile(settings) + templateMotionCss(settings.motion);
   const { surfaceStyle, shadowStrength = "medium" } = settings;
   if (!surfaceStyle || surfaceStyle === "outline") return css;
   const shadow = surfaceStyle === "shadow" && tokens.elevation[`--ids-shadow-card-${shadowStrength}`];
@@ -76,6 +100,7 @@ Theme editor에서 만든 \`${settings.name}\` 테마를 적용했습니다. \`n
 ${modes.map((mode) => `| ${modeNames[mode]} 브랜드 색 | \`${settings[mode]}\` |`).join("\n")}
 | 모서리 | ${settings.radius}px |
 | 화면 밀도 | ${densityNames[settings.density]} |
+| 모션 | ${motionNames[settings.motion ?? "smooth"]} |
 | 표면 스타일 | ${surfaceText(settings)} |
 ${chart.map((line) => `${line}\n`).join("")}
 | 파일 | 내용 |

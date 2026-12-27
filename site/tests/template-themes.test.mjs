@@ -108,10 +108,24 @@ test('surface settings survive template addresses, JSON and downloaded CSS witho
     if (surfaceStyle === 'shadow') assert.match(files['src/theme/theme.css'], /box-shadow: .*8px 20px/);
     if (surfaceStyle === 'flat') assert.match(files['src/theme/theme.css'], /background: var\(--ids-surface\);/);
   }
-  for (const key of ['surfaceStyle', 'shadowStrength']) {
+  for (const key of ['surfaceStyle', 'shadowStrength', 'motion']) {
     for (const value of ['constructor', '', null, '"><script>', {}]) {
       const result = theme.parseThemeSettings(JSON.stringify({brand: {name: 'app'}, [key]: value}));
       assert.match(result.error, new RegExp(key));
     }
   }
+});
+
+test('motion travels with theme settings, including the styles of a downloaded app', () => {
+  for (const motion of ['none', 'quick', 'smooth']) {
+    const settings = {...plain, motion};
+    const files = theme.themedProject(projects.dashboard, settings);
+    const url = new URL(theme.templateAddress('dashboard', settings), 'https://example.org');
+    assert.deepEqual(theme.requestedTheme(url.searchParams).settings, settings);
+    assert.deepEqual(theme.parseThemeSettings(files['src/theme/theme.json']), {settings});
+    assert.ok(files['index.html'].includes(`data-motion="${motion}"`));
+    if (motion === 'none') assert.match(files['src/theme/theme.css'], /--ids-motion-normal: 0ms;[\s\S]*animation: none;/);
+    if (motion === 'quick') assert.match(files['src/theme/theme.css'], /--ids-motion-normal: 120ms;/);
+  }
+  assert.doesNotMatch(theme.themeJsonFile(plain), /"motion"/);
 });

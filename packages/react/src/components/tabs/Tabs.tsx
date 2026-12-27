@@ -311,7 +311,9 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
     const left = rtl ? -scrolled : scrolled;
     heading.current = left;
     waitForRest();
-    container.scrollTo({ left, behavior: view.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    const still = container.closest('[data-motion]')?.getAttribute('data-motion') === 'none'
+      || view.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    container.scrollTo({ left, behavior: still ? 'instant' : 'smooth' });
   };
   React.useEffect(() => {
     const container = list.current;

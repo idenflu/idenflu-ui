@@ -208,6 +208,15 @@
   --_ids-spinner-height: 32px;
 }
 
+@scope ([data-motion="none"]) to ([data-motion]) {
+  /* Leave the delay that prevents a flash on short requests intact. */
+  .idsSpinner-wheel,
+  .idsSpinner-arc,
+  .idsSpinner-mark {
+    animation: none;
+  }
+}
+
 @keyframes ids-motion-spinner-reveal {
   from { visibility: hidden; }
   to { visibility: visible; }

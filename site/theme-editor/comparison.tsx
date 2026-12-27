@@ -1,3 +1,4 @@
+import { motionNames } from "../motion";
 import { surfaceText } from "../surface";
 import * as React from "react";
 import {
@@ -77,6 +78,12 @@ export function ComparisonTable({ settings, compared }: { settings: ThemeSetting
       edited: `${densityNames[settings.density]} · ${densityText(settings.density)}`,
       other: `${densityNames[other.density]} · ${densityText(other.density)}`,
       same: settings.density === other.density,
+    },
+    {
+      label: "모션",
+      edited: motionNames[settings.motion ?? "smooth"],
+      other: motionNames[other.motion ?? "smooth"],
+      same: (settings.motion ?? "smooth") === (other.motion ?? "smooth"),
     },
     {
       label: "표면 스타일",
