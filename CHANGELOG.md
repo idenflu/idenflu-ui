@@ -1,6 +1,8 @@
 # 변경 이력
 
-## 0.25.0
+## 0.25.0 — 2026-12-28
+
+게시일 2026-12-28 (KST) · 원본 main [`7dfd146`](https://github.com/idenflu/idenflu-ui/commit/7dfd146b97465f8bf653c9ab905528b04f1de96f) · 게시 커밋 [`e4aea27`](https://github.com/idenflu/idenflu-ui/commit/e4aea27910fb9d80a1ef96fa7a63dbf698cc36b2) · [실행 기록](https://github.com/idenflu/idenflu-ui/actions/runs/52139551482)
 
 ### 호환성 변경
 
