@@ -466,8 +466,8 @@
       "간트",
       "Gantt chart"
     ],
-    "description": "실험 단계의 간트 차트로 작업 기간, 진행률과 선후 관계를 확인합니다.",
-    "searchTerms": "프로젝트 일정 작업 일정 주간 일정 공정 타임라인 선후 관계 선행 작업 의존 관계 진행률 배율 오늘 GanttChartTask gantt schedule dependency"
+    "description": "실험 단계의 간트 차트로 기간과 진행률을 조절하고 선후 관계와 일정 충돌을 확인합니다.",
+    "searchTerms": "프로젝트 일정 작업 일정 주간 일정 공정 타임라인 선후 관계 선행 작업 의존 관계 진행률 배율 오늘 마일스톤 핵심 경로 기준 일정 간트 편집 영업일 휴일 날짜 충돌 가상 스크롤 GanttChartTask gantt schedule dependency milestone critical path"
   },
   {
     "route": "components/typography",
@@ -489,8 +489,8 @@
       "칸반",
       "Kanban board"
     ],
-    "description": "실험 단계의 칸반 보드로 작업 카드를 상태별로 나누고 옮깁니다.",
-    "searchTerms": "작업 보드 업무 보드 카드 이동 상태별 작업 담당자 변경 이동 제한 드래그 앤 드롭 moveKanbanBoardCard KanbanBoardCard KanbanBoardColumn kanban board drag drop column card"
+    "description": "실험 단계의 칸반 보드로 카드를 상태별로 옮기고 담당자와 열별 작업량을 관리합니다.",
+    "searchTerms": "작업 보드 업무 보드 카드 이동 상태별 작업 담당자 변경 이동 제한 드래그 앤 드롭 스윔레인 작업량 제한 마감일 카드 필터 가상 스크롤 일괄 이동 WIP swimlane moveKanbanBoardCard KanbanBoardCard KanbanBoardColumn kanban board drag drop column card"
   },
   {
     "route": "components/list",
@@ -832,6 +832,13 @@
     "group": "Patterns / 업무 흐름",
     "description": "월간·주간·일간으로 일정을 보고 등록하거나 다른 날짜로 옮깁니다.",
     "searchTerms": "캘린더 업무 캘린더 달력 월간 주간 일간 일정 등록 일정 이동 시간 겹침 calendar schedule month week day event move"
+  },
+  {
+    "route": "patterns/project-planning",
+    "title": "프로젝트 일정 관리",
+    "group": "Patterns / 업무 흐름",
+    "description": "같은 작업을 간트 차트, 칸반 보드, 표로 전환해 일정과 진행 상태를 바꿉니다.",
+    "searchTerms": "프로젝트 보드 작업 계획 보기 전환 작업 이력 변경 이력 동시 편집 충돌 일정 내보내기 project planning"
   },
   {
     "route": "patterns/support",

@@ -27,6 +27,54 @@ export interface KanbanBoardMessages {
   unassigned: string;
   /** Added to the name of the drag handle while the card is saved. */
   saving: string;
+  /** Shown when a filter leaves a column without cards. */
+  emptyFiltered?: string;
+  /** Shown beside the count while a filter hides cards. */
+  filtered?: (shown: number) => string;
+  /** State of a column with a limit: places left, no place left, too many cards. */
+  limitNear?: (left: number) => string;
+  limitFull?: string;
+  limitExceeded?: (over: number) => string;
+  /** Reason that a sorted column does not take another order. */
+  sorted?: string;
+  /** Shown in the column that a card of a sorted board is over. */
+  sortedPlace?: string;
+  /** Reason that a card stays in its lane. */
+  laneFixed?: string;
+  /** Lane of the cards that belong to none. */
+  otherLane?: string;
+  /** Menu item that moves a card to another lane. */
+  moveToLane?: (lane: string) => string;
+  /** Put before the position while a card is held in a board with lanes. */
+  inLane?: (lane: string, position: string) => string;
+  /** Name of the selection checkbox of a card. */
+  select?: (card: string) => string;
+  /** Opens the field for a new card. */
+  addCard?: string;
+  /** Name of the same button in a column. */
+  addCardTo?: (column: string) => string;
+  /** Label of the title field of a new card. */
+  cardTitle?: string;
+  /** Announced once a new card is in the board. */
+  cardAdded?: (card: string, column: string) => string;
+  /** Button that confirms a new card or column. */
+  add?: string;
+  cancel?: string;
+  /** Name of the buttons that scroll to a column. */
+  columnNavigation?: string;
+  /** Name of the button and of the menu that change a column. */
+  columnMenu?: (column: string) => string;
+  addColumn?: string;
+  columnTitle?: string;
+  renameColumn?: string;
+  moveColumnBefore?: string;
+  moveColumnAfter?: string;
+  removeColumn?: string;
+  /** Reason that a column with cards stays. */
+  columnNotEmpty?: string;
+  columnDuplicate?: string;
+  collapseColumn?: (column: string) => string;
+  expandColumn?: (column: string) => string;
 }
 
 export const koMessages: Required<KanbanBoardMessages> = {
@@ -49,6 +97,36 @@ export const koMessages: Required<KanbanBoardMessages> = {
   assignee: (card) => `‘${card}’ 담당자`,
   unassigned: "담당자 없음",
   saving: "저장 중",
+  emptyFiltered: "조건에 맞는 카드가 없습니다.",
+  filtered: (shown) => `${shown}장 표시`,
+  limitNear: (left) => `${left}장 더 가능`,
+  limitFull: "가득 참",
+  limitExceeded: (over) => `${over}장 초과`,
+  sorted: "정렬 중에는 열 안의 순서를 바꿀 수 없습니다.",
+  sortedPlace: "정렬 순서에 맞는 위치에 놓습니다.",
+  laneFixed: "이 카드는 다른 묶음으로 옮길 수 없습니다.",
+  otherLane: "기타",
+  moveToLane: (lane) => `‘${lane}’ 묶음으로 이동`,
+  inLane: (lane, position) => `‘${lane}’ 묶음, ${position}`,
+  select: (card) => `‘${card}’ 선택`,
+  addCard: "카드 추가",
+  addCardTo: (column) => `‘${column}’에 카드 추가`,
+  cardTitle: "새 카드 제목",
+  cardAdded: (card, column) => `‘${column}’ 열에 ‘${card}’ 카드를 추가했습니다.`,
+  add: "추가",
+  cancel: "취소",
+  columnNavigation: "열 바로가기",
+  columnMenu: (column) => `‘${column}’ 열 메뉴`,
+  addColumn: "열 추가",
+  columnTitle: "열 이름",
+  renameColumn: "이름 바꾸기",
+  moveColumnBefore: "앞으로 이동",
+  moveColumnAfter: "뒤로 이동",
+  removeColumn: "열 삭제",
+  columnNotEmpty: "카드를 모두 옮긴 뒤 삭제할 수 있습니다.",
+  columnDuplicate: "이미 있는 열 이름입니다.",
+  collapseColumn: (column) => `‘${column}’ 열 접기`,
+  expandColumn: (column) => `‘${column}’ 열 펼치기`,
 };
 
 export const enMessages: Required<KanbanBoardMessages> = {
@@ -75,4 +153,34 @@ export const enMessages: Required<KanbanBoardMessages> = {
   assignee: (card) => `Assignee of ${card}`,
   unassigned: "Unassigned",
   saving: "saving",
+  emptyFiltered: "No matching cards.",
+  filtered: (shown) => `${shown} shown`,
+  limitNear: (left) => `${left} left`,
+  limitFull: "Full",
+  limitExceeded: (over) => `${over} over`,
+  sorted: "The order inside a column is fixed while the board is sorted.",
+  sortedPlace: "The card takes its sorted place.",
+  laneFixed: "This card cannot move to another group.",
+  otherLane: "Other",
+  moveToLane: (lane) => `Move to group ${lane}`,
+  inLane: (lane, position) => `${lane}, ${position}`,
+  select: (card) => `Select ${card}`,
+  addCard: "Add card",
+  addCardTo: (column) => `Add card to ${column}`,
+  cardTitle: "New card title",
+  cardAdded: (card, column) => `Added ${card} to ${column}.`,
+  add: "Add",
+  cancel: "Cancel",
+  columnNavigation: "Go to column",
+  columnMenu: (column) => `Options for column ${column}`,
+  addColumn: "Add column",
+  columnTitle: "Column name",
+  renameColumn: "Rename",
+  moveColumnBefore: "Move earlier",
+  moveColumnAfter: "Move later",
+  removeColumn: "Delete column",
+  columnNotEmpty: "Move every card out before deleting the column.",
+  columnDuplicate: "A column with this name already exists.",
+  collapseColumn: (column) => `Collapse ${column}`,
+  expandColumn: (column) => `Expand ${column}`,
 };

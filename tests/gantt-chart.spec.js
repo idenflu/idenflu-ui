@@ -36,7 +36,12 @@ const near = (actual, expected, tolerance = 1.5) => expect(Math.abs(actual - exp
 test('names stay readable beside the scrolling axis and pass axe', { tag: ['@theme', '@mobile'] }, async ({ page }, testInfo) => {
   const errors = await mount(page);
   // The package follows data-theme, not the setting of the browser.
-  await page.evaluate(() => { document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; });
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    void document.body.offsetWidth;
+    // Colors that still change would fail the contrast check.
+    return Promise.all(document.getAnimations().map(animation => animation.finished)).then(() => {});
+  });
   const check = async state => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), state).toBeLessThanOrEqual(page.viewportSize().width);
     const view = await axisView(page);

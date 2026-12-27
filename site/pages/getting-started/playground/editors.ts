@@ -21,7 +21,9 @@ import { ConfirmDialogPlaygroundDemos, DialogPlaygroundDemos } from "../../compo
 import { DrawerPlaygroundDemos } from "../../components/drawer/playground-demo";
 import { FileUploadPlaygroundDemos } from "../../components/file-upload/playground-demo";
 import { FilterBarPlaygroundDemos } from "../../components/filter-bar/playground-demo";
+import { GanttChartPlaygroundDemos } from "../../components/gantt-chart/playground-demo";
 import { IconButtonPlaygroundDemos } from "../../components/icon-button/playground-demo";
+import { KanbanBoardPlaygroundDemos } from "../../components/kanban-board/playground-demo";
 import { LinkPlaygroundDemos } from "../../components/link/playground-demo";
 import { NumberFieldPlaygroundDemos } from "../../components/number-fields/playground-demo";
 import { MultiSelectPlaygroundDemos, SearchSelectPlaygroundDemos, SelectPlaygroundDemos } from "../../components/select/playground-demo";
@@ -61,6 +63,8 @@ const demos: Readonly<Record<string, Readonly<Record<string, React.ComponentType
   "components/chips": { Chip: ChipPlaygroundDemos },
   "components/data-grid": { DataGrid: DataGridPlaygroundDemos },
   "components/description-list": { DescriptionList: DescriptionListPlaygroundDemos },
+  "components/gantt-chart": { GanttChart: GanttChartPlaygroundDemos },
+  "components/kanban-board": { KanbanBoard: KanbanBoardPlaygroundDemos },
   "components/typography": { Heading: HeadingPlaygroundDemos, Text: TextPlaygroundDemos, Caption: CaptionPlaygroundDemos },
   "components/table": { Table: TablePlaygroundDemos },
   "components/tree-grid": { TreeGrid: TreeGridPlaygroundDemos },
@@ -93,6 +97,8 @@ const words: Readonly<Record<string, string>> = {
   Slides: "슬라이드 캐러셀",
   Card: "카드",
   DataGrid: "그리드",
+  GanttChart: "간트 간트차트",
+  KanbanBoard: "칸반 칸반보드",
   DataState: "데이터상태",
 };
 

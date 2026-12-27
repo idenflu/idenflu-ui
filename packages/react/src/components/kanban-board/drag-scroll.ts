@@ -35,3 +35,22 @@ export function scrollTowardPointer(
   }
   return moved;
 }
+
+/**
+ * Brings an element into view. A long column measures its cards after they appear, which moves
+ * them for a few frames, so `frames` repeats it. Returns a function that ends it.
+ */
+export function followIntoView(find: () => Element | null | undefined, frames: number) {
+  let frame = 0;
+  let view: Window | null | undefined;
+  const step = (left: number) => {
+    const element = find();
+    element?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    view = element?.ownerDocument.defaultView;
+    frame = (left > 0 && view?.requestAnimationFrame(() => step(left - 1))) || 0;
+  };
+  step(frames);
+  return () => view?.cancelAnimationFrame(frame);
+}
+/** Enough for the cards to appear, to be measured and to be placed again. */
+export const measureFrames = 6;

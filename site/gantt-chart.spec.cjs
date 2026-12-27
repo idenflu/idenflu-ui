@@ -1,14 +1,15 @@
 const { test, expect } = require('@playwright/test');
 
 const route = '/index.html#/components/gantt-chart';
-const chart = (page, name) => page.getByRole('grid', { name });
-// Rows also name the tasks before them, so the row header decides.
-const row = (grid, name) => grid.getByRole('row').filter({ has: grid.page().getByRole('rowheader', { name }) });
+// Charts with parents are a treegrid.
+const chart = (page, name) => page.locator(`:is([role="grid"], [role="treegrid"])[aria-label="${name}"]`);
+// Rows also name other tasks in their issues, so the title decides.
+const row = (grid, name) => grid.getByRole('row').filter({ has: grid.page().locator('.idsGanttChart-title', { hasText: name }) });
 
 test('the document introduces the experiment and its charts fit the page', { tag: ['@mobile', '@theme'] }, async ({ page }, testInfo) => {
   await page.goto(route);
   await expect(page.getByText('실험 단계의 간트 차트', { exact: true })).toBeVisible();
-  for (const [section, name] of [['project', '재고 조회 시스템 구축 일정'], ['selection', '3호기 정비 일정'], ['range', '5월 운송 업무 일정'], ['dates', '문서 시스템 전환 일정']]) {
+  for (const [section, name] of [['project', '재고 조회 시스템 구축 일정'], ['editing', '배관 교체 일정'], ['issues', '포장 교체 일정'], ['hierarchy', '채용 설명회 준비 일정'], ['status', '창고 정비 일정'], ['name-width', '상반기 교육 일정'], ['baseline', '포장 설비 교체 일정'], ['calendar', '정기 감사 일정'], ['virtual', '소방 점검 일정'], ['selection', '3호기 정비 일정'], ['range', '5월 운송 업무 일정'], ['dates', '문서 시스템 전환 일정']]) {
     const example = page.locator(`#gantt-chart-${section}`);
     const today = example.locator('.idsGanttChart-todayLine'), grid = chart(page, name);
     await grid.scrollIntoViewIfNeeded();
@@ -53,4 +54,89 @@ test('incomplete dates explain themselves and an empty chart is filled with the 
   await expect(chart(page, '새 프로젝트 일정').getByRole('row')).toHaveCount(3);
   // The pressed button is gone, so the example hands the focus to the chart.
   await expect(demo.locator('.idsGanttChart-root')).toBeFocused();
+});
+
+test('the first example shows its conflict in one view and dragging the bar settles it', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto(route);
+  const demo = page.locator('#gantt-chart-project'), grid = chart(page, '재고 조회 시스템 구축 일정'), design = row(grid, '재고 조회 화면 설계');
+  const scroller = demo.locator('.idsGanttChart-scroll');
+  await expect(design).toContainText('선행 작업이 끝나기 전에 시작(3일 빠름): 입고·출고 업무 흐름 정리');
+  expect(await scroller.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await design.scrollIntoViewIfNeeded();
+  const handle = design.locator('[data-part="move"]'), box = await handle.boundingBox();
+  const days = await demo.locator('.idsGanttChart-tick').first().evaluate(node => node.getBoundingClientRect().width / 7);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 3 * days, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(design).toContainText('1월 16일 ~ 1월 24일');
+  await expect(design).not.toContainText('끝나기 전에 시작');
+  // The next task now starts too early instead.
+  await expect(row(grid, '재고 조회 화면 개발')).toContainText('선행 작업이 끝나기 전에 시작(3일 빠름)');
+});
+
+test('the editing example refuses early dates and takes back the last change', { tag: '@mobile' }, async ({ page }) => {
+  await page.goto(route);
+  const demo = page.locator('#gantt-chart-editing'), grid = chart(page, '배관 교체 일정'), removal = row(grid, '기존 배관 철거');
+  await expect(row(grid, '공사 계약').getByRole('button')).toHaveCount(0);
+  await removal.focus();
+  await removal.press('F2');
+  const dialog = page.getByRole('dialog', { name: '일정 수정' });
+  const start = dialog.getByRole('textbox', { name: '시작일' });
+  await start.fill('2027-05-06');
+  await start.press('Enter');
+  await dialog.getByRole('button', { name: '저장' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('5월 10일부터');
+  await start.fill('2027-05-11');
+  await start.press('Enter');
+  await dialog.getByRole('button', { name: '저장' }).click();
+  await expect(removal).toContainText('5월 11일 ~ 5월 14일');
+  await demo.getByRole('button', { name: '마지막 변경 되돌리기' }).click();
+  await expect(removal).toContainText('5월 10일 ~ 5월 14일');
+});
+
+test('an open conflict keeps the plan from being confirmed', async ({ page }) => {
+  await page.goto(route);
+  const demo = page.locator('#gantt-chart-issues'), confirm = demo.getByRole('button', { name: '일정 확정' });
+  await expect(confirm).toBeDisabled();
+  await demo.getByRole('button', { name: '확인할 작업 2건' }).click();
+  const approve = row(chart(page, '포장 교체 일정'), '표시 문구 승인');
+  await expect(approve).toBeFocused();
+  await page.keyboard.press('F2');
+  const dialog = page.getByRole('dialog', { name: '일정 수정' });
+  for (const [name, value] of [['종료일', '2027-08-17'], ['시작일', '2027-08-16']]) {
+    await dialog.getByRole('textbox', { name }).fill(value);
+    await dialog.getByRole('textbox', { name }).press('Enter');
+  }
+  await dialog.getByRole('button', { name: '저장' }).click();
+  await confirm.click();
+  await expect(demo.getByText('일정을 확정했습니다.', { exact: true })).toBeVisible();
+});
+
+test('working days skip the holidays of the example', async ({ page }) => {
+  await page.goto(route);
+  const demo = page.locator('#gantt-chart-calendar');
+  // Four days off lie between: a weekend, March 1 and March 5.
+  await expect(demo.getByText('종료일 2027-03-08, 영업일 6일')).toBeVisible();
+  const days = demo.getByRole('spinbutton', { name: '현장 점검에 필요한 영업일' });
+  await days.fill('2');
+  await days.press('Enter');
+  await expect(demo.getByText('종료일 2027-02-26, 영업일 2일')).toBeVisible();
+  await expect(row(chart(page, '정기 감사 일정'), '보고서 작성')).toContainText('3월 2일 ~ 3월 4일');
+});
+
+test('the playground changes the chart and writes code for the same settings', { tag: '@mobile' }, async ({ page }) => {
+  await page.goto(route);
+  const demo = page.locator('#gantt-chart-playground'), grid = chart(page, '예약 화면 개편 일정');
+  await expect(row(grid, '화면 설계')).toContainText('선행 작업이 끝나기 전에 시작');
+  await demo.getByRole('switch', { name: '이름 칸 손잡이' }).click();
+  await expect(demo.getByRole('separator', { name: '작업 이름 칸 너비' })).toHaveAttribute('aria-valuenow', /1\d\d|200/);
+  await demo.getByRole('switch', { name: '일정 수정' }).click();
+  await expect(grid.getByRole('button', { name: /일정 수정$/ })).toHaveCount(0);
+  const code = demo.locator('pre').first();
+  await expect(code).toContainText('defaultNameWidth={200}');
+  await expect(code).toContainText('export function GanttChartExample()');
+  await expect(code).not.toContainText('onTasksChange');
+  await expect(demo.getByRole('switch', { name: '요일 표시' })).toHaveCount(0);
 });

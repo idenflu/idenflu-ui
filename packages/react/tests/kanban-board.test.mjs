@@ -13,7 +13,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot, hydrateRoot } = await import('react-dom/client');
 const { renderToString } = await import('react-dom/server');
-const { KanbanBoard, LocaleProvider, moveKanbanBoardCard } = await import('../dist/index.js');
+const { KanbanBoard, LocaleProvider, assignKanbanBoardCards, moveKanbanBoardCard, moveKanbanBoardCards, undoKanbanBoardChanges } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -48,6 +48,22 @@ async function using(run) {
         // jsdom does not turn Enter on a button into a click.
         if (key === 'Enter' && !event.defaultPrevented) await act(async () => document.activeElement.click());
       }
+    },
+    /** Prints one tag on a failure. The whole document takes minutes. */
+    focused: element => assert.ok(document.activeElement === element, `focus is on ${document.activeElement.outerHTML.slice(0, 160)}`),
+    column: id => node.querySelector(`[data-kanban-column="${id}"]`),
+    async type(value) {
+      const input = document.activeElement;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
+      await act(async () => { input.dispatchEvent(new Event('input', { bubbles: true })); });
+    },
+    async columnMenu(id, name) {
+      await f.click(f.column(id).querySelector('[data-kanban-part="columnMenu"]'));
+      const item = [...f.column(id).querySelectorAll('[role="menuitem"]')].find(element => element.textContent.startsWith(name));
+      assert.ok(item, name);
+      if (item.disabled) await f.click(f.column(id).querySelector('[data-kanban-part="columnMenu"]'));
+      else await f.click(item);
+      return item;
     },
     async menu(id, name) {
       await f.click(f.part(id, 'menu'));
@@ -124,7 +140,7 @@ test('the handle picks a card up, chooses a place with the arrow keys and drops 
   assert.equal(seen.length, 1);
   assert.deepEqual(seen[0][1], { type: 'move', card: cards[0], fromColumnId: 'todo', fromIndex: 0, toColumnId: 'doing', toIndex: 0 });
   assert.equal(f.status, '‘입고’ 카드를 ‘진행 중’ 열로 옮겼습니다. 2장 중 1번째입니다.');
-  assert.equal(document.activeElement, f.part('a', 'handle'));
+  f.focused(f.part('a', 'handle'));
   // Within a column the place counts without the card itself.
   await f.key('Enter', 'End', 'Enter');
   assert.deepEqual(f.board, ['bc', 'xa', '']);
@@ -156,7 +172,7 @@ test('the menu offers every move without dragging and keeps the focus on its but
   assert.deepEqual(f.board, ['acb', 'x', '']);
   await f.menu('b', '‘완료’ 열로 이동');
   assert.deepEqual(f.board, ['ac', 'x', 'b']);
-  assert.equal(document.activeElement, f.part('b', 'menu'));
+  f.focused(f.part('b', 'menu'));
   assert.equal(seen.length, 3);
 }));
 
@@ -192,7 +208,7 @@ test('a move the app ignores or takes back keeps the focus on the card', () => u
   await f.menu('a', '‘완료’ 열로 이동');
   await act(async () => App.set(current => current.map(card => card.id === 'a' ? { ...card, busy: true } : card)));
   assert.equal(f.card('a').getAttribute('aria-busy'), 'true');
-  assert.equal(document.activeElement, f.part('a', 'menu'));
+  f.focused(f.part('a', 'menu'));
   await f.click(f.part('a', 'menu'));
   assert.equal(f.part('a', 'menu').getAttribute('aria-expanded'), 'false');
   await f.click(f.part('a', 'handle'));
@@ -200,10 +216,10 @@ test('a move the app ignores or takes back keeps the focus on the card', () => u
   await f.focus(f.part('a', 'menu'));
   await act(async () => App.set(cards));
   assert.deepEqual(f.board, ['abc', 'x', '']);
-  assert.equal(document.activeElement, f.part('a', 'menu'));
+  f.focused(f.part('a', 'menu'));
   // A removed card leaves the focus on its column.
   await act(async () => App.set(cards.slice(1)));
-  assert.equal(document.activeElement, f.node.querySelectorAll('[role="group"] [role="group"]')[0]);
+  f.focused(f.node.querySelectorAll('[role="group"] [role="group"]')[0]);
 }));
 
 test('the app taking a held card away ends the move', () => using(async f => {
@@ -212,7 +228,7 @@ test('the app taking a held card away ends the move', () => using(async f => {
   await f.key('Enter', 'ArrowDown');
   await act(async () => App.set(cards.map(card => card.id === 'a' ? { ...card, columnId: 'done' } : card)));
   assert.equal(f.node.querySelector('[data-moving]'), null);
-  assert.equal(document.activeElement, f.part('a', 'handle'));
+  f.focused(f.part('a', 'handle'));
 }));
 
 test('an assignee is chosen, changed and cleared without touching other fields', () => using(async f => {
@@ -244,6 +260,267 @@ test('an uncontrolled board keeps its own cards, and disabled or read-only cards
   assert.equal(f.node.querySelector('button'), null);
   // The keyboard can still scroll a board without controls.
   assert.equal(f.node.querySelectorAll('[tabindex="0"]').length, 1);
+}));
+
+test('a bulk move gives the result of single moves, stops at the limit and is undone at once', () => {
+  const list = [...cards, { id: 'd', title: '출고', columnId: 'todo', disabled: true }, { id: 'e', title: '보관', columnId: 'todo', busy: true }];
+  const result = moveKanbanBoardCards(list, { cardIds: ['c', 'a', 'x', 'd', 'e'], toColumnId: 'done' });
+  assert.equal(ids(result.cards, 'done'), 'axc');
+  assert.deepEqual(result.refused.map(({ card, reason }) => [card.id, reason]), [['d', 'locked'], ['e', 'locked']]);
+  let single = list;
+  for (const { card, toColumnId, toIndex, fromIndex } of result.changes) {
+    assert.equal(single.filter(item => item.columnId === card.columnId).findIndex(item => item.id === card.id), fromIndex);
+    single = moveKanbanBoardCard(single, { cardId: card.id, toColumnId, toIndex });
+  }
+  for (const { id } of columns) assert.equal(ids(result.cards, id), ids(single, id));
+  // Another card arrives before the undo, and stays.
+  const later = [...result.cards, { id: 'n', title: '신규', columnId: 'todo' }];
+  const back = undoKanbanBoardChanges(later, result.changes);
+  assert.deepEqual(columns.map(({ id }) => ids(back, id)), ['abcden', 'x', '']);
+
+  const limited = moveKanbanBoardCards(cards, { cardIds: ['a', 'b', 'c', 'x'], toColumnId: 'doing' }, {
+    columns: [{ id: 'doing', limit: 2 }], validateMove: ({ card }) => card.id === 'a' ? '검토가 필요합니다.' : null,
+  });
+  assert.equal(ids(limited.cards, 'doing'), 'xb');
+  assert.deepEqual(limited.refused.map(({ card, reason, message }) => [card.id, reason, message]), [['a', 'rule', '검토가 필요합니다.'], ['c', 'limit', undefined]]);
+  // Ten thousand cards take one pass.
+  const many = Array.from({ length: 10000 }, (_, index) => ({ id: String(index), title: '카드', columnId: index % 2 ? 'todo' : 'done' }));
+  const moved = moveKanbanBoardCards(many, { cardIds: many.map(card => card.id), toColumnId: 'done' });
+  assert.equal(ids(moved.cards, 'todo'), '');
+  const restored = undoKanbanBoardChanges(moved.cards, moved.changes);
+  for (const id of ['todo', 'done']) assert.equal(ids(restored, id), ids(many, id));
+});
+
+test('bulk undo keeps intervening changes and matches reversing the moves individually', () => {
+  const list = Array.from({ length: 30 }, (_, index) => ({
+    id: String(index), columnId: ['todo', 'doing', 'done'][index % 3], title: String(index),
+  }));
+  const result = moveKanbanBoardCards(list, {
+    cardIds: list.filter((_, i) => i % 4 !== 0).map(card => card.id), toColumnId: 'done',
+  });
+  const edited = result.cards.filter(card => card.id !== '3').map(card => ({ ...card, title: card.title + '!' }));
+  for (const current of [edited, edited.filter(card => card.columnId === 'done')]) {
+    let expected = current;
+    for (const move of [...result.changes].reverse()) {
+      expected = moveKanbanBoardCard(expected, {
+        cardId: move.card.id, toColumnId: move.fromColumnId, toIndex: move.fromIndex,
+      });
+    }
+    assert.deepEqual(undoKanbanBoardChanges(current, result.changes), expected);
+  }
+});
+
+test('a bulk assignment skips locked cards and its undo keeps later edits', () => {
+  const list = [{ ...cards[0], assigneeId: 'kim' }, { ...cards[1], disabled: true }, cards[2], { ...cards[3], assigneeId: 'lee' }];
+  const result = assignKanbanBoardCards(list, { cardIds: ['a', 'x', 'b', 'c'], assigneeId: 'lee' });
+  assert.deepEqual(result.cards.map(card => card.assigneeId), ['lee', undefined, 'lee', 'lee']);
+  assert.deepEqual([result.changes.length, result.refused.map(({ card }) => card.id).join('')], [2, 'x']);
+  const back = undoKanbanBoardChanges(result.cards.map(card => ({ ...card, title: `${card.title}!` })), result.changes);
+  assert.deepEqual(back.map(card => [card.title, card.assigneeId ?? null]), [['입고!', 'kim'], ['반품!', null], ['검수!', null], ['포장!', 'lee']]);
+  // A deleted card stays deleted.
+  assert.equal(undoKanbanBoardChanges([], result.changes).length, 0);
+});
+
+test('a filter hides cards but keeps their order and the limit of the column', () => using(async f => {
+  const seen = [];
+  const props = { seen, columns: [columns[0], { ...columns[1], limit: 1 }, columns[2]], filterCard: card => card.id !== 'b' && card.id !== 'x' };
+  await f.render(h(App, props));
+  assert.deepEqual(f.board, ['ac', '', '']);
+  assert.match(f.column('todo').textContent, /3장.*2장 표시/);
+  assert.match(f.column('doing').textContent, /1장 \/ 최대 1장.*가득 참.*조건에 맞는 카드가 없습니다\./);
+  assert.equal((await f.menu('a', '‘진행 중’ 열로 이동')).disabled, true);
+  await f.click(f.part('a', 'menu'));
+  await f.menu('a', '아래로 이동');
+  // The hidden card keeps its place before the last shown one.
+  assert.equal(ids(seen[0][0], 'todo'), 'bca');
+  assert.equal(seen[0][1].toIndex, 2);
+}));
+
+test('a sorted board shows its own order and still moves cards between columns', () => using(async f => {
+  const seen = [];
+  const compareCards = (a, b) => b.id.localeCompare(a.id);
+  await f.render(h(App, { seen, compareCards }));
+  assert.deepEqual(f.board, ['cba', 'x', '']);
+  await f.click(f.part('a', 'menu'));
+  assert.doesNotMatch(f.card('a').querySelector('[role="menu"]').textContent, /위로 이동/);
+  await f.click(f.part('a', 'menu'));
+  await f.focus(f.part('a', 'handle'));
+  await f.key('Enter', 'ArrowUp', 'Enter');
+  assert.equal(seen.length, 0);
+  if (f.part('a', 'handle').getAttribute('aria-pressed') === 'true') await f.key('Escape');
+  await f.menu('b', '‘진행 중’ 열로 이동');
+  // The sort decides the place on screen. The app keeps the card at the end of the column.
+  assert.deepEqual(f.board, ['ca', 'xb', '']);
+  assert.equal(ids(seen[0][0], 'doing'), 'xb');
+  await f.render(h(App, { seen }));
+  assert.deepEqual(f.board, ['ac', 'xb', '']);
+}));
+
+test('swimlanes group the cards, and another lane changes the field of the card', () => using(async f => {
+  const seen = [];
+  const list = [{ ...cards[0], team: 'in' }, { ...cards[1], team: 'out' }, { ...cards[2], team: 'out' }, cards[3]];
+  const swimlanes = { lanes: [{ id: 'in', title: '입고팀' }, { id: 'out', title: '출고팀' }], getLaneId: card => card.team, setLaneId: (card, team) => ({ ...card, team }) };
+  await f.render(h(App, { seen, cards: list, swimlanes }));
+  // Lanes of the first column, then of the second. Cards of no lane come last.
+  assert.deepEqual(f.board, ['a', 'b', 'c', '', 'x', '', '', '', '']);
+  assert.equal(f.node.querySelector('ul').getAttribute('aria-labelledby').split(' ').map(id => document.getElementById(id).textContent).join(' '), '입고팀 할 일');
+  // Every column has its own grid column, or the headings of the lanes push them aside.
+  assert.deepEqual([...f.node.querySelectorAll('[data-kanban-column]')].map(column => column.style.gridColumn), ['1', '2', '3']);
+  await f.menu('a', '‘출고팀’ 묶음으로 이동');
+  assert.deepEqual(f.board.slice(0, 3), ['', 'ba', 'c']);
+  const [after, change] = seen[0];
+  assert.deepEqual([change.fromLaneId, change.toLaneId, change.laneCard.team, change.card.team], ['in', 'out', 'out', 'in']);
+  const back = undoKanbanBoardChanges(after, [change]);
+  assert.deepEqual(columns.map(({ id }) => ids(back, id)), ['abc', 'x', '']);
+  assert.deepEqual(back.find(card => card.id === 'a'), list[0]);
+  await f.focus(f.part('a', 'handle'));
+  await f.key('Enter', 'ArrowRight');
+  assert.match(f.status, /^‘출고팀’ 묶음, ‘진행 중’ 열/);
+  await f.key('Enter');
+  assert.equal(seen[1][0].find(card => card.id === 'a').columnId, 'doing');
+
+  // Without setLaneId a card stays in its lane.
+  await f.render(h(App, { key: 'fixed', seen, cards: list, swimlanes: { ...swimlanes, setLaneId: undefined } }));
+  await f.click(f.part('a', 'menu'));
+  assert.doesNotMatch(f.card('a').querySelector('[role="menu"]').textContent, /묶음으로/);
+}));
+
+test('a new card is typed below its column, one after another', () => using(async f => {
+  const drafts = [];
+  const Board = () => {
+    const [value, setValue] = React.useState(cards);
+    return h(KanbanBoard, { label: '작업', columns: [{ ...columns[0], limit: 5 }, columns[1], { ...columns[2], hideCardAdd: true }], cards: value, onCardsChange: setValue,
+      onCardAdd: draft => { drafts.push(draft); setValue([...value, { id: `n${drafts.length}`, ...draft }]); } });
+  };
+  await f.render(h(Board));
+  const add = id => f.column(id).querySelector('[data-kanban-part^="add:"]');
+  assert.equal(add('done'), null);
+  assert.equal(add('todo').getAttribute('aria-label'), '‘할 일’에 카드 추가');
+  await f.click(add('todo'));
+  assert.equal(document.activeElement.placeholder, '새 카드 제목');
+  await f.key('Enter');
+  assert.equal(drafts.length, 0);
+  // Enter that ends a Korean composition adds nothing.
+  await f.type('  라벨 확인 ');
+  const composing = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, isComposing: true });
+  await act(async () => { document.activeElement.dispatchEvent(composing); });
+  assert.equal(drafts.length, 0);
+  await f.key('Enter');
+  assert.deepEqual(drafts, [{ title: '라벨 확인', columnId: 'todo' }]);
+  assert.equal(f.status, '‘할 일’ 열에 ‘라벨 확인’ 카드를 추가했습니다.');
+  assert.equal(document.activeElement.value, '');
+  await f.type('송장 확인');
+  await f.key('Enter');
+  assert.deepEqual(f.board, ['abcn1n2', 'x', '']);
+  // The column is full now. The text stays until the user gives it up.
+  await f.type('하나 더');
+  await f.key('Enter');
+  assert.equal(drafts.length, 2);
+  assert.match(f.column('todo').textContent, /최대 5장까지/);
+  await f.key('Escape');
+  f.focused(add('todo'));
+  assert.equal(add('todo').getAttribute('aria-disabled'), 'true');
+  await f.click(add('todo'));
+  assert.equal(f.column('todo').querySelector('input'), null);
+}));
+
+test('columns are renamed, ordered, added and removed, and cards are never lost', () => using(async f => {
+  const seen = [];
+  const Board = props => {
+    const [value, setValue] = React.useState([columns[0], { ...columns[1], locked: true }, columns[2]]);
+    return h(KanbanBoard, { label: '작업', columns: value, defaultCards: cards, onColumnsChange: (next, change) => { seen.push(change); setValue(next); }, ...props });
+  };
+  await f.render(h(Board, { filterCard: () => false }));
+  const titles = () => [...f.node.querySelectorAll('.idsKanbanBoard-columnTitle')].map(title => title.textContent).join(' ');
+  // Hidden cards still protect the column.
+  const remove = await f.columnMenu('todo', '열 삭제');
+  assert.deepEqual([remove.disabled, remove.textContent], [true, '열 삭제카드를 모두 옮긴 뒤 삭제할 수 있습니다.']);
+  assert.equal((await f.columnMenu('doing', '이름 바꾸기')).disabled, true);
+  assert.equal((await f.columnMenu('todo', '앞으로 이동')).disabled, true);
+
+  await f.columnMenu('todo', '이름 바꾸기');
+  assert.equal(document.activeElement.value, '할 일');
+  await f.type('완료');
+  await f.key('Enter');
+  assert.match(f.column('todo').textContent, /이미 있는 열 이름입니다\./);
+  await f.type('접수');
+  await f.key('Enter');
+  f.focused(f.column('todo').querySelector('[data-kanban-part="columnMenu"]'));
+  await f.columnMenu('todo', '뒤로 이동');
+  assert.equal(titles(), '진행 중 접수 완료');
+  await f.columnMenu('done', '열 삭제');
+  assert.equal(titles(), '진행 중 접수');
+  assert.ok(f.node.contains(document.activeElement));
+  await f.click(f.node.querySelector('[data-kanban-part="addColumn"]'));
+  await f.type('보류');
+  await f.key('Enter');
+  assert.equal(titles(), '진행 중 접수 보류');
+  assert.equal(document.activeElement.getAttribute('aria-label'), '‘보류’ 열 메뉴');
+  assert.deepEqual(seen.map(change => change.type), ['rename', 'move', 'remove', 'add']);
+  assert.deepEqual([seen[0].title, seen[1].fromIndex, seen[1].toIndex, seen[2].index, seen[3].index], ['접수', 0, 1, 2, 2]);
+  await f.render(h(Board, { readOnly: true }));
+  assert.equal(f.node.querySelector('[data-kanban-part="columnMenu"], [data-kanban-part="addColumn"]'), null);
+}));
+
+test('a collapsed column hides its cards, still takes one and gives the focus back', () => using(async f => {
+  const seen = [];
+  const changed = [];
+  await f.render(h(App, { seen, collapsible: true, defaultCollapsedColumnIds: ['doing', 'gone'], onCollapsedColumnIdsChange: next => changed.push(next) }));
+  assert.deepEqual(f.board, ['abc', '']);
+  await f.menu('a', '‘진행 중’ 열로 이동');
+  assert.equal(ids(seen[0][0], 'doing'), 'xa');
+  const button = f.column('doing').querySelector('[data-kanban-part="expand"]');
+  assert.deepEqual([button.getAttribute('aria-label'), button.getAttribute('aria-expanded')], ['‘진행 중’ 열 펼치기', 'false']);
+  f.focused(button);
+  await f.click(button);
+  assert.deepEqual(f.board, ['bc', 'xa', '']);
+  const collapse = f.column('done').querySelector('[data-kanban-part="collapse"]');
+  await f.focus(collapse);
+  await f.click(collapse);
+  assert.deepEqual(changed, [[], ['done']]);
+  f.focused(f.column('done').querySelector('[data-kanban-part="expand"]'));
+}));
+
+test('cards are selected and opened, and actionsRef moves the focus', () => using(async f => {
+  const selected = [];
+  const opened = [];
+  const actionsRef = React.createRef();
+  const list = cards.map(card => card.id === 'c' ? { ...card, disabled: true } : card);
+  const props = { cards: list, selectable: true, defaultSelectedCardIds: ['b', 'gone'], onSelectedCardIdsChange: next => selected.push(next), onCardOpen: card => opened.push(card.id), actionsRef, collapsible: true, defaultCollapsedColumnIds: ['doing'], filterCard: card => card.id !== 'b' };
+  await f.render(h(App, props));
+  assert.equal(f.part('c', 'select').disabled, true);
+  await f.click(f.part('a', 'select'));
+  assert.deepEqual(selected, [['b', 'a']]);
+  assert.equal(f.card('a').dataset.selected, 'true');
+  await f.click(f.part('a', 'title'));
+  await f.click(f.part('c', 'title'));
+  assert.deepEqual(opened, ['a', 'c']);
+  let result;
+  await act(async () => { result = ['c', 'b', 'x', 'missing'].map(id => actionsRef.current.focusCard(id)); });
+  // A hidden card, a card in a collapsed column and an unknown one keep the focus.
+  assert.deepEqual(result, [true, false, false, false]);
+  f.focused(f.part('c', 'title'));
+  await act(async () => { result = [actionsRef.current.focusColumn('missing'), actionsRef.current.focusColumn('done')]; });
+  assert.deepEqual(result, [false, true]);
+  f.focused(f.column('done'));
+}));
+
+test('a column tells how close it is to its limit in words', () => using(async f => {
+  const at = limit => f.render(h(KanbanBoard, { label: '작업', columns: [{ ...columns[0], limit }], cards }));
+  for (const [limit, state, words] of [[9, null, null], [4, 'near', '1장 더 가능'], [3, 'full', '가득 참'], [2, 'exceeded', '1장 초과']]) {
+    await at(limit);
+    const column = f.column('todo');
+    assert.equal(column.getAttribute('data-limit'), state);
+    const id = column.getAttribute('aria-describedby');
+    assert.equal(id && document.getElementById(id).textContent, words);
+  }
+}));
+
+test('the new controls follow the language', () => using(async f => {
+  await f.render(h(LocaleProvider, { locale: 'en' }, h(KanbanBoard, { label: 'Work', columns: [{ id: 'todo', title: 'To do', limit: 2 }], defaultCards: [{ id: 'a', title: 'Receive', columnId: 'todo' }], onCardAdd() {}, onColumnsChange() {}, selectable: true, collapsible: true })));
+  assert.doesNotMatch(f.node.innerHTML, /[가-힣]/);
+  assert.match(f.node.textContent, /1 left.*Add card.*Add column/);
+  assert.match(f.card('a').textContent, /Select Receive/);
 }));
 
 test('KanbanBoard types keep the fields of the app and tell the two changes apart', () => {

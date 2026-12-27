@@ -60,6 +60,10 @@ test('an address or a query finds an editor by name, an exact name first, or by 
   assert.equal(names('').length,playgroundEditors.length);
   assert.deepEqual(names('select'),['Select','SearchSelect','MultiSelect']);
   assert.deepEqual(names(' DATAGRID '),['DataGrid']);
+  for (const [name, slug, query] of [['GanttChart', 'gantt-chart', '간트 차트'], ['KanbanBoard', 'kanban-board', '칸반 보드']]) {
+    assert.equal(target(query), name);
+    assert.equal(findEditor(slug + '-playground-title')?.route, 'components/' + slug);
+  }
   assert.ok(names('버튼').includes('Button'));
   assert.deepEqual(searchPlayground('없는컴포넌트'),[]);
 });

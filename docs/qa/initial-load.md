@@ -88,6 +88,17 @@ npm --prefix packages/react run build
 UPDATE_BUNDLE_SIZE=1 node --test packages/react/tests/tree-shaking.test.mjs
 ```
 
+### 간트 차트와 칸반 보드 편집
+
+Node.js 22.23.4에서 `c725e208`과 편집·가상 스크롤을 추가한 빌드를 비교했습니다.
+공통 CSS는 막대 손잡이와 일정 상태, 카드와 열의 편집 표시 등을 더해 gzip 기준
+38,158 B에서 40,631 B로 늘었습니다. 공통 번역 문구를 포함하는 표본의 gzip JS는
+폼 23,884 B에서 24,935 B, DataGrid 69,047 B에서 70,144 B, CodeBlock 60,647 B에서
+61,720 B, 지연 로드 표본의 첫 화면 60,786 B에서 61,867 B로 늘었습니다.
+
+이 다섯 표본의 기준을 갱신했습니다. 표본별 허용 증가량과 글꼴, 버튼, 아이콘의 기준은
+유지했습니다. 버튼·폼·DataGrid 표본에 두 컴포넌트의 클래스가 포함되지 않는지 검사합니다.
+
 ### 실험 컴포넌트 4종
 
 Node.js 22.23.4에서 `9e9bd7bd`와 KanbanBoard, GanttChart, TransferList,

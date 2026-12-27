@@ -101,6 +101,16 @@ test('workflow checks follow the components that handle requests and imports', (
   }
 });
 
+test('each project planning view selects the shared editing workflow', () => {
+  const flow = 'site/project-planning.spec.cjs';
+  const known = { ...specs, [flow]: '' };
+  for (const [folder, component] of [['gantt-chart', 'GanttChart'], ['kanban-board', 'KanbanBoard'], ['data-grid', 'DataGrid']]) {
+    const changes = changed(`packages/react/src/components/${folder}/${component}.tsx`);
+    const plan = selectAffected({ mode: 'direct', changes, specs: known, sources });
+    assert.ok([...plan.files.site, ...plan.deferred].includes(flow), folder);
+  }
+});
+
 test('a component another component uses also selects the checks of its users', () => {
   const plan = select(changed('packages/react/src/components/select/Select.tsx'));
   const users = Object.keys(sources).filter(name => /from\s+['"]\.\.\/select\//.test(sources[name].code));

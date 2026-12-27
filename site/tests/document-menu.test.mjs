@@ -87,7 +87,7 @@ test('the pattern menu keeps the list and its end-to-end example together', () =
     ['상세·편집', ['project-detail', 'master-detail']],
     ['입력·저장', ['form/basic', 'form/project', 'save-form', 'files']],
     ['접근 제어', ['permissions']],
-    ['업무 흐름', ['approvals', 'jobs', 'excel-import', 'notifications', 'advanced-search', 'calendar',
+    ['업무 흐름', ['approvals', 'jobs', 'excel-import', 'notifications', 'advanced-search', 'calendar', 'project-planning',
       'support', 'reservations', 'surveys', 'quotes', 'inspections', 'attendance']],
   ]);
   const title = route => routes.find(item => item.route === route)?.title;

@@ -1,5 +1,9 @@
 import * as React from 'react';
-import { GanttChart, LocaleProvider, type GanttChartMessages, type GanttChartProps, type GanttChartScale, type GanttChartTask } from '../dist/index.js';
+import {
+  GanttChart, LocaleProvider, addGanttChartWorkdays, countGanttChartWorkdays, findGanttChartCriticalPath, findGanttChartIssues,
+  type GanttChartCalendar, type GanttChartIssue, type GanttChartMessages, type GanttChartProps, type GanttChartScale, type GanttChartTask,
+  type GanttChartTaskChange,
+} from '../dist/index.js';
 
 const tasks: readonly GanttChartTask[] = [
   { id: 'a', name: '설계', start: '2027-01-04', end: '2027-01-08', progress: 50 },
@@ -22,8 +26,29 @@ const messages: Partial<GanttChartMessages> = { today: '기준일' };
 <GanttChart tasks={tasks} />;
 // @ts-expect-error Dates are text, so no time zone can move them.
 <GanttChart label="일정" tasks={[{ id: 'a', name: '설계', start: new Date() }]} />;
-// @ts-expect-error Only days and weeks.
-<GanttChart {...base} scale="month" />;
+function Editable() {
+  const [plan, setPlan] = React.useState<GanttChartTask[]>([{ id: 'a', name: '설계', milestone: true, status: 'onHold', parentId: null }]);
+  const [width, setWidth] = React.useState(240);
+  const [closed, setClosed] = React.useState<string[]>([]);
+  const refuse = (change: GanttChartTaskChange) => (change.type === 'progress' ? '진행률은 바꿀 수 없습니다.' : null);
+  // Plain state setters fit, and a handler may take the change as well.
+  <GanttChart {...base} onTasksChange={(next, change) => { setPlan(next); change.previous.id.trim(); }} />;
+  return <GanttChart label="일정" tasks={plan} editable onTasksChange={setPlan} validateTaskChange={refuse} onTaskEdit={task => task.id} nameWidth={width} onNameWidthChange={setWidth} collapsed={closed} onCollapsedChange={setClosed} virtualized={{ overscan: 4 }} />;
+}
+<Editable />;
+const calendar: GanttChartCalendar = { workingDays: [1, 2, 3], holidays: [{ date: '2027-01-01', name: '신정' }] };
+<GanttChart {...base} calendar={calendar} scale="fit" showIssues={['dateConflict']} showCriticalPath density="compact" virtualized />;
+const found: GanttChartIssue[] = findGanttChartIssues(tasks, { today: '2027-01-04', calendar });
+const path: string[] = findGanttChartCriticalPath(tasks, { calendar }).taskIds;
+const days: number | null = countGanttChartWorkdays('2027-01-04', '2027-01-08', calendar);
+const date: string | null = addGanttChartWorkdays('2027-01-04', 2);
+void [found, path, days, date];
+// @ts-expect-error Hours are not a scale.
+<GanttChart {...base} scale="hour" />;
+// @ts-expect-error Only the four statuses.
+<GanttChart label="일정" tasks={[{ id: 'a', name: '설계', status: 'late' }]} />;
+// @ts-expect-error Only the known issues.
+<GanttChart {...base} showIssues={['overdue']} />;
 // @ts-expect-error One task at a time.
 <GanttChart {...base} selectionMode="multiple" />;
 // @ts-expect-error className is on the outer element.

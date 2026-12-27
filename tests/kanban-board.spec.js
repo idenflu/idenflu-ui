@@ -267,3 +267,204 @@ test('an app class keeps the state of a card and of a column visible', async ({ 
   await expect(card(page, 't1')).toHaveCSS('outline-style', 'dashed');
   expect((await column.screenshot()).equals(before)).toBe(false);
 });
+
+/** Every option of the board at once, with cards of different heights. */
+const full = (props = '', count = 6) => `
+  window.changes = [];
+  window.opened = [];
+  window.actions = React.createRef();
+  const columns = [{id:'todo', title:'할 일', color:'neutral'}, {id:'doing', title:'진행 중', color:'info', limit:${count}}, {id:'done', title:'완료', color:'success', locked:true}];
+  const assignees = [{id:'kim', name:'김서연'}, {id:'lee', name:'이하늘'}];
+  const initial = Array.from({length:${count}}, (_, index) => ({id:'c' + index, title:'카드 ' + index, columnId: columns[index % 2].id, team: index % 3 ? 'in' : 'out', memo: index % 4 === 0 ? '두 줄이 넘는 메모입니다. 상자마다 완충재를 넣고 겉면에 표시합니다. 담당자에게도 알립니다.' : ''}));
+  const lanes = {lanes:[{id:'in', title:'입고팀'}, {id:'out', title:'출고팀'}], getLaneId: card => card.team, setLaneId: (card, team) => ({...card, team})};
+  const memo = card => card.memo;
+  export default () => {
+    const [cards, setCards] = React.useState(initial);
+    const [value, setColumns] = React.useState(columns);
+    return <ui.KanbanBoard label="작업 보드" columns={value} cards={cards} renderCard={memo} actionsRef={window.actions}
+      onCardsChange={(next, change) => { window.changes.push(change); setCards(next); }} ${props} />;
+  };`;
+const everything = 'assignees={assignees} onColumnsChange={setColumns} collapsible selectable defaultSelectedCardIds={["c2"]} onCardAdd={draft => setCards([...cards, {id:"new" + cards.length, ...draft}])} onCardOpen={card => window.opened.push(card.id)} renderCardFooter={() => "1월 6일까지"}';
+const violations = async page => {
+  await page.addScriptTag({ content: axeSource });
+  return page.evaluate(() => window.axe.run(document.querySelector('#root')).then(result => result.violations.map(({ id, nodes }) => [id, nodes.map(node => node.html.slice(0, 160))])));
+};
+const listOf = (page, title) => page.getByRole('group', { name: new RegExp(`^${title}`) }).locator('.idsKanbanBoard-list');
+
+test('focusCard reaches every card of a long column, one after another', async ({ page }) => {
+  const errors = await mountPackage(page, full('virtualized onCardOpen={() => {}} style={{height: 480}}', 2000), { width: '960px' });
+  expect(await page.locator('[data-kanban-card]').count()).toBeLessThan(80);
+  // The next goal is out of view while the last one still has the focus.
+  for (const index of [0, 1998, 1014, 6, 1014, 0, 962, 1999]) {
+    expect(await page.evaluate(id => window.actions.current.focusCard(id), `c${index}`)).toBe(true);
+    await expect(page.getByRole('button', { name: `카드 ${index}`, exact: true })).toBeFocused();
+    await expect(card(page, `c${index}`)).toBeInViewport({ ratio: 0.9 });
+  }
+  expect(await page.evaluate(() => window.actions.current.focusCard('missing'))).toBe(false);
+  await expect(page.getByRole('button', { name: '카드 1999', exact: true })).toBeFocused();
+  // The keyboard goes on from there.
+  await handle(page, '카드 1999').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Home');
+  await expect(page.locator('[data-kanban-marker]')).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(handle(page, '카드 1999')).toBeFocused();
+  await expect(card(page, 'c1999')).toBeInViewport({ ratio: 0.9 });
+  await expect(card(page, 'c1999')).toHaveAttribute('aria-posinset', '1');
+  await expect(card(page, 'c1999')).toHaveAttribute('aria-setsize', '1000');
+  expect(errors).toEqual([]);
+});
+
+test('a drag scrolls a long column of uneven cards and drops the card where the marker is', async ({ page }) => {
+  await mountPackage(page, full('virtualized style={{height: 420}}', 600), { width: '960px' });
+  const list = listOf(page, '할 일');
+  const area = await list.boundingBox();
+  await grab(page, handle(page, '카드 1'));
+  await page.mouse.move(area.x + 60, area.y + area.height - 6, { steps: 8 });
+  await expect.poll(() => list.evaluate(node => node.scrollTop)).toBeGreaterThan(900);
+  await page.mouse.move(area.x + 60, area.y + area.height / 2);
+  // The dragged card stays in the document, or the pointer events would end.
+  await expect(card(page, 'c1')).toHaveCount(1);
+  const marker = page.locator('[data-kanban-marker]');
+  await expect(marker).toBeInViewport();
+  const after = await marker.evaluate(node => node.nextElementSibling.dataset.kanbanCard);
+  await page.mouse.up();
+  await expect(handle(page, '카드 1')).toBeFocused();
+  await expect(card(page, 'c1')).toBeInViewport({ ratio: 0.9 });
+  expect(await card(page, 'c1').evaluate(node => node.nextElementSibling.dataset.kanbanCard)).toBe(after);
+  // Cards follow each other without a hole or an overlap, whatever their height.
+  await list.evaluate(node => { node.scrollTop = node.scrollHeight; });
+  await expect(card(page, 'c598')).toBeInViewport({ ratio: 0.9 });
+  const gaps = await list.evaluate(node => [...node.querySelectorAll('[data-kanban-card]')].map(item => item.getBoundingClientRect())
+    .flatMap((box, index, all) => index && box.top - all[index - 1].bottom < 40 ? [Math.round(box.top - all[index - 1].bottom)] : []));
+  expect(new Set(gaps)).toEqual(new Set([8]));
+});
+
+test('the marked place is as high as the card, and the card stays marked after it lands', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await mountPackage(page, full(), { width: '960px' });
+  const height = (await card(page, 'c1').boundingBox()).height;
+  await grab(page, card(page, 'c1'), [20, 20]);
+  await over(page, card(page, 'c2'), 0.1);
+  const marker = page.locator('[data-kanban-marker]');
+  await expect(marker).toHaveText('카드 1');
+  expect((await marker.boundingBox()).height).toBeCloseTo(height, 0);
+  // The card is still seen at the place it leaves.
+  await expect(card(page, 'c1')).toHaveCSS('outline-style', 'dashed');
+  await page.mouse.up();
+  await expect(card(page, 'c1')).toHaveAttribute('data-landed', 'true');
+  await expect(card(page, 'c1')).toHaveCSS('outline-style', 'solid');
+  await expect(page.locator('[data-landed]')).toHaveCount(0, { timeout: 4000 });
+  // Without motion it is marked the same, and the color changes at once.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: '‘카드 1’ 이동 메뉴' }).click();
+  await page.getByRole('menuitem', { name: '‘완료’ 열로 이동' }).click();
+  await expect(card(page, 'c1')).toHaveAttribute('data-landed', 'true');
+  expect(await card(page, 'c1').evaluate(node => Math.max(...getComputedStyle(node).transitionDuration.split(',').map(Number.parseFloat)))).toBeLessThan(0.01);
+  await expect(card(page, 'c1')).toHaveCSS('outline-style', 'solid');
+});
+
+test('lanes line up across the columns, and a drag to another lane changes the card', { tag: ['@theme'] }, async ({ page }) => {
+  await mountPackage(page, full(`swimlanes={lanes} ${everything}`), { width: '960px' });
+  const boxes = await page.locator('[data-kanban-column]').evaluateAll(columns => columns.map(column => [
+    column.getBoundingClientRect().left, ...[...column.querySelectorAll('.idsKanbanBoard-cell')].map(cell => Math.round(cell.getBoundingClientRect().top)),
+  ]));
+  expect(boxes[0][0]).toBeLessThan(40);
+  expect(new Set(boxes.map(([, ...tops]) => tops.join())).size).toBe(1);
+  // No heading covers a card.
+  const covered = await page.evaluate(() => {
+    const heads = [...document.querySelectorAll('.idsKanbanBoard-lane')].map(node => node.getBoundingClientRect());
+    return [...document.querySelectorAll('[data-kanban-card]')].filter(node => { const box = node.getBoundingClientRect(); return heads.some(head => head.top < box.bottom && head.bottom > box.top); }).length;
+  });
+  expect(covered).toBe(0);
+  const target = page.getByRole('list', { name: '출고팀 완료' });
+  await grab(page, handle(page, '카드 1'));
+  const box = await target.boundingBox();
+  await page.mouse.move(box.x + 60, box.y + 20, { steps: 8 });
+  await expect(target.locator('[data-kanban-marker]')).toHaveCount(1);
+  await page.mouse.up();
+  await expect(target.locator('[data-kanban-card]')).toHaveText(/카드 1/);
+  expect(await page.evaluate(() => window.changes.map(change => [change.fromLaneId, change.toLaneId, change.laneCard.team, change.toColumnId]))).toEqual([['in', 'out', 'out', 'done']]);
+  expect(await violations(page)).toEqual([]);
+});
+
+test('the title opens the card on a click and moves it on a drag', async ({ page }) => {
+  await mountPackage(page, full('onCardOpen={card => window.opened.push(card.id)}'), { width: '960px' });
+  const title = page.getByRole('button', { name: '카드 1', exact: true });
+  await title.click();
+  expect(await page.evaluate(() => window.opened)).toEqual(['c1']);
+  await grab(page, title);
+  await over(page, card(page, 'c0'), 0.1);
+  await page.mouse.up();
+  expect(await changes(page)).toEqual([['c1', 'todo', 0]]);
+  // The release after a drag is not a click.
+  expect(await page.evaluate(() => window.opened)).toEqual(['c1']);
+  await title.press('Enter');
+  expect(await page.evaluate(() => window.opened)).toEqual(['c1', 'c1']);
+});
+
+test('buttons lead to the columns outside the view and leave when all of them fit', { tag: '@mobile' }, async ({ page, isMobile }) => {
+  await mountPackage(page, full(), isMobile ? {} : { width: '420px' });
+  const nav = page.getByRole('group', { name: '열 바로가기' });
+  await expect(nav.getByRole('button')).toHaveText(['할 일3', '진행 중3/6', '완료0']);
+  await expect(nav.getByRole('button', { name: /할 일/ })).toHaveAttribute('aria-current', 'true');
+  await nav.getByRole('button', { name: /완료/ }).click();
+  const last = page.getByRole('group', { name: /^완료/ });
+  await expect(last).toBeInViewport({ ratio: 0.9 });
+  await expect(last).toBeFocused();
+  await expect(nav.getByRole('button', { name: /완료/ })).toHaveAttribute('aria-current', 'true');
+  await expect(nav.getByRole('button', { name: /할 일/ })).not.toHaveAttribute('aria-current', 'true');
+  if (isMobile) return;
+  await page.locator('#root').evaluate(node => { node.style.width = '900px'; for (let item = node.firstElementChild; item && !item.matches('.idsKanbanBoard-root'); item = item.firstElementChild) item.style.width = '900px'; });
+  await expect(nav).toHaveCount(0);
+});
+
+test('a card dropped on a collapsed column goes to its end', async ({ page }) => {
+  await mountPackage(page, full('collapsible defaultCollapsedColumnIds={["doing"]}'), { width: '960px' });
+  const column = page.getByRole('group', { name: /^진행 중/ });
+  expect((await column.boundingBox()).width).toBeLessThan(60);
+  await grab(page, card(page, 'c0'), [20, 20]);
+  const box = await column.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + 100, { steps: 8 });
+  await expect(column).toHaveAttribute('data-over', 'true');
+  await page.mouse.up();
+  expect(await changes(page)).toEqual([['c0', 'doing', 3]]);
+  const expand = page.getByRole('button', { name: '‘진행 중’ 열 펼치기' });
+  await expect(expand).toBeFocused();
+  await expand.click();
+  await expect(column.locator('[data-kanban-card]').last()).toContainText('카드 0');
+});
+
+test('every option together fits a phone and has no accessibility violation', { tag: ['@mobile', '@theme'] }, async ({ page, isMobile }) => {
+  await mountPackage(page, full(everything));
+  await page.getByRole('button', { name: '‘할 일’에 카드 추가' }).click();
+  await page.getByRole('textbox', { name: '새 카드 제목' }).fill('라벨 확인');
+  await page.keyboard.press('Enter');
+  await expect(listOf(page, '할 일').locator('[data-kanban-card]').last()).toContainText('라벨 확인');
+  await expect(page.getByRole('textbox', { name: '새 카드 제목' })).toBeFocused();
+  await expect(page.getByRole('textbox', { name: '새 카드 제목' })).toBeInViewport();
+  expect(await violations(page)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+  for (const item of await page.locator('[data-kanban-card]').all())
+    expect(await item.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  if (!isMobile) return;
+  // A finger has no hover, so the buttons are large and as dark as the text.
+  const [size, color, text] = await handle(page, '카드 0').evaluate(node => [node.getBoundingClientRect().width, getComputedStyle(node).color, getComputedStyle(node.closest('li')).color]);
+  expect(size).toBeGreaterThanOrEqual(32);
+  expect(color).toBe(text);
+});
+
+test('a long board with lanes renders a few cards and scrolls each place on its own', async ({ page }) => {
+  // With a few cards the headings do not take the room that is left.
+  for (const count of [6, 1200]) {
+    await mountPackage(page, full('virtualized swimlanes={lanes} onCardOpen={() => {}}', count), { width: '960px' });
+    const heads = await page.locator('.idsKanbanBoard-lane').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
+    expect(Math.max(...heads)).toBeLessThan(48);
+  }
+  expect(await page.locator('[data-kanban-card]').count()).toBeLessThan(120);
+  const list = page.getByRole('list', { name: '출고팀 할 일' });
+  expect(await list.evaluate(node => node.scrollHeight > node.clientHeight * 2)).toBe(true);
+  expect(await page.evaluate(() => window.actions.current.focusCard('c1194'))).toBe(true);
+  await expect(page.getByRole('button', { name: '카드 1194', exact: true })).toBeFocused();
+  await expect(card(page, 'c1194')).toBeInViewport({ ratio: 0.9 });
+});

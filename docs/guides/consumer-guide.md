@@ -79,6 +79,14 @@ export function ProjectField() {
 
 검색 중에는 실제 입력창이 표시됩니다. 서버 검색에서 아직 조회하지 않은 선택값에 추가 데이터가 필요하면 `selectedOptions`를 함께 전달합니다. 태그형은 너비 측정에도 같은 내용을 쓰므로 고정된 HTML id는 피하세요.
 
+## 같은 작업을 간트 차트와 칸반 보드에서 편집하기
+
+[프로젝트 일정 관리](https://idenflu.github.io/idenflu-ui/#/patterns/project-planning) 예제처럼 작업 목록을 한 곳에서 관리합니다. 작업의 `id`는 카드를 옮기거나 목록을 정렬한 뒤에도 같아야 합니다.
+
+- `GanttChart`에 `editable`을 켜고 `onTasksChange`에서 바뀐 작업의 시작일, 종료일, 진행률을 원본에 반영합니다. 종료일도 작업 기간에 포함합니다.
+- `KanbanBoard`의 `onCardsChange`에서는 같은 ID의 상태와 담당자, 순서를 갱신합니다. 검색으로 카드를 숨길 때는 전체 목록을 `cards`로 넘기고 `filterCard`를 사용하면 숨긴 카드도 열의 한도에 포함됩니다.
+- 작업이 많으면 두 컴포넌트에 `virtualized`를 켭니다. 간트 차트는 `maxHeight`로, 칸반 보드는 `className`이나 `style`로 높이를 정합니다. 파일로 저장할 때는 화면 밖 작업도 포함하도록 필터를 적용한 데이터를 사용합니다.
+
 ## 테마와 스타일 조정
 
 앱 CSS는 패키지 스타일 다음에 불러옵니다. 패키지 규칙과 우선순위가 같으면 뒤에 불러온 앱 규칙이 적용되므로 `!important`나 `.ids*` 내부 클래스 선택자가 필요하지 않습니다.

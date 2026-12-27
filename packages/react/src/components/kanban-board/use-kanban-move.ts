@@ -1,7 +1,8 @@
 import * as React from "react";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
-import { scrollTowardPointer } from "./drag-scroll";
+import { followIntoView, measureFrames, scrollTowardPointer } from "./drag-scroll";
 import type { KanbanBoardCard } from "./kanban-cards";
+import type { KanbanView, Place } from "./kanban-view";
 import type { KanbanBoardMessages } from "../locale/kanban-board-messages";
 
 /** Pointer travel that turns a press on a card into a move instead of a click. */
@@ -12,18 +13,14 @@ const reach = 24;
 const controls =
   'a[href],button,input,select,textarea,label,summary,dialog,[popover],[contenteditable],[role="menu"]';
 
-export interface Place {
-  columnId: string;
-  /** Position among the other cards of the column. */
-  index: number;
-}
-
 interface Move {
   cardId: string;
   from: Place;
   /** Null while the pointer is outside the board. */
   to: Place | null;
   keyboard: boolean;
+  /** Height of the card, which the marked place takes too. */
+  height: number;
 }
 
 interface Press {
@@ -37,6 +34,9 @@ interface Press {
   offsetX: number;
   offsetY: number;
   width: number;
+  height: number;
+  /** Height of the board at the press. The marked place makes a column longer. */
+  boardHeight: number;
   move: Move | null;
 }
 
@@ -44,13 +44,30 @@ export const cardElement = (root: Element | null, id: string) =>
   [...(root?.querySelectorAll<HTMLElement>("[data-kanban-card]") ?? [])].find(
     (element) => element.dataset.kanbanCard === id
   );
+export const columnElements = (root: Element | null) => [
+  ...(root?.querySelectorAll<HTMLElement>(":scope > [data-kanban-column]") ?? []),
+];
+const laneElements = (column: Element) => [
+  ...column.querySelectorAll<HTMLElement>("[data-kanban-lane]"),
+];
+/** Distance from a position to a range, 0 inside it. */
+const outside = (at: number, low: number, high: number) => Math.max(low - at, at - high, 0);
+const nearest = (elements: readonly Element[], distance: (element: Element) => number) =>
+  elements.reduce<Element | undefined>(
+    (best, element) => (!best || distance(element) < distance(best) ? element : best),
+    undefined
+  );
 
 interface Options {
   board: React.RefObject<HTMLDivElement | null>;
   preview: React.RefObject<HTMLDivElement | null>;
   columns: readonly { id: string; title: string }[];
-  groups: ReadonlyMap<string, readonly KanbanBoardCard[]>;
-  text: KanbanBoardMessages;
+  view: KanbanView;
+  /** Whether cards can change lanes at all. */
+  /** Cards outside the view are not in the document and have no height yet. */
+  virtualized: boolean;
+  crossLanes: boolean;
+  text: Required<KanbanBoardMessages>;
   canMove: (card: KanbanBoardCard) => boolean;
   /** Why a card cannot take a place. */
   blocked: (card: KanbanBoardCard, to: Place) => string | undefined;
@@ -66,7 +83,9 @@ export function useKanbanMove({
   board,
   preview,
   columns,
-  groups,
+  view,
+  virtualized,
+  crossLanes,
   text,
   canMove,
   blocked,
@@ -77,18 +96,32 @@ export function useKanbanMove({
   const press = React.useRef<Press | null>(null);
   const ignoreClick = React.useRef(false);
 
-  const locate = (id: string) => {
-    for (const [columnId, cards] of groups) {
-      const index = cards.findIndex((card) => card.id === id);
-      if (index >= 0) return { card: cards[index], place: { columnId, index } };
-    }
+  const has = (columnId: string) => columns.some((column) => column.id === columnId);
+  const locate = (id: string): { card: KanbanBoardCard; place: Place } | undefined => {
+    for (const { id: columnId } of columns)
+      for (const { id: laneId } of view.lanes) {
+        const cell = view.cell(columnId, laneId);
+        const index = cell.findIndex((card) => card.id === id);
+        if (index >= 0) return { card: cell[index], place: { columnId, laneId, index } };
+      }
     return undefined;
   };
-  const same = (a: Place | null, b: Place | null) =>
-    a?.columnId === b?.columnId && a?.index === b?.index;
-  /** Cards of a column without the one that moves. */
-  const others = (columnId: string, cardId: string) =>
-    (groups.get(columnId) ?? []).filter((card) => card.id !== cardId);
+  const sameCell = (a: Place | null, b: Place | null) =>
+    a?.columnId === b?.columnId && a?.laneId === b?.laneId;
+  const same = (a: Place | null, b: Place | null) => sameCell(a, b) && a?.index === b?.index;
+  /** Cards of a cell without the one that moves. */
+  const others = (columnId: string, laneId: string, cardId: string) =>
+    view.cell(columnId, laneId).filter((card) => card.id !== cardId);
+  /** A sorted cell decides the place itself, and the card keeps its own in the same cell. */
+  const settle = (card: KanbanBoardCard, from: Place, to: Place): Place =>
+    !view.sorted
+      ? to
+      : sameCell(from, to)
+      ? from
+      : {
+          ...to,
+          index: view.sortedIndex(card, others(to.columnId, to.laneId, card.id)),
+        };
 
   const found = move ? locate(move.cardId) : undefined;
   const reason =
@@ -109,7 +142,7 @@ export function useKanbanMove({
     const item = target && locate(target.cardId);
     if (
       !target || !item || !canMove(item.card) || !same(item.place, target.from) ||
-      !target.to || !groups.has(target.to.columnId) || same(target.to, target.from)
+      !target.to || !has(target.to.columnId) || same(target.to, target.from)
     ) {
       cancel();
       return;
@@ -127,16 +160,20 @@ export function useKanbanMove({
   };
 
   /** Marks a place chosen with the keyboard and reads it out. */
-  const point = (card: KanbanBoardCard, from: Place, to: Place) => {
-    setMove({ cardId: card.id, from, to, keyboard: true });
+  const point = (card: KanbanBoardCard, from: Place, chosen: Place, note?: string) => {
+    const to = settle(card, from, chosen);
+    const height = cardElement(board.current, card.id)?.offsetHeight ?? 0;
+    setMove({ cardId: card.id, from, to, keyboard: true, height });
     const column = columns.find(({ id }) => id === to.columnId)!;
+    const lane = view.lanes.find(({ id }) => id === to.laneId);
     const position = text.position(
       column.title,
       to.index + 1,
-      others(to.columnId, card.id).length + 1
+      others(to.columnId, to.laneId, card.id).length + 1
     );
-    const refusal = same(to, from) ? undefined : blocked(card, to);
-    announce(refusal ? `${position}. ${refusal}` : position);
+    const read = view.lanes.length > 1 && lane ? text.inLane(lane.title, position) : position;
+    const refusal = same(to, from) ? note : blocked(card, to);
+    announce(refusal ? `${read}. ${refusal}` : read);
   };
 
   /** Marks the place under the pointer: after every card whose center it has passed. */
@@ -152,33 +189,47 @@ export function useKanbanMove({
       x >= area.left - reach &&
       x <= area.right + reach &&
       y >= area.top - reach &&
-      y <= area.bottom + reach
+      y <= area.top + start.boardHeight + reach
     ) {
-      const distance = (column: Element) => {
-        const box = column.getBoundingClientRect();
-        return Math.max(box.left - x, x - box.right, 0);
-      };
       // Between two columns the nearer one takes the card.
-      const elements = [...element.children];
-      const index = elements.reduce(
-        (best, column, at) => (distance(column) < distance(elements[best]) ? at : best),
-        0
-      );
-      const cards = [
-        ...elements[index].querySelectorAll<HTMLElement>("[data-kanban-card]"),
-      ].filter((card) => card.dataset.kanbanCard !== start.cardId);
-      to = {
-        columnId: columns[index].id,
-        index: cards.filter((card) => {
-          const box = card.getBoundingClientRect();
-          return y > box.top + box.height / 2;
-        }).length,
-      };
+      const elements = columnElements(element);
+      const column = nearest(elements, (item) => {
+        const box = item.getBoundingClientRect();
+        return outside(x, box.left, box.right);
+      });
+      const columnId = columns[column ? elements.indexOf(column as HTMLElement) : -1]?.id;
+      if (column && columnId !== undefined) {
+        const list = nearest(laneElements(column), (item) => {
+          const box = item.getBoundingClientRect();
+          return outside(y, box.top, box.bottom);
+        });
+        // A collapsed column shows no list and takes the card at its end.
+        const laneId =
+          (list as HTMLElement | undefined)?.dataset.kanbanLane ?? view.laneOf(current.card);
+        const rest = others(columnId, laneId, start.cardId);
+        // Only some cards of a long column are in the document, so the last one that the
+        // pointer has passed gives the position.
+        const passed = [...(list?.querySelectorAll<HTMLElement>("[data-kanban-card]") ?? [])]
+          .filter((card) => {
+            const box = card.getBoundingClientRect();
+            return card.dataset.kanbanCard !== start.cardId && y > box.top + box.height / 2;
+          })
+          .pop();
+        const from = start.move?.from ?? current.place;
+        to = settle(current.card, from, {
+          columnId,
+          laneId,
+          index: list
+            ? rest.findIndex((card) => card.id === passed?.dataset.kanbanCard) + 1
+            : rest.length,
+        });
+      }
     }
     // A release can arrive before React has rendered the last pointer move.
     if (start.move && same(start.move.to, to)) return;
     start.move = {
       cardId: start.cardId, from: start.move?.from ?? current.place, to, keyboard: false,
+      height: start.height,
     };
     setMove(start.move);
   };
@@ -200,7 +251,7 @@ export function useKanbanMove({
     (!found ||
       !canMove(found.card) ||
       !same(found.place, move.from) ||
-      (!!move.to && !groups.has(move.to.columnId)));
+      (!!move.to && !has(move.to.columnId)));
   // Handlers of the document and of animation frames see the latest render.
   const latest = React.useRef({ follow, cancel, drop });
   latest.current = { follow, cancel, drop };
@@ -225,11 +276,16 @@ export function useKanbanMove({
     const step = () => {
       const start = press.current;
       if (start) {
-        const under = [...element.children].find((column) => {
+        const under = columnElements(element).find((column) => {
           const box = column.getBoundingClientRect();
           return start.x >= box.left && start.x <= box.right;
         });
-        const list = under?.querySelector("ul");
+        const list =
+          under &&
+          nearest(laneElements(under), (item) => {
+            const box = item.getBoundingClientRect();
+            return outside(start.y, box.top, box.bottom);
+          });
         if (scrollTowardPointer(list ?? element, start)) latest.current.follow();
       }
       frame = view.requestAnimationFrame(step);
@@ -253,9 +309,12 @@ export function useKanbanMove({
   // The place chosen with the keyboard may be outside the visible part of the board.
   useClientLayoutEffect(() => {
     if (!move?.keyboard) return;
-    board.current
-      ?.querySelector("[data-kanban-marker]")
-      ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    return followIntoView(
+      () =>
+        board.current?.querySelector("[data-kanban-marker]") ??
+        cardElement(board.current, move.cardId),
+      virtualized ? measureFrames : 0
+    );
   }, [move]);
 
   const holds = (card: KanbanBoardCard) => !!move?.keyboard && move.cardId === card.id;
@@ -273,15 +332,18 @@ export function useKanbanMove({
       if (event.button !== 0 || press.current || !element.contains(target)) return;
       const handle = target.closest('[data-kanban-part="handle"]');
       const control = target.closest(controls);
-      if (!handle && control && element.contains(control)) return;
+      // The title opens the card on a click, and still moves it like the rest of the card.
+      const title = control?.matches('[data-kanban-part="title"]') && event.pointerType !== "touch";
+      if (!handle && !title && control && element.contains(control)) return;
       // A finger on the card scrolls the page, so touch moves cards by the handle only.
       if (event.pointerType === "touch" && !handle) return;
       // The first move can already be over an empty column or outside the board.
       // Keep a plain click on the handle, and don't let text selection take the drag.
-      if (!handle) event.preventDefault();
+      if (!handle && !title) event.preventDefault();
       const owner = handle ?? element;
       const { pointerId } = event;
-      owner.setPointerCapture?.(pointerId);
+      // Capturing a press on the title would take its click away.
+      if (!title) owner.setPointerCapture?.(pointerId);
       const doc = element.ownerDocument;
       const events = new (doc.defaultView?.AbortController ?? AbortController)();
       const box = element.getBoundingClientRect();
@@ -295,6 +357,8 @@ export function useKanbanMove({
         offsetX: event.clientX - box.left,
         offsetY: event.clientY - box.top,
         width: box.width,
+        height: box.height,
+        boardHeight: board.current?.getBoundingClientRect().height ?? 0,
         move: null,
       };
       press.current = start;
@@ -360,25 +424,42 @@ export function useKanbanMove({
         return;
       }
       if (!holds(card) || !move?.to) return;
-      const { columnId, index } = move.to;
-      const last = others(columnId, card.id).length;
+      const { columnId, laneId, index } = move.to;
+      const last = others(columnId, laneId, card.id).length;
       const rtl =
         event.currentTarget.ownerDocument.defaultView?.getComputedStyle(event.currentTarget)
           .direction === "rtl";
       const beside = (step: number): Place => {
         const at = columns.findIndex(({ id }) => id === columnId) + (rtl ? -step : step);
         const column = columns[Math.max(0, Math.min(columns.length - 1, at))];
-        return { columnId: column.id, index: Math.min(index, others(column.id, card.id).length) };
+        return {
+          columnId: column.id,
+          laneId,
+          index: Math.min(index, others(column.id, laneId, card.id).length),
+        };
+      };
+      const within = (at: number): Place => ({ columnId, laneId, index: at });
+      /** One step up or down, into the next lane from the end of this one. */
+      const step = (by: 1 | -1): Place => {
+        const next = index + by;
+        if (!view.sorted && next >= 0 && next <= last) return within(next);
+        const lanes = view.lanes.filter(
+          ({ id }) => id === laneId || id === move.from.laneId || (crossLanes && id)
+        );
+        const lane = lanes[lanes.findIndex(({ id }) => id === laneId) + by];
+        if (!lane) return move.to!;
+        const count = others(columnId, lane.id, card.id).length;
+        return { columnId, laneId: lane.id, index: by > 0 ? 0 : count };
       };
       const to: Place | null | undefined =
         key === "ArrowUp"
-          ? { columnId, index: Math.max(0, index - 1) }
+          ? step(-1)
           : key === "ArrowDown"
-          ? { columnId, index: Math.min(last, index + 1) }
+          ? step(1)
           : key === "Home"
-          ? { columnId, index: 0 }
+          ? within(0)
           : key === "End"
-          ? { columnId, index: last }
+          ? within(last)
           : key === "ArrowLeft"
           ? beside(-1)
           : key === "ArrowRight"
@@ -389,7 +470,8 @@ export function useKanbanMove({
       if (to === undefined) return;
       event.preventDefault();
       event.stopPropagation();
-      if (to) point(card, move.from, to);
+      const vertical = !key.endsWith("Left") && !key.endsWith("Right");
+      if (to) point(card, move.from, to, view.sorted && vertical ? text.sorted : undefined);
       else cancel();
     },
   };

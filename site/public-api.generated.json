@@ -3963,6 +3963,10 @@
       }
     },
     "KanbanBoard": {
+      "actionsRef": {
+        "type": "React.Ref<KanbanBoardActions> | undefined",
+        "optional": true
+      },
       "assignees": {
         "type": "readonly KanbanBoardAssignee[] | undefined",
         "optional": true
@@ -3979,20 +3983,68 @@
         "type": "KanbanBoardClassNames | undefined",
         "optional": true
       },
+      "collapsedColumnIds": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "collapsible": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "columnNavigation": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "columns": {
         "type": "readonly KanbanBoardColumn[]",
         "optional": false
       },
+      "compareCards": {
+        "type": "((a: KanbanBoardCard, b: KanbanBoardCard) => number) | undefined",
+        "optional": true
+      },
       "defaultCards": {
         "type": "readonly KanbanBoardCard[] | undefined",
+        "optional": true
+      },
+      "defaultCollapsedColumnIds": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "defaultSelectedCardIds": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "filterCard": {
+        "type": "((card: KanbanBoardCard) => boolean) | undefined",
         "optional": true
       },
       "label": {
         "type": "string",
         "optional": false
       },
+      "onCardAdd": {
+        "type": "((draft: KanbanBoardCardDraft) => void) | undefined",
+        "optional": true
+      },
+      "onCardOpen": {
+        "type": "((card: KanbanBoardCard) => void) | undefined",
+        "optional": true
+      },
       "onCardsChange": {
         "type": "((cards: KanbanBoardCard[], change: KanbanBoardChange<KanbanBoardCard>) => void) | undefined",
+        "optional": true
+      },
+      "onCollapsedColumnIdsChange": {
+        "type": "((columnIds: string[]) => void) | undefined",
+        "optional": true
+      },
+      "onColumnsChange": {
+        "type": "((columns: KanbanBoardColumn[], change: KanbanBoardColumnChange<KanbanBoardColumn>) => void) | undefined",
+        "optional": true
+      },
+      "onSelectedCardIdsChange": {
+        "type": "((cardIds: string[]) => void) | undefined",
         "optional": true
       },
       "readOnly": {
@@ -4007,18 +4059,50 @@
         "type": "((card: KanbanBoardCard) => React.ReactNode) | undefined",
         "optional": true
       },
+      "renderCardFooter": {
+        "type": "((card: KanbanBoardCard) => React.ReactNode) | undefined",
+        "optional": true
+      },
+      "selectable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "selectedCardIds": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "swimlanes": {
+        "type": "KanbanBoardSwimlanes<KanbanBoardCard> | undefined",
+        "optional": true
+      },
       "validateMove": {
         "type": "((move: KanbanBoardMove<KanbanBoardCard>) => null | string | undefined) | undefined",
+        "optional": true
+      },
+      "virtualized": {
+        "type": "boolean | undefined",
         "optional": true
       }
     },
     "KanbanBoardColumn": {
+      "color": {
+        "type": "\"danger\" | \"info\" | \"neutral\" | \"primary\" | \"success\" | \"warning\" | undefined",
+        "optional": true
+      },
+      "hideCardAdd": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "id": {
         "type": "string",
         "optional": false
       },
       "limit": {
         "type": "number | undefined",
+        "optional": true
+      },
+      "locked": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "title": {
@@ -4053,6 +4137,10 @@
       }
     },
     "KanbanBoardAssignee": {
+      "avatar": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
       "disabled": {
         "type": "boolean | undefined",
         "optional": true
@@ -4079,6 +4167,14 @@
         "type": "number",
         "optional": false
       },
+      "fromLaneId": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "laneCard": {
+        "type": "KanbanBoardCard | undefined",
+        "optional": true
+      },
       "toColumnId": {
         "type": "string",
         "optional": false
@@ -4087,9 +4183,27 @@
         "type": "number",
         "optional": false
       },
+      "toLaneId": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "type": {
         "type": "\"move\"",
         "optional": false
+      }
+    },
+    "KanbanBoardSwimlanes": {
+      "getLaneId": {
+        "type": "(card: KanbanBoardCard) => null | string | undefined",
+        "optional": false
+      },
+      "lanes": {
+        "type": "readonly KanbanBoardLane[]",
+        "optional": false
+      },
+      "setLaneId": {
+        "type": "((card: KanbanBoardCard, laneId: string) => KanbanBoardCard) | undefined",
+        "optional": true
       }
     },
     "KanbanBoardAssigneeChange": {
@@ -4111,6 +4225,10 @@
       }
     },
     "GanttChart": {
+      "calendar": {
+        "type": "GanttChartCalendar | undefined",
+        "optional": true
+      },
       "className": {
         "type": "string | undefined",
         "optional": true
@@ -4119,12 +4237,32 @@
         "type": "GanttChartClassNames | undefined",
         "optional": true
       },
+      "collapsed": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "defaultCollapsed": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "defaultNameWidth": {
+        "type": "number | undefined",
+        "optional": true
+      },
       "defaultScale": {
         "type": "GanttChartScale | undefined",
         "optional": true
       },
       "defaultSelectedTaskId": {
         "type": "null | string | undefined",
+        "optional": true
+      },
+      "density": {
+        "type": "\"compact\" | \"default\" | undefined",
+        "optional": true
+      },
+      "editable": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "emptyMessage": {
@@ -4143,12 +4281,24 @@
         "type": "number | string | undefined",
         "optional": true
       },
+      "nameWidth": {
+        "type": "number | undefined",
+        "optional": true
+      },
       "onBlur": {
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
+      "onCollapsedChange": {
+        "type": "((taskIds: string[]) => void) | undefined",
+        "optional": true
+      },
       "onFocus": {
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onNameWidthChange": {
+        "type": "((width: number) => void) | undefined",
         "optional": true
       },
       "onScaleChange": {
@@ -4157,6 +4307,14 @@
       },
       "onSelectedTaskIdChange": {
         "type": "((taskId: null | string) => void) | undefined",
+        "optional": true
+      },
+      "onTaskEdit": {
+        "type": "((task: GanttChartTask) => void) | undefined",
+        "optional": true
+      },
+      "onTasksChange": {
+        "type": "((tasks: GanttChartTask[], change: GanttChartTaskChange) => void) | undefined",
         "optional": true
       },
       "rangeEnd": {
@@ -4183,7 +4341,23 @@
         "type": "\"none\" | \"single\" | undefined",
         "optional": true
       },
+      "showBaseline": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "showCriticalPath": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "showIssues": {
+        "type": "boolean | readonly GanttChartIssueType[] | undefined",
+        "optional": true
+      },
       "showToolbar": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "showWeekdays": {
         "type": "boolean | undefined",
         "optional": true
       },
@@ -4194,9 +4368,33 @@
       "today": {
         "type": "null | string | undefined",
         "optional": true
+      },
+      "tooltip": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "validateTaskChange": {
+        "type": "((change: GanttChartTaskChange) => null | string | undefined) | undefined",
+        "optional": true
+      },
+      "virtualized": {
+        "type": "boolean | GanttChartVirtualizationOptions | undefined",
+        "optional": true
       }
     },
     "GanttChartTask": {
+      "assignee": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
+      "baselineEnd": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
+      "baselineStart": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
       "dependsOn": {
         "type": "readonly string[] | undefined",
         "optional": true
@@ -4213,17 +4411,119 @@
         "type": "string",
         "optional": false
       },
+      "milestone": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "name": {
         "type": "string",
         "optional": false
+      },
+      "parentId": {
+        "type": "null | string | undefined",
+        "optional": true
       },
       "progress": {
         "type": "null | number | undefined",
         "optional": true
       },
+      "readOnly": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "start": {
         "type": "null | string | undefined",
         "optional": true
+      },
+      "status": {
+        "type": "GanttChartTaskStatus | null | undefined",
+        "optional": true
+      }
+    },
+    "GanttChartCalendar": {
+      "holidays": {
+        "type": "readonly GanttChartHoliday[] | undefined",
+        "optional": true
+      },
+      "workingDays": {
+        "type": "readonly number[] | undefined",
+        "optional": true
+      }
+    },
+    "GanttChartHoliday": {
+      "date": {
+        "type": "string",
+        "optional": false
+      },
+      "name": {
+        "type": "string | undefined",
+        "optional": true
+      }
+    },
+    "GanttChartTaskChange": {
+      "previous": {
+        "type": "GanttChartTask",
+        "optional": false
+      },
+      "task": {
+        "type": "GanttChartTask",
+        "optional": false
+      },
+      "type": {
+        "type": "GanttChartTaskChangeType",
+        "optional": false
+      }
+    },
+    "GanttChartVirtualizationOptions": {
+      "estimateRowHeight": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "overscan": {
+        "type": "number | undefined",
+        "optional": true
+      }
+    },
+    "GanttChartIssue": {
+      "days": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "relatedTaskIds": {
+        "type": "string[]",
+        "optional": false
+      },
+      "taskId": {
+        "type": "string",
+        "optional": false
+      },
+      "type": {
+        "type": "GanttChartIssueType",
+        "optional": false
+      }
+    },
+    "GanttChartIssueOptions": {
+      "calendar": {
+        "type": "GanttChartCalendar | undefined",
+        "optional": true
+      },
+      "today": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
+      "types": {
+        "type": "readonly GanttChartIssueType[] | undefined",
+        "optional": true
+      }
+    },
+    "GanttChartCriticalPath": {
+      "skippedTaskIds": {
+        "type": "string[]",
+        "optional": false
+      },
+      "taskIds": {
+        "type": "string[]",
+        "optional": false
       }
     },
     "TransferList": {

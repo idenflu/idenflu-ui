@@ -1,190 +1,56 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
+import { useEscapeLayer } from "../../shared/escape-layer";
+import { dataAttributes, focusWithin } from "../../shared/forwarded-props";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
+import { WarningFillIcon } from "../../icons";
 import { Button } from "../button/Button";
 import { useLocale } from "../locale/LocaleProvider";
 import { Segmented } from "../segmented/Segmented";
-import {
-  chartRange,
-  dayDate,
-  dayParts,
-  dayWidths,
-  linkPath,
-  localDay,
-  monthParts,
-  parseDay,
-  planTasks,
-  taskBar,
-  taskLinks,
-  weekday,
-  weekParts,
-  type TaskPlan,
-} from "./gantt-model";
+import { GanttAxis, GanttBackdrop } from "./GanttAxis";
+import { GanttDetails } from "./GanttDetails";
+import { GanttEditor } from "./GanttEditor";
+import { GanttLinks, type ShownLink } from "./GanttLinks";
+import { GanttNameHandle } from "./GanttNameHandle";
+import { GanttRow, type RowActions } from "./GanttRow";
+import { workCalendar } from "./gantt-calendar";
+import { sameValues, taskChange } from "./gantt-changes";
+import { criticalRows } from "./gantt-critical-path";
+import { dateFormats, localDay, parseDay } from "./gantt-dates";
+import { dependencyCircles } from "./gantt-graph";
+import { daysTooEarly, findIssues, issueTypes, type PlanIssue } from "./gantt-issues";
+import { chartRange, dayWidths, isDone, isSummary, openRows, planTasks, taskBar, taskLinks, tickUnit, type TaskLink, type TaskPlan, type TaskValues } from "./gantt-model";
+import { sameYear, taskText } from "./gantt-text";
+import type { GanttChartProps, GanttChartScale, GanttChartTaskChangeType } from "./gantt-types";
+import { useGanttDrag } from "./use-gantt-drag";
+import { defaultVirtualHeight, useGanttRows } from "./use-gantt-rows";
+import { nameColumnWidth, useGanttView } from "./use-gantt-view";
 
-/** 시간 축의 배율입니다. */
-export type GanttChartScale = "day" | "week";
-
-/** GanttChart에 한 행으로 표시하는 작업입니다. */
-export interface GanttChartTask {
-  /** 작업의 고유 ID입니다. 데이터를 갱신해도 같아야 합니다. */
-  id: string;
-  /** 작업 이름입니다. 길면 줄을 바꿔 모두 표시합니다. */
-  name: string;
-  /**
-   * 시작일입니다. YYYY-MM-DD로 적습니다. 정하지 않았으면 생략합니다.
-   * @defaultValue undefined
-   */
-  start?: string | null;
-  /**
-   * 종료일입니다. YYYY-MM-DD로 적으며 이 날까지 기간에 포함합니다. 정하지 않았으면 생략합니다.
-   * @defaultValue undefined
-   */
-  end?: string | null;
-  /**
-   * 진행률(%)입니다. 0보다 작거나 100보다 크면 가장 가까운 값으로 맞춥니다.
-   * @defaultValue undefined
-   */
-  progress?: number | null;
-  /**
-   * 먼저 끝나야 하는 작업의 ID 목록입니다. 목록에 없는 ID와 자기 자신은 무시합니다.
-   * @defaultValue undefined
-   */
-  dependsOn?: readonly string[];
-  /**
-   * 담당자나 상태처럼 이름 아래에 표시할 짧은 설명입니다.
-   * @defaultValue undefined
-   */
-  description?: string;
-}
-
-/** GanttChart 내부 요소에 추가할 클래스입니다. */
-export interface GanttChartClassNames {
-  /** 작업 한 건의 행입니다. */
-  row?: string;
-  /** 이름과 기간을 표시하고 가로로 스크롤해도 남는 셀입니다. */
-  name?: string;
-  /** 기간을 나타내는 막대입니다. */
-  bar?: string;
-}
-
-export interface GanttChartProps extends FocusWithinProps {
-  /** 차트의 접근 가능한 이름입니다. */
-  label: string;
-  /** 표시할 순서대로 정렬한 작업입니다. */
-  tasks: readonly GanttChartTask[];
-  /**
-   * 앱이 관리하는 시간 축의 배율입니다.
-   * @defaultValue undefined
-   */
-  scale?: GanttChartScale;
-  /**
-   * scale을 생략했을 때 처음 적용할 배율입니다.
-   * @defaultValue 'day'
-   */
-  defaultScale?: GanttChartScale;
-  /**
-   * 사용자가 배율을 바꾸면 새 배율을 전달합니다.
-   * @defaultValue undefined
-   */
-  onScaleChange?: (scale: GanttChartScale) => void;
-  /**
-   * 배율 전환과 오늘로 이동하는 버튼을 차트 위에 표시합니다.
-   * @defaultValue true
-   */
-  showToolbar?: boolean;
-  /**
-   * 표시할 기간의 첫날입니다. YYYY-MM-DD로 적습니다. 생략하거나 형식이 잘못되면 가장 이른 작업이 있는
-   * 주부터 표시합니다.
-   * @defaultValue undefined
-   */
-  rangeStart?: string;
-  /**
-   * 표시할 기간의 마지막 날입니다. YYYY-MM-DD로 적습니다. 생략하거나 형식이 잘못되면 가장 늦은 작업이
-   * 있는 주까지 표시합니다. rangeStart보다 빠르면 두 값을 모두 무시합니다.
-   * @defaultValue undefined
-   */
-  rangeEnd?: string;
-  /**
-   * 오늘로 표시할 날짜입니다. YYYY-MM-DD로 적습니다. null이면 표시하지 않습니다.
-   * @defaultValue 브라우저의 오늘 날짜
-   */
-  today?: string | null;
-  /**
-   * 작업 선택 방식입니다. single은 한 작업을 선택하고, 다시 누르면 해제합니다.
-   * @defaultValue 'none'
-   */
-  selectionMode?: "none" | "single";
-  /**
-   * 앱이 관리하는 선택한 작업의 ID입니다. null이면 선택하지 않은 상태입니다.
-   * @defaultValue undefined
-   */
-  selectedTaskId?: string | null;
-  /**
-   * selectedTaskId를 생략했을 때 처음 선택할 작업의 ID입니다.
-   * @defaultValue null
-   */
-  defaultSelectedTaskId?: string | null;
-  /**
-   * 작업을 선택하면 ID를, 해제하면 null을 전달합니다.
-   * @defaultValue undefined
-   */
-  onSelectedTaskIdChange?: (taskId: string | null) => void;
-  /**
-   * 시간 축을 포함한 차트 영역의 최대 높이입니다. 숫자는 px이며 넘치면 시간 축을 남기고 작업만
-   * 스크롤합니다.
-   * @defaultValue undefined
-   */
-  maxHeight?: number | string;
-  /**
-   * 작업이 없을 때 표시할 내용입니다.
-   * @defaultValue LocaleProvider의 ganttChart.empty · '등록된 작업이 없습니다.'
-   */
-  emptyMessage?: React.ReactNode;
-  /**
-   * 바깥 요소의 id입니다.
-   * @defaultValue undefined
-   */
-  id?: string;
-  /**
-   * 바깥 요소에 추가할 클래스입니다.
-   * @defaultValue undefined
-   */
-  className?: string;
-  /**
-   * 내부 요소에 클래스를 추가합니다. row, name, bar 키를 사용합니다.
-   * @defaultValue undefined
-   */
-  classNames?: GanttChartClassNames;
-}
+export * from "./gantt-types";
+export { addGanttChartWorkdays, countGanttChartWorkdays } from "./gantt-calendar";
+export { findGanttChartCriticalPath } from "./gantt-critical-path";
+export { findGanttChartIssues } from "./gantt-issues";
 
 const chartClasses = cva("idsGanttChart-root");
-const rowClasses = cva("idsGanttChart-row");
-const nameClasses = cva("idsGanttChart-name");
-const barClasses = cva("idsGanttChart-bar");
+const nameWidthVariable = "--_ids-gantt-chart-name-width";
+const scales: readonly GanttChartScale[] = ["day", "week", "month", "quarter", "fit"];
+const noTasks: readonly string[] = [];
+const noMessages: readonly string[] = [];
+/** A pointer crossing the bars does not open one tooltip after another. */
+const hoverDelay = 300;
+/** Time to move from a bar onto its tooltip. */
+const leaveDelay = 120;
+/** Days around the tasks of an editable chart, so a bar can be dragged beyond them. */
+const editRoom = 7;
 
-/** Formatters of one locale. Days are UTC dates, so the server and the browser agree. */
-function dateFormats(locale: string) {
-  const format = (options: Intl.DateTimeFormatOptions) => {
-    const formatter = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
-    return (day: number) => formatter.format(dayDate(day));
-  };
-  return {
-    full: format({ year: "numeric", month: "short", day: "numeric" }),
-    short: format({ month: "short", day: "numeric" }),
-    month: format({ year: "numeric", month: "long" }),
-  };
-}
-
-/** Edges of the rows and the width of the time axis in px, which only the connectors need. */
-interface Layout {
-  width: number;
-  rows: readonly { top: number; height: number }[];
-}
-const sameLayout = (a: Layout, b: Layout) =>
-  a.width === b.width && a.rows.length === b.rows.length &&
-  a.rows.every(({ top, height }, index) => top === b.rows[index].top && height === b.rows[index].height);
+const focusVisible = (element: Element) => {
+  try {
+    return element.matches(":focus-visible");
+  } catch {
+    return false;
+  }
+};
 
 /**
  * 작업의 기간, 진행률과 선후 관계를 시간 축에 표시합니다. 작업에는 Tab으로 한 번 들어가고 위아래
@@ -202,10 +68,28 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       rangeStart,
       rangeEnd,
       today,
+      calendar: calendarProp,
+      showWeekdays = false,
+      density = "default",
+      tooltip = true,
+      showBaseline = true,
+      showCriticalPath = false,
+      showIssues = false,
+      collapsed: collapsedProp,
+      defaultCollapsed = noTasks,
+      onCollapsedChange,
+      nameWidth: nameWidthProp,
+      defaultNameWidth,
+      onNameWidthChange,
+      editable = false,
+      onTasksChange,
+      validateTaskChange,
+      onTaskEdit,
       selectionMode = "none",
       selectedTaskId,
       defaultSelectedTaskId = null,
       onSelectedTaskIdChange,
+      virtualized = false,
       maxHeight,
       emptyMessage,
       id,
@@ -218,200 +102,416 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     ref
   ) {
     const { locale, messages: { ganttChart: text } } = useLocale();
+    const baseId = React.useId();
     const [scale, setScale] = useValue<GanttChartScale>(controlledScale, defaultScale, onScaleChange);
     const [selectedId, setSelectedId] = useValue<string | null>(selectedTaskId, defaultSelectedTaskId, onSelectedTaskIdChange);
+    const [collapsed, setCollapsed] = useValue<readonly string[]>(collapsedProp, defaultCollapsed, (ids) => onCollapsedChange?.([...ids]));
+    const [nameWidth, setNameWidth] = useValue<number | undefined>(nameWidthProp, defaultNameWidth, (width) => onNameWidthChange?.(width!));
     const [activeKey, setActiveKey] = React.useState<string | null>(null);
+    const [editing, setEditing] = React.useState<string | null>(null);
+    const [message, setMessage] = React.useState("");
     // The server does not know the day of the reader, so it is read after hydration.
     const [localToday, setLocalToday] = React.useState<number | null>(null);
     useClientLayoutEffect(() => setLocalToday(localDay(new Date())), []);
+    const root = React.useRef<HTMLDivElement>(null);
+    React.useImperativeHandle(ref, () => root.current!, []);
     const scroller = React.useRef<HTMLDivElement>(null);
     const axis = React.useRef<HTMLDivElement>(null);
     const body = React.useRef<HTMLDivElement>(null);
-    const [layout, setLayout] = React.useState<Layout>({ width: 0, rows: [] });
 
+    /* What the tasks say. */
     const formats = React.useMemo(() => dateFormats(locale), [locale]);
+    // Holidays are often written inline, so the calendar follows their content.
+    const calendarKey = JSON.stringify(calendarProp ?? null);
+    const calendar = React.useMemo(() => workCalendar(calendarProp), [calendarKey]);
     const plans = React.useMemo(() => planTasks(tasks), [tasks]);
     const links = React.useMemo(() => taskLinks(plans), [plans]);
+    const tree = React.useMemo(() => plans.some(isSummary), [plans]);
     const mark = today === undefined ? localToday : parseDay(today);
-    const range = chartRange(plans, scale, mark ?? localToday, parseDay(rangeStart), parseDay(rangeEnd));
-    const first = range?.start ?? 0, days = range ? range.end - range.start + 1 : 1;
-    const todayShown = range !== null && mark !== null && mark >= range.start && mark <= range.end;
-    const axisParts = React.useMemo(() => {
-      if (!range) return { months: [], weeks: [], ticks: [] };
-      const weeks = weekParts(range);
-      return { months: monthParts(range), weeks, ticks: scale === "day" ? dayParts(range) : weeks };
-    }, [range?.start, range?.end, scale]);
-    const place = (start: number, count: number): React.CSSProperties => ({
-      insetInlineStart: `${((start - first) / days) * 100}%`,
-      width: `${(count / days) * 100}%`,
-    });
-    const singleYear = range !== null && dayDate(range.start).getUTCFullYear() === dayDate(range.end).getUTCFullYear() &&
-      plans.every(({ start, end }) => [start, end].every((day) => day === null || dayDate(day).getUTCFullYear() === dayDate(range.start).getUTCFullYear()));
-    // A date stays on one line in the narrow name column.
-    const dateText = (day: number) => (singleYear ? formats.short : formats.full)(day).replace(/ /g, "\u00a0");
-    const periodText = ({ start, end }: TaskPlan) =>
-      start !== null && end !== null ? (start === end ? dateText(start) : text.period(dateText(start), dateText(end)))
-        : start !== null ? text.startOnly(dateText(start))
-          : end !== null ? text.endOnly(dateText(end)) : null;
+    const issueKey = showIssues === true ? issueTypes.join() : showIssues ? showIssues.join() : "";
+    const issues = React.useMemo(
+      () => (issueKey ? findIssues(plans, links, calendar, mark, issueKey.split(",") as typeof issueTypes[number][]) : []),
+      [plans, links, calendar, mark, issueKey]);
+    const critical = React.useMemo(() => {
+      const rows = showCriticalPath ? criticalRows(plans, links, calendar).critical : new Set<number>();
+      // A parent stands for the children it may hide.
+      for (const row of [...rows]) for (let at = plans[row].parent; at >= 0; at = plans[at].parent) rows.add(at);
+      return rows;
+    }, [showCriticalPath, plans, links, calendar]);
 
+    /* What is on screen. */
+    const closed = React.useMemo(() => new Set(collapsed), [collapsed]);
+    const rows = React.useMemo(() => openRows(plans, closed), [plans, closed]);
+    const rowOf = React.useMemo(() => {
+      const found = new Array<number>(plans.length);
+      let row = 0;
+      // Parents come first, so a hidden task finds the row that stands for it.
+      plans.forEach(({ parent }, at) => { found[at] = rows[row] === at ? row++ : found[parent]; });
+      return found;
+    }, [plans, rows]);
+    const keys = React.useMemo(() => rows.map((at) => plans[at].key), [plans, rows]);
+    const from = parseDay(rangeStart), to = parseDay(rangeEnd);
+    const computed = chartRange(plans, scale, mark ?? localToday, from, to, {
+      room: editable && (scale === "day" || scale === "week") ? editRoom : 0, baseline: showBaseline,
+    });
+    // Memoized rows compare the range by identity.
+    const range = React.useMemo(() => computed, [computed?.start, computed?.end]);
+    const days = range ? range.end - range.start + 1 : 1;
+    const shownToday = range !== null && mark !== null && mark >= range.start && mark <= range.end ? mark : null;
+    const shortDates = React.useMemo(
+      () => sameYear([from, to, ...plans.flatMap(({ start, end, baseline }) => [start, end, baseline?.start ?? null, baseline?.end ?? null])]),
+      [from, to, plans]);
+    const texts = React.useMemo(() => taskText(text, formats, calendar, shortDates), [text, formats, calendar, shortDates]);
+
+    const { names, successors } = React.useMemo(() => {
+      const before = new Map<number, string[]>(), after = new Map<number, string[]>();
+      const add = (map: Map<number, string[]>, at: number, name: string) => {
+        if (!map.has(at)) map.set(at, []);
+        map.get(at)!.push(name);
+      };
+      for (const link of links) {
+        add(before, link.to, plans[link.from].task.name);
+        add(after, link.from, plans[link.to].task.name);
+      }
+      const joined = (map: Map<number, string[]>) => new Map([...map].map(([at, list]) => [at, list.join(", ")]));
+      return { names: joined(before), successors: joined(after) };
+    }, [plans, links]);
+    const problems = React.useMemo(() => {
+      const own = new Map<number, PlanIssue[]>(), inside = new Map<number, number>();
+      for (const issue of issues) own.set(issue.row, [...(own.get(issue.row) ?? []), issue]);
+      for (const at of own.keys()) {
+        const row = rows[rowOf[at]];
+        if (row !== at) inside.set(row, (inside.get(row) ?? 0) + 1);
+      }
+      const found = new Map<number, readonly string[]>([...own].map(([at, list]) => {
+        // Work that starts before its predecessor ends overlaps it, so the row says it once.
+        const early = list.find(({ type }) => type === "dateConflict")?.related ?? [];
+        return [at, list.flatMap((issue) => {
+          const related = issue.type === "assigneeOverlap" ? issue.related.filter((other) => !early.includes(other)) : issue.related;
+          return related.length ? [texts.issue({ ...issue, related }, plans)] : [];
+        })];
+      }));
+      for (const [at, count] of inside) found.set(at, [...(found.get(at) ?? []), text.childIssues(count)]);
+      return { messages: found, rows: [...own.keys()].sort((a, b) => a - b) };
+    }, [issues, plans, rows, rowOf, texts, text]);
     const selecting = selectionMode === "single";
-    const found = plans.findIndex((plan) => plan.key === activeKey);
-    const selectedRow = selecting ? plans.findIndex(({ task }) => task.id === selectedId) : -1;
+    const found = keys.indexOf(activeKey ?? "");
+    const selectedRow = selecting && selectedId !== null ? rows.findIndex((at) => plans[at].task.id === selectedId) : -1;
     const stop = found >= 0 ? found : Math.max(0, selectedRow);
 
-    // The day in the middle of the visible part. It stays there while the scale, the period
-    // or the width changes.
-    const center = React.useRef<number | null>(null);
-    const written = React.useRef<number | null>(null);
-    const view = () => {
-      const box = scroller.current!, width = axis.current!.offsetWidth;
-      return { box, width, visible: Math.max(0, box.clientWidth - (box.scrollWidth - width)), sign: getComputedStyle(box).direction === "rtl" ? -1 : 1 };
-    };
-    const scrollToCenter = () => {
-      if (!scroller.current || !axis.current || !range) return;
-      const { box, width, visible, sign } = view();
-      if (!width || !visible) return;
-      if (center.current === null) {
-        // The first view starts a little before today, or at the first day without it.
-        if (!todayShown) center.current = first + visible / 2 / (width / days);
-        else center.current = mark! + 0.5 + visible / 4 / (width / days);
-      }
-      box.scrollLeft = sign * Math.max(0, ((center.current - first) / days) * width - visible / 2);
-      written.current = box.scrollLeft;
-    };
-    const measure = () => {
-      if (!axis.current || !body.current) return;
-      const rows = [...body.current.querySelectorAll<HTMLElement>(":scope > [role=row]")]
-        .map(({ offsetTop: top, offsetHeight: height }) => ({ top, height }));
-      const next = { width: axis.current.offsetWidth, rows };
-      setLayout((current) => (sameLayout(current, next) ? current : next));
-    };
-    const latest = React.useRef({ measure, scrollToCenter });
-    useClientLayoutEffect(() => {
-      latest.current = { measure, scrollToCenter };
-      measure();
-    });
-    // Waits for the day of the reader, so the first view does not start at the beginning.
+    /* Sizes and scrolling. */
     const ready = localToday !== null && plans.length > 0;
-    useClientLayoutEffect(() => {
-      if (ready) scrollToCenter();
-    }, [ready, scale, first, days]);
-    useClientLayoutEffect(() => {
-      const box = scroller.current, Observer = box?.ownerDocument.defaultView?.ResizeObserver;
-      if (!ready || !box || !Observer) return;
-      let width = box.clientWidth;
-      const observer = new Observer(() => {
-        latest.current.measure();
-        if (box.clientWidth !== width) latest.current.scrollToCenter();
-        width = box.clientWidth;
-      });
-      observer.observe(box);
-      // Late fonts and wrapping names move the rows.
-      if (body.current) observer.observe(body.current);
-      return () => observer.disconnect();
-    }, [ready]);
+    const { layout, view, scrollBy, showDay, onScroll } = useGanttView({
+      ready, range, scale, today: shownToday, virtual: !!virtualized, refs: { scroller, axis, body },
+    });
+    const dayWidth = layout.width / days;
+    const compact = density === "compact";
+    const windowed = useGanttRows({
+      keys, options: virtualized, compact, scroller, headHeight: layout.headHeight || 76, maxHeight, active: found,
+    });
+    const position = windowed.position ?? ((row: number) => layout.rows[row]);
+    const measured = layout.width > 0 && (windowed.enabled || layout.rows.length === rows.length);
+    const unit = tickUnit(scale, dayWidth || 720 / days);
 
-    const scrollBy = (pixels: number) => {
-      const { box, sign } = view();
-      box.scrollLeft += sign * pixels;
-    };
-    const showToday = () => {
-      center.current = mark! + 0.5;
-      scrollToCenter();
+    const rowElement = (index: number) =>
+      body.current?.querySelector<HTMLElement>(`:scope > [role=row][data-index="${index}"]`) ?? null;
+    const axisView = () => {
+      if (!scroller.current || !axis.current || !body.current) return null;
+      const { box, width, sign } = view();
+      return { box, unit: width / days, sign, nameWidth: nameColumnWidth(axis.current), headHeight: body.current.offsetTop };
     };
 
+    /* Focus. */
+    const pending = React.useRef<string | null>(null);
     const focusRow = (index: number) => {
-      const row = body.current?.querySelectorAll<HTMLElement>(":scope > [role=row]")[index];
-      if (!row || !range) return;
+      const row = rowElement(index);
+      if (!row) {
+        // A virtual chart draws the row first. The effect below returns here.
+        pending.current = keys[index] ?? null;
+        setActiveKey(pending.current);
+        return;
+      }
       row.focus({ preventScroll: true });
       // The name never leaves sideways, so only the rows scroll here.
       (row.firstElementChild as HTMLElement).scrollIntoView?.({ block: "nearest", inline: "nearest" });
-      const bar = taskBar(plans[index], range);
-      if (!bar || typeof bar === "string") return;
-      const { box, width, visible, sign } = view(), unit = width / days, room = Math.min(24, visible / 4);
-      const from = (bar.start - first) * unit - room, to = from + bar.days * unit + 2 * room, at = sign * box.scrollLeft;
-      if (from < at || to - from > visible) {
-        if (from < at || from > at + visible - 2 * room) box.scrollLeft = sign * Math.max(0, from);
-      } else if (to > at + visible) box.scrollLeft = sign * (to - visible);
+      const bar = range && taskBar(plans[rows[index]], range);
+      if (!range || !bar || typeof bar === "string") return;
+      const { box, width, visible, sign } = view(), size = width / days, room = Math.min(24, visible / 4);
+      const start = (bar.start - range.start) * size - room, end = start + bar.days * size + 2 * room, at = sign * box.scrollLeft;
+      if (start < at || end - start > visible) {
+        if (start < at || start > at + visible - 2 * room) box.scrollLeft = sign * Math.max(0, start);
+      } else if (end > at + visible) box.scrollLeft = sign * (end - visible);
     };
-
     // React reports no blur for a focused row it removes. The row that took its place gets the focus.
     const inside = React.useRef(false);
     const lastStop = React.useRef(0);
-    const root = React.useRef<HTMLDivElement>(null);
-    React.useImperativeHandle(ref, () => root.current!, []);
     useClientLayoutEffect(() => {
+      if (pending.current !== null) {
+        const key = pending.current;
+        pending.current = null;
+        const at = plans.findIndex((plan) => plan.key === key);
+        if (at >= 0) focusRow(rowOf[at]);
+        return;
+      }
       const lost = inside.current && root.current && !root.current.contains(root.current.ownerDocument.activeElement);
       if (lost && activeKey !== null && found < 0) {
-        if (plans.length) focusRow(Math.min(lastStop.current, plans.length - 1));
+        // Inside a parent that was closed, or gone.
+        const at = plans.findIndex((plan) => plan.key === activeKey);
+        if (rows.length) focusRow(at >= 0 ? rowOf[at] : Math.min(lastStop.current, rows.length - 1));
         else root.current!.focus();
       }
       if (found >= 0) lastStop.current = found;
     });
-
-    const toggle = (index: number) => {
-      const { task } = plans[index];
-      setSelectedId(index === selectedRow ? null : task.id);
-    };
-    const onKeyDown = (event: React.KeyboardEvent<HTMLElement>, index: number) => {
-      const { key } = event;
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing) return;
-      if (key === "ArrowDown") focusRow(Math.min(index + 1, plans.length - 1));
-      else if (key === "ArrowUp") focusRow(Math.max(index - 1, 0));
-      else if (key === "Home") focusRow(0);
-      else if (key === "End") focusRow(plans.length - 1);
-      else if (key === "ArrowLeft" || key === "ArrowRight") {
-        const { visible, sign } = view();
-        scrollBy((key === "ArrowRight" ? sign : -sign) * (visible / 2));
-      } else if (selecting && (key === "Enter" || key === " ")) {
-        if (!event.repeat) toggle(index);
-      } else return;
-      event.preventDefault();
+    /** Opens the parents of a task and moves to it. */
+    const goTo = (at: number) => {
+      const parents = new Set<string>();
+      for (let above = plans[at].parent; above >= 0; above = plans[above].parent) parents.add(plans[above].task.id);
+      if (rows[rowOf[at]] === at) focusRow(rowOf[at]);
+      else {
+        pending.current = plans[at].key;
+        setActiveKey(plans[at].key);
+        setCollapsed(collapsed.filter((taskId) => !parents.has(taskId)));
+      }
     };
 
-    const unit = layout.width / days;
-    const connectors = range && layout.width > 0 && layout.rows.length === plans.length
-      ? links.flatMap(({ from, to }) => {
-          const before = plans[from], after = plans[to];
-          // Both joined ends have to be known and on the axis.
-          if (before.end === null || after.start === null) return [];
-          if (before.end < range.start || before.end > range.end || after.start < range.start || after.start > range.end) return [];
-          const a = layout.rows[from], b = layout.rows[to], bar = taskBar(after, range);
-          if (!bar || typeof bar === "string") return [];
-          const active = selectedRow >= 0 && (from === selectedRow || to === selectedRow);
-          return [{
-            key: `${before.key}>${after.key}`,
-            active,
-            ...linkPath(
-              { x: (before.end + 1 - first) * unit, y: a.top + a.height / 2, top: a.top, bottom: a.top + a.height },
-              { x: (after.start - first) * unit, y: b.top + b.height / 2, width: bar.days * unit }
-            ),
-          }];
-          // Drawn last, so the connectors of the selected task stay on top.
-        }).sort((a, b) => Number(a.active) - Number(b.active))
-      : [];
+    /* Changes. */
+    const canEdit = (plan: TaskPlan | undefined) => editable && !!plan && !isSummary(plan) && !plan.task.readOnly;
+    const editablePlan = (key: string) => {
+      const plan = plans.find((item) => item.key === key);
+      return canEdit(plan) ? plan : undefined;
+    };
+    const check = (plan: TaskPlan, values: TaskValues, type: GanttChartTaskChangeType) =>
+      validateTaskChange?.(taskChange(plan, values, type)) || undefined;
+    // The app may refuse a change, so its result is read from the tasks it kept.
+    const [result, setResult] = React.useState<{ key: string; values: TaskValues } | null>(null);
+    const commit = (plan: TaskPlan, values: TaskValues, type: GanttChartTaskChangeType) => {
+      if (sameValues(plan, values)) return;
+      const change = taskChange(plan, values, type);
+      setResult({ key: plan.key, values });
+      onTasksChange?.(tasks.map((task) => (task === plan.task ? change.task : task)), change);
+    };
+    useClientLayoutEffect(() => {
+      const plan = result && plans.find(({ key }) => key === result.key);
+      if (!plan) return;
+      setMessage(sameValues(plan, result.values) ? text.changed(plan.task.name, texts.summary(plan)) : text.kept(plan.task.name));
+    }, [result]);
+    const { drag, begin, endsDrag } = useGanttDrag({
+      view: axisView,
+      find: editablePlan,
+      check,
+      commit,
+      cancelled(key, reason) {
+        const plan = plans.find((item) => item.key === key);
+        if (plan) setMessage([reason, text.kept(plan.task.name)].filter(Boolean).join(" "));
+      },
+    });
+    /* The dragged bar takes its arrows along, and they show a conflict before the release. */
+    const live = React.useMemo(
+      () => (drag ? plans.map((plan) => (plan.key === drag.key ? { ...plan, ...drag.values } : plan)) : plans), [plans, drag]);
+    const tooEarly = (link: TaskLink) =>
+      issueKey.includes("dateConflict") && !isDone(plans[link.to]) ? daysTooEarly(live[link.from], live[link.to]) : 0;
+    const shownLinks = React.useMemo<ShownLink[]>(() => {
+      const circle = issueKey ? dependencyCircles(plans, links) : [];
+      return links.flatMap((link) => {
+        const fromRow = rowOf[link.from], toRow = rowOf[link.to];
+        if (fromRow === toRow) return [];
+        const round = issueKey !== "" && circle[link.from] >= 0 && circle[link.from] === circle[link.to];
+        return [{
+          ...link, fromRow, toRow,
+          conflict: round ? issueKey.includes("dependencyCycle") : tooEarly(link) > 0,
+          critical: critical.has(link.from) && critical.has(link.to),
+        }];
+      });
+    }, [links, plans, live, rowOf, issueKey, critical]);
+
+    const edit = (index: number) => {
+      const plan = plans[rows[index]];
+      if (!canEdit(plan)) return;
+      setHint(null);
+      if (onTaskEdit) onTaskEdit(plan.task);
+      else setEditing(plan.key);
+    };
+
+    /* Tooltip and the arrows that stand out. */
+    const [hovered, setHovered] = React.useState<string | null>(null);
+    const [focused, setFocused] = React.useState<string | null>(null);
+    const [hint, setHint] = React.useState<{ key: string; focus: boolean } | null>(null);
+    const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    const later = (action: () => void, delay: number) => {
+      clearTimeout(timer.current);
+      timer.current = setTimeout(action, delay);
+    };
+    React.useEffect(() => () => clearTimeout(timer.current), []);
+    useEscapeLayer(hint !== null && !drag, root, () => {
+      clearTimeout(timer.current);
+      setHint(null);
+    });
+    const leaveHint = () => later(() => setHint(focused ? { key: focused, focus: true } : null), leaveDelay);
+    const touched = React.useRef(false);
+
+    const toggleRow = (index: number) => {
+      const { id: taskId } = plans[rows[index]].task;
+      setCollapsed(closed.has(taskId) ? collapsed.filter((other) => other !== taskId) : [...collapsed, taskId]);
+    };
+    const select = (index: number) => setSelectedId(index === selectedRow ? null : plans[rows[index]].task.id);
+    const latest = React.useRef<RowActions>(null!);
+    latest.current = {
+      focus(event, key) {
+        setActiveKey(key);
+        if (event.target !== event.currentTarget || !focusVisible(event.currentTarget)) return;
+        clearTimeout(timer.current);
+        setFocused(key);
+        setHint({ key, focus: true });
+      },
+      click(event, index) {
+        if (endsDrag()) return;
+        const { key } = plans[rows[index]];
+        if (touched.current) {
+          const onBar = (event.target as Element).closest(".idsGanttChart-bar, .idsGanttChart-handles");
+          setHint((current) => (onBar && current?.key !== key ? { key, focus: false } : null));
+          // Some touch browsers move no focus to a row that was tapped.
+          if (!event.currentTarget.contains(event.currentTarget.ownerDocument.activeElement))
+            event.currentTarget.focus({ preventScroll: true });
+        }
+        if (selecting) select(index);
+      },
+      keyDown(event, index) {
+        const { key } = event;
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing) return;
+        // Enter and Space press the buttons inside a row.
+        const own = event.target === event.currentTarget, open = isSummary(plans[rows[index]]) ? !closed.has(plans[rows[index]].task.id) : undefined;
+        if (key === "ArrowDown") focusRow(Math.min(index + 1, rows.length - 1));
+        else if (key === "ArrowUp") focusRow(Math.max(index - 1, 0));
+        else if (key === "Home") focusRow(0);
+        else if (key === "End") focusRow(rows.length - 1);
+        else if (key === "ArrowLeft" || key === "ArrowRight") {
+          const { visible, sign } = view(), forward = key === (sign > 0 ? "ArrowRight" : "ArrowLeft");
+          if (open === !forward) toggleRow(index);
+          else scrollBy((forward ? 1 : -1) * (visible / 2));
+        } else if (key === "F2" && canEdit(plans[rows[index]])) edit(index);
+        else if (own && selecting && (key === "Enter" || key === " ")) {
+          if (!event.repeat) select(index);
+        } else return;
+        event.preventDefault();
+      },
+      toggle(index) {
+        toggleRow(index);
+        focusRow(index);
+      },
+      edit,
+      hover(key, event) {
+        if (event.pointerType === "touch" || drag) return;
+        setHovered(key);
+        if (key) later(() => setHint({ key, focus: false }), hoverDelay);
+        else leaveHint();
+      },
+      press(event, index, part) {
+        // A finger on a bar scrolls the chart until its row was tapped once.
+        if (event.pointerType === "touch" && keys[index] !== activeKey) return;
+        clearTimeout(timer.current);
+        setHint(null);
+        begin(event, keys[index], part);
+      },
+    };
+    const actions = React.useMemo<RowActions>(() => ({
+      focus: (...args) => latest.current.focus(...args),
+      click: (...args) => latest.current.click(...args),
+      keyDown: (...args) => latest.current.keyDown(...args),
+      toggle: (...args) => latest.current.toggle(...args),
+      edit: (...args) => latest.current.edit(...args),
+      hover: (...args) => latest.current.hover(...args),
+      press: (...args) => latest.current.press(...args),
+    }), []);
+
+    const strongKey = drag?.key ?? hovered ?? focused;
+    const strongRow = strongKey === null ? selectedRow : keys.indexOf(strongKey);
+    const hintRow = drag ? keys.indexOf(drag.key) : tooltip && hint ? keys.indexOf(hint.key) : -1;
+    const details = () => {
+      const at = rows[hintRow], plan = plans[at];
+      const props = {
+        id: `${baseId}-details`, title: plan.task.name, row: () => rowElement(hintRow), view: axisView,
+      };
+      if (drag) {
+        const value = drag.part === "progress" ? text.progress(drag.values.progress!) : [texts.period(drag.values), texts.workdays(drag.values)].filter(Boolean).join(", ");
+        // Conflicts of the new dates, on this task and on those that wait for it.
+        const early = drag.part === "progress" ? [] : links.filter((link) => (link.from === at || link.to === at) && tooEarly(link) > 0);
+        const conflicts = early.slice(0, 3).map((link) => {
+          const message = text.dateConflict(plans[link.from].task.name, tooEarly(link));
+          return link.to === at ? message : `${plans[link.to].task.name}: ${message}`;
+        });
+        return <GanttDetails key="drag" {...props} lines={[value]} problems={[...(drag.reason ? [drag.reason] : noMessages), ...conflicts]} />;
+      }
+      const period = plan.issue ? text[plan.issue] : texts.period(plan);
+      const lines = [
+        [plan.milestone && text.milestone, isSummary(plan) && text.childTasks(plan.children.length), texts.status(plan), critical.has(at) && text.critical].filter(Boolean).join(", "),
+        [period, !plan.milestone && texts.workdays(plan)].filter(Boolean).join(", "),
+        texts.holidays(plan),
+        plan.progress !== null && text.progress(plan.progress),
+        plan.task.assignee && text.assignee(plan.task.assignee),
+        showBaseline && plan.baseline && [text.baseline(texts.period(plan.baseline)!), texts.shift(plan)].filter(Boolean).join(", "),
+        names.has(at) && text.predecessors(names.get(at)!),
+        successors.has(at) && text.successors(successors.get(at)!),
+      ].filter((line): line is string => !!line);
+      return (
+        <GanttDetails
+          key={plan.key}
+          {...props}
+          lines={lines}
+          problems={problems.messages.get(at) ?? noMessages}
+          onPointerEnter={() => clearTimeout(timer.current)}
+          onPointerLeave={leaveHint}
+        />
+      );
+    };
+
+    const parents = React.useMemo(() => plans.filter(isSummary).map(({ task }) => task.id), [plans]);
+    const allClosed = parents.length > 0 && parents.every((taskId) => closed.has(taskId));
+    const nextIssue = () => {
+      const current = found >= 0 ? rows[found] : -1;
+      goTo(problems.rows.find((at) => at > current) ?? problems.rows[0]);
+    };
+    const resizable = onNameWidthChange !== undefined || defaultNameWidth !== undefined;
+    /** Without a width of the app the style sheet decides, so its column is measured for a moment. */
+    const initialWidth = () => {
+      if (defaultNameWidth !== undefined) return defaultNameWidth;
+      const { style } = root.current!, own = style.getPropertyValue(nameWidthVariable);
+      style.removeProperty(nameWidthVariable);
+      const width = nameColumnWidth(axis.current!);
+      style.setProperty(nameWidthVariable, own);
+      return width;
+    };
 
     const visit = focusWithin({ onFocus, onBlur });
-    const gridStyle = { minWidth: `calc(var(--_ids-gantt-chart-name-width) + ${days * dayWidths[scale]}px)` };
-    const todayStyle = todayShown ? { insetInlineStart: `${((mark! + 0.5 - first) / days) * 100}%` } : undefined;
+    const width = `calc(var(${nameWidthVariable}) + ${days * dayWidths[scale]}px)`;
+    const ownWidth = nameWidth !== undefined && Number.isFinite(nameWidth)
+      ? { [nameWidthVariable]: `min(${Math.max(96, nameWidth)}px, 70cqi)` } as React.CSSProperties : undefined;
+    const isEmpty = !plans.length;
     return (
       <div
         {...dataAttributes(rest)}
         ref={root}
         id={id}
         className={chartClasses({ className })}
+        style={ownWidth}
+        data-density={compact ? "compact" : undefined}
+        data-tree={tree || undefined}
         // Receives the focus when the last focused task is gone.
         tabIndex={-1}
+        onPointerDownCapture={(event) => { touched.current = event.pointerType === "touch"; }}
         onFocus={(event) => {
           inside.current = true;
+          pending.current = null;
           visit.onFocus?.(event);
         }}
         onBlur={(event) => {
           inside.current = event.currentTarget.contains(event.relatedTarget);
+          setFocused(null);
+          // The next row shows its own.
+          setHint((current) => (current?.focus || !inside.current ? null : current));
           visit.onBlur?.(event);
         }}
       >
-        {!plans.length ? (
+        {isEmpty ? (
           <div className="idsGanttChart-empty" role="group" aria-label={label}>{emptyMessage ?? text.empty}</div>
         ) : (
           <>
@@ -420,149 +520,135 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
                 <Segmented
                   size="sm"
                   label={text.scale}
-                  options={[{ value: "day", label: text.day }, { value: "week", label: text.week }]}
+                  options={scales.map((value) => ({ value, label: text[value] }))}
                   value={scale}
                   onValueChange={(value) => setScale(value as GanttChartScale)}
                 />
-                {todayShown && <Button size="sm" variant="outline" color="secondary" onClick={showToday}>{text.today}</Button>}
+                <div className="idsGanttChart-tools">
+                  {problems.rows.length > 0 && (
+                    <Button size="sm" variant="outline" color="secondary" onClick={nextIssue}>
+                      <WarningFillIcon className="idsGanttChart-issueIcon" />
+                      {text.issues(problems.rows.length)}
+                    </Button>
+                  )}
+                  {tree && (
+                    <Button size="sm" variant="outline" color="secondary" onClick={() => setCollapsed(allClosed ? [] : parents)}>
+                      {allClosed ? text.expandAll : text.collapseAll}
+                    </Button>
+                  )}
+                  {shownToday !== null && scale !== "fit" && (
+                    <Button size="sm" variant="outline" color="secondary" onClick={() => showDay(shownToday)}>{text.today}</Button>
+                  )}
+                </div>
               </div>
             )}
             <div
               ref={scroller}
               className="idsGanttChart-scroll"
-              style={{ maxHeight }}
-              onScroll={() => {
-                const { box, width, visible, sign } = view();
-                // Its own scrolling may stop at an edge and must not move the kept day.
-                if (box.scrollLeft === written.current || !width) return;
-                written.current = null;
-                center.current = first + ((sign * box.scrollLeft + visible / 2) / width) * days;
-              }}
+              style={{ maxHeight: maxHeight ?? (virtualized ? defaultVirtualHeight : undefined) }}
+              onScroll={onScroll}
             >
-              <div role="grid" aria-label={label} className="idsGanttChart-grid" style={gridStyle}>
-                <div role="rowgroup" className="idsGanttChart-head">
-                  <div role="row" className="idsGanttChart-headRow">
-                    <div role="columnheader" className="idsGanttChart-corner">{text.task}</div>
-                    <div role="columnheader" className="idsGanttChart-axis" ref={axis}>
-                      <span className="idsGanttChart-visuallyHidden">
-                        {[
-                          text.schedule,
-                          range && text.period(formats.full(range.start), formats.full(range.end)),
-                          todayShown && `${text.today} ${formats.full(mark!)}`,
-                        ].filter(Boolean).join(", ")}
-                      </span>
-                      <div aria-hidden="true" className="idsGanttChart-months">
-                        {axisParts.months.map((part) => (
-                          <div key={part.start} className="idsGanttChart-month" style={place(part.start, part.days)}>
-                            <span>{formats.month(part.start)}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <div aria-hidden="true" className="idsGanttChart-ticks">
-                        {axisParts.ticks.map((part) => (
-                          <div
-                            key={part.start}
-                            className="idsGanttChart-tick"
-                            data-weekend={(scale === "day" && weekday(part.start) > 4) || undefined}
-                            style={place(part.start, part.days)}
-                          >
-                            {/* A week cut by the period has no room for its label. */}
-                            {scale === "day" ? dayDate(part.start).getUTCDate() : part.days > 4 && formats.short(part.start)}
-                          </div>
-                        ))}
-                      </div>
-                      <div aria-hidden="true" className="idsGanttChart-todayRow">
-                        {todayShown && <span className="idsGanttChart-todayLabel" style={todayStyle}>{text.today}</span>}
-                      </div>
+              <div className="idsGanttChart-canvas" style={{ minWidth: width }} data-resizable={resizable || undefined}>
+                {resizable && (
+                  <GanttNameHandle
+                    label={text.resizeNames}
+                    controls={`${baseId}-grid`}
+                    width={layout.nameWidth}
+                    viewWidth={layout.viewWidth}
+                    height={layout.viewHeight}
+                    onChange={setNameWidth}
+                    initial={initialWidth}
+                  />
+                )}
+                <div
+                  id={`${baseId}-grid`}
+                  role={tree ? "treegrid" : "grid"}
+                  aria-label={label}
+                  aria-rowcount={windowed.enabled ? rows.length + 1 : undefined}
+                  className="idsGanttChart-grid"
+                >
+                  <div role="rowgroup" className="idsGanttChart-head">
+                    <div role="row" aria-rowindex={windowed.enabled ? 1 : undefined} className="idsGanttChart-headRow">
+                      <div role="columnheader" className="idsGanttChart-corner">{text.task}</div>
+                      <GanttAxis ref={axis} range={range} unit={unit} dayWidth={dayWidth} today={shownToday} calendar={calendar} text={text} formats={formats} showWeekdays={showWeekdays} />
                     </div>
                   </div>
-                </div>
-                <div role="rowgroup" className="idsGanttChart-body" ref={body}>
-                  <div aria-hidden="true" className="idsGanttChart-backdrop">
-                    {axisParts.weeks.map((part) => {
-                      const saturday = Math.max(part.start, part.start - weekday(part.start) + 5), end = part.start + part.days;
+                  <div role="rowgroup" className="idsGanttChart-body" ref={body}>
+                    <GanttBackdrop range={range} unit={unit} today={shownToday} calendar={calendar} shadeWeeks={calendarProp !== undefined} />
+                    {windowed.rows.map(({ index, space }) => {
+                      const at = rows[index], plan = plans[at];
+                      if (!plan) return null;
                       return (
-                        <React.Fragment key={part.start}>
-                          <div className="idsGanttChart-weekLine" style={place(part.start, part.days)} />
-                          {scale === "day" && saturday < end && <div className="idsGanttChart-weekend" style={place(saturday, end - saturday)} />}
+                        <React.Fragment key={plan.key}>
+                          {space > 0 && <div aria-hidden="true" style={{ height: space }} />}
+                          <GanttRow
+                            plan={plan}
+                            index={index}
+                            range={range}
+                            texts={texts}
+                            names={names.get(at) ?? ""}
+                            issues={problems.messages.get(at) ?? noMessages}
+                            critical={critical.has(at)}
+                            showBaseline={showBaseline}
+                            tree={tree}
+                            open={isSummary(plan) ? !closed.has(plan.task.id) : undefined}
+                            selecting={selecting}
+                            chosen={index === selectedRow}
+                            stop={index === stop}
+                            current={index === found}
+                            editable={canEdit(plan)}
+                            dayWidth={editable ? Math.round(dayWidth * 10) / 10 : 0}
+                            preview={drag?.key === plan.key ? drag.values : undefined}
+                            blocked={drag?.key === plan.key && !!drag.reason}
+                            ariaRowIndex={windowed.enabled ? index + 2 : undefined}
+                            rowClass={classNames.row}
+                            nameClass={classNames.name}
+                            barClass={classNames.bar}
+                            actions={actions}
+                            measure={windowed.measure}
+                          />
                         </React.Fragment>
                       );
                     })}
-                    {todayShown && <div className="idsGanttChart-todayLine" style={todayStyle} />}
+                    {windowed.space > 0 && <div aria-hidden="true" style={{ height: windowed.space }} />}
+                    {range && measured && (
+                      <GanttLinks
+                        links={shownLinks}
+                        plans={live}
+                        shown={rows}
+                        range={range}
+                        width={layout.width}
+                        position={position}
+                        visible={windowed.visible}
+                        density={density}
+                        active={strongRow}
+                      />
+                    )}
                   </div>
-                  {plans.map((plan, index) => {
-                    const { task, issue, progress } = plan, bar = range && taskBar(plan, range), chosen = index === selectedRow;
-                    const period = periodText(plan);
-                    const note = issue ? text[issue] : bar === "before" ? text.beforeRange : bar === "after" ? text.afterRange : null;
-                    const names = links.filter((link) => link.to === index).map((link) => plans[link.from].task.name).join(", ");
-                    return (
-                      <div
-                        key={plan.key}
-                        role="row"
-                        aria-selected={selecting ? chosen : undefined}
-                        data-selected={chosen || undefined}
-                        data-interactive={selecting || undefined}
-                        tabIndex={index === stop ? 0 : -1}
-                        className={rowClasses({ className: classNames.row })}
-                        onFocus={() => setActiveKey(plan.key)}
-                        onClick={selecting ? () => toggle(index) : undefined}
-                        onKeyDown={(event) => onKeyDown(event, index)}
-                      >
-                        <div role="rowheader" className={nameClasses({ className: classNames.name })}>
-                          <div className="idsGanttChart-title">{task.name}</div>
-                          {task.description && <div className="idsGanttChart-meta">{task.description}</div>}
-                          {(period || progress !== null) && (
-                            <div className="idsGanttChart-meta">
-                              {period && <span>{period}</span>}
-                              {period && progress !== null && ", "}
-                              {progress !== null && <span className="idsGanttChart-percent">{text.progress(progress)}</span>}
-                            </div>
-                          )}
-                        </div>
-                        <div role="gridcell" className="idsGanttChart-cell">
-                          {note && (
-                            <span className="idsGanttChart-note" data-invalid={(issue && issue !== "unscheduled") || undefined}>{note}</span>
-                          )}
-                          {names && <span className="idsGanttChart-visuallyHidden">{text.predecessors(names)}</span>}
-                          {bar && typeof bar === "object" && (
-                            <div
-                              aria-hidden="true"
-                              className={barClasses({ className: classNames.bar })}
-                              data-cut-start={bar.cutStart || undefined}
-                              data-cut-end={bar.cutEnd || undefined}
-                              data-open={plan.start === null || plan.end === null || undefined}
-                              style={place(bar.start, bar.days)}
-                            >
-                              {progress !== null && <BarProgress plan={plan} bar={bar} progress={progress} />}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {connectors.length > 0 && (
-                    <svg aria-hidden="true" focusable="false" className="idsGanttChart-links">
-                      {connectors.map(({ key, active, line, arrow }) => (
-                        <g key={key} data-active={active || undefined}>
-                          <path className="idsGanttChart-link" d={line} />
-                          <path className="idsGanttChart-arrow" d={arrow} />
-                        </g>
-                      ))}
-                    </svg>
-                  )}
                 </div>
               </div>
             </div>
+            {hintRow >= 0 && details()}
+            {editable && (
+              <>
+                <div role="status" className="idsGanttChart-visuallyHidden">{message}</div>
+                {!onTaskEdit && (
+                  <GanttEditor
+                    plan={(editing && editablePlan(editing)) || null}
+                    text={text}
+                    check={(plan, values) => (sameValues(plan, values) ? undefined : check(plan, values, "edit"))}
+                    onSave={(plan, values) => {
+                      setEditing(null);
+                      commit(plan, values, "edit");
+                    }}
+                    onClose={() => setEditing(null)}
+                  />
+                )}
+              </>
+            )}
           </>
         )}
       </div>
     );
   }
 );
-
-/** The done share of the whole task, also when the period shows only a part of it. */
-function BarProgress({ plan: { start, end }, bar, progress }: { plan: TaskPlan; bar: { start: number; days: number }; progress: number }) {
-  const from = start ?? end!, total = (end ?? start!) - from + 1;
-  const done = from + (total * progress) / 100 - bar.start;
-  return <span className="idsGanttChart-done" style={{ width: `${Math.min(100, Math.max(0, (done / bar.days) * 100))}%` }} />;
-}

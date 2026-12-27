@@ -43,6 +43,7 @@ const pages={
   selection:['Checkbox','Radio','Switch'], 'date-picker':['DatePicker','DateRangePicker'],
   'number-fields':['NumberField'], 'filter-bar':['FilterBar'], tabs:['Tabs'], 'tree-grid':['TreeGrid'],
   dialog:['Dialog','ConfirmDialog'], drawer:['Drawer'], table:['Table'], 'data-grid':['DataGrid'],
+  'gantt-chart':['GanttChart'], 'kanban-board':['KanbanBoard'],
   typography:['Heading','Text','Caption'], 'description-list':['DescriptionList'], spinner:['Spinner'], link:['Link'],
   charts:['BarChart','LineChart','ComboChart','Sparkline','ProportionBar','PieChart'],
 };

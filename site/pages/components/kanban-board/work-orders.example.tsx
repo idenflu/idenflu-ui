@@ -3,6 +3,7 @@ import {
   Box, Chip, KanbanBoard,
   type KanbanBoardAssignee, type KanbanBoardCard, type KanbanBoardColumn,
 } from "@idenflu/idf-ui-react";
+import { CalendarIcon } from "@idenflu/idf-ui-react/icons";
 
 interface WorkOrder extends KanbanBoardCard {
   equipment: string;
@@ -11,10 +12,10 @@ interface WorkOrder extends KanbanBoardCard {
 }
 
 const columns: KanbanBoardColumn[] = [
-  { id: "received", title: "접수" },
-  { id: "working", title: "진행 중", limit: 3 },
-  { id: "review", title: "검토" },
-  { id: "done", title: "완료" },
+  { id: "received", title: "접수", color: "neutral" },
+  { id: "working", title: "진행 중", limit: 3, color: "info" },
+  { id: "review", title: "검토", color: "warning" },
+  { id: "done", title: "완료", color: "success" },
 ];
 
 const assignees: KanbanBoardAssignee[] = [
@@ -43,9 +44,14 @@ export function WorkOrderBoard() {
       assignees={assignees}
       renderCard={(order) => (
         <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-01) var(--ids-space-02)">
-          <span>{order.equipment}</span>
-          <span>{order.due}까지</span>
           {order.urgent && <Chip size="sm" color="danger">긴급</Chip>}
+          <span>{order.equipment}</span>
+        </Box>
+      )}
+      renderCardFooter={(order) => (
+        <Box as="span" display="inline-flex" alignItems="center" gap="var(--ids-space-01)">
+          <CalendarIcon size={14} />
+          {order.due}까지
         </Box>
       )}
     />

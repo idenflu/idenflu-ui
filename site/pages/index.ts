@@ -84,6 +84,7 @@ import { ExcelImportPattern } from "./patterns/excel-import/page";
 import { NotificationsPattern } from "./patterns/notifications/page";
 import { AdvancedSearchPattern } from "./patterns/advanced-search/page";
 import { CalendarPattern } from "./patterns/calendar/page";
+import { ProjectPlanningPage } from "./patterns/project-planning/page";
 import { SupportPattern } from "./patterns/support/page";
 import { ReservationsPattern } from "./patterns/reservations/page";
 import { SurveysPattern } from "./patterns/surveys/page";
@@ -179,6 +180,7 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "patterns/notifications": { Page: NotificationsPattern },
   "patterns/advanced-search": { Page: AdvancedSearchPattern },
   "patterns/calendar": { Page: CalendarPattern },
+  "patterns/project-planning": { Page: ProjectPlanningPage },
   "patterns/support": { Page: SupportPattern },
   "patterns/reservations": { Page: ReservationsPattern },
   "patterns/surveys": { Page: SurveysPattern },

@@ -7,7 +7,9 @@ import {
   DropdownMenuItem,
 } from "../dropdown-menu/DropdownMenu";
 import { Select, type SelectOption } from "../select/Select";
+import { Checkbox } from "../selection/Checkbox";
 import { Spinner } from "../spinner/Spinner";
+import type { VirtualCardProps } from "./KanbanList";
 import type { KanbanBoardCard } from "./kanban-cards";
 import type { KanbanBoardMessages } from "../locale/kanban-board-messages";
 
@@ -26,46 +28,64 @@ export interface CardActions {
   toggle: (card: KanbanBoardCard) => void;
   leave: (card: KanbanBoardCard) => void;
   key: (event: React.KeyboardEvent<HTMLElement>, card: KanbanBoardCard) => void;
-  targets: (card: KanbanBoardCard) => { within: MenuTarget[]; columns: MenuTarget[] };
+  /** Places by group: inside the column, other columns, other lanes. */
+  targets: (card: KanbanBoardCard) => MenuTarget[][];
   choose: (card: KanbanBoardCard, key: string) => void;
   assign: (card: KanbanBoardCard, assigneeId: string) => void;
+  open: (card: KanbanBoardCard) => void;
+  select: (card: KanbanBoardCard, selected: boolean) => void;
 }
 
 const cardClasses = cva("idsKanbanBoard-card");
 const toolClasses = cva("idsKanbanBoard-tool", {
   variants: { handle: { true: "idsKanbanBoard-handle" } },
 });
+const shown = (content: React.ReactNode) =>
+  content !== undefined && content !== null && typeof content !== "boolean" && content !== "";
 
-interface CardProps {
+interface CardProps extends VirtualCardProps {
   card: KanbanBoardCard;
   /** Dragged, or held with the keyboard. */
   moving?: "drag" | "hold";
+  /** Has just arrived at its place. */
+  landed: boolean;
   readOnly: boolean;
+  opens: boolean;
+  /** Undefined without selection. */
+  selected?: boolean;
   assignees?: readonly SelectOption[];
   content?: (card: KanbanBoardCard) => React.ReactNode;
+  footer?: (card: KanbanBoardCard) => React.ReactNode;
   className?: string;
   helpId: string;
-  text: KanbanBoardMessages;
+  text: Required<KanbanBoardMessages>;
   actions: CardActions;
 }
 
 export const KanbanCard = React.memo(function KanbanCard({
   card,
   moving,
+  landed,
   readOnly,
+  opens,
+  selected,
   assignees,
   content,
+  footer,
   className,
   helpId,
   text,
   actions,
+  measure,
+  index,
+  count,
 }: CardProps) {
   const [open, setOpen] = React.useState(false);
   const fixed = readOnly || !!card.disabled;
   const busy = !!card.busy;
   const movable = !fixed && !busy;
   const opened = open && movable;
-  const targets = opened ? actions.targets(card) : undefined;
+  const targets = opened ? actions.targets(card).filter((group) => group.length) : [];
   const item = ({ key, label, disabled, reason }: MenuTarget) => (
     <DropdownMenuItem key={key} value={key} disabled={disabled}>
       <span>
@@ -75,12 +95,20 @@ export const KanbanCard = React.memo(function KanbanCard({
     </DropdownMenuItem>
   );
   const body = content?.(card);
+  const details = footer?.(card);
+  const assignee = card.assigneeId ?? "";
   return (
     <li
+      ref={measure}
+      data-index={index}
+      aria-setsize={count}
+      aria-posinset={index === undefined ? undefined : index + 1}
       className={cardClasses({ className })}
       data-kanban-card={card.id}
       data-movable={movable || undefined}
       data-moving={moving ? true : undefined}
+      data-landed={landed || undefined}
+      data-selected={selected || undefined}
       aria-busy={busy || undefined}
       onPointerDown={(event) => {
         if (movable) actions.press(event, card);
@@ -92,7 +120,30 @@ export const KanbanCard = React.memo(function KanbanCard({
       }}
     >
       <div className="idsKanbanBoard-cardHeader">
-        <span className="idsKanbanBoard-title">{card.title}</span>
+        {selected !== undefined && (
+          <Checkbox
+            className="idsKanbanBoard-check"
+            label={text.select(card.title)}
+            hideLabel
+            size="sm"
+            checked={selected}
+            disabled={!!card.disabled}
+            data-kanban-part="select"
+            onChange={(event) => actions.select(card, event.target.checked)}
+          />
+        )}
+        {opens ? (
+          <button
+            type="button"
+            className="idsKanbanBoard-title idsKanbanBoard-titleButton"
+            data-kanban-part="title"
+            onClick={() => actions.open(card)}
+          >
+            {card.title}
+          </button>
+        ) : (
+          <span className="idsKanbanBoard-title">{card.title}</span>
+        )}
         {!fixed && (
           <span className="idsKanbanBoard-tools">
             <button
@@ -105,6 +156,11 @@ export const KanbanCard = React.memo(function KanbanCard({
               aria-describedby={busy ? undefined : helpId}
               aria-disabled={busy || undefined}
               aria-pressed={moving === "hold"}
+              onMouseDown={(event) => {
+                // Safari takes the focus off a pressed button, which would cancel the held card
+                // before the click drops it.
+                if (moving === "hold") event.preventDefault();
+              }}
               onClick={(event) => {
                 if (!movable) return;
                 event.currentTarget.focus();
@@ -133,30 +189,44 @@ export const KanbanCard = React.memo(function KanbanCard({
                 </button>
               }
             >
-              {targets?.within.map(item)}
-              {targets && targets.columns.length > 0 && <DropdownMenuDivider />}
-              {targets?.columns.map(item)}
+              {targets.map((group, at) => (
+                <React.Fragment key={group[0].key}>
+                  {at > 0 && <DropdownMenuDivider />}
+                  {group.map(item)}
+                </React.Fragment>
+              ))}
             </DropdownMenu>
           </span>
         )}
       </div>
-      {body !== undefined && body !== null && typeof body !== "boolean" && (
-        <div className="idsKanbanBoard-content">{body}</div>
-      )}
-      {assignees && (
-        <Select
-          label={text.assignee(card.title)}
-          hideLabel
-          size="sm"
-          variant="fill"
-          prefixIcon={<UserIcon />}
-          options={assignees}
-          emptyOptionLabel={text.unassigned}
-          value={card.assigneeId ?? ""}
-          readOnly={!movable}
-          onValueChange={(value) => actions.assign(card, value)}
-          data-kanban-part="assignee"
-        />
+      {shown(body) && <div className="idsKanbanBoard-content">{body}</div>}
+      {(assignees || shown(details)) && (
+        <div className="idsKanbanBoard-cardFooter">
+          {assignees && (
+            <Select
+              className="idsKanbanBoard-assignee"
+              classNames={{ trigger: "idsKanbanBoard-assigneeTrigger" }}
+              label={text.assignee(card.title)}
+              hideLabel
+              size="sm"
+              variant="fill"
+              prefixIcon={
+                assignee ? undefined : (
+                  <span className="idsKanbanBoard-avatar" data-empty="true">
+                    <UserIcon />
+                  </span>
+                )
+              }
+              options={assignees}
+              emptyOptionLabel={text.unassigned}
+              value={assignee}
+              readOnly={!movable}
+              onValueChange={(value) => actions.assign(card, value)}
+              data-kanban-part="assignee"
+            />
+          )}
+          {shown(details) && <div className="idsKanbanBoard-details">{details}</div>}
+        </div>
       )}
     </li>
   );

@@ -1,0 +1,397 @@
+const { test, expect } = require('@playwright/test');
+const { mountPackage } = require('./fixtures/mount-package.cjs');
+const { auditAxe } = require('./axe.cjs');
+
+const tasks = [
+  { id: 'p1', name: '준비' },
+  { id: 'a', parentId: 'p1', name: '현장 인터뷰', start: '2027-01-04', end: '2027-01-08', progress: 100, status: 'done', baselineStart: '2027-01-04', baselineEnd: '2027-01-07' },
+  { id: 'b', parentId: 'p1', name: '업무 흐름 정리', start: '2027-01-11', end: '2027-01-15', progress: 60, dependsOn: ['a'], status: 'delayed', assignee: '이도현', baselineStart: '2027-01-11', baselineEnd: '2027-01-13' },
+  { id: 'c', name: '화면 설계', start: '2027-01-13', end: '2027-01-21', progress: 20, dependsOn: ['b'], status: 'normal', assignee: '김서윤' },
+  { id: 'd', name: '연동 개발', start: '2027-01-22', end: '2027-02-05', progress: 0, dependsOn: ['c'], status: 'onHold', readOnly: true },
+  { id: 'm', name: '운영 시작', end: '2027-02-08', milestone: true, dependsOn: ['d'] },
+];
+// `changes` counts the calls, `kept` is what the app stored.
+const mount = (page, props = '', options) => mountPackage(page, `
+  const data = ${JSON.stringify(tasks)};
+  export default function () {
+    const [tasks, setTasks] = React.useState(data);
+    window.setTasks = setTasks;
+    window.changes ??= [];
+    window.kept = Object.fromEntries(tasks.map(task => [task.id, task]));
+    return <main>
+      <ui.GanttChart label="구축 일정" tasks={tasks} today="2027-01-13" editable
+        onTasksChange={(next, change) => { window.changes.push(change.type); setTasks(next); }} ${props} />
+    </main>;
+  }
+`, options);
+const row = (page, name) => page.locator('.idsGanttChart-row').filter({ has: page.locator('.idsGanttChart-title', { hasText: name }) });
+const bar = (page, name) => row(page, name).locator('.idsGanttChart-bar');
+const handle = (page, name, part) => row(page, name).locator(`[data-part="${part}"]`);
+const scroller = page => page.locator('.idsGanttChart-scroll');
+const kept = (page, id) => page.evaluate(key => { const { start, end, progress } = window.kept[key]; return [start, end, progress]; }, id);
+const changes = page => page.evaluate(() => window.changes);
+const dayWidth = page => page.locator('.idsGanttChart-tick').nth(1).evaluate(node => node.getBoundingClientRect().width);
+const near = (actual, expected, tolerance = 1.5) => expect(Math.abs(actual - expected), `${actual} is near ${expected}`).toBeLessThanOrEqual(tolerance);
+
+/** The package follows data-theme, not the setting of the browser. Colors that still change would fail the contrast check. */
+const followScheme = page => page.evaluate(() => {
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  void document.body.offsetWidth;
+  return Promise.all(document.getAnimations().map(animation => animation.finished)).then(() => {});
+});
+
+/** Presses a handle and moves it by days without letting go. */
+async function pull(page, name, part, days, sign = 1) {
+  const box = await handle(page, name, part).boundingBox(), unit = await dayWidth(page);
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + sign * 6, y);
+  await page.mouse.move(x + sign * days * unit, y, { steps: 4 });
+}
+
+test('dragging a bar moves it, pulls either end or its progress and saves once on release', async ({ page }) => {
+  const errors = await mount(page, 'selectionMode="single"');
+  const before = await bar(page, '화면 설계').boundingBox(), unit = await dayWidth(page);
+  await pull(page, '화면 설계', 'move', 3);
+  // The preview has the new dates while the data stays.
+  await expect(row(page, '화면 설계')).toContainText('1월 16일 ~ 1월 24일');
+  await expect(page.getByRole('tooltip')).toContainText('1월 16일 ~ 1월 24일');
+  near((await bar(page, '화면 설계').boundingBox()).x, before.x + 3 * unit);
+  expect(await changes(page)).toEqual([]);
+  await page.mouse.up();
+  expect(await kept(page, 'c')).toEqual(['2027-01-16', '2027-01-24', 20]);
+  await expect(page.getByRole('status')).toHaveText('화면 설계 변경: 1월 16일 ~ 1월 24일, 진행률 20%');
+  // A drag is not a click.
+  await expect(row(page, '화면 설계')).toHaveAttribute('aria-selected', 'false');
+
+  await pull(page, '화면 설계', 'start', 2);
+  await page.mouse.up();
+  await pull(page, '화면 설계', 'end', -3);
+  await page.mouse.up();
+  expect(await kept(page, 'c')).toEqual(['2027-01-18', '2027-01-21', 20]);
+  // An end stops at the other one.
+  await pull(page, '화면 설계', 'end', -9);
+  await page.mouse.up();
+  expect(await kept(page, 'c')).toEqual(['2027-01-18', '2027-01-18', 20]);
+  // 60% and two of five days more.
+  await pull(page, '업무 흐름 정리', 'progress', 2);
+  await expect(page.getByRole('tooltip')).toContainText('진행률 100%');
+  await page.mouse.up();
+  expect(await kept(page, 'b')).toEqual(['2027-01-11', '2027-01-15', 100]);
+  await page.evaluate(() => { document.querySelector('.idsGanttChart-scroll').scrollLeft = 1e5; });
+  await pull(page, '운영 시작', 'move', -2);
+  await page.mouse.up();
+  expect(await kept(page, 'm')).toEqual([undefined, '2027-02-06', undefined]);
+  expect(await changes(page)).toEqual(['move', 'start', 'end', 'end', 'progress', 'move']);
+  expect(errors).toEqual([]);
+});
+
+test('Escape, a refusal, new data and a small movement leave the task alone', async ({ page }) => {
+  await mount(page, `selectionMode="single" validateTaskChange={({ task }) => (task.start < '2027-01-11' ? '착수일보다 빠릅니다.' : null)}`);
+  await pull(page, '화면 설계', 'move', 3);
+  await page.keyboard.press('Escape');
+  await expect(row(page, '화면 설계')).toContainText('1월 13일 ~ 1월 21일');
+  await expect(page.getByRole('status')).toHaveText('화면 설계 일정을 바꾸지 않았습니다.');
+  await page.mouse.up();
+  await expect(row(page, '화면 설계')).toHaveAttribute('aria-selected', 'false');
+
+  await pull(page, '화면 설계', 'move', -4);
+  await expect(bar(page, '화면 설계')).toHaveAttribute('data-blocked', 'true');
+  await expect(page.getByRole('tooltip')).toContainText('착수일보다 빠릅니다.');
+  await page.mouse.up();
+  await expect(page.getByRole('status')).toHaveText('착수일보다 빠릅니다. 화면 설계 일정을 바꾸지 않았습니다.');
+
+  // Data that arrives meanwhile wins.
+  await pull(page, '화면 설계', 'move', 3);
+  await page.evaluate(() => window.setTasks(list => list.map(task => (task.id === 'c' ? { ...task, end: '2027-01-20' } : task))));
+  await expect(row(page, '화면 설계')).toContainText('1월 13일 ~ 1월 20일');
+  await page.mouse.up();
+  expect(await changes(page)).toEqual([]);
+
+  const box = await handle(page, '화면 설계', 'move').boundingBox();
+  await page.mouse.move(box.x + 60, box.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 62, box.y + 5);
+  await page.mouse.up();
+  await expect(row(page, '화면 설계')).toHaveAttribute('aria-selected', 'true');
+  expect(await changes(page)).toEqual([]);
+  // Read-only tasks and parents have nothing to pull.
+  for (const name of ['연동 개발', '준비']) await expect(row(page, name).locator('[data-part]')).toHaveCount(0);
+});
+
+test('a drag at the edge scrolls the axis and works from right to left', async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 800 });
+  await mount(page);
+  const area = await scroller(page).boundingBox(), box = await handle(page, '화면 설계', 'move').boundingBox();
+  const start = await scroller(page).evaluate(node => node.scrollLeft);
+  await page.mouse.move(box.x + 40, box.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(area.x + area.width - 10, box.y + 5, { steps: 5 });
+  await expect.poll(() => scroller(page).evaluate(node => node.scrollLeft)).toBeGreaterThan(start + 100);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  expect(await changes(page)).toEqual([]);
+
+  await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+  await row(page, '화면 설계').focus();
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(100);
+  const before = await bar(page, '업무 흐름 정리').boundingBox();
+  // To the left is later here.
+  await pull(page, '업무 흐름 정리', 'move', 2, -1);
+  await page.mouse.up();
+  expect(await kept(page, 'b')).toEqual(['2027-01-13', '2027-01-17', 60]);
+  expect((await bar(page, '업무 흐름 정리').boundingBox()).x).toBeLessThan(before.x);
+});
+
+test('the editor changes the same values with the keyboard and returns the focus', { tag: ['@theme', '@mobile'] }, async ({ page }) => {
+  await mount(page, `validateTaskChange={({ task }) => (task.progress === 90 ? '검수 전에는 90%로 저장할 수 없습니다.' : undefined)}`);
+  await followScheme(page);
+  await row(page, '화면 설계').focus();
+  await page.keyboard.press('F2');
+  const dialog = page.getByRole('dialog', { name: '일정 수정' });
+  await expect(dialog).toContainText('화면 설계');
+  const progress = dialog.getByRole('spinbutton', { name: '진행률' });
+  await progress.fill('90');
+  await dialog.getByRole('button', { name: '저장' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('검수 전에는');
+  const { unexpected } = await auditAxe(page, { include: 'dialog[open]' });
+  expect(unexpected).toEqual([]);
+  await progress.fill('45');
+  // Enter confirms the number, as in every NumberField. The button saves.
+  await progress.press('Enter');
+  await dialog.getByRole('button', { name: '저장' }).press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(row(page, '화면 설계')).toBeFocused();
+  expect(await kept(page, 'c')).toEqual(['2027-01-13', '2027-01-21', 45]);
+  expect(await changes(page)).toEqual(['edit']);
+  await page.keyboard.press('F2');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(row(page, '화면 설계')).toBeFocused();
+  // Neither a parent nor a read-only task opens it.
+  await row(page, '연동 개발').focus();
+  await page.keyboard.press('F2');
+  await expect(dialog).toBeHidden();
+  expect(await changes(page)).toEqual(['edit']);
+});
+
+test('a finger scrolls the chart and pulls a bar only after its row was tapped', { tag: ['@mobile', '@mobile-only'] }, async ({ page }) => {
+  await mount(page);
+  const cdp = await page.context().newCDPSession(page);
+  const swipe = async (x, y, by) => {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let step = 1; step <= 6; step += 1) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (by * step) / 6, y }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  await row(page, '업무 흐름 정리').scrollIntoViewIfNeeded();
+  const place = async () => {
+    const box = await bar(page, '업무 흐름 정리').boundingBox(), { x, width } = await row(page, '업무 흐름 정리').locator('.idsGanttChart-name').boundingBox();
+    return { x: Math.max(box.x, x + width) + 30, y: box.y + box.height / 2 };
+  };
+  const left = () => scroller(page).evaluate(node => node.scrollLeft);
+  let at = await place();
+  const start = await left();
+  await swipe(at.x + 40, at.y, -70);
+  await expect.poll(left).toBeGreaterThan(start);
+  expect(await changes(page)).toEqual([]);
+  await page.waitForTimeout(400);
+  // The whole bar from January 11, a week after the first day with a week of room.
+  await scroller(page).evaluate((node, unit) => { node.scrollLeft = 13 * unit; }, await dayWidth(page));
+  at = await place();
+  await page.touchscreen.tap(at.x, at.y);
+  await expect(page.getByRole('tooltip')).toContainText('업무 흐름 정리');
+  const held = await left(), unit = await dayWidth(page);
+  await swipe(at.x, at.y, unit);
+  await expect.poll(() => changes(page)).toEqual(['move']);
+  expect(await kept(page, 'b')).toEqual(['2027-01-12', '2027-01-16', 60]);
+  expect(await left()).toBe(held);
+  // Without a drag the button of the row does the same.
+  await page.getByRole('button', { name: '업무 흐름 정리 일정 수정' }).tap();
+  await expect(page.getByRole('dialog', { name: '일정 수정' })).toBeVisible();
+});
+
+test('the handle beside the names follows the pointer and keys and keeps the names in place', { tag: '@mobile' }, async ({ page, isMobile }) => {
+  await mountPackage(page, `
+    export default function () {
+      const [width, setWidth] = React.useState(180);
+      return <main><ui.GanttChart label="구축 일정" tasks={${JSON.stringify(tasks)}} today="2027-01-13" nameWidth={width} defaultNameWidth={150} onNameWidthChange={setWidth} /><output>{width}</output></main>;
+    }`);
+  const separator = page.getByRole('separator', { name: '작업 이름 칸 너비' });
+  const width = async () => (await row(page, '화면 설계').locator('.idsGanttChart-name').boundingBox()).width;
+  const view = await scroller(page).evaluate(node => node.clientWidth);
+  near(await width(), 180);
+  await expect(separator).toHaveAttribute('aria-valuenow', '180');
+  await expect(separator).toHaveAttribute('aria-valuemax', String(Math.floor(view * 0.7)));
+  const box = await separator.boundingBox(), x = box.x + box.width / 2, y = box.y + 90;
+  if (!isMobile) {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 60, y, { steps: 3 });
+    near(await width(), 240);
+    await page.keyboard.press('Escape');
+    near(await width(), 180);
+    await page.mouse.up();
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 40, y, { steps: 3 });
+    await page.mouse.up();
+    near(await width(), 140);
+    await separator.dblclick({ position: { x: 12, y: 90 } });
+    near(await width(), 150);
+  }
+  // The names keep clear of the handle.
+  await expect(row(page, '화면 설계').locator('.idsGanttChart-name')).toHaveCSS('padding-right', isMobile ? '16px' : '24px');
+  await separator.focus();
+  await page.keyboard.press('Enter');
+  near(await width(), 150);
+  await page.keyboard.press('ArrowRight');
+  near(await width(), 158);
+  await page.keyboard.press('Home');
+  near(await width(), 96);
+  await page.keyboard.press('End');
+  near(await width(), Math.floor(view * 0.7));
+  await page.keyboard.press('Enter');
+  // The column and its handle stay while the axis scrolls.
+  await scroller(page).evaluate(node => { node.scrollLeft = 300; });
+  const area = await scroller(page).boundingBox(), name = await row(page, '화면 설계').locator('.idsGanttChart-name').boundingBox();
+  near(name.x, area.x);
+  near((await separator.boundingBox()).x + 20, name.x + name.width);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+});
+
+test('connectors that scroll under the names do not show between the rows', async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 800 });
+  await mount(page);
+  await scroller(page).evaluate(node => { node.scrollLeft = 500; });
+  // Every pixel column of the line under a name has the color of the line.
+  const { x, y, width, height } = await row(page, '현장 인터뷰').locator('.idsGanttChart-name').boundingBox();
+  const shot = await page.screenshot({ clip: { x: x + 4, y: Math.round(y + height), width: width - 8, height: 1 } });
+  const colors = await page.evaluate(async data => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: 1 }), context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    return new Set(new Uint32Array(context.getImageData(0, 0, image.width, 1).data.buffer)).size;
+  }, shot.toString('base64'));
+  expect(colors).toBe(1);
+});
+
+test('fit shows the whole period without scrolling and a conflict stands out', async ({ page }) => {
+  await page.setViewportSize({ width: 848, height: 800 });
+  await mount(page, 'showIssues showCriticalPath');
+  await page.getByRole('group', { name: '기간 배율' }).getByText('전체', { exact: true }).click();
+  for (const width of [848, 520, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect.poll(() => scroller(page).evaluate(node => node.scrollWidth - node.clientWidth), String(width)).toBe(0);
+    const area = await scroller(page).boundingBox();
+    for (const name of ['현장 인터뷰', '운영 시작']) {
+      const box = await bar(page, name).boundingBox();
+      expect(box.x >= area.x && box.x + box.width <= area.x + area.width + 1, `${name} ${width}`).toBe(true);
+    }
+    // Labels of the axis do not run into each other.
+    expect(await page.locator('.idsGanttChart-tick').evaluateAll(nodes => nodes.filter(node => node.scrollWidth > node.clientWidth + 1 && node.textContent).length), `ticks ${width}`).toBe(0);
+  }
+  // The end on the 15th and the start on the 13th.
+  await expect(row(page, '화면 설계')).toContainText('선행 작업이 끝나기 전에 시작(3일 빠름): 업무 흐름 정리');
+  const conflict = page.locator('.idsGanttChart-links [data-conflict]');
+  await expect(conflict).toHaveCount(1);
+  await expect(conflict.locator('.idsGanttChart-link')).toHaveCSS('stroke-dasharray', /4/);
+  await page.getByRole('button', { name: '확인할 작업 1건' }).click();
+  await expect(row(page, '화면 설계')).toBeFocused();
+  // A drag shows the conflict it would make or settle.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByRole('group', { name: '기간 배율' }).getByText('일', { exact: true }).click();
+  await pull(page, '화면 설계', 'move', 3);
+  await expect(page.getByRole('tooltip')).not.toContainText('업무 흐름 정리');
+  await expect(page.getByRole('tooltip')).toContainText('연동 개발: 선행 작업이 끝나기 전에 시작(3일 빠름): 화면 설계');
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect(conflict).toHaveCount(1);
+});
+
+test('pointing at a task shows its details and fades the other arrows', async ({ page }) => {
+  await mount(page, 'defaultScale="week" calendar={{ holidays: [{ date: "2027-01-18", name: "창립일" }] }}');
+  await handle(page, '화면 설계', 'move').hover();
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toContainText('영업일 6일');
+  for (const text of ['창립일', '담당자: 김서윤', '선행 작업: 업무 흐름 정리', '후속 작업: 연동 개발']) await expect(tip).toContainText(text);
+  const links = page.locator('.idsGanttChart-links');
+  await expect(links).toHaveAttribute('data-dimmed', 'true');
+  await expect(links.locator('[data-active]')).toHaveCount(2);
+  await expect(links.locator('g:not([data-active])').first()).toHaveCSS('opacity', '0.35');
+  // The pointer may move onto the text, and Escape hides it.
+  await tip.hover();
+  await page.waitForTimeout(250);
+  await expect(tip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+  await page.mouse.move(0, 0);
+  await expect(links).not.toHaveAttribute('data-dimmed', 'true');
+});
+
+test('statuses, milestones, issues and compact rows pass axe in both themes', { tag: ['@theme', '@mobile'] }, async ({ page }, testInfo) => {
+  const errors = await mount(page, 'showIssues showCriticalPath showWeekdays defaultNameWidth={140} selectionMode="single" defaultSelectedTaskId="c" density={window.density}');
+  await followScheme(page);
+  const check = async state => {
+    const { unexpected, incomplete } = await auditAxe(page, { include: '.idsGanttChart-root' });
+    expect({ unexpected, incomplete }, state).toEqual({ unexpected: [], incomplete: [] });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), state).toBeLessThanOrEqual(page.viewportSize().width);
+    expect(await page.locator('.idsGanttChart-name').evaluateAll(nodes => nodes.filter(node => node.scrollWidth > node.clientWidth + 1).length), `names ${state}`).toBe(0);
+    await testInfo.attach(state, { body: await page.screenshot(), contentType: 'image/png' });
+  };
+  await check('default');
+  await page.evaluate(() => { window.density = 'compact'; window.setTasks(list => [...list]); });
+  await expect(page.locator('.idsGanttChart-root')).toHaveAttribute('data-density', 'compact');
+  await check('compact');
+  // Hidden facts still describe the row.
+  await expect(row(page, '화면 설계')).toContainText('선행 작업이 끝나기 전에 시작');
+  expect((await row(page, '화면 설계').boundingBox()).height).toBeLessThan(40);
+  expect(errors).toEqual([]);
+});
+
+test('a virtual chart draws the visible rows of thousands and keeps focus and connectors', async ({ page }) => {
+  const errors = await mountPackage(page, `
+    const day = at => new Date(Date.UTC(2027, 0, 4) + at * 864e5).toISOString().slice(0, 10);
+    const data = Array.from({ length: 5000 }, (_, at) => ({
+      id: 't' + at, name: '작업 ' + at, parentId: at % 10 ? 't' + (at - at % 10) : null, start: day(at % 300), end: day(at % 300 + 4), progress: at % 100,
+      dependsOn: at % 10 > 1 ? ['t' + (at - 1)] : at === 4999 ? ['t1'] : [], assignee: '담당 ' + (at % 40),
+    })).map(task => (task.id === 't4000' ? { ...task, dependsOn: ['t1'] } : task));
+    export default function () {
+      const [tasks, setTasks] = React.useState(data);
+      window.setTasks = setTasks;
+      return <main><ui.GanttChart label="큰 일정" tasks={tasks} today="2027-01-13" virtualized editable onTasksChange={setTasks} showIssues showCriticalPath defaultScale="week" /></main>;
+    }`);
+  const rows = page.locator('.idsGanttChart-row');
+  await expect(page.getByRole('treegrid', { name: '큰 일정' })).toHaveAttribute('aria-rowcount', '5001');
+  expect(await rows.count()).toBeLessThan(40);
+  await rows.first().focus();
+  // Keys reach rows that were not drawn.
+  await page.keyboard.press('End');
+  await expect(page.locator('.idsGanttChart-row:focus .idsGanttChart-title')).toHaveText('작업 4999');
+  await expect(page.locator('.idsGanttChart-row:focus')).toHaveAttribute('aria-rowindex', '5001');
+  await page.keyboard.press('ArrowUp');
+  await expect(page.locator('.idsGanttChart-row:focus .idsGanttChart-title')).toHaveText('작업 4998');
+  // The row with the focus keeps its element while it is scrolled away.
+  await scroller(page).evaluate(node => { node.scrollTop = 0; });
+  await expect(rows.first().locator('.idsGanttChart-title')).toHaveText('작업 0');
+  await expect(page.locator('.idsGanttChart-row:focus .idsGanttChart-title')).toHaveText('작업 4998');
+  await page.keyboard.press('ArrowUp');
+  await expect(page.locator('.idsGanttChart-row:focus .idsGanttChart-title')).toHaveText('작업 4997');
+  expect(await rows.count()).toBeLessThan(45);
+  // An arrow between rows that are both out of sight passes through, the far ones are left out.
+  await scroller(page).evaluate(node => { node.scrollTop = node.scrollHeight / 3; });
+  await expect.poll(() => page.locator('.idsGanttChart-links g').count()).toBeGreaterThan(3);
+  expect(await page.locator('.idsGanttChart-links g').count()).toBeLessThan(80);
+  const joined = await page.evaluate(() => {
+    const box = document.querySelector('.idsGanttChart-scroll').getBoundingClientRect(), svg = document.querySelector('.idsGanttChart-links').getBoundingClientRect();
+    const long = [...document.querySelectorAll('.idsGanttChart-link')].map(node => node.getBBox()).find(item => item.height > 20000);
+    return !!long && svg.top + long.y < box.top && svg.top + long.y + long.height > box.bottom;
+  });
+  expect(joined, 'the arrow from task 1 to task 4000 crosses the view').toBe(true);
+  expect(errors).toEqual([]);
+});

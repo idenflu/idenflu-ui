@@ -7,7 +7,7 @@
 문서 수와 메뉴 순서는 [routes.json](../../site/routes.json)을 기준으로 합니다. 아래 문장은 이 목록에서 생성하며 `npm run docs:tokens`로 갱신하고 `npm run check`가 일치 여부를 확인합니다.
 
 <!-- generated:document-count:start -->
-Getting started 6개, Foundations 10개, Components 54개(입력 14개, 동작 6개, 데이터 표시 15개, 피드백 6개, 팝업 5개, 이동과 배치 8개 포함), Patterns 27개(화면 구성 3개, 조회·목록 4개, 상세·편집 2개, 입력·저장 4개, 접근 제어 1개, 업무 흐름 12개 포함)로 총 97개 문서입니다.
+Getting started 6개, Foundations 10개, Components 54개(입력 14개, 동작 6개, 데이터 표시 15개, 피드백 6개, 팝업 5개, 이동과 배치 8개 포함), Patterns 28개(화면 구성 3개, 조회·목록 4개, 상세·편집 2개, 입력·저장 4개, 접근 제어 1개, 업무 흐름 13개 포함)로 총 98개 문서입니다.
 <!-- generated:document-count:end -->
 
 Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](../reference/design-principles.md)을 업무 화면 예시로 설명합니다. 기본값을 정한 이유 옆에는 현재 브라우저에 적용한 색상과 크기를 표시합니다. 설치 방법과 변경 이력은 [Installation](https://idenflu.github.io/idenflu-ui/#/installation)에서 확인합니다.
@@ -43,6 +43,7 @@ Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](
 
 | 하려는 일 | 확인할 예제 |
 | --- | --- |
+| 일정과 작업 상태를 함께 관리하기 | [프로젝트 일정 관리](https://idenflu.github.io/idenflu-ui/#/patterns/project-planning)에서 같은 작업을 간트 차트, 칸반 보드, 표로 전환합니다. 한 보기에서 일정을 바꾼 뒤 다른 보기에서 변경 내용을 확인하세요. |
 | 조건으로 검색한 뒤 한 건 수정하기 | [조회와 목록](https://idenflu.github.io/idenflu-ui/#/patterns/project-list)에서 검색 조건을 적용합니다. [상세 조회와 수정](https://idenflu.github.io/idenflu-ui/#/patterns/project-detail)에서는 담당자를 이름이나 팀으로 찾아 저장하고 목록으로 돌아갑니다. |
 | 여러 건을 비교하거나 한 번에 바꾸기 | [목록과 상세 분할](https://idenflu.github.io/idenflu-ui/#/patterns/master-detail)에서 항목별 상세를 비교합니다. [일괄 처리](https://idenflu.github.io/idenflu-ui/#/patterns/bulk-actions)에서는 실패한 항목만 다시 처리합니다. |
 | 입력값 확인하기 | [기본 입력과 수정](https://idenflu.github.io/idenflu-ui/#/patterns/form/basic)에서 프로필과 환경 설정, 읽기 전용과 비활성의 차이를 확인합니다. [입력 검증과 오류 처리](https://idenflu.github.io/idenflu-ui/#/patterns/form/project)에서 오류 요약과 예약 마감처럼 제출 시점에 발생하는 오류를 다룹니다. |
@@ -106,6 +107,8 @@ Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](
 [기간 입력 편집기](https://idenflu.github.io/idenflu-ui/#/components/date-picker?section=date-range-picker-playground)에서 날짜를 입력하고 오른쪽 막대를 끌어 보세요. 입력한 날짜를 유지하면서 `rangeLayout`에 따라 한 줄과 두 줄 배치가 어떻게 달라지는지 확인할 수 있습니다.
 
 ### 플레이그라운드에서 이어서 비교하기
+
+[간트 차트](https://idenflu.github.io/idenflu-ui/#/components/gantt-chart?section=gantt-chart-playground-title)와 [칸반 보드](https://idenflu.github.io/idenflu-ui/#/components/kanban-board?section=kanban-board-playground-title)는 각 문서에서 속성을 바꿔 보고, Playground에서 코드를 직접 편집할 수 있습니다.
 
 [Playground](https://idenflu.github.io/idenflu-ui/#/playground)에서는 조합 편집기가 있는 컴포넌트를 한 화면에서 이름으로 찾아 바꿔 가며 확인합니다. 편집기가 없는 컴포넌트는 검색 결과의 **문서로 이동 · 조합 편집기 없음** 아래에 표시되며, 고르면 해당 문서나 예제 섹션이 열립니다. 검색창에서 Enter를 누르면 첫 번째 결과로 이동합니다. 다른 컴포넌트를 골랐다가 돌아와도 바꾼 속성을 유지하며, 브라우저의 뒤로·앞으로를 누르면 그 화면에서 마지막에 보던 속성으로 돌아갑니다. **문서 보기**를 누르면 해당 컴포넌트 문서로 이동하고, 복사한 링크는 플레이그라운드에서 같은 조합을 엽니다. **코드 직접 수정**을 누르면 고른 컴포넌트의 TSX를 고치면서 결과를 실시간으로 확인할 수 있습니다. **미리보기 테마**에서는 테마 편집기에서 만든 테마를 미리보기에 적용합니다. 복사한 코드에는 테마가 들어가지 않으므로 앱에서 테마 CSS를 따로 불러옵니다.
 

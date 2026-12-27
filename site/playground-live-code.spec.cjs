@@ -10,7 +10,7 @@ const address = (name, settings = '') => {
 };
 const editorNames = [
   ['Checkbox', 'Radio', 'Switch', 'DatePicker', 'DateRangePicker', 'FileUpload', 'FilterBar', 'NumberField', 'Select', 'SearchSelect', 'MultiSelect', 'TextField', 'TextArea'],
-  ['Button', 'IconButton', 'Link', 'Badge', 'BarChart', 'LineChart', 'ComboChart', 'PieChart', 'ProportionBar', 'Sparkline', 'Chip', 'DataGrid'],
+  ['Button', 'IconButton', 'Link', 'Badge', 'BarChart', 'LineChart', 'ComboChart', 'PieChart', 'ProportionBar', 'Sparkline', 'Chip', 'DataGrid', 'GanttChart', 'KanbanBoard'],
   ['DescriptionList', 'Heading', 'Text', 'Caption', 'Table', 'TreeGrid', 'Alert', 'Spinner', 'Dialog', 'ConfirmDialog', 'Drawer', 'Tabs'],
 ];
 const start = (page, name) => {

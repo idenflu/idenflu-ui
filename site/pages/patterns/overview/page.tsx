@@ -31,6 +31,7 @@ const patternGuides: Partial<Record<string, string>> = {
   "patterns/notifications": "여러 업무에서 온 소식을 한곳에서 읽고 해당 업무로 이동할 때",
   "patterns/advanced-search": "정해진 조회 조건으로는 부족해 AND나 OR로 조건을 만들고 저장해 두어야 할 때",
   "patterns/calendar": "날짜와 시간을 기준으로 일정을 비교하고 등록하거나 옮길 때",
+  "patterns/project-planning": "같은 작업의 일정과 진행 상태를 간트 차트, 칸반 보드, 표에서 함께 관리할 때",
   "patterns/support": "고객 정보와 지난 상담을 보며 응대하고, 다른 담당자에게 끊김 없이 넘겨야 할 때",
   "patterns/reservations": "여러 공간의 빈 시간을 비교해 예약하고 같은 시간의 중복을 막아야 할 때",
   "patterns/surveys": "답에 따라 질문이 달라지는 설문을 만들고 응답을 집계할 때",
@@ -133,7 +134,7 @@ export function PatternsOverview() {
       <Section id="patterns-overview-access" title="접근 제어" description="역할에 따라 보이는 화면과 할 수 있는 작업을 나눕니다." className="patterns-group">
         <PatternGroup group="Patterns / 접근 제어" />
       </Section>
-      <Section id="patterns-overview-flow" title="업무 흐름" description="등록부터 처리, 복구까지 이어지는 업무 전체를 실행해 보고 프로젝트로 내려받습니다." className="patterns-group">
+      <Section id="patterns-overview-flow" title="업무 흐름" description="등록부터 처리, 복구까지 이어지는 업무를 실행해 봅니다. 템플릿이 있는 예제는 프로젝트로 내려받을 수 있습니다." className="patterns-group">
         <PatternGroup group="Patterns / 업무 흐름" />
       </Section>
       <CompositionSection />

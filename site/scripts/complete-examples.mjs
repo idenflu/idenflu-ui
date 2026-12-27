@@ -9,6 +9,8 @@ export const completeExampleEntries = {
   'patterns/page-header':['page','PageHeaderExample','PageHeaderUsageExample'],
   'patterns/project-list':['example',null,'ProjectListDemo'],
   'patterns/project-workflow':['example',null,'ProjectWorkflowDemo'],
+  'patterns/project-planning':['example',null,'ProjectPlanningDemo'],
+  'patterns/project-planning/export':['example',null,'PlanningExportExample'],
   'patterns/project-detail':['example',null,'ProjectDetailDemo'],
   'patterns/master-detail':['example',null,'MasterDetailDemo'],
   'patterns/data-states/latest-request':['example',null,'LatestRequestExample'],

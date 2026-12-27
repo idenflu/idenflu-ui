@@ -32,6 +32,14 @@ test('the Charts preview takes precedence over passing mentions of charts', () =
   assert.ok(found('차트').includes('installation'));
 });
 
+test('project planning, the calendar and each editor keep distinct search targets', () => {
+  for (const [query, route] of [
+    ['일정 관리', 'patterns/calendar'], ['프로젝트 일정 관리', 'patterns/project-planning'],
+    ['프로젝트 보드', 'patterns/project-planning'], ['마일스톤', 'components/gantt-chart'],
+    ['스윔레인', 'components/kanban-board'],
+  ]) assert.equal(documentSearchTarget(searchDocuments(menu, query), query)?.route, route, query);
+});
+
 test('experimental components are found by their Korean and English names and listed under 실험', () => {
   for (const [route, queries] of Object.entries({
     'kanban-board': ['칸반', '칸반 보드', '칸반보드', 'KanbanBoard', 'kanban board', '카드 이동', 'moveKanbanBoardCard'],

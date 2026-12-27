@@ -32,19 +32,43 @@ export interface KanbanBoardMove<Card extends KanbanBoardCard = KanbanBoardCard>
   fromColumnId: string;
   fromIndex: number;
   toColumnId: string;
-  /** 옮긴 뒤 대상 열에서의 순번입니다. */
+  /**
+   * 옮긴 뒤 대상 열에서의 순번입니다. 필터로 숨긴 카드와 다른 가로 묶음의 카드도 함께
+   * 셉니다. 정렬 중에 다른 열로 옮기면 cards 순서의 맨 끝입니다.
+   */
   toIndex: number;
+  /**
+   * 옮기기 전의 가로 묶음입니다. swimlanes를 지정했을 때만 있습니다.
+   * @defaultValue undefined
+   */
+  fromLaneId?: string;
+  /**
+   * 옮긴 뒤의 가로 묶음입니다. swimlanes를 지정했을 때만 있습니다.
+   * @defaultValue undefined
+   */
+  toLaneId?: string;
+  /**
+   * 가로 묶음을 옮기면서 swimlanes.setLaneId가 필드를 바꾼 카드입니다.
+   * @defaultValue undefined
+   */
+  laneCard?: Card;
 }
 
-/** cards의 배열 순서가 곧 열 안의 순서입니다. */
-export function cardsByColumn<Card extends KanbanBoardCard>(
-  cards: readonly Card[],
-  columnIds: readonly string[]
-): Map<string, Card[]> {
-  const groups = new Map<string, Card[]>(columnIds.map((id) => [id, []]));
-  for (const card of cards) groups.get(card.columnId)?.push(card);
-  return groups;
+/** 카드 한 장의 담당자 변경입니다. 담당자가 없으면 null입니다. */
+export interface KanbanBoardAssigneeChange<
+  Card extends KanbanBoardCard = KanbanBoardCard
+> {
+  type: "assignee";
+  /** 바꾸기 전의 카드입니다. */
+  card: Card;
+  fromAssigneeId: string | null;
+  toAssigneeId: string | null;
 }
+
+/** 사용자가 바꾼 내용입니다. type으로 이동과 담당자 변경을 구분합니다. */
+export type KanbanBoardChange<Card extends KanbanBoardCard = KanbanBoardCard> =
+  | KanbanBoardMove<Card>
+  | KanbanBoardAssigneeChange<Card>;
 
 /**
  * 카드 한 장을 옮긴 새 목록을 반환합니다. 다른 카드의 순서는 유지하고, 열의 길이를 넘는
