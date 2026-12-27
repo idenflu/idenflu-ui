@@ -118,7 +118,8 @@ const nothing = { name: "", parentId: "", milestone: false, start: null, end: nu
 export function withNewTask(tasks: readonly GanttChartTask[], fields: TaskFields) {
   const id = newIds(tasks)();
   const [blank] = planTasks([{ id, name: "" }]);
-  return { id, tasks: [...tasks, editedTask(blank, nothing, fields).task] };
+  const { task } = editedTask(blank, nothing, fields);
+  return { id, task, tasks: [...tasks, task] };
 }
 
 export const replaceTask = (tasks: readonly GanttChartTask[], { previous, task }: GanttChartTaskChange) =>
@@ -178,7 +179,7 @@ export function withCopy(tasks: readonly GanttChartTask[], plans: readonly TaskP
   });
   let place = tasks.indexOf(root.task) + 1;
   while (place < tasks.length && branch.has(tasks[place])) place += 1;
-  return { id: ids[own.indexOf(root.task)], tasks: [...tasks.slice(0, place), ...copies, ...tasks.slice(place)] };
+  return { task: copies[own.indexOf(root.task)], copies, tasks: [...tasks.slice(0, place), ...copies, ...tasks.slice(place)] };
 }
 
 /** The list without a task, the tasks below it and every link to them. */
@@ -189,6 +190,7 @@ export function withoutBranch(tasks: readonly GanttChartTask[], plans: readonly 
   const left = new Set(rest.map(({ id }) => id));
   const gone = new Set([...branch].map(({ id }) => id).filter((id) => !left.has(id)));
   let links = 0;
+  const updated: GanttChartTask[] = [];
   const next = rest.map((task) => {
     const dependsOn = task.dependsOn?.filter((id) => !gone.has(id));
     const dependencies = task.dependencies?.filter(({ taskId }) => !gone.has(taskId));
@@ -200,12 +202,14 @@ export function withoutBranch(tasks: readonly GanttChartTask[], plans: readonly 
     if (!before && !typed && !orphan) return task;
     // dependencies replace dependsOn, so only the ones the chart draws are counted.
     links += task.dependencies ? typed : before;
-    return {
+    const rewritten = {
       ...task,
       ...(before > 0 && { dependsOn }),
       ...(typed > 0 && { dependencies }),
       ...(orphan && { parentId: null }),
     };
+    updated.push(rewritten);
+    return rewritten;
   });
-  return { ids: gone, subtasks: branch.size - 1, links, tasks: next };
+  return { ids: gone, removed: tasks.filter((task) => branch.has(task)), subtasks: branch.size - 1, links, updated, tasks: next };
 }

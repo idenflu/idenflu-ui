@@ -74,8 +74,10 @@ export interface GanttChartMessages {
   cancel: string;
   /** Read out after a change that the app kept. */
   changed: (task: string, value: string) => string;
-  /** Read out when a change was cancelled or refused. */
+  /** Read out when a change was cancelled or refused by a rule. */
   kept: (task: string) => string;
+  /** Read out while the app has not stored a change. It may be saving, so this claims no result. */
+  changeRequested?: (task: string) => string;
   /** Calendar days that a dragged date moved, after the old and the new date. An app may leave these out. */
   dayShift?: (days: number) => string;
   /** The old value of a date that the task did not have. */
@@ -95,6 +97,8 @@ export interface GanttChartMessages {
   deleteTaskTitle?: (task: string) => string;
   /** What else goes with the task: the tasks below it and the links of the others. */
   deleteTaskDescription?: (subtasks: number, links: number) => string;
+  /** The task changed while its deletion was being confirmed. */
+  deleteTaskChanged?: string;
   /** Reason that a task stays. */
   taskLocked?: string;
   subtaskLocked?: string;
@@ -175,6 +179,8 @@ export interface GanttChartMessages {
   linksChanged?: (task: string, names: string) => string;
   linksRemoved?: (task: string) => string;
   linksKept?: string;
+  /** The same as changeRequested for links. */
+  linksRequested?: string;
   /** Issue of a link that is not FS. */
   linkConflict?: (names: string, days: number) => string;
   predecessorNotStarted?: (names: string) => string;
@@ -274,6 +280,7 @@ export const koMessages: Required<GanttChartMessages> = {
   cancel: "취소",
   changed: (task, value) => `${task} 변경: ${value}`,
   kept: (task) => `${task} 일정을 바꾸지 않았습니다.`,
+  changeRequested: (task) => `${task} 일정 변경을 요청했습니다. 반영되면 알려 드립니다.`,
   dayShift: (days) => `${days > 0 ? "+" : ""}${days}일`,
   noDate: "미정",
   addTask: "작업 추가",
@@ -288,6 +295,7 @@ export const koMessages: Required<GanttChartMessages> = {
   deleteTaskDescription: (subtasks, links) =>
     [subtasks > 0 && `하위 작업 ${subtasks}개도 함께 삭제합니다.`, links > 0 && `다른 작업과 이어진 선후 관계 ${links}개도 지웁니다.`]
       .filter(Boolean).join(" ") || "이 작업만 목록에서 삭제합니다.",
+  deleteTaskChanged: "확인하는 동안 작업이 바뀌었습니다. 삭제할 내용을 다시 확인하세요.",
   taskLocked: "읽기 전용 작업입니다.",
   subtaskLocked: "읽기 전용 하위 작업이 있습니다.",
   parentLocked: "상위 작업이 읽기 전용입니다.",
@@ -346,6 +354,7 @@ export const koMessages: Required<GanttChartMessages> = {
   linksChanged: (task, names) => `${task}의 선행 작업 변경: ${names}`,
   linksRemoved: (task) => `${task}의 선행 작업 연결을 모두 삭제했습니다.`,
   linksKept: "작업 연결을 바꾸지 않았습니다.",
+  linksRequested: "작업 연결 변경을 요청했습니다. 반영되면 알려 드립니다.",
   linkConflict: (names, days) => `연결 기준보다 ${days}일 빠름: ${names}`,
   predecessorNotStarted: (names) => `선행 작업 미시작: ${names}`,
   columnSettings: "열 설정",
@@ -438,6 +447,7 @@ export const enMessages: Required<GanttChartMessages> = {
   cancel: "Cancel",
   changed: (task, value) => `${task} changed: ${value}`,
   kept: (task) => `The schedule of ${task} did not change.`,
+  changeRequested: (task) => `Requested the change to ${task}. You will hear when it is applied.`,
   dayShift: (count) => `${count > 0 ? "+" : ""}${count} ${Math.abs(count) === 1 ? "day" : "days"}`,
   noDate: "none",
   addTask: "Add task",
@@ -454,6 +464,7 @@ export const enMessages: Required<GanttChartMessages> = {
       subtasks > 0 && `This also deletes ${subtasks} ${subtasks === 1 ? "subtask" : "subtasks"}.`,
       links > 0 && `${links} ${links === 1 ? "dependency" : "dependencies"} of other tasks will be removed.`,
     ].filter(Boolean).join(" ") || "Only this task is deleted.",
+  deleteTaskChanged: "The task changed while you were confirming. Check again what will be deleted.",
   taskLocked: "This task is read-only.",
   subtaskLocked: "A subtask is read-only.",
   parentLocked: "The parent task is read-only.",
@@ -512,6 +523,7 @@ export const enMessages: Required<GanttChartMessages> = {
   linksChanged: (task, names) => `Predecessors of ${task} changed: ${names}`,
   linksRemoved: (task) => `All predecessors of ${task} were removed.`,
   linksKept: "The links did not change.",
+  linksRequested: "Requested the change to the links. You will hear when it is applied.",
   linkConflict: (names, count) => `${days(count)} earlier than the link allows: ${names}`,
   predecessorNotStarted: (names) => `Predecessor not started: ${names}`,
   columnSettings: "Columns",

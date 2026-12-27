@@ -114,7 +114,7 @@ test('the first task of an empty chart is named, added and focused', async () =>
     assert.equal(f.state.calls.length, 0);
     await f.type('작업 이름', '  착수 회의 ');
     await f.submit();
-    assert.equal(f.state.calls[0].length, 1, 'plain state setters fit');
+    assert.deepEqual(f.state.calls[0][1], { type: 'add', task: f.state.tasks[0] });
     const [{ id, ...task }] = f.state.tasks;
     assert.ok(id);
     assert.deepEqual(task, { name: '착수 회의', start: '2027-01-06', end: '2027-01-06', progress: 0 });

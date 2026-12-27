@@ -5,6 +5,8 @@ import type { TaskPlan } from "./gantt-model";
 /** A change the app was asked for. It is read out once the tasks have it. */
 export interface AskedChange {
   message: string;
+  /** Read out once if the tasks do not have the change at first. The app may refuse it or still be saving. */
+  pending?: string;
   kept: (plans: readonly TaskPlan[]) => boolean;
   /** Moves the focus to where the user goes on. */
   proceed?: () => void;
@@ -17,6 +19,7 @@ export function useAskedChange(plans: readonly TaskPlan[], say: (message: string
   useClientLayoutEffect(() => {
     if (!asked) return;
     if (!asked.kept(plans)) {
+      if (!asked.late && asked.pending) say(asked.pending);
       asked.late = true;
       return;
     }

@@ -18,6 +18,13 @@ interface Move {
   from: Place;
   /** Null while the pointer is outside the board. */
   to: Place | null;
+  /** Cards of the cell at the start, with the card that moves. */
+  order: readonly string[];
+  /** The marked place is the one of the card, wherever other cards push it. */
+  home: boolean;
+  /** Cards around the marked place. They keep its meaning while others come and go. */
+  after?: string;
+  before?: string;
   keyboard: boolean;
   /** Height of the card, which the marked place takes too. */
   height: number;
@@ -123,9 +130,51 @@ export function useKanbanMove({
           index: view.sortedIndex(card, others(to.columnId, to.laneId, card.id)),
         };
 
-  const found = move ? locate(move.cardId) : undefined;
+  const mark = (
+    card: KanbanBoardCard, from: Place, to: Place | null, keyboard: boolean, height: number
+  ): Move => {
+    const rest = to ? others(to.columnId, to.laneId, card.id) : [];
+    return {
+      cardId: card.id, from, to, keyboard, height,
+      order: view.cell(from.columnId, from.laneId).map(({ id }) => id),
+      home: same(to, from),
+      after: to ? rest[to.index - 1]?.id : undefined,
+      before: to ? rest[to.index]?.id : undefined,
+    };
+  };
+  /**
+   * The move in the latest cards, or undefined when it no longer means what the user sees: the card
+   * is gone, locked or was moved by someone else, or both cards around the marked place left it.
+   */
+  const settled = (held: Move): { card: KanbanBoardCard; from: Place; to: Place | null } | undefined => {
+    const found = locate(held.cardId);
+    if (!found || !canMove(found.card) || !sameCell(found.place, held.from)) return undefined;
+    const { card, place: from } = found;
+    if (!view.sorted) {
+      const now = view.cell(from.columnId, from.laneId).map(({ id }) => id);
+      const known = new Set(held.order), present = new Set(now);
+      const left = held.order.filter((id) => present.has(id));
+      const stayed = now.filter((id) => known.has(id));
+      const rest = (list: string[]) => JSON.stringify(list.filter((id) => id !== card.id));
+      // The others kept their order and this card did not, so it was the one that moved.
+      if (rest(left) === rest(stayed) && left.indexOf(card.id) !== stayed.indexOf(card.id)) return undefined;
+    }
+    const { to } = held;
+    if (!to) return { card, from, to };
+    if (!has(to.columnId) || !view.lanes.some(({ id }) => id === to.laneId)) return undefined;
+    if (held.home) return { card, from, to: from };
+    const rest = others(to.columnId, to.laneId, card.id);
+    if (view.sorted) return { card, from, to: settle(card, from, to) };
+    const at = (id?: string) => (id === undefined ? -1 : rest.findIndex((item) => item.id === id));
+    const after = at(held.after), before = at(held.before);
+    if (after >= 0 && before >= 0 && after > before) return undefined;
+    if (after < 0 && before < 0 && rest.length && (held.after ?? held.before) !== undefined) return undefined;
+    return { card, from, to: { ...to, index: after >= 0 ? after + 1 : Math.max(0, before) } };
+  };
+
+  const live = move ? settled(move) : undefined;
   const reason =
-    found && move?.to && !same(move.to, move.from) ? blocked(found.card, move.to) : undefined;
+    live?.to && !same(live.to, live.from) ? blocked(live.card, live.to) : undefined;
 
   const endPress = () => {
     press.current?.events.abort();
@@ -135,20 +184,18 @@ export function useKanbanMove({
 
   const cancel = () => {
     endPress();
-    if (found) announce(text.kept(found.card.title));
+    const held = move && locate(move.cardId);
+    if (held) announce(text.kept(held.card.title));
     setMove(null);
   };
   const drop = (target = move) => {
-    const item = target && locate(target.cardId);
-    if (
-      !target || !item || !canMove(item.card) || !same(item.place, target.from) ||
-      !target.to || !has(target.to.columnId) || same(target.to, target.from)
-    ) {
+    const item = target && settled(target);
+    if (!target || !item?.to || same(item.to, item.from)) {
       cancel();
       return;
     }
     endPress();
-    const refusal = target === move ? reason : blocked(item.card, target.to);
+    const refusal = target === move ? reason : blocked(item.card, item.to);
     if (refusal) {
       announce(refusal);
       // The keyboard user keeps the card and can choose another place.
@@ -156,14 +203,14 @@ export function useKanbanMove({
       return;
     }
     setMove(null);
-    commit(item.card, target.to, target.keyboard);
+    commit(item.card, item.to, target.keyboard);
   };
 
   /** Marks a place chosen with the keyboard and reads it out. */
   const point = (card: KanbanBoardCard, from: Place, chosen: Place, note?: string) => {
     const to = settle(card, from, chosen);
     const height = cardElement(board.current, card.id)?.offsetHeight ?? 0;
-    setMove({ cardId: card.id, from, to, keyboard: true, height });
+    setMove(mark(card, from, to, true, height));
     const column = columns.find(({ id }) => id === to.columnId)!;
     const lane = view.lanes.find(({ id }) => id === to.laneId);
     const position = text.position(
@@ -181,7 +228,9 @@ export function useKanbanMove({
     const start = press.current;
     const element = board.current;
     const current = start && locate(start.cardId);
-    if (!start || !element || !current) return;
+    const held = start?.move && settled(start.move);
+    // Another change took the card. The render that follows ends the move.
+    if (!start || !element || !current || (start.move && !held)) return;
     const { x, y } = start;
     const area = element.getBoundingClientRect();
     let to: Place | null = null;
@@ -215,8 +264,7 @@ export function useKanbanMove({
             return card.dataset.kanbanCard !== start.cardId && y > box.top + box.height / 2;
           })
           .pop();
-        const from = start.move?.from ?? current.place;
-        to = settle(current.card, from, {
+        to = settle(current.card, current.place, {
           columnId,
           laneId,
           index: list
@@ -226,11 +274,8 @@ export function useKanbanMove({
       }
     }
     // A release can arrive before React has rendered the last pointer move.
-    if (start.move && same(start.move.to, to)) return;
-    start.move = {
-      cardId: start.cardId, from: start.move?.from ?? current.place, to, keyboard: false,
-      height: start.height,
-    };
+    if (held && same(held.to, to)) return;
+    start.move = mark(current.card, current.place, to, false, start.height);
     setMove(start.move);
   };
 
@@ -245,13 +290,8 @@ export function useKanbanMove({
     }px)`;
   };
 
-  // A card that leaves its column or stops being movable can no longer end its move.
-  const lost =
-    !!move &&
-    (!found ||
-      !canMove(found.card) ||
-      !same(found.place, move.from) ||
-      (!!move.to && !has(move.to.columnId)));
+  // Other cards of the board may change. A move that lost its card or its place ends.
+  const lost = !!move && !live;
   // Handlers of the document and of animation frames see the latest render.
   const latest = React.useRef({ follow, cancel, drop });
   latest.current = { follow, cancel, drop };
@@ -320,7 +360,7 @@ export function useKanbanMove({
   const holds = (card: KanbanBoardCard) => !!move?.keyboard && move.cardId === card.id;
 
   return {
-    move: lost ? null : move,
+    move: move && live ? { ...move, from: live.from, to: live.to } : null,
     reason,
     locate,
     others,
@@ -423,8 +463,9 @@ export function useKanbanMove({
         event.preventDefault();
         return;
       }
-      if (!holds(card) || !move?.to) return;
-      const { columnId, laneId, index } = move.to;
+      if (!holds(card) || !live?.to) return;
+      const { from, to: marked } = live;
+      const { columnId, laneId, index } = marked;
       const last = others(columnId, laneId, card.id).length;
       const rtl =
         event.currentTarget.ownerDocument.defaultView?.getComputedStyle(event.currentTarget)
@@ -444,10 +485,10 @@ export function useKanbanMove({
         const next = index + by;
         if (!view.sorted && next >= 0 && next <= last) return within(next);
         const lanes = view.lanes.filter(
-          ({ id }) => id === laneId || id === move.from.laneId || (crossLanes && id)
+          ({ id }) => id === laneId || id === from.laneId || (crossLanes && id)
         );
         const lane = lanes[lanes.findIndex(({ id }) => id === laneId) + by];
-        if (!lane) return move.to!;
+        if (!lane) return marked;
         const count = others(columnId, lane.id, card.id).length;
         return { columnId, laneId: lane.id, index: by > 0 ? 0 : count };
       };
@@ -471,7 +512,7 @@ export function useKanbanMove({
       event.preventDefault();
       event.stopPropagation();
       const vertical = !key.endsWith("Left") && !key.endsWith("Right");
-      if (to) point(card, move.from, to, view.sorted && vertical ? text.sorted : undefined);
+      if (to) point(card, from, to, view.sorted && vertical ? text.sorted : undefined);
       else cancel();
     },
   };

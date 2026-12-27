@@ -4318,7 +4318,7 @@
         "optional": true
       },
       "onDependenciesChange": {
-        "type": "((tasks: GanttChartTask[]) => void) | undefined",
+        "type": "((tasks: GanttChartTask[], change: GanttChartDependenciesChange) => void) | undefined",
         "optional": true
       },
       "onFocus": {
@@ -4342,7 +4342,7 @@
         "optional": true
       },
       "onTaskListChange": {
-        "type": "((tasks: GanttChartTask[]) => void) | undefined",
+        "type": "((tasks: GanttChartTask[], change: GanttChartTaskListChange) => void) | undefined",
         "optional": true
       },
       "onTasksChange": {
@@ -4355,6 +4355,10 @@
       },
       "rangeStart": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "readOnly": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "ref": {
@@ -4525,6 +4529,34 @@
       },
       "type": {
         "type": "GanttChartTaskChangeType",
+        "optional": false
+      }
+    },
+    "GanttChartDependenciesChange": {
+      "changes": {
+        "type": "GanttChartDependencyChange[]",
+        "optional": false
+      },
+      "type": {
+        "type": "\"dependencies\"",
+        "optional": false
+      }
+    },
+    "GanttChartDependencyChange": {
+      "dependency": {
+        "type": "GanttChartDependency | null",
+        "optional": false
+      },
+      "previous": {
+        "type": "GanttChartDependency | null",
+        "optional": false
+      },
+      "task": {
+        "type": "GanttChartTask",
+        "optional": false
+      },
+      "type": {
+        "type": "\"add\" | \"edit\" | \"remove\"",
         "optional": false
       }
     },

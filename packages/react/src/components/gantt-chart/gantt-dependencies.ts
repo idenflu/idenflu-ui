@@ -1,6 +1,6 @@
 import { entering, leaving, reached, scheduleGraph } from "./gantt-graph";
 import { dependenciesOf, type TaskLink, type TaskPlan } from "./gantt-model";
-import type { GanttChartTask } from "./gantt-types";
+import type { GanttChartDependency, GanttChartDependencyChange, GanttChartTask } from "./gantt-types";
 
 /** Name of the message that tells why two tasks cannot be linked. */
 export type LinkRefusal = "linkSelf" | "linkLocked" | "linkFamily" | "linkRepeated" | "linkCircle";
@@ -61,6 +61,25 @@ export function withLinks(
     });
   }
   return tasks.map((task) => changed.get(task) ?? task);
+}
+
+/** What differs between the links before and after a change, one entry for each predecessor. */
+export function linkChanges(
+  plans: readonly TaskPlan[], links: readonly TaskLink[], next: ReadonlyMap<number, readonly TaskLink[]>, changed: (task: GanttChartTask) => GanttChartTask
+): GanttChartDependencyChange[] {
+  const found: GanttChartDependencyChange[] = [];
+  const read = ({ from, type }: TaskLink): GanttChartDependency => ({ taskId: plans[from].task.id, type });
+  for (const [at, own] of next) {
+    const task = changed(plans[at].task), before = links.filter(({ to }) => to === at);
+    for (const link of before) {
+      const now = own.find(({ from }) => from === link.from);
+      if (!now) found.push({ type: "remove", task, previous: read(link), dependency: null });
+      else if (now.type !== link.type) found.push({ type: "edit", task, previous: read(link), dependency: read(now) });
+    }
+    for (const link of own)
+      if (!before.some(({ from }) => from === link.from)) found.push({ type: "add", task, previous: null, dependency: read(link) });
+  }
+  return found;
 }
 
 /** Rows that change when `removed` makes room for `added`. A link keeps its place in the list of its task. */

@@ -5,12 +5,21 @@ import { ConfirmDialog } from "../confirm-dialog/ConfirmDialog";
 import { DropdownMenu, DropdownMenuDivider, DropdownMenuItem } from "../dropdown-menu/DropdownMenu";
 import type { GanttChartMessages } from "../locale/gantt-chart-messages";
 import { GanttTaskDialog, type TaskFormRequest } from "./GanttTaskForm";
+import { parseDay } from "./gantt-dates";
 import { isSummary, type TaskPlan } from "./gantt-model";
 import { editedTask, fieldsOf, parentGuard, replaceTask, removalLock, taskLocks, withCopy, withNewTask, withoutBranch, type TaskFields } from "./gantt-tasks";
-import type { GanttChartProps, GanttChartTask } from "./gantt-types";
+import type { GanttChartProps, GanttChartTask, GanttChartTaskListChange } from "./gantt-types";
+import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useAskedChange, type AskedChange } from "./use-asked-change";
 
 const sameField = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
+
+/** What the user agreed to delete. Apps may replace every object with the same values, so the values are compared. */
+const deletionOf = ({ removed, updated }: ReturnType<typeof withoutBranch>) => JSON.stringify([
+  removed.map(({ id, name, parentId, start, end, progress, dependsOn, dependencies, description, milestone, status, assignee, baselineStart, baselineEnd }) =>
+    [id, name, parentId, start, end, progress, dependsOn, dependencies, description, milestone, status, assignee, baselineStart, baselineEnd]),
+  updated.map(({ id }) => id),
+]);
 
 /** Adding, editing, copying and deleting tasks. The chart draws what this returns and hands its keys over. */
 export function useGanttTasks({ enabled, tasks, plans, rowOf, target, today, text, validate, onChange, onOpen, goTo, focusRow, onRemoved, say }: {
@@ -33,7 +42,7 @@ export function useGanttTasks({ enabled, tasks, plans, rowOf, target, today, tex
   say: (message: string) => void;
 }) {
   const [form, setForm] = React.useState<TaskFormRequest | null>(null);
-  const [removing, setRemoving] = React.useState<string | null>(null);
+  const [removing, setRemoving] = React.useState<{ key: string; agreed: string; changed?: boolean } | null>(null);
   const [menu, setMenu] = React.useState(false);
   const requests = React.useRef(0);
   const firstAdd = React.useRef<HTMLButtonElement>(null);
@@ -43,9 +52,10 @@ export function useGanttTasks({ enabled, tasks, plans, rowOf, target, today, tex
   latest.current = { plans, goTo, focusRow };
   const expect = useAskedChange(plans, say);
 
-  const ask = (next: GanttChartTask[], change: AskedChange) => {
-    expect(change);
-    onChange?.(next);
+  const ask = (next: GanttChartTask[], asked: AskedChange, change: GanttChartTaskListChange) => {
+    if (!enabled) return;
+    expect(asked);
+    onChange?.(next, change);
   };
   const appears = (id: string) => ({
     kept: (list: readonly TaskPlan[]) => list.some(({ task }) => task.id === id),
@@ -67,12 +77,16 @@ export function useGanttTasks({ enabled, tasks, plans, rowOf, target, today, tex
   const edit = (at: number) => open(text.editTask, plans[at].key, fieldsOf(plans, plans[at]), isSummary(plans[at]));
   const copy = (at: number) => {
     const { name } = plans[at].task, next = withCopy(tasks, plans, at, text.copyOf(name));
-    ask(next.tasks, { message: text.taskDuplicated(name), ...appears(next.id) });
+    ask(next.tasks, { message: text.taskDuplicated(name), ...appears(next.task.id) },
+      { type: "duplicate", source: plans[at].task, task: next.task, tasks: next.copies });
   };
   const save = (request: TaskFormRequest, fields: TaskFields) => {
+    const parent = plans.find(({ task }) => task.id === fields.parentId);
+    // It may have become read-only while the dialog was open.
+    if (parent?.task.readOnly && (request.key === null || fields.parentId !== request.initial.parentId)) return text.parentLocked;
     if (request.key === null) {
       const next = withNewTask(tasks, fields);
-      ask(next.tasks, { message: text.taskAdded(fields.name), ...appears(next.id) });
+      ask(next.tasks, { message: text.taskAdded(fields.name), ...appears(next.id) }, { type: "add", task: next.task });
       setForm(null);
       return undefined;
     }
@@ -81,10 +95,14 @@ export function useGanttTasks({ enabled, tasks, plans, rowOf, target, today, tex
       setForm(null);
       return undefined;
     }
+    if (plan.task.readOnly) return text.taskLocked;
     const change = editedTask(plan, request.initial, fields), { previous, task } = change;
     const names = [...new Set([...Object.keys(previous), ...Object.keys(task)])] as (keyof GanttChartTask)[];
     const changed = names.filter((name) => !sameField(previous[name], task[name]));
     if (changed.some((name) => ["start", "end", "progress", "milestone"].includes(name))) {
+      // One date is new and the other may have changed while the dialog was open.
+      const start = parseDay(task.start), end = parseDay(task.end);
+      if (!isSummary(plan) && !task.milestone && start !== null && end !== null && end < start) return text.reversedDates;
       const reason = validate?.(change);
       if (reason) return reason;
     }
@@ -98,21 +116,33 @@ export function useGanttTasks({ enabled, tasks, plans, rowOf, target, today, tex
           const now = list.find(({ key }) => key === request.key)?.task;
           return !!now && changed.every((name) => sameField(now[name], task[name]));
         },
-      });
+      }, { type: "edit", previous, task });
     }
     setForm(null);
     return undefined;
   };
 
-  const removedAt = removing === null ? -1 : plans.findIndex(({ key }) => key === removing);
+  const removedAt = !enabled || removing === null ? -1 : plans.findIndex(({ key }) => key === removing.key);
   const removal = React.useMemo(
     () => (removedAt < 0 ? null : { name: plans[removedAt].task.name, ...withoutBranch(tasks, plans, removedAt) }), [tasks, plans, removedAt]);
   // The question stays while its dialog closes.
   const question = React.useRef(removal);
   if (removal) question.current = removal;
+  const askRemoval = (at: number) => {
+    onOpen();
+    setRemoving({ key: plans[at].key, agreed: deletionOf(withoutBranch(tasks, plans, at)) });
+  };
+  const removedLock = removal && removalLock(plans, removedAt);
   const remove = () => {
+    // The reason is in the dialog already.
+    if (!removing || !removal || removedLock) return;
+    // What the user read when the question opened may no longer be what would go.
+    const agreed = deletionOf(removal);
+    if (agreed !== removing.agreed) {
+      setRemoving({ ...removing, agreed, changed: true });
+      return;
+    }
     setRemoving(null);
-    if (!removal) return;
     const { ids } = removal, row = rowOf[removedAt], left = removal.tasks.length;
     ask(removal.tasks, {
       message: text.taskDeleted(removal.name),
@@ -123,22 +153,53 @@ export function useGanttTasks({ enabled, tasks, plans, rowOf, target, today, tex
         if (rest.length) latest.current.focusRow(row);
         else firstAdd.current?.focus();
       },
-    });
+    }, { type: "remove", task: plans[removedAt].task, tasks: removal.removed, updatedTasks: removal.updated });
   };
+
+  // What was closed because the chart became read-only or the task went must not come back later.
+  const editingGone = form !== null && form.key !== null && !plans.some(({ key }) => key === form.key);
+  const removalGone = removing !== null && removal === null;
+  useClientLayoutEffect(() => {
+    if (!enabled) setMenu(false);
+    if (!enabled || editingGone) setForm(null);
+    if (removalGone) setRemoving(null);
+  }, [enabled, editingGone, removalGone]);
 
   // Finding them walks the tasks, so a closed menu does not look.
   const locks = React.useMemo(() => (menu && target >= 0 ? taskLocks(plans, target) : null), [menu, plans, target]);
 
-  if (!enabled) return null;
+  // Stays once it was there, so a dialog can close and return the focus.
+  const used = React.useRef(false);
+  if (enabled) used.current = true;
+  const dialogs = used.current && (
+    <>
+      <GanttTaskDialog
+        request={enabled && !editingGone ? form : null}
+        plans={plans}
+        text={text}
+        onSave={save}
+        onClose={() => setForm(null)}
+      />
+      <ConfirmDialog
+        destructive
+        open={removal !== null}
+        onOpenChange={() => setRemoving(null)}
+        title={question.current ? text.deleteTaskTitle(question.current.name) : ""}
+        description={question.current ? text.deleteTaskDescription(question.current.subtasks, question.current.links) : undefined}
+        error={removedLock ? text[removedLock] : removing?.changed ? text.deleteTaskChanged : undefined}
+        confirmLabel={text.deleteTask}
+        retryLabel={text.deleteTask}
+        onConfirm={remove}
+      />
+    </>
+  );
+  if (!enabled) return { dialogs, manager: null };
 
   const commands = {
     child: () => add(target),
     edit: () => edit(target),
     copy: () => copy(target),
-    remove: () => {
-      onOpen();
-      setRemoving(plans[target].key);
-    },
+    remove: () => askRemoval(target),
   };
   const item = (name: keyof typeof commands, label: string, icon: React.ReactNode, danger = false) => (
     <DropdownMenuItem value={name} icon={icon} color={danger ? "danger" : undefined} disabled={!!locks?.[name]}>
@@ -155,7 +216,7 @@ export function useGanttTasks({ enabled, tasks, plans, rowOf, target, today, tex
     </Button>
   );
   const targetName = target >= 0 ? plans[target].task.name : "";
-  return {
+  const manager = {
     /** Below the message of an empty chart. */
     first: <div className="idsGanttChart-emptyActions">{addButton(firstAdd)}</div>,
     tools: (
@@ -184,26 +245,6 @@ export function useGanttTasks({ enabled, tasks, plans, rowOf, target, today, tex
         </DropdownMenu>
       </div>
     ),
-    dialogs: (
-      <>
-        <GanttTaskDialog
-          request={form && (form.key === null || plans.some(({ key }) => key === form.key)) ? form : null}
-          plans={plans}
-          text={text}
-          onSave={save}
-          onClose={() => setForm(null)}
-        />
-        <ConfirmDialog
-          destructive
-          open={removal !== null}
-          onOpenChange={() => setRemoving(null)}
-          title={question.current ? text.deleteTaskTitle(question.current.name) : ""}
-          description={question.current ? text.deleteTaskDescription(question.current.subtasks, question.current.links) : undefined}
-          confirmLabel={text.deleteTask}
-          onConfirm={remove}
-        />
-      </>
-    ),
     shortcuts: (plan: TaskPlan) => (plan.task.readOnly ? undefined : "F2 Delete"),
     /** Whether a key of a row was one of these. F2 comes here only for a row without a schedule to edit. */
     keyDown(key: string, at: number) {
@@ -211,11 +252,10 @@ export function useGanttTasks({ enabled, tasks, plans, rowOf, target, today, tex
       if (!deletes && key !== "F2") return false;
       const lock = deletes ? removalLock(plans, at) : plans[at].task.readOnly ? "taskLocked" : undefined;
       if (lock) say(text[lock]);
-      else if (deletes) {
-        onOpen();
-        setRemoving(plans[at].key);
-      } else edit(at);
+      else if (deletes) askRemoval(at);
+      else edit(at);
       return true;
     },
   };
+  return { dialogs, manager };
 }

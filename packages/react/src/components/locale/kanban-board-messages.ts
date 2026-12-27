@@ -16,8 +16,10 @@ export interface KanbanBoardMessages {
   position: (column: string, position: number, count: number) => string;
   /** Announced after a move. */
   moved: (card: string, column: string, position: number, count: number) => string;
-  /** Announced when a move is cancelled or the app keeps the card in place. */
+  /** Announced when a move is cancelled. */
   kept: (card: string) => string;
+  /** Announced while the app has not moved the card. It may be saving, so this claims no result. */
+  moveRequested?: (card: string) => string;
   /** Card count of a column. */
   count: (count: number, limit?: number) => string;
   /** Reason that a full column accepts no card. */
@@ -91,6 +93,7 @@ export const koMessages: Required<KanbanBoardMessages> = {
   moved: (card, column, position, count) =>
     `‘${card}’ 카드를 ‘${column}’ 열로 옮겼습니다. ${count}장 중 ${position}번째입니다.`,
   kept: (card) => `‘${card}’ 카드는 원래 위치에 있습니다.`,
+  moveRequested: (card) => `‘${card}’ 카드 이동을 요청했습니다. 반영되면 알려 드립니다.`,
   count: (count, limit) => (limit === undefined ? `${count}장` : `${count}장 / 최대 ${limit}장`),
   limitReached: (limit) => `이 열에는 카드를 최대 ${limit}장까지 둘 수 있습니다.`,
   empty: "카드가 없습니다.",
@@ -143,6 +146,7 @@ export const enMessages: Required<KanbanBoardMessages> = {
   moved: (card, column, position, count) =>
     `Moved ${card} to ${column}, position ${position} of ${count}.`,
   kept: (card) => `${card} is in its original position.`,
+  moveRequested: (card) => `Requested the move of ${card}. You will hear when it is applied.`,
   count: (count, limit) => {
     const cards = `${count} ${count === 1 ? "card" : "cards"}`;
     return limit === undefined ? cards : `${cards} / max ${limit}`;

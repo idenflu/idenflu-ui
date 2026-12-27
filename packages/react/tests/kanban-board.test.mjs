@@ -202,7 +202,7 @@ test('a move the app ignores or takes back keeps the focus on the card', () => u
   await f.render(h(KanbanBoard, { label: '작업', columns, cards }));
   await f.menu('a', '‘완료’ 열로 이동');
   assert.deepEqual(f.board, ['abc', 'x', '']);
-  assert.equal(f.status, '‘입고’ 카드는 원래 위치에 있습니다.');
+  assert.equal(f.status, '‘입고’ 카드 이동을 요청했습니다. 반영되면 알려 드립니다.', 'the app may still be saving');
 
   await f.render(h(App, {}));
   await f.menu('a', '‘완료’ 열로 이동');
@@ -521,6 +521,149 @@ test('the new controls follow the language', () => using(async f => {
   assert.doesNotMatch(f.node.innerHTML, /[가-힣]/);
   assert.match(f.node.textContent, /1 left.*Add card.*Add column/);
   assert.match(f.card('a').textContent, /Select Receive/);
+}));
+
+/** A board whose app stores nothing by itself. */
+function Later({ seen = [], ...props }) {
+  const [value, setValue] = React.useState(props.cards ?? cards);
+  Later.set = next => act(async () => setValue(next));
+  return h(KanbanBoard, { label: '작업', columns, ...props, cards: value, onCardsChange: (...args) => seen.push(args) });
+}
+
+test('a move that is stored later is announced then, whatever else changes before', () => using(async f => {
+  const seen = [];
+  await f.render(h(Later, { seen }));
+  await f.menu('a', '‘완료’ 열로 이동');
+  const asked = '‘입고’ 카드 이동을 요청했습니다. 반영되면 알려 드립니다.';
+  assert.equal(f.status, asked);
+  await Later.set(current => current.map(card => card.id === 'x' ? { ...card, title: '반품 2' } : card));
+  assert.equal(f.status, asked);
+  await act(async () => document.activeElement.blur());
+  const other = document.createElement('input');
+  document.body.append(other);
+  await f.focus(other);
+  await Later.set(seen[0][0]);
+  assert.equal(f.status, '‘입고’ 카드를 ‘완료’ 열로 옮겼습니다. 1장 중 1번째입니다.');
+  assert.equal(f.card('a').dataset.landed, 'true');
+  f.focused(other);
+  other.remove();
+  // Another card above pushes this one, which is not the move that was asked for.
+  await f.menu('b', '아래로 이동');
+  await Later.set(current => [{ id: 'n', title: '신규', columnId: 'todo' }, ...current]);
+  assert.match(f.status, /‘검수’ 카드 이동을 요청했습니다/);
+  await Later.set(current => moveKanbanBoardCard(current, { cardId: 'b', toColumnId: 'todo', toIndex: 2 }));
+  assert.equal(f.status, '‘검수’ 카드를 ‘할 일’ 열로 옮겼습니다. 3장 중 3번째입니다.');
+}));
+
+test('a held card keeps its place among the same cards while others change', () => using(async f => {
+  const list = 'pabcd'.split('').map(id => ({ id, title: id, columnId: 'todo' }));
+  const seen = [];
+  const hold = async (...keys) => {
+    seen.length = 0;
+    await f.render(h(App, { key: Math.random(), seen, cards: list }));
+    await f.focus(f.part('b', 'handle'));
+    await f.key('Enter', ...keys);
+  };
+  const held = () => f.part('b', 'handle').getAttribute('aria-pressed') === 'true';
+  const change = next => act(async () => App.set(next));
+  // The card above leaves, another one comes, and one is only renewed.
+  await hold('ArrowDown');
+  await change(current => current.filter(({ id }) => id !== 'p'));
+  assert.equal(held(), true);
+  await change(current => [{ id: 'n', title: 'n', columnId: 'todo' }, { id: 'm', title: 'm', columnId: 'todo' }, ...current.map(card => ({ ...card }))]);
+  assert.equal(held(), true);
+  await f.key('Enter');
+  assert.equal(ids(seen[0][0], 'todo'), 'nmacbd');
+  assert.deepEqual([seen[0][1].fromIndex, seen[0][1].toIndex], [3, 4]);
+  // Another column keeps the place too.
+  await hold('ArrowRight', 'Home');
+  await change(current => [{ id: 'x', title: 'x', columnId: 'doing' }, ...current.filter(({ id }) => id !== 'a')]);
+  await f.key('Enter');
+  assert.equal(ids(seen[0][0], 'doing'), 'bx');
+  // A card that was not moved yet stays where it is.
+  await hold();
+  await change(current => current.filter(({ id }) => id !== 'p'));
+  assert.equal(held(), true);
+  await f.key('Enter');
+  assert.equal(seen.length, 0);
+}));
+
+test('a real conflict ends the move without a change', () => using(async f => {
+  const list = 'pabcd'.split('').map(id => ({ id, title: id, columnId: 'todo' }));
+  const conflicts = {
+    'moved in its column by someone else': current => moveKanbanBoardCard(current, { cardId: 'b', toColumnId: 'todo', toIndex: 0 }),
+    'moved to another column': current => moveKanbanBoardCard(current, { cardId: 'b', toColumnId: 'done', toIndex: 0 }),
+    locked: current => current.map(card => (card.id === 'b' ? { ...card, disabled: true } : card)),
+    'both neighbours of the place are gone': current => current.filter(({ id }) => id !== 'c' && id !== 'd'),
+    'the neighbours changed places': current => moveKanbanBoardCard(current, { cardId: 'd', toColumnId: 'todo', toIndex: 0 }).flatMap(card => card.id === 'c' ? [] : [card]).concat(list[3]),
+  };
+  for (const [name, change] of Object.entries(conflicts)) {
+    const seen = [];
+    await f.render(h(App, { key: name, seen, cards: list }));
+    await f.focus(f.part('b', 'handle'));
+    await f.key('Enter', 'ArrowDown');
+    await act(async () => App.set(change));
+    assert.equal(f.node.querySelector('[data-kanban-marker]'), null, name);
+    assert.equal(f.status, '‘b’ 카드는 원래 위치에 있습니다.', name);
+    assert.equal(seen.length, 0, name);
+  }
+}));
+
+test('a dragged card survives a change above it', () => using(async f => {
+  const seen = [];
+  await f.render(h(App, { seen }));
+  const box = (element, left, top, width, height) => { element.getBoundingClientRect = () => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top }); };
+  const place = () => {
+    box(f.node.querySelector('.idsKanbanBoard-columns'), 0, 0, 300, 300);
+    columns.forEach(({ id }, at) => {
+      box(f.column(id), at * 100, 0, 100, 300);
+      box(f.column(id).querySelector('ul'), at * 100, 0, 100, 300);
+      [...f.column(id).querySelectorAll('[data-kanban-card]')].forEach((card, row) => box(card, at * 100, row * 40, 100, 40));
+    });
+  };
+  const send = (target, type, clientX, clientY) => act(async () => {
+    const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX, clientY, buttons: type === 'pointerup' ? 0 : 1 });
+    Object.defineProperties(event, { pointerId: { value: 1 }, pointerType: { value: 'mouse' } });
+    target.dispatchEvent(event);
+  });
+  place();
+  await send(f.card('c'), 'pointerdown', 50, 100);
+  await send(document, 'pointermove', 150, 10);
+  assert.ok(f.node.querySelector('[data-moving]'));
+  await act(async () => App.set(current => current.filter(({ id }) => id !== 'a')));
+  assert.ok(f.node.querySelector('[data-moving]'), 'the drag goes on');
+  await send(document, 'pointerup', 150, 10);
+  assert.deepEqual(f.board, ['b', 'cx', '']);
+  assert.deepEqual([seen.length, seen[0][1].fromIndex], [1, 1]);
+}));
+
+test('readOnly closes a title that is typed and leaves viewing alone', () => using(async f => {
+  const seen = [], opened = [];
+  const board = readOnly => f.render(h(App, {
+    seen, readOnly, assignees, selectable: true, collapsible: true, onCardOpen: card => opened.push(card.id),
+    onCardAdd: draft => seen.push(draft), onColumnsChange: (...args) => seen.push(args),
+  }));
+  for (const open of [() => f.columnMenu('todo', '이름 바꾸기'), () => f.click(f.column('todo').querySelector('[data-kanban-part^="add:"]'))]) {
+    await board(false);
+    await open();
+    await f.type('바꾼 이름');
+    await board(true);
+    assert.equal(f.node.querySelector('.idsKanbanBoard-composer'), null);
+    await board(false);
+    assert.equal(f.node.querySelector('.idsKanbanBoard-composer'), null, 'it does not come back');
+  }
+  await f.click(f.part('a', 'menu'));
+  await board(true);
+  await board(false);
+  assert.equal(f.part('a', 'menu').getAttribute('aria-expanded'), 'false');
+  await board(true);
+  assert.equal(f.node.querySelector('[data-kanban-part="handle"], [data-kanban-part="columnMenu"], .idsKanbanBoard-add'), null);
+  await f.click(f.part('a', 'title'));
+  await f.click(f.part('a', 'select'));
+  await f.click(f.column('todo').querySelector('[data-kanban-part="collapse"]'));
+  assert.deepEqual(opened, ['a']);
+  assert.equal(f.column('todo').dataset.collapsed, 'true');
+  assert.equal(seen.length, 0);
 }));
 
 test('KanbanBoard types keep the fields of the app and tell the two changes apart', () => {

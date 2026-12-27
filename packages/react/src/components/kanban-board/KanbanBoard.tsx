@@ -267,7 +267,9 @@ export interface KanbanBoardProps<
    */
   virtualized?: boolean;
   /**
-   * 모든 카드의 이동, 추가와 담당자 변경, 열 편집을 막습니다. 카드는 열어 볼 수 있습니다.
+   * 카드의 이동, 추가와 담당자 변경, 열 추가와 편집을 막습니다. 입력 중이던 제목은 저장하지 않고 닫습니다.
+   * 카드 열기와 선택, 열 접기와 바로가기는 계속 사용할 수 있습니다. renderCard에 넣은 버튼과 카드 상세
+   * 화면의 수정은 앱에서 막습니다.
    * @defaultValue false
    */
   readOnly?: boolean;
@@ -423,8 +425,16 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
       onCardsChange?.(next, detail);
     };
 
-    // The app may refuse or reorder the move, so its result is read from the cards it kept.
-    const [result, setResult] = React.useState<{ from: Place; card: KanbanBoardCard; quiet: boolean }>();
+    // The app may refuse, reorder or store the move later, so its result is read from the cards.
+    const [result, setResult] = React.useState<{
+      card: KanbanBoardCard;
+      from: Place;
+      to: Place;
+      /** Card that the move passes inside its own cell. */
+      passed?: string;
+      quiet: boolean;
+      late: boolean;
+    }>();
     const [landed, setLanded] = React.useState<string>();
     /** A card outside the rendered part of a long column that has to be in the document. */
     const [pin, setPin] = React.useState<string>();
@@ -437,7 +447,10 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
         detail.laneCard = laneCard;
         list = cards.map((other) => (other === card ? laneCard : other));
       }
-      setResult({ card, from, quiet });
+      const inside = to.columnId === from.columnId && to.laneId === from.laneId;
+      const rest = inside ? mover.others(to.columnId, to.laneId, card.id) : noCards;
+      const passed = rest[to.index > from.index ? to.index - 1 : to.index]?.id;
+      setResult({ card, from, to, passed, quiet, late: false });
       setPin(card.id);
       change(
         moveKanbanBoardCard(list, {
@@ -526,26 +539,35 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
     });
     useClientLayoutEffect(() => {
       if (!result) return;
-      const { card, from } = result;
+      const { card, from, to } = result;
       const place = mover.locate(card.id)?.place;
       const column = columns.find((item) => item.id === place?.columnId);
-      if (!place || !column) return;
-      const kept =
-        place.columnId === from.columnId &&
-        place.laneId === from.laneId &&
-        place.index === from.index;
-      setMessage(
-        kept
-          ? text.kept(card.title)
-          : text.moved(
-              card.title,
-              column.title,
-              place.index + 1,
-              view.cell(column.id, place.laneId).length
-            )
-      );
-      if (!kept) setLanded(card.id);
-      if (!result.quiet) return;
+      if (!place || !column) {
+        // Hidden by a filter or gone. It may show up long after the move.
+        result.late = true;
+        return;
+      }
+      const cell = view.cell(column.id, place.laneId);
+      const at = (goal: Place) => place.columnId === goal.columnId && place.laneId === goal.laneId;
+      const passed = cell.findIndex((other) => other.id === result.passed);
+      // Later on, other cards may change the position too, so only the requested move counts.
+      const moved = !result.late
+        ? !at(from) || place.index !== from.index
+        : at(to) &&
+          (!at(from) ||
+            (passed >= 0 && (to.index > from.index ? passed < place.index : passed > place.index)));
+      const late = result.late;
+      if (moved) {
+        setResult(undefined);
+        setMessage(text.moved(card.title, column.title, place.index + 1, cell.length));
+        setLanded(card.id);
+      } else if (!late) {
+        // The app may still be saving, so this does not claim that the card stays.
+        result.late = true;
+        setMessage(text.moveRequested(card.title));
+      }
+      // The user may have gone on since then.
+      if (!result.quiet || late) return;
       // The pointer placed the card in view. Cancel any measurements still
       // following focus so scrolling immediately after a drop is respected.
       following.current?.();
@@ -556,12 +578,16 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
         part: "handle",
       };
       giveFocus(quietly);
-    }, [result]);
+    }, [result, cards]);
     React.useEffect(() => {
       if (landed === undefined) return;
       const timer = setTimeout(() => setLanded(undefined), landedTime);
       return () => clearTimeout(timer);
     }, [landed, result]);
+    // A title that was being typed must not come back when the board can be changed again.
+    useClientLayoutEffect(() => {
+      if (readOnly) setEditing(undefined);
+    }, [readOnly]);
 
     // A new card is announced once the app has put it in the board.
     const added = React.useRef<{ title: string; columnId: string; known: Set<string> } | null>(null);
@@ -619,7 +645,9 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
     const changeColumns = (
       next: KanbanBoardColumn[],
       detail: KanbanBoardColumnChange<KanbanBoardColumn>
-    ) => onColumnsChange?.(next, detail);
+    ) => {
+      if (editable) onColumnsChange(next, detail);
+    };
     const duplicate = (title: string, except?: string) =>
       columns.some((column) => column.id !== except && column.title.trim() === title)
         ? text.columnDuplicate
@@ -709,7 +737,7 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
       },
       choose: (card, key) => {
         const place = mover.locate(card.id)?.place;
-        if (!place) return;
+        if (readOnly || !place) return;
         const columnId = key.startsWith("column:") ? key.slice(7) : place.columnId;
         const laneId = key.startsWith("lane:") ? key.slice(5) : place.laneId;
         const index = {
@@ -724,6 +752,7 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
         );
       },
       assign: (card, assigneeId) => {
+        if (readOnly) return;
         const next = assigneeId || null;
         change(
           cards.map((other) => (other === card ? { ...card, assigneeId: next } : other)),
@@ -955,7 +984,7 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
                     editable={editable}
                     first={index === 0}
                     last={index === columns.length - 1}
-                    renaming={!closed && editing === `rename:${column.id}`}
+                    renaming={editable && !closed && editing === `rename:${column.id}`}
                     checkTitle={(title) => duplicate(title, column.id)}
                     onCommand={(next) => command(column, index, next)}
                     onRename={(title, back) => {

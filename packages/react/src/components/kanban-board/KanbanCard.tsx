@@ -85,6 +85,8 @@ export const KanbanCard = React.memo(function KanbanCard({
   const busy = !!card.busy;
   const movable = !fixed && !busy;
   const opened = open && movable;
+  // A menu that a lock has closed must not open again with the card.
+  if (open && !movable) setOpen(false);
   const targets = opened ? actions.targets(card).filter((group) => group.length) : [];
   const item = ({ key, label, disabled, reason }: MenuTarget) => (
     <DropdownMenuItem key={key} value={key} disabled={disabled}>

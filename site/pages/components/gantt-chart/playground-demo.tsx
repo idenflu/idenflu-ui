@@ -6,6 +6,7 @@ import { PropsPlayground, jsxAttributes, type PlaygroundControl } from "../../..
 export type GanttChartPlaygroundValues = {
   scale: string;
   density: "default" | "compact";
+  readOnly: boolean;
   editable: boolean;
   showIssues: boolean;
   showCriticalPath: boolean;
@@ -37,6 +38,7 @@ export type GanttChartPlaygroundValues = {
 export const ganttChartPlaygroundDefaults: GanttChartPlaygroundValues = {
   scale: "week",
   density: "default",
+  readOnly: false,
   editable: true,
   showIssues: true,
   showCriticalPath: false,
@@ -95,6 +97,7 @@ export const ganttChartPlaygroundControls: readonly PlaygroundControl<GanttChart
   { name: "showWeekdays", label: "요일 표시", belongsTo: { name: "scale", values: ["day"] } },
   { name: "density", label: "행 간격", options: [{ value: "default", label: "기본" }, { value: "compact", label: "좁게" }] },
   { name: "editable", label: "일정 수정" },
+  { name: "readOnly", label: "읽기 전용" },
   { name: "resizable", label: "이름 칸 손잡이" },
   { name: "taskColumns", label: "작업 정보 열" },
   ...columnControls.flatMap(({ name, label }): PlaygroundControl<GanttChartPlaygroundValues>[] => [
@@ -179,7 +182,7 @@ const chosenColumns = (values: GanttChartPlaygroundValues): GanttChartColumn[] |
 
 const managesTasks = ({ onTaskListChange, reorderable }: GanttChartPlaygroundValues) => onTaskListChange || reorderable;
 
-function chartProps({ scale, density, editable, showIssues, showCriticalPath, showBaseline, showWeekdays, resizable, taskColumns, idColumn, taskIdMode, reorderable, exportable, exportFormats, amount }: GanttChartPlaygroundValues) {
+function chartProps({ scale, density, readOnly, editable, showIssues, showCriticalPath, showBaseline, showWeekdays, resizable, taskColumns, idColumn, taskIdMode, reorderable, exportable, exportFormats, amount }: GanttChartPlaygroundValues) {
   return {
     defaultScale: scale === "day" ? undefined : (scale as GanttChartScale),
     showWeekdays: (scale === "day" && showWeekdays) || undefined,
@@ -194,6 +197,7 @@ function chartProps({ scale, density, editable, showIssues, showCriticalPath, sh
     reorderable: reorderable || undefined,
     exportable: exportable || undefined,
     exportFormats: exportable && exportFormats !== "all" ? [exportFormats as GanttChartExportFormat] : undefined,
+    readOnly: readOnly || undefined,
     editable: editable || undefined,
   };
 }
@@ -267,7 +271,7 @@ export function GanttChartPlaygroundDemos() {
       id="gantt-chart-playground"
       numbered={false}
       title="GanttChart 조합 편집기"
-      description="처음 배율은 defaultScale입니다. 차트 위의 버튼으로 바꾼 배율은 코드에 반영하지 않습니다. 이름 칸 손잡이는 defaultNameWidth를 지정하면 나타납니다. 작업 정보 열을 켜면 defaultColumns에 넣을 열을 고를 수 있고, 미리보기가 좁으면 열 대신 이름 아래의 요약으로 표시합니다. 작업 ID 열도 켤 수 있으며, 작업 ID 형식에서 ‘지정 안 함’을 고르면 계층 번호로 시작해 차트의 ‘열 설정’에서 형식을 바꿀 수 있고, 나머지를 고르면 taskIdMode로 고정합니다. 차트의 ‘열 설정’에서 바꾼 열과 형식은 코드에 반영하지 않습니다. 일정 수정, 작업 관리와 작업 연결은 따로 켤 수 있습니다. 작업 순서와 단계 변경에는 onTaskListChange가 필요하므로, 켜면 작업 관리 버튼도 함께 나옵니다. 작업 수를 1,000건이나 10,000건으로 바꾸면 virtualized로 보이는 행만 그립니다. 코드 직접 수정을 누르면 작업을 바꿔 볼 수 있습니다."
+      description="처음 배율은 defaultScale입니다. 차트 위의 버튼으로 바꾼 배율은 코드에 반영하지 않습니다. 이름 칸 손잡이는 defaultNameWidth를 지정하면 나타납니다. 작업 정보 열을 켜면 defaultColumns에 넣을 열을 고를 수 있고, 미리보기가 좁으면 열 대신 이름 아래의 요약으로 표시합니다. 작업 ID 열도 켤 수 있으며, 작업 ID 형식에서 ‘지정 안 함’을 고르면 계층 번호로 시작해 차트의 ‘열 설정’에서 형식을 바꿀 수 있고, 나머지를 고르면 taskIdMode로 고정합니다. 차트의 ‘열 설정’에서 바꾼 열과 형식은 코드에 반영하지 않습니다. 일정 수정, 작업 관리와 작업 연결은 따로 켤 수 있고, 읽기 전용을 켜면 모두 막습니다. 작업 순서와 단계 변경에는 onTaskListChange가 필요하므로, 켜면 작업 관리 버튼도 함께 나옵니다. 작업 수를 1,000건이나 10,000건으로 바꾸면 virtualized로 보이는 행만 그립니다. 코드 직접 수정을 누르면 작업을 바꿔 볼 수 있습니다."
     >
       <PropsPlayground
         label="GanttChart"

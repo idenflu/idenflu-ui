@@ -40,13 +40,14 @@ export function APIReference() {
           ["nameWidth", "undefined", "앱에서 관리하는 이름 칸의 너비(px)입니다. 96px부터 차트 너비의 70%까지 적용합니다. 작업 정보 열이 있으면 이름 칸과 열을 합쳐 차트 너비의 70%를 넘지 않습니다. onNameWidthChange와 함께 사용합니다."],
           ["defaultNameWidth", "차트 너비의 38%, 약 112~256px", "nameWidth를 생략했을 때 처음 적용할 너비(px)이며, 지정하면 손잡이를 표시합니다. 손잡이에서 Enter를 누르거나 더블클릭하면 이 너비로 돌아갑니다. 상위 작업이 있으면 생략했을 때 최소 너비가 136px입니다."],
           ["onNameWidthChange", "undefined", "너비를 바꾸면 새 너비(px)를 전달합니다. 끄는 동안에도 호출합니다. 지정하면 손잡이를 표시합니다."],
+          ["readOnly", "false", "모든 작업의 일정과 진행률, 작업 목록, 순서와 연결을 바꿀 수 없게 합니다. editable, reorderable, onTaskListChange, onDependenciesChange보다 우선하며, 변경 버튼과 손잡이를 숨기고 열려 있던 수정 창은 저장하지 않고 닫습니다. 탐색, 선택, 배율, 열 설정, 접기, 작업 ID 복사와 내보내기는 그대로 사용할 수 있습니다. 한 작업만 막으려면 작업의 readOnly를 지정합니다."],
           ["editable", "false", "막대를 끌거나 수정 창을 열어 일정과 진행률을 바꿀 수 있게 합니다. onTasksChange와 함께 사용합니다."],
           ["onTasksChange", "undefined", "막대나 일정 수정 창에서 일정이나 진행률을 바꾸면 새 작업 목록과 바뀐 내용을 전달합니다. 끄는 동안에는 호출하지 않습니다. 앱이 tasks를 갱신해야 변경이 남습니다."],
           ["validateTaskChange", "undefined", "바꿀 수 없는 이유를 반환하면 변경을 막고 그 문구를 표시합니다. 작업 수정 창에서 날짜나 진행률을 바꿀 때도 호출합니다. 끄는 동안 여러 번 호출하므로 계산만 합니다."],
           ["onTaskEdit", "undefined", "수정 버튼이나 F2를 누르면 기본 수정 창 대신 호출합니다."],
-          ["onTaskListChange", "undefined", "작업을 추가, 수정, 복제, 삭제하거나 순서와 단계를 바꾸면 새 작업 목록을 전달합니다. 전달하면 작업 관리 버튼을 표시하며, 작업이 없을 때도 첫 작업을 추가할 수 있습니다. onTasksChange와 같은 함수를 전달할 수 있습니다."],
+          ["onTaskListChange", "undefined", "작업을 추가, 수정, 복제, 삭제하거나 순서와 단계를 바꾸면 새 작업 목록과 바뀐 내용(GanttChartTaskListChange)을 전달합니다. 전달하면 작업 관리 버튼을 표시하며, 작업이 없을 때도 첫 작업을 추가할 수 있습니다. onTasksChange와 같은 함수를 전달할 수 있습니다."],
           ["reorderable", "false", "작업 이름 앞에 손잡이를 표시해 순서와 상위 작업을 바꿀 수 있게 합니다. onTaskListChange를 함께 지정해야 하며 editable과는 관계없습니다. 하위 작업도 함께 옮기고 parentId와 목록 순서만 바꿉니다. 최상위로 옮긴 작업의 parentId는 null입니다. readOnly인 작업에는 손잡이를 표시하지 않습니다."],
-          ["onDependenciesChange", "undefined", "작업 연결을 추가, 수정하거나 삭제하면 새 작업 목록을 전달합니다. 전달하면 막대의 연결점과 작업 연결 버튼을 표시합니다. 바뀐 작업의 선행 작업은 dependencies에 적고 dependsOn은 지웁니다."],
+          ["onDependenciesChange", "undefined", "작업 연결을 추가, 수정하거나 삭제하면 새 작업 목록과 바뀐 연결(GanttChartDependenciesChange)을 전달합니다. 전달하면 막대의 연결점과 작업 연결 버튼을 표시합니다. 바뀐 작업의 선행 작업은 dependencies에 적고 dependsOn은 지웁니다."],
           ["exportable", "false", "내보내기 버튼을 표시합니다. 작업이 없으면 표시하지 않습니다."],
           ["exportFormats", "['xlsx', 'pdf', 'png']", "선택할 수 있는 파일 형식입니다. 배열 순서대로 표시하며, 빈 배열이면 버튼을 표시하지 않습니다."],
           ["exportFileName", "'gantt-chart'", "저장할 파일 이름입니다. 확장자는 형식에 맞춰 붙이고 파일 이름에 쓸 수 없는 문자는 _로 바꿉니다."],
@@ -116,6 +117,34 @@ export function APIReference() {
           ["type", "필수", "바꾼 방법입니다. move는 기간 이동, start와 end는 한쪽 날짜, progress는 진행률, edit은 수정 창입니다."],
           ["previous", "필수", "바꾸기 전의 작업입니다."],
           ["task", "필수", "바꾼 값을 적용한 작업입니다. 바뀌지 않은 항목은 그대로 유지합니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="GanttChartTaskListChange 항목"
+        rows={[
+          ["type: 'add'", "{ task }", "-", "추가한 작업입니다."],
+          ["type: 'edit'", "{ previous, task }", "-", "작업 수정 창에서 바꾸기 전과 바꾼 뒤의 작업입니다."],
+          ["type: 'duplicate'", "{ source, task, tasks }", "-", "원본, 원본에 대응하는 새 작업과 하위 작업까지 포함한 새 작업 전체입니다."],
+          ["type: 'remove'", "{ task, tasks, updatedTasks }", "-", "삭제하려고 고른 작업, 하위 작업까지 포함해 삭제한 작업 전체와 삭제한 작업과의 연결을 지운 나머지 작업입니다."],
+          ["type: 'reorder'", "{ previous, task, fromParentId, toParentId, fromIndex, toIndex, undo }", "-", "옮기기 전과 옮긴 뒤의 작업과 위치입니다. 순번은 같은 상위 작업 안에서 0부터 세고, 최상위의 상위 작업 ID는 null입니다. ‘이동 실행 취소’로 되돌렸으면 undo가 true입니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="GanttChartDependenciesChange 항목"
+        contracts="GanttChartDependenciesChange"
+        rows={[
+          ["type", "필수", "작업 연결 변경을 나타내는 'dependencies'입니다."],
+          ["changes", "필수", "한 번에 저장한 연결의 변경 목록입니다. 연결을 다른 작업으로 옮기면 삭제와 추가로 나누어 전달하고, 선행 작업의 순서만 바뀌면 빈 배열입니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="GanttChartDependencyChange 항목"
+        contracts="GanttChartDependencyChange"
+        rows={[
+          ["type", "필수", "add는 추가, edit은 같은 선행 작업의 연결 방식 변경, remove는 삭제입니다."],
+          ["task", "필수", "선행 작업을 기다리는 작업입니다. 바꾼 뒤의 값입니다."],
+          ["previous", "필수", "바꾸기 전의 연결입니다. add이면 null입니다."],
+          ["dependency", "필수", "바꾼 연결입니다. remove이면 null입니다."],
         ]}
       />
       <ReferenceTable

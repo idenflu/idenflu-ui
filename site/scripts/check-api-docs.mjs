@@ -151,6 +151,8 @@ const contracts = {
   GanttChartCalendar: 'UI.GanttChartCalendar',
   GanttChartHoliday: 'UI.GanttChartHoliday',
   GanttChartTaskChange: 'UI.GanttChartTaskChange',
+  GanttChartDependenciesChange: 'UI.GanttChartDependenciesChange',
+  GanttChartDependencyChange: 'UI.GanttChartDependencyChange',
   GanttChartVirtualizationOptions: 'UI.GanttChartVirtualizationOptions',
   GanttChartIssue: 'UI.GanttChartIssue',
   GanttChartIssueOptions: 'UI.GanttChartIssueOptions',

@@ -336,7 +336,7 @@ test('the dialog adds, changes and removes links and reads out what the app kept
     await f.choose(f.field('선행 작업', f.groups()[0]), '설계');
     await f.click(f.button('저장'));
     assert.equal(f.saved.length, 2);
-    assert.equal(f.status(), '작업 연결을 바꾸지 않았습니다.');
+    assert.equal(f.status(), '작업 연결 변경을 요청했습니다. 반영되면 알려 드립니다.', 'the app may still be saving');
   } finally { await f.dispose(); }
 });
 

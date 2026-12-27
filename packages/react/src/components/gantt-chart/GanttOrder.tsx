@@ -6,7 +6,7 @@ import { DropdownMenu, DropdownMenuDivider, DropdownMenuItem } from "../dropdown
 import type { GanttChartMessages } from "../locale/gantt-chart-messages";
 import type { TaskLink, TaskPlan } from "./gantt-model";
 import { sameOutline, taskMover, withoutMove, type MoveCommand, type MoveRefusal, type MoveTarget, type MovedTasks, type TaskMover } from "./gantt-move";
-import type { GanttChartTask } from "./gantt-types";
+import type { GanttChartProps, GanttChartTask } from "./gantt-types";
 import { useAskedChange } from "./use-asked-change";
 import type { AxisView } from "./use-gantt-drag";
 import { useGanttMove, type RowMove } from "./use-gantt-move";
@@ -50,7 +50,7 @@ export function useGanttOrder({ enabled, tasks, plans, links, rows, rowOf, close
   /** Opens the parents of a task and focuses its handle. */
   focusHandle: (at: number) => void;
   say: (message: string) => void;
-  onChange?: (tasks: GanttChartTask[]) => void;
+  onChange: GanttChartProps["onTaskListChange"];
 }) {
   const [menu, setMenu] = React.useState<{ key: string; open: boolean } | null>(null);
   const [last, setLast] = React.useState<MovedTasks | null>(null);
@@ -67,7 +67,7 @@ export function useGanttOrder({ enabled, tasks, plans, links, rows, rowOf, close
     return !enabled || at < 0 || rows[rowOf[at]] !== at || plans[at].task.readOnly ? null : taskMover({ tasks, plans, links, rows, closed, at });
   };
   const parentName = ({ parent }: MoveTarget) => (parent < 0 ? null : plans[parent].task.name);
-  const change = (next: MovedTasks, wanted: GanttChartTask[], message: string) => {
+  const change = (next: MovedTasks, wanted: GanttChartTask[], message: string, undo = false) => {
     expect({
       message,
       kept: (list) => list.length === wanted.length && sameOutline(latestTasks.current, wanted),
@@ -76,7 +76,13 @@ export function useGanttOrder({ enabled, tasks, plans, links, rows, rowOf, close
         if (at >= 0) latest.current.focusHandle(at);
       },
     });
-    onChange?.(wanted);
+    // Undoing puts the task back where the move had taken it from.
+    const places = [next.order[next.moved], next.moved], ends = [next.from, next.to];
+    const [before, after] = undo ? places.reverse() : places, [from, to] = undo ? ends.reverse() : ends;
+    onChange?.(wanted, {
+      type: "reorder", previous: tasks[before], task: wanted[after],
+      fromParentId: from.parentId, toParentId: to.parentId, fromIndex: from.index, toIndex: to.index, undo,
+    });
   };
   const latestTasks = React.useRef(tasks);
   latestTasks.current = tasks;
@@ -95,10 +101,10 @@ export function useGanttOrder({ enabled, tasks, plans, links, rows, rowOf, close
     else if (seen.current === last) setLast(null);
   }, [tasks, last]);
   const undo = () => {
-    if (!last || !undoable) return;
+    if (!enabled || !last || !undoable) return;
     const before = withoutMove(tasks, last);
     if (before.refusal) say(text[before.refusal]);
-    else change(last, before.tasks, text.moveUndone(tasks[last.moved].name));
+    else change(last, before.tasks, text.moveUndone(tasks[last.moved].name), true);
   };
 
   /** Whether the places of the move still mean the same tasks and rows. */

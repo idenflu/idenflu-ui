@@ -37,6 +37,7 @@ export function taskMover({ tasks, plans, links, rows, closed, at }: {
 
   const left = rows.filter((plan) => !inBranch(plan)), first = rows.indexOf(at), size = rows.length - left.length;
   const home: MoveTarget = { parent: own.parent, index: childrenOf(own.parent).indexOf(at) };
+  const idOf = (plan: number) => (plan < 0 ? null : plans[plan].task.id);
   const isHome = ({ parent, index }: MoveTarget) => parent === home.parent && index === home.index;
   // Only the first task of a repeated ID can have children.
   const canHold = (plan: number) => plans[plan].key.endsWith(":0");
@@ -141,6 +142,8 @@ export function taskMover({ tasks, plans, links, rows, closed, at }: {
         order,
         moved: order.indexOf(placeOf.get(own.task)!),
         parentId: "parentId" in own.task ? { value: own.task.parentId } : null,
+        from: { parentId: idOf(home.parent), index: home.index },
+        to: { parentId: idOf(parent), index },
       };
     },
   };
@@ -156,7 +159,11 @@ export interface MovedTasks {
   /** New place of the task that moved, and the parent it had written down. */
   moved: number;
   parentId: { value: GanttChartTask["parentId"] } | null;
+  /** Places among the children of a parent, for the app. */
+  from: OutlinePlace;
+  to: OutlinePlace;
 }
+export interface OutlinePlace { parentId: string | null; index: number }
 
 /** Whether two lists have the same tasks in the same places, whatever else they say about them. */
 export const sameOutline = (a: readonly GanttChartTask[], b: readonly GanttChartTask[]) =>

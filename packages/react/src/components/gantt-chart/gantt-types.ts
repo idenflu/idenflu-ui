@@ -211,6 +211,82 @@ export interface GanttChartTaskChange {
   task: GanttChartTask;
 }
 
+/**
+ * 작업 목록의 변경입니다. type으로 구분합니다. add는 추가, edit은 작업 수정 창에서 저장한 수정, duplicate는 복제,
+ * remove는 삭제, reorder는 순서나 상위 작업의 변경입니다.
+ */
+export type GanttChartTaskListChange =
+  | {
+      type: "add";
+      /** 추가한 작업입니다. */
+      task: GanttChartTask;
+    }
+  | {
+      type: "edit";
+      /** 수정하기 전의 작업입니다. */
+      previous: GanttChartTask;
+      /** 수정한 작업입니다. */
+      task: GanttChartTask;
+    }
+  | {
+      type: "duplicate";
+      /** 복제할 때 고른 원본 작업입니다. */
+      source: GanttChartTask;
+      /** 원본에 대응하는 새 작업입니다. */
+      task: GanttChartTask;
+      /** 새로 만든 작업 전체입니다. task와 복제한 하위 작업이 목록 순서대로 들어 있습니다. */
+      tasks: GanttChartTask[];
+    }
+  | {
+      type: "remove";
+      /** 삭제할 때 고른 작업입니다. */
+      task: GanttChartTask;
+      /** 삭제한 작업 전체입니다. task와 하위 작업이 목록 순서대로 들어 있습니다. */
+      tasks: GanttChartTask[];
+      /** 삭제한 작업과의 연결을 지운 나머지 작업입니다. 바꾼 뒤의 값입니다. */
+      updatedTasks: GanttChartTask[];
+    }
+  | {
+      type: "reorder";
+      /** 옮기기 전의 작업입니다. */
+      previous: GanttChartTask;
+      /** 옮긴 작업입니다. */
+      task: GanttChartTask;
+      /** 원래 상위 작업의 ID입니다. 최상위이면 null입니다. */
+      fromParentId: string | null;
+      /** 새 상위 작업의 ID입니다. 최상위이면 null입니다. */
+      toParentId: string | null;
+      /** 원래 상위 작업 안에서의 순번입니다. 0부터 시작합니다. */
+      fromIndex: number;
+      /** 옮긴 뒤 새 상위 작업 안에서의 순번입니다. 0부터 시작합니다. */
+      toIndex: number;
+      /** 이동 실행 취소로 되돌린 변경이면 true입니다. */
+      undo: boolean;
+    };
+
+/** 선행 작업 연결 한 건의 변경입니다. */
+export interface GanttChartDependencyChange {
+  /** add는 추가, edit은 같은 선행 작업의 연결 방식 변경, remove는 삭제입니다. */
+  type: "add" | "edit" | "remove";
+  /** 선행 작업을 기다리는 작업입니다. 바꾼 뒤의 값입니다. */
+  task: GanttChartTask;
+  /** 바꾸기 전의 연결입니다. add이면 null입니다. */
+  previous: GanttChartDependency | null;
+  /** 바꾼 연결입니다. remove이면 null입니다. */
+  dependency: GanttChartDependency | null;
+}
+
+/** 한 번에 저장한 작업 연결의 변경입니다. */
+export interface GanttChartDependenciesChange {
+  /** 작업 연결 변경을 나타내는 값입니다. */
+  type: "dependencies";
+  /**
+   * 추가, 수정하거나 삭제한 연결입니다. 연결을 다른 작업으로 옮기면 삭제와 추가로 나누어 전달합니다. 선행 작업의
+   * 순서만 바뀌었으면 빈 배열입니다.
+   */
+  changes: GanttChartDependencyChange[];
+}
+
 /** 가상 스크롤 설정입니다. */
 export interface GanttChartVirtualizationOptions {
   /**
@@ -377,6 +453,13 @@ export interface GanttChartProps extends FocusWithinProps {
    */
   taskIdMode?: GanttChartTaskIdMode;
   /**
+   * 모든 작업의 일정과 진행률, 작업 목록, 순서와 연결을 바꿀 수 없게 합니다. editable, reorderable,
+   * onTaskListChange와 onDependenciesChange를 지정해도 변경 버튼과 손잡이를 숨기고, 열려 있던 수정 창은
+   * 저장하지 않고 닫습니다. 탐색, 선택, 배율, 열 설정, 접기, 작업 ID 복사와 내보내기는 그대로 사용할 수 있습니다.
+   * @defaultValue false
+   */
+  readOnly?: boolean;
+  /**
    * 막대를 끌거나 입력 창을 열어 일정과 진행률을 바꿀 수 있게 합니다. 하위 작업에서 계산하는 상위 작업은
    * 바꿀 수 없습니다.
    * @defaultValue false
@@ -400,11 +483,11 @@ export interface GanttChartProps extends FocusWithinProps {
    */
   onTaskEdit?: (task: GanttChartTask) => void;
   /**
-   * 작업을 추가, 수정, 복제하거나 삭제하면 새 작업 목록을 전달합니다. 전달하면 도구 모음에 작업 관리 버튼을
+   * 작업을 추가, 수정, 복제, 삭제하거나 순서를 바꾸면 새 작업 목록과 바뀐 내용을 전달합니다. 전달하면 도구 모음에 작업 관리 버튼을
    * 표시합니다. 앱이 tasks를 갱신해야 변경이 남으며, onTasksChange와 같은 함수를 전달할 수 있습니다.
    * @defaultValue undefined
    */
-  onTaskListChange?: (tasks: GanttChartTask[]) => void;
+  onTaskListChange?: (tasks: GanttChartTask[], change: GanttChartTaskListChange) => void;
   /**
    * 작업 이름 앞의 손잡이를 끌거나 키보드로 움직여 작업의 순서와 상위 작업을 바꿀 수 있게 합니다. onTaskListChange를
    * 함께 전달해야 사용할 수 있습니다. 하위 작업도 함께 옮기며, 놓거나 이동을 실행 취소할 때마다 onTaskListChange를
@@ -413,12 +496,12 @@ export interface GanttChartProps extends FocusWithinProps {
    */
   reorderable?: boolean;
   /**
-   * 작업 연결을 추가, 수정하거나 삭제하면 새 작업 목록을 전달합니다. 전달하면 막대 끝을 끌어 연결할 수 있고 도구
+   * 작업 연결을 추가, 수정하거나 삭제하면 새 작업 목록과 바뀐 연결을 전달합니다. 전달하면 막대 끝을 끌어 연결할 수 있고 도구
    * 모음에 작업 연결 버튼을 표시합니다. 바뀐 작업의 선행 작업은 dependencies에 적고 dependsOn은 지웁니다. 앱이
    * tasks를 갱신해야 변경이 남습니다.
    * @defaultValue undefined
    */
-  onDependenciesChange?: (tasks: GanttChartTask[]) => void;
+  onDependenciesChange?: (tasks: GanttChartTask[], change: GanttChartDependenciesChange) => void;
   /**
    * 작업 선택 방식입니다. single은 한 작업을 선택하고, 다시 누르면 해제합니다.
    * @defaultValue 'none'

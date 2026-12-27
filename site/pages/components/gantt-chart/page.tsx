@@ -92,20 +92,25 @@ export function GanttChartPage() {
           <li>키보드로는 작업에서 F2를 누르고, 터치로는 연필 버튼을 눌러 날짜와 진행률을 입력합니다. 앱의 편집 화면을 열려면 onTaskEdit을 전달하세요.</li>
           <li>터치에서는 작업을 한 번 누른 뒤에 막대를 끌 수 있습니다. 누르지 않은 작업에서는 차트가 스크롤됩니다.</li>
           <li>readOnly인 작업과 하위 작업이 있는 작업은 바꿀 수 없습니다. 막대가 48px보다 짧으면 진행률 손잡이를 숨기므로 수정 창에서 입력합니다.</li>
+          <li>수정 창에서 읽을 수 없는 날짜를 입력하면 나머지 값도 저장하지 않고 잘못된 날짜로 이동합니다. 창을 연 사이 tasks가 바뀌면 사용자가 고치지 않은 값은 새 값을 따릅니다.</li>
           <li>onTasksChange는 손을 뗄 때 한 번 호출합니다. 저장에 실패하면 이전 tasks를 다시 전달해 되돌리세요.</li>
+          <li>서버에 저장한 뒤 tasks를 갱신해도 됩니다. 스크린 리더에는 먼저 변경을 요청했다고 알리고, tasks에 반영되면 바뀐 내용을 알립니다. 저장 실패는 차트가 알 수 없으므로 앱에서 안내하세요.</li>
+          <li>권한이 없거나 마감한 일정에는 차트에 readOnly를 지정합니다. editable과 변경 콜백은 그대로 두어도 되며, 일정뿐 아니라 작업 관리, 순서와 연결도 함께 막습니다. 앱이 직접 만든 수정 화면은 앱에서 막으세요.</li>
         </ul>
         <CodeBlock language="tsx" copy maxHeight={320} aria-label="일정과 진행률 수정 코드" code={sources["gantt-chart/editing"]} />
       </Section>
       <Section
         id="gantt-chart-management"
         title="작업 추가와 삭제"
-        description="onTaskListChange를 전달하면 배율 옆에 ‘작업 추가’와 ‘작업 관리’가 나옵니다. 작업을 누른 뒤 ‘작업 관리’를 열어 하위 작업을 추가하거나 수정, 복제, 삭제해 보세요."
+        description="onTaskListChange를 전달하면 배율 옆에 ‘작업 추가’와 ‘작업 관리’가 나옵니다. 작업을 누른 뒤 ‘작업 관리’를 열어 하위 작업을 추가하거나 수정, 복제, 삭제해 보세요. 차트 아래에 마지막 변경이 표시됩니다."
       >
         <StoreSchedule />
         <ul>
           <li>‘작업 관리’는 마지막으로 누르거나 키보드로 이동한 작업에 적용합니다. 이 작업의 왼쪽에 선을 표시하고, 메뉴의 맨 위에 이름을 표시합니다.</li>
           <li>삭제하면 확인을 거쳐 하위 작업을 모두 삭제하고, 다른 작업에 남은 선후 관계도 지웁니다. 상위 작업을 복제하면 하위 작업과 그 사이의 선후 관계까지 새 ID로 복제합니다.</li>
           <li>readOnly인 작업은 수정하거나 삭제하고 하위 작업을 추가할 수 없습니다. 이 작업의 선행 작업과 이 작업을 포함한 상위 작업도 삭제할 수 없으며, 메뉴에 이유를 표시합니다. 복제한 작업은 readOnly가 아닙니다.</li>
+          <li>삭제를 확인하는 동안 작업이 읽기 전용이 되면 삭제하지 않고 이유를 표시합니다. 작업 내용이나 함께 지울 항목이 바뀌면 바뀐 내용을 보여 주고 한 번 더 확인합니다.</li>
+          <li>onTaskListChange의 두 번째 인자로 무엇을 바꿨는지 받습니다. type으로 추가, 수정, 복제, 삭제와 순서 변경을 구분해 필요한 요청만 보내세요. 목록만 필요하면 첫 번째 인자만 받아도 됩니다.</li>
           <li>새 작업의 ID는 차트에서 만듭니다. 서버에서 ID를 정하면 저장한 뒤 그 ID를 넣은 tasks를 전달하고, parentId와 선후 관계의 ID도 함께 바꾸세요.</li>
           <li>작업 수정 창에서 날짜나 진행률을 바꾸면 validateTaskChange도 확인합니다. 작업을 추가하거나 삭제할 때의 업무 규칙은 onTaskListChange에서 확인하고, 허용하지 않으면 tasks를 그대로 두세요.</li>
         </ul>
@@ -150,6 +155,7 @@ export function GanttChartPage() {
         <ul>
           <li>날짜는 자동으로 옮기지 않습니다. 기준보다 빠른 작업은 showIssues를 켜면 표시합니다.</li>
           <li>같은 작업, 이미 연결한 작업, 상위 작업과 하위 작업 사이, 순환하게 되는 연결은 막고 이유를 표시합니다. readOnly인 작업의 선행 작업은 바꿀 수 없습니다.</li>
+          <li>onDependenciesChange의 두 번째 인자에는 추가, 수정하거나 삭제한 연결이 changes로 들어 있습니다. 창에서 여러 연결을 바꾸고 저장하면 한 번에 전달합니다.</li>
           <li>dependsOn은 모두 FS로 표시합니다. 연결을 바꾼 작업은 dependencies에 적고 dependsOn은 지우므로, 서버에 저장할 때 dependencies를 먼저 확인하세요.</li>
         </ul>
         <CodeBlock language="tsx" copy maxHeight={320} aria-label="작업 연결 코드" code={sources["gantt-chart/dependencies"]} />

@@ -27,13 +27,14 @@ import { workCalendar } from "./gantt-calendar";
 import { sameValues, taskChange } from "./gantt-changes";
 import { criticalRows } from "./gantt-critical-path";
 import { dateFormats, localDay, parseDay } from "./gantt-dates";
-import { linkGuard, movedLink, sameLink, withLinks } from "./gantt-dependencies";
+import { linkChanges, linkGuard, movedLink, sameLink, withLinks } from "./gantt-dependencies";
 import { dependencyCircles } from "./gantt-graph";
 import { barEdge, halfHeights, type BarSide, type LinkSpace } from "./gantt-links";
 import { daysTooEarly, findIssues, issueTypes, type PlanIssue } from "./gantt-issues";
 import { chartRange, dayWidths, isDone, isSummary, openRows, planTasks, taskBar, taskLinks, tickUnit, type TaskLink, type TaskPlan, type TaskValues } from "./gantt-model";
 import { sameYear, taskText } from "./gantt-text";
 import type { GanttChartProps, GanttChartScale, GanttChartTaskChangeType } from "./gantt-types";
+import { useAskedChange } from "./use-asked-change";
 import { useGanttDrag } from "./use-gantt-drag";
 import { useGanttLinkPull, type HitEnd, type LinkPull } from "./use-gantt-link-pull";
 import { defaultVirtualHeight, useGanttRows } from "./use-gantt-rows";
@@ -123,7 +124,8 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       defaultColumns,
       onColumnsChange,
       taskIdMode,
-      editable = false,
+      readOnly = false,
+      editable: editableProp = false,
       onTasksChange,
       validateTaskChange,
       onTaskEdit,
@@ -149,6 +151,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     },
     ref
   ) {
+    const editable = editableProp && !readOnly;
     const { locale } = useLocale();
     const text = useGroupMessages("ganttChart", koMessages, enMessages);
     const baseId = React.useId();
@@ -157,7 +160,8 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     const [collapsed, setCollapsed] = useValue<readonly string[]>(collapsedProp, defaultCollapsed, (ids) => onCollapsedChange?.([...ids]));
     const [nameWidth, setNameWidth] = useValue<number | undefined>(nameWidthProp, defaultNameWidth, (width) => onNameWidthChange?.(width!));
     const [activeKey, setActiveKey] = React.useState<string | null>(null);
-    const [editing, setEditing] = React.useState<string | null>(null);
+    const [editing, setEditing] = React.useState<{ id: number; key: string } | null>(null);
+    const edits = React.useRef(0);
     const [message, setMessage] = React.useState("");
     // The server does not know the day of the reader, so it is read after hydration.
     const [localToday, setLocalToday] = React.useState<number | null>(null);
@@ -203,7 +207,8 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     }, [plans, rows]);
     const keys = React.useMemo(() => rows.map((at) => plans[at].key), [plans, rows]);
     const from = parseDay(rangeStart), to = parseDay(rangeEnd);
-    const room = editable && (scale === "day" || scale === "week") ? editRoom : 0, anchor = mark ?? localToday;
+    // Locking the chart for a moment must not move the axis.
+    const room = editableProp && (scale === "day" || scale === "week") ? editRoom : 0, anchor = mark ?? localToday;
     const computed = React.useMemo(
       () => chartRange(plans, scale, anchor, from, to, { room, baseline: showBaseline }), [plans, scale, anchor, from, to, room, showBaseline]);
     // Memoized rows compare the range by identity.
@@ -370,19 +375,22 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     };
     const check = (plan: TaskPlan, values: TaskValues, type: GanttChartTaskChangeType) =>
       validateTaskChange?.(taskChange(plan, values, type)) || undefined;
-    // The app may refuse a change, so its result is read from the tasks it kept.
-    const [result, setResult] = React.useState<{ key: string; values: TaskValues } | null>(null);
+    const expectValues = useAskedChange(plans, say);
     const commit = (plan: TaskPlan, values: TaskValues, type: GanttChartTaskChangeType) => {
-      if (sameValues(plan, values)) return;
-      const change = taskChange(plan, values, type);
-      setResult({ key: plan.key, values });
+      if (!canEdit(plan) || sameValues(plan, values)) return;
+      const change = taskChange(plan, values, type), { key, task: { name } } = plan;
+      const changed = (["start", "end", "progress"] as const).filter((field) => values[field] !== plan[field]);
+      expectValues({
+        message: text.changed(name, texts.summary(values)),
+        pending: text.changeRequested(name),
+        // The app may have stored something else about the task meanwhile.
+        kept(list) {
+          const now = list.find((item) => item.key === key);
+          return !!now && changed.every((field) => now[field] === values[field]);
+        },
+      });
       onTasksChange?.(tasks.map((task) => (task === plan.task ? change.task : task)), change);
     };
-    useClientLayoutEffect(() => {
-      const plan = result && plans.find(({ key }) => key === result.key);
-      if (!plan) return;
-      setMessage(sameValues(plan, result.values) ? text.changed(plan.task.name, texts.summary(plan)) : text.kept(plan.task.name));
-    }, [result]);
     const { drag, begin, endsDrag } = useGanttDrag({
       view: axisView,
       find: editablePlan,
@@ -420,7 +428,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     }, [links, plans, rowOf, issueKey, circle, critical]);
 
     /* Links that are pulled from bar to bar or changed in the dialog. */
-    const connecting = onDependenciesChange !== undefined;
+    const connecting = onDependenciesChange !== undefined && !readOnly;
     const linkSpace: LinkSpace | null = range && measured
       ? { plans, rows, range, position, density, x: (day) => (day - range.start) * dayWidth } : null;
     const [linkRequest, setLinkRequest] = React.useState<LinkRequest | null>(null);
@@ -432,26 +440,29 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       setLinkRequest({ id: linkRequests.current, key, from: predecessor });
     };
     const openLinksOf = ({ key, task }: TaskPlan) => openLinks(task.readOnly ? "" : key);
-    const written = (own: readonly TaskLink[]) => own.map((link) => `${link.type} ${plans[link.from].key}`).join("\n");
-    // The app may refuse these too.
-    const [linkResult, setLinkResult] = React.useState<readonly (readonly [key: string, links: string])[] | null>(null);
+    const written = (from: readonly TaskPlan[], own: readonly TaskLink[]) => own.map((link) => `${link.type} ${from[link.from].key}`).join("\n");
+    const expectLinks = useAskedChange(plans, say);
     const changeLinks = (next: ReadonlyMap<number, readonly TaskLink[]>) => {
+      if (!connecting) return;
       const list = withLinks(tasks, plans, next);
       if (!list) {
         setMessage(text.linkLocked);
         return;
       }
-      setLinkResult([...next].map(([at, own]) => [plans[at].key, written(own)]));
-      onDependenciesChange?.(list);
+      const wanted = new Map([...next].map(([at, own]) => [plans[at].key, written(plans, own)]));
+      expectLinks({
+        message: [...next].map(([at, own]) => own.length
+          ? text.linksChanged(plans[at].task.name, own.map(({ from, type }) => texts.linked(labelOf(from), type)).join(", "))
+          : text.linksRemoved(plans[at].task.name)).join(" "),
+        pending: text.linksRequested,
+        kept(now) {
+          const own = new Map([...wanted.keys()].map((key) => [key, [] as TaskLink[]]));
+          for (const link of taskLinks(now)) own.get(now[link.to].key)?.push(link);
+          return [...wanted].every(([key, links]) => now.some((plan) => plan.key === key) && written(now, own.get(key)!) === links);
+        },
+      });
+      onDependenciesChange?.(list, { type: "dependencies", changes: linkChanges(plans, links, next, (task) => list[tasks.indexOf(task)]) });
     };
-    useClientLayoutEffect(() => {
-      if (!linkResult) return;
-      setMessage(linkResult.map(([key, wanted]) => {
-        const at = placeOf.get(key), own = links.filter(({ to }) => to === at);
-        if (at === undefined || written(own) !== wanted) return text.linksKept;
-        return own.length ? text.linksChanged(plans[at].task.name, names(at)) : text.linksRemoved(plans[at].task.name);
-      }).join(" "));
-    }, [linkResult]);
     const jointOf = ({ at, side }: HitEnd) => {
       const x = linkSpace && at >= 0 ? barEdge(linkSpace, plans[at], rowOf[at], side) : null;
       if (x === null) return null;
@@ -541,8 +552,16 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
       if (!canEdit(plan)) return;
       setHint(null);
       if (onTaskEdit) onTaskEdit(plan.task);
-      else setEditing(plan.key);
+      else setEditing({ id: ++edits.current, key: plan.key });
     };
+
+    const edited = editing ? editablePlan(editing.key) : undefined;
+    const closesEditor = editing !== null && !edited, closesLinks = linkRequest !== null && !connecting;
+    useClientLayoutEffect(() => {
+      // What a lock or a removed task has closed must not come back later.
+      if (closesEditor) setEditing(null);
+      if (closesLinks) setLinkRequest(null);
+    }, [closesEditor, closesLinks]);
 
     /* Tooltip and the arrows that stand out. */
     const [hovered, setHovered] = React.useState<string | null>(null);
@@ -575,7 +594,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     };
 
     const order = useGanttOrder({
-      enabled: reorderable && onTaskListChange !== undefined,
+      enabled: !readOnly && reorderable && onTaskListChange !== undefined,
       tasks, plans, links, rows, rowOf, closed, text, view: axisView, say, onChange: onTaskListChange,
       gapRow(clientY) {
         const y = clientY - body.current!.getBoundingClientRect().top, row = rowAt(y), { top, height } = position(row);
@@ -609,8 +628,8 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
     };
 
     const manageAt = found >= 0 ? rows[found] : selectedRow >= 0 ? rows[selectedRow] : -1;
-    const manager = useGanttTasks({
-      enabled: showToolbar && onTaskListChange !== undefined,
+    const { manager, dialogs } = useGanttTasks({
+      enabled: !readOnly && showToolbar && onTaskListChange !== undefined,
       tasks, plans, rowOf, target: manageAt, today: mark ?? localToday, text, validate: validateTaskChange, onChange: onTaskListChange,
       onOpen() {
         clearTimeout(timer.current);
@@ -948,6 +967,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
                 <div
                   id={`${baseId}-grid`}
                   role={tree ? "treegrid" : "grid"}
+                  aria-readonly={readOnly || undefined}
                   aria-label={label}
                   aria-rowcount={windowed.enabled ? rows.length + 1 : undefined}
                   className="idsGanttChart-grid"
@@ -1054,9 +1074,9 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
             {hintRow >= 0 && details()}
             {pull && !drag && pullDetails(pull)}
             {copied.notice && noticeRow >= 0 && <GanttCopyNotice notice={copied.notice} row={() => rowElement(noticeRow)} />}
-            {connecting && (
+            {onDependenciesChange && (
               <GanttLinkEditor
-                request={linkRequest}
+                request={connecting ? linkRequest : null}
                 plans={plans}
                 links={links}
                 ids={ids}
@@ -1069,27 +1089,23 @@ export const GanttChart = React.forwardRef<HTMLDivElement, GanttChartProps>(
                 onClose={() => setLinkRequest(null)}
               />
             )}
-            {editable && (
-              <>
-                {!onTaskEdit && (
-                  <GanttEditor
-                    plan={(editing && editablePlan(editing)) || null}
-                    text={text}
-                    check={(plan, values) => (sameValues(plan, values) ? undefined : check(plan, values, "edit"))}
-                    onSave={(plan, values) => {
-                      setEditing(null);
-                      commit(plan, values, "edit");
-                    }}
-                    onClose={() => setEditing(null)}
-                  />
-                )}
-              </>
+            {editableProp && !onTaskEdit && (
+              <GanttEditor
+                request={editing && edited ? { id: editing.id, plan: edited } : null}
+                text={text}
+                check={(plan, values) => (sameValues(plan, values) ? undefined : check(plan, values, "edit"))}
+                onSave={(plan, values) => {
+                  setEditing(null);
+                  commit(plan, values, "edit");
+                }}
+                onClose={() => setEditing(null)}
+              />
             )}
           </>
         )}
         {/* Stays while the last task goes and the first one comes. */}
-        {(editable || manager || order.undoButton || connecting || ids) && <div role="status" className="idsGanttChart-visuallyHidden">{message}</div>}
-        {manager?.dialogs}
+        {(editableProp || onTaskListChange || onDependenciesChange || ids) && <div role="status" className="idsGanttChart-visuallyHidden">{message}</div>}
+        {dialogs}
       </div>
     );
   }
