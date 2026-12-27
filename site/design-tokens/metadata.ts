@@ -171,6 +171,9 @@ const layers: Record<string, Entry> = {
   "z-tooltip": ["툴팁 레이어", "Popover API를 지원하지 않는 브라우저에서 툴팁의 순서입니다.", "tooltip 툴팁", ["Tooltip"]],
 };
 const shadows: Record<string, Entry> = {
+  "shadow-card-weak": ["약한 카드 그림자", "카드를 배경에서 살짝 구분할 때 사용합니다.", "card surface weak 표면", ["Card"]],
+  "shadow-card-medium": ["기본 카드 그림자", "그림자형 카드의 기본 깊이입니다.", "card surface medium 표면", ["Card"]],
+  "shadow-card-strong": ["강한 카드 그림자", "독립된 카드를 더 또렷하게 구분할 때 사용합니다.", "card surface strong 표면", ["Card"]],
   "shadow-popup": ["팝업 그림자", "Popover, DropdownMenu, Select처럼 기준 요소에 붙어 뜨는 팝업의 그림자입니다.", "popup dropdown 팝업", ["Popover", "DropdownMenu", "Select"]],
   "shadow-toast": ["토스트 그림자", "Toast의 그림자입니다. 팝업보다 진합니다.", "toast 토스트", ["Toast"]],
   "shadow-dialog": ["대화상자 그림자", "Dialog와 Drawer의 그림자입니다.", "dialog drawer modal 대화상자 모달", ["Dialog", "Drawer"]],

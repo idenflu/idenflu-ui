@@ -49,6 +49,7 @@ import {
   type ThemeSettings,
 } from "../../../theme-editor/settings";
 import { adjustBrandColor, checkThemeStates } from "../../../theme-editor/states";
+import { SurfaceControl } from "../../../surface-control";
 import { setPlaygroundTheme, setThemeSettings, useThemeEditor } from "../../../theme-editor/store";
 import { useThemeLibrary } from "../../../theme-editor/use-library";
 
@@ -250,7 +251,7 @@ export function ThemeEditorPage() {
   /** Replaces the whole edit and keeps the one before, so a preset or a reset never loses work. */
   const replace = (next: ThemeSettings, done: string, undoable = true) => {
     // Settings without chart colors have no key for them, and must not keep the ones edited before.
-    setThemeSettings({ chart: undefined, ...next });
+    setThemeSettings({ chart: undefined, surfaceStyle: undefined, shadowStrength: undefined, ...next });
     setGeneration((value) => value + 1);
     setNotice({ text: done, file: themeJsonFile(next), previous: undoable && !sameSettings(next, settings) ? settings : undefined });
   };
@@ -355,6 +356,7 @@ export function ThemeEditorPage() {
               onValueChange={(density) => setThemeSettings({ density: density as ScreenDensity })}
             />
           </div>
+          <SurfaceControl settings={settings} onChange={setThemeSettings} />
           <div className="theme-editor-actions">
             <SaveThemeDialog
               settings={settings}

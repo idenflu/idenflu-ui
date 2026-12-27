@@ -28,8 +28,8 @@ function ThemeChoice() {
       </div>
       {theme === "edited" && <ThemeSummary settings={settings} />}
       <p className="site-caption" role="status">
-        {theme === "default" ? "패키지의 기본 색과 모서리, 간격으로 표시하고 내려받습니다."
-          : unchanged ? "아직 바꾼 값이 없어 기본 테마와 같은 모습입니다. Theme editor에서 색이나 모서리, 밀도를 바꿔보세요."
+        {theme === "default" ? "패키지의 기본 색, 모서리, 간격과 표면으로 표시하고 내려받습니다."
+          : unchanged ? "아직 바꾼 값이 없어 기본 테마와 같은 모습입니다. Theme editor에서 색, 모서리, 밀도나 표면 스타일을 바꿔보세요."
           : `편집한 ${settings.name} 테마로 표시하고, 내려받는 프로젝트에도 넣습니다.`}
       </p>
       {theme === "edited" && warnings > 0 && (

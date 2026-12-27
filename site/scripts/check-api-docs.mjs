@@ -109,7 +109,7 @@ const contracts = {
   ButtonLink: "Pick<ComponentProps<typeof UI.ButtonLink>, 'children' | 'href' | 'render' | 'variant' | 'color' | 'size' | 'fullWidth' | 'iconOnly' | 'target' | 'aria-label' | 'onClick' | 'ref'>",
   Link: "Pick<ComponentProps<typeof UI.Link>, 'children' | 'href' | 'render' | 'color' | 'underline' | 'target' | 'showExternalIcon' | 'aria-label' | 'onClick' | 'ref'>",
   ButtonGroup: "Pick<ComponentProps<typeof UI.ButtonGroup>, 'children' | 'aria-label' | 'aria-labelledby' | 'ref' | 'size'>",
-  Card: "Pick<ComponentProps<typeof UI.Card>, 'variant' | 'ref'>",
+  Card: "Pick<ComponentProps<typeof UI.Card>, 'variant' | 'shadowStrength' | 'ref'>",
   CardTitle: "Pick<ComponentProps<typeof UI.CardTitle>, 'as' | 'ref'>",
   // Chip is overloaded: a read-only Chip's ref is the span, a selectable or closable one's a button.
   // ComponentProps reads only the last (button) signature, so ref is declared for both elements. A union of

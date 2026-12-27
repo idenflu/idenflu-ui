@@ -67,7 +67,7 @@ function engine({ stored, values = new Map(), blocked = {}, forced = false } = {
   run();
   return {
     get api() { return window.IdenfluPreferences; },
-    head, styles, storage, events, calls, run,
+    head, styles, storage, events, calls, run, dataset: document.documentElement.dataset,
     theme(theme) { document.documentElement.dataset.theme = theme; themeObserver(); },
     storageEvent(event) { (listeners.get('storage') || []).forEach((listener) => listener(event)); },
   };
@@ -854,4 +854,23 @@ test('code highlighting validates values, persists off and restores the docs sit
   app.storageEvent({key:storageKey, newValue:JSON.stringify({codeHighlight:'vivid'})});
   assert.equal(app.api.get().codeHighlight, 'vivid');
   assert.equal(app.api.reset().codeHighlight, 'default');
+});
+
+test('surface preferences restore before rendering, ignore unknown choices and reset separately from density', () => {
+  const view = engine({ stored: JSON.stringify({ surfaceStyle: 'shadow', shadowStrength: 'strong' }) });
+  assert.deepEqual(view.dataset, { theme: 'light', surfaceStyle: 'shadow', shadowStrength: 'strong' });
+  view.api.set({ shadowStrength: 'unknown', surfaceStyle: 'constructor' });
+  assert.equal(view.dataset.shadowStrength, 'strong');
+  view.api.setDensity('compact');
+  assert.equal(view.dataset.surfaceStyle, 'shadow');
+  view.api.set({ surfaceStyle: 'flat' });
+  assert.equal(view.api.density(), 'compact');
+  assert.match(view.api.cssText(), /data-surface-style="flat"/);
+  const restored = engine({ stored: view.storage.get(storageKey) });
+  assert.equal(restored.dataset.surfaceStyle, 'flat');
+  restored.api.set({ surfaceStyle: 'shadow' });
+  assert.equal(restored.dataset.shadowStrength, 'strong');
+  restored.api.reset();
+  assert.deepEqual(restored.dataset, { theme: 'light' });
+  assert.doesNotMatch(restored.api.cssText(), /data-surface-style/);
 });

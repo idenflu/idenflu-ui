@@ -3,24 +3,28 @@ import { cva } from "class-variance-authority";
 
 export type CardProps = React.HTMLAttributes<HTMLElement> & {
   /**
-   * 기본 카드는 테두리로, fill은 배경색으로 영역을 구분합니다.
+   * default는 영역의 data-surface-style을 따릅니다. 지정하지 않은 영역에서는 테두리형입니다.
+   * outline, fill, shadow는 각각 테두리, 배경색, 그림자를 이 카드에 고정합니다.
    * @defaultValue 'default'
    */
-  variant?: "default" | "fill";
+  variant?: "default" | "outline" | "fill" | "shadow";
+  /** 그림자형에서만 적용합니다. 생략하면 영역의 data-shadow-strength 또는 medium을 따릅니다. */
+  shadowStrength?: "weak" | "medium" | "strong";
 };
 
 const cardClasses = cva("idsCard-root", {
   variants: {
-    variant: { default: null, fill: "idsCard-fill" },
+    variant: { default: null, outline: "idsCard-outline", fill: "idsCard-fill", shadow: "idsCard-shadow" },
+    shadowStrength: { weak: "idsCard-weak", medium: "idsCard-medium", strong: "idsCard-strong" },
   },
 });
 
-export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ className, variant = "default", ...props }, ref) {
+export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ className, variant = "default", shadowStrength, ...props }, ref) {
   return (
     <article
       {...props}
       ref={ref}
-      className={cardClasses({ variant, className })}
+      className={cardClasses({ variant, shadowStrength, className })}
     />
   );
 });

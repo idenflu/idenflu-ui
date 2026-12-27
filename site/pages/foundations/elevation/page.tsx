@@ -33,7 +33,7 @@ const layers = tokenNames(/^--ids-z-/);
 
 // Surfaces from the page up: cards sit on the page, popups and toasts float, modals block.
 const surfaces = [
-  { key: "card", title: "카드", detail: "그림자 없음 · --ids-border 경계", token: undefined },
+  { key: "card", title: "카드", detail: "테두리형 · --ids-border 경계", token: undefined },
   { key: "popup", title: "팝업", detail: "Select·Popover·DropdownMenu·날짜 팝업", token: "--ids-shadow-popup" },
   { key: "toast", title: "토스트", detail: "잠시 떠 있는 알림", token: "--ids-shadow-toast" },
   { key: "dialog", title: "모달", detail: "Dialog·Drawer", token: "--ids-shadow-dialog" },
@@ -55,11 +55,11 @@ const elevationCss = `/* app.css: styles.css 다음에 불러옵니다. */
 
 const elevationCode = `import { Button, Card, CardDescription, CardTitle, Popover } from '@idenflu/idf-ui-react';
 
-// 카드는 페이지 위의 영역이므로 그림자 없이 경계로 구분하고,
+// 카드에는 테두리형을 지정하고,
 // Popover는 패키지가 팝업 그림자와 최상위 레이어를 적용합니다.
 export function ReportCard() {
   return (
-    <Card>
+    <Card variant="outline">
       <CardTitle>주간 리포트</CardTitle>
       <CardDescription>12월 3주 차 진행 현황입니다.</CardDescription>
       <Popover label="공유 범위" trigger={<Button variant="outline">공유 범위</Button>}>
@@ -72,7 +72,7 @@ export function ReportCard() {
 const related = [
   { href: "#/components/popover?section=popover-api-title", title: "Popover API", text: "팝업의 배치와 열림 상태" },
   { href: "#/components/dialog?section=dialog-api-title", title: "Dialog API", text: "모달과 모달이 아닌 Dialog" },
-  { href: "#/components/card?section=card-api-title", title: "Card API", text: "그림자 없이 경계로 구분하는 영역" },
+  { href: "#/components/card?section=card-api-title", title: "Card API", text: "카드 표면과 그림자 강도 지정" },
   { href: "#/foundations/border-radius", title: "Border & Radius", text: "카드와 패널의 경계선" },
 ] as const;
 
@@ -86,7 +86,7 @@ export function ElevationDemos() {
         description="높이는 표면이 페이지에 붙어 있는지, 잠시 떠 있는지, 다른 조작을 막는지 알려줍니다."
       >
         <ul className="site-install-notes">
-          <li>카드와 패널에는 그림자를 쓰지 않습니다. 기본 카드와 패널은 <code>--ids-border</code>로, 채움 카드는 배경색으로 영역을 구분합니다.</li>
+          <li>기본 카드는 <code>--ids-border</code>로 경계를 표시합니다. 화면 조정에서 평면형을 선택하면 배경색으로, 그림자형을 선택하면 카드 전용 그림자로 영역을 구분합니다.</li>
           <li>Select·Popover·DropdownMenu·날짜 팝업처럼 트리거 옆에 잠시 뜨는 표면은 <code>--ids-shadow-popup</code>을 사용합니다.</li>
           <li>Toast는 <code>--ids-shadow-toast</code>, 모달 Dialog·Drawer는 가장 넓게 퍼지는 <code>--ids-shadow-dialog</code>를 사용합니다.</li>
           <li>그림자는 테마마다 값이 다릅니다. 어두운 배경에서도 떠 있는 표면이 구분되도록 Dark 값이 더 짙습니다.</li>
@@ -115,7 +115,7 @@ export function ElevationDemos() {
           <div className="site-example">
             <h3 className="site-example-title">실제 카드와 팝업</h3>
             <p className="site-caption">버튼을 누르면 Popover가 팝업 그림자로 카드 위에 열립니다.</p>
-            <Card>
+            <Card variant="outline">
               <CardTitle>주간 리포트</CardTitle>
               <CardDescription>12월 3주 차 진행 현황입니다.</CardDescription>
               <Popover label="공유 범위" trigger={<Button variant="outline">공유 범위</Button>}>

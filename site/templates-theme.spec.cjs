@@ -76,12 +76,15 @@ test('a theme edited in the editor reaches the templates, a reload and the downl
   await page.getByRole('textbox', {name: '라이트 브랜드 색', exact: true}).fill('#176545');
   await page.getByRole('slider', {name: '모서리', exact: true}).fill('6');
   await option(page, '화면 밀도', '여유');
+  await page.getByRole('radio', {name: '그림자형'}).check();
+  await option(page, '그림자 강도', '강하게');
   await page.getByRole('link', {name: '업무 템플릿에 적용하기', exact: true}).click();
   await expect(page).toHaveURL(/#\/templates\?section=templates-theme$/);
   const choice = page.locator('#templates-theme'), edited = button(choice, '편집한 테마');
   await expect(edited).toHaveAttribute('aria-pressed', 'true');
   await expect(choice).toContainText('라이트 #176545');
   await expect(choice).toContainText('모서리 6px');
+  await expect(choice).toContainText('표면 그림자형 · 강하게');
   await page.reload();
   await expect(edited).toHaveAttribute('aria-pressed', 'true');
   await expect(choice).toContainText('라이트 #176545');
@@ -97,7 +100,10 @@ test('a theme edited in the editor reaches the templates, a reload and the downl
   expect(project.name).toBe('idenflu-template-orders-spring-app.zip');
   const file = path => project.files[`idenflu-template-orders-spring-app/${path}`];
   expect(file('src/theme/theme.css')).toContain('--ids-primary: #176545');
-  expect(JSON.parse(file('src/theme/theme.json')).density).toBe('comfortable');
+  expect(JSON.parse(file('src/theme/theme.json'))).toMatchObject({
+    density: 'comfortable', surfaceStyle: 'shadow', shadowStrength: 'strong',
+  });
+  expect(file('index.html')).toContain('data-surface-style="shadow" data-shadow-strength="strong"');
   expect(file('index.html')).toContain('data-brand="spring-app" data-screen-density="comfortable"');
   await expect(section.getByRole('status').filter({hasText: 'idenflu-template-orders-spring-app.zip'})).toBeVisible();
 

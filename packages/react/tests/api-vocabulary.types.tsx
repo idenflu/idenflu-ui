@@ -17,6 +17,8 @@ import type { PopupAlign } from '../dist/index.js';
 <Skeleton shape="rounded" />;
 <Skeleton shape="circle" />;
 <Card variant="default" />;
+<Card variant="outline" />;
+<Card variant="shadow" shadowStrength="strong" />;
 <Card variant="fill" style={{ borderRadius: 12 }} />;
 // @ts-expect-error Avatar has no pill shape.
 <Avatar shape="pill" />;
@@ -26,8 +28,10 @@ import type { PopupAlign } from '../dist/index.js';
 <Skeleton shape="pill" />;
 // @ts-expect-error Card follows --ids-control-radius instead of accepting shape.
 <Card shape="rounded" />;
-// @ts-expect-error The bordered card is the default variant.
-<Card variant="outline" />;
+// @ts-expect-error The flat surface uses the existing fill variant.
+<Card variant="flat" />;
+// @ts-expect-error Only weak, medium and strong are valid shadow strengths.
+<Card shadowStrength="high" />;
 // @ts-expect-error Avatar variant was replaced by shape.
 <Avatar variant="circle" />;
 // @ts-expect-error Badge rounded was replaced by shape="pill".

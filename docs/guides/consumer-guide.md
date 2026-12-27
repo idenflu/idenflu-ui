@@ -92,6 +92,22 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 
 변수의 이름과 기본값, 적용 대상은 문서 사이트에서 관리합니다. 여러 컴포넌트가 함께 읽는 변수와 적용 순서는 [Customization](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-variables-title)에, 한 컴포넌트가 읽는 변수는 그 문서의 ‘스타일’ 섹션에 있습니다. 문서 검색에 `--ids-button-bg`처럼 변수 이름을 입력해도 찾을 수 있습니다.
 
+### 카드 표면과 그림자 강도
+
+앱 전체나 특정 영역에 `data-surface-style`을 지정합니다. 기본값은 `outline`(테두리형)입니다. `flat`(평면형)은 배경색으로 구분하고 `shadow`(그림자형)는 `data-shadow-strength`로 강도를 조절합니다. 강도는 `weak`, `medium`(기본), `strong` 중에서 고릅니다.
+
+```tsx
+import { Card, CardTitle } from "@idenflu/idf-ui-react";
+
+<section data-surface-style="shadow" data-shadow-strength="strong">
+  <Card><CardTitle>이번 달 매출</CardTitle></Card>
+  <Card shadowStrength="weak"><CardTitle>지난달 매출</CardTitle></Card>
+  <Card variant="outline"><CardTitle>집계 기준</CardTitle></Card>
+</section>
+```
+
+`variant`를 생략하거나 `default`로 두면 가장 가까운 영역의 설정을 따릅니다. 카드 하나에 스타일을 고정할 때는 `fill`(평면형), `outline`, `shadow`를 사용합니다. `shadowStrength`는 그림자형에서만 보입니다. 표면을 바꿔도 모서리와 여백, 팝업과 대화상자의 그림자는 바뀌지 않습니다.
+
 ### 중첩 테마와 앱 스타일
 
 가장 가까운 `data-theme="light"` 또는 `data-theme="dark"`가 색을 정합니다. 테마 경계는 해당 테마의 기본 의미 색을 다시 선언합니다. 앱이 바꾼 의미 색을 그 안에도 쓰려면 경계에도 지정합니다. 브랜드별 두 테마의 CSS를 미리 만드는 방법은 [브랜드 테마](brand-themes.md)를 참고합니다.

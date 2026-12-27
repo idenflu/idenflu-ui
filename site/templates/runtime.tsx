@@ -1,11 +1,11 @@
 import * as React from "react";
 import { ButtonLink } from "@idenflu/idf-ui-react";
 import { followTheme } from "../theme-editor/live-theme";
-import { createThemeOutput, parseThemeSettings, themeAttributes, type ThemeSettings } from "../theme-editor/settings";
+import { parseThemeSettings, themeAttributes, type ThemeSettings } from "../theme-editor/settings";
 import { templates, type Template, type TemplateId } from "./catalog";
 import { connectFrame } from "./frame";
 import { ScreenLink } from "./shared/hooks";
-import { requestedTheme, templateAddress } from "./theme";
+import { templateThemeCss, requestedTheme, templateAddress } from "./theme";
 
 const apps: Record<TemplateId, () => Promise<{ App: React.ComponentType }>> = {
   dashboard: () => import("./dashboard/App"),
@@ -100,7 +100,7 @@ function useTheme(settings: ThemeSettings | null) {
     if (!sheet.current || !settings) return;
     const style = sheet.current;
     const attributes = Object.entries(themeAttributes(settings));
-    style.textContent = createThemeOutput(settings).css;
+    style.textContent = templateThemeCss(settings);
     for (const [name, value] of attributes) document.documentElement.setAttribute(name, value);
     return () => {
       style.textContent = "";

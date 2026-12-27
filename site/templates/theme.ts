@@ -1,3 +1,5 @@
+import tokens from "@idenflu/idf-ui-react/tokens.json";
+import { surfaceText } from "../surface";
 import { chartNumber, chartVariables } from "../theme-editor/chart-palette";
 import { densityNames, modeNames, modes } from "../theme-editor/labels";
 import {
@@ -38,6 +40,28 @@ export const projectName = (id: TemplateId, settings: ThemeSettings | null) =>
 const cssFile = "src/theme/theme.css";
 const jsonFile = "src/theme/theme.json";
 
+// The published package used by ZIPs predates Card surface presets. Use the same public
+// palette and shadow values on the template's panels in both the preview and the download.
+export function templateThemeCss(settings: ThemeSettings) {
+  const css = themeCssFile(settings);
+  const { surfaceStyle, shadowStrength = "medium" } = settings;
+  if (!surfaceStyle || surfaceStyle === "outline") return css;
+  const shadow = surfaceStyle === "shadow" && tokens.elevation[`--ids-shadow-card-${shadowStrength}`];
+  const root = `[data-surface-style="${surfaceStyle}"]`;
+  const panels = ":is(.dash-chart, .app-panel)";
+  return css + `
+@media screen and (forced-colors: none) {
+  ${root} ${panels} {
+    border-color: transparent;
+    background: var(${shadow ? "--ids-surface-raised" : "--ids-surface"});${shadow ? `\n    box-shadow: ${shadow.light.css};` : ""}
+  }
+  ${root}[data-theme="dark"] ${panels} {
+    ${shadow ? `box-shadow: ${shadow.dark.css};` : "background: var(--ids-surface-raised);"}
+  }
+}
+`;
+}
+
 function readme(settings: ThemeSettings) {
   const chart = modes.flatMap((mode) => chartVariables.flatMap((variable) => {
     const color = settings.chart?.[mode]?.[variable];
@@ -52,15 +76,16 @@ Theme editor에서 만든 \`${settings.name}\` 테마를 적용했습니다. \`n
 ${modes.map((mode) => `| ${modeNames[mode]} 브랜드 색 | \`${settings[mode]}\` |`).join("\n")}
 | 모서리 | ${settings.radius}px |
 | 화면 밀도 | ${densityNames[settings.density]} |
+| 표면 스타일 | ${surfaceText(settings)} |
 ${chart.map((line) => `${line}\n`).join("")}
 | 파일 | 내용 |
 | --- | --- |
 | \`${cssFile}\` | 만들어 둔 테마 CSS입니다. \`src/main.tsx\`가 패키지 스타일 다음에 불러옵니다. |
 | \`${jsonFile}\` | 같은 테마의 설정입니다. 앱은 읽지 않으며 Theme editor의 **설정 불러오기**로 열어 이어서 고칩니다. |
-| \`index.html\` | \`<html>\`의 \`data-brand\`와 \`data-screen-density\`가 테마를 켭니다. |
+| \`index.html\` | \`<html>\`의 \`${attributeText(settings)}\` 속성이 테마를 켭니다. |
 
-테마를 고치면 Theme editor의 **내보내기**에서 CSS와 설정 JSON을 내려받아 위 두 파일의 내용을 바꿉니다. 테마 이름이나 화면 밀도를 바꿨다면 \`index.html\`의 두 속성도 같은 값으로 고칩니다.
-이미 있는 앱에 넣을 때는 \`src/theme\`도 복사하고 최상위 요소에 두 속성을 지정합니다. 기본 테마로 되돌리려면 \`src/main.tsx\`에서 \`theme.css\`를 불러오는 줄과 두 속성을 지웁니다.
+테마를 수정할 때는 편집한 테마로 템플릿을 다시 내려받아 \`src/theme\`의 두 파일과 \`index.html\`의 테마 속성을 함께 교체합니다. 템플릿의 CSS에는 카드와 업무 패널의 표면 스타일도 들어 있습니다.
+이미 있는 앱에 넣을 때는 \`src/theme\`도 복사하고 최상위 요소에 테마 속성을 지정합니다. 기본 테마로 되돌리려면 \`src/main.tsx\`에서 \`theme.css\`를 불러오는 줄과 테마 속성을 지웁니다.
 
 `;
 }
@@ -81,7 +106,7 @@ export function themedProject(files: ProjectFiles, settings: ThemeSettings): Pro
     "index.html": place(files, "index.html", '<html lang="ko">', `<html lang="ko" ${attributeText(settings)}>`),
   };
   return Object.fromEntries(Object.entries(files).flatMap(([path, text]) => [
-    ...(path === "src/main.tsx" ? [[cssFile, themeCssFile(settings)], [jsonFile, themeJsonFile(settings)]] : []),
+    ...(path === "src/main.tsx" ? [[cssFile, templateThemeCss(settings)], [jsonFile, themeJsonFile(settings)]] : []),
     [path, changed[path] ?? text],
   ]));
 }

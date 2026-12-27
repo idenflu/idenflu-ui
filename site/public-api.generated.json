@@ -2693,8 +2693,12 @@
         "type": "React.Ref<HTMLElement> | undefined",
         "optional": true
       },
+      "shadowStrength": {
+        "type": "\"medium\" | \"strong\" | \"weak\" | undefined",
+        "optional": true
+      },
       "variant": {
-        "type": "\"default\" | \"fill\" | undefined",
+        "type": "\"default\" | \"fill\" | \"outline\" | \"shadow\" | undefined",
         "optional": true
       }
     },

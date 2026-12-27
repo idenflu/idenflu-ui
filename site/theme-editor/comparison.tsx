@@ -1,3 +1,4 @@
+import { surfaceText } from "../surface";
 import * as React from "react";
 import {
   Select,
@@ -76,6 +77,12 @@ export function ComparisonTable({ settings, compared }: { settings: ThemeSetting
       edited: `${densityNames[settings.density]} · ${densityText(settings.density)}`,
       other: `${densityNames[other.density]} · ${densityText(other.density)}`,
       same: settings.density === other.density,
+    },
+    {
+      label: "표면 스타일",
+      edited: surfaceText(settings),
+      other: surfaceText(other),
+      same: surfaceText(settings) === surfaceText(other),
     },
     ...modes.map((mode) => ({
       label: `${modeNames[mode]} 대비 미달`, edited: result(checks, mode), other: result(otherChecks, mode),

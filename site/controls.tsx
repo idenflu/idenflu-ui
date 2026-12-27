@@ -4,6 +4,8 @@ import { Button, Dialog, IconButton, Segmented, Select, Slider, TextField, type 
 import { SettingsIcon, XIcon, MoonIcon, SunIcon } from '@idenflu/idf-ui-react/icons';
 import type { ScreenDensity } from '@idenflu/idf-ui-react/theme';
 import { CodeHighlightSelect } from './components/CodeHighlightSelect';
+import { SurfaceControl } from './surface-control';
+import type { SurfaceSettings } from './surface';
 import { DensityField } from './density-control';
 import { ComponentContrastTable, useComponentContrast } from './pages/foundations/states/component-contrast';
 import { formatRatio, reviewComponentContrast } from './pages/foundations/states/contrast';
@@ -12,7 +14,7 @@ type PreferenceKey = 'fontSize' | 'lineHeight' | 'spacing' | 'controlHeight' | '
 type PreferenceFont = 'pretendard' | 'wanted-sans';
 type Theme = 'light' | 'dark';
 type ColorToken = '--ids-primary' | '--ids-text' | '--ids-text-secondary' | '--ids-surface' | '--ids-border' | '--ids-primary-control' | '--ids-canvas' | '--ids-danger' | '--ids-success' | '--ids-warning' | '--ids-info';
-export type PreferenceValues = Record<PreferenceKey, number> & { fontFamily:PreferenceFont; codeHighlight:CodeBlockHighlight; colors?: Partial<Record<Theme, Partial<Record<ColorToken, string>>>> };
+export type PreferenceValues = Record<PreferenceKey, number> & SurfaceSettings & { fontFamily:PreferenceFont; codeHighlight:CodeBlockHighlight; colors?: Partial<Record<Theme, Partial<Record<ColorToken, string>>>> };
 type PreferenceUpdate = Partial<Omit<PreferenceValues, 'colors'>> & { colors?: Partial<Record<Theme, Partial<Record<ColorToken, string | null>>>> };
 const baseColors: [ColorToken, string][] = [['--ids-primary','Primary'],['--ids-text','Text Primary'],['--ids-text-secondary','Text Secondary'],['--ids-surface','Surface'],['--ids-border','Border'],['--ids-primary-control','Control Primary'],['--ids-canvas','Canvas']];
 const semanticColors: [ColorToken, string][] = [['--ids-danger','Danger'],['--ids-success','Success'],['--ids-warning','Warning'],['--ids-info','Info']];
@@ -151,6 +153,9 @@ export function SiteSettings({ tooltipPlacement }: { tooltipPlacement?: 'bottom'
           <CodeHighlightSelect label="구문 강조 스타일" value={values.codeHighlight}
             onChange={codeHighlight => window.IdenfluPreferences.set({codeHighlight})} />
           <p className="site-preferences-hint">문서의 코드 예제에 적용합니다. 기본 스타일은 Default입니다.</p>
+        </section>
+        <section>
+          <SurfaceControl settings={values} onChange={change => window.IdenfluPreferences.set(change)} />
         </section>
         <section aria-labelledby="site-layout-title">
           <h3 id="site-layout-title" className="site-preferences-section-title">크기·간격</h3>

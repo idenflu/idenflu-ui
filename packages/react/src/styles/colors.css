@@ -204,6 +204,9 @@
   --ids-danger-dark: var(--ids-color-red-700);
 
   /* Elevation: anchored popups, then toasts, then dialogs and drawers. */
+  --ids-shadow-card-weak: 0 1px 4px rgb(16 32 56 / 8%);
+  --ids-shadow-card-medium: 0 2px 4px rgb(16 32 56 / 6%), 0 6px 16px rgb(16 32 56 / 8%);
+  --ids-shadow-card-strong: 0 3px 6px rgb(16 32 56 / 9%), 0 8px 20px rgb(16 32 56 / 13%);
   --ids-shadow-popup: 0 4px 16px rgb(0 0 0 / 10%);
   --ids-shadow-toast: 0 4px 16px rgb(0 0 0 / 16%);
   --ids-shadow-dialog: 0 16px 48px rgb(20 20 20 / 12%);
@@ -303,6 +306,9 @@
   --ids-danger-dark: var(--ids-color-red-200);
 
   /* Elevation: light shadows vanish on the dark canvas, so each step is denser. */
+  --ids-shadow-card-weak: 0 1px 4px rgb(0 0 0 / 22%);
+  --ids-shadow-card-medium: 0 2px 4px rgb(0 0 0 / 18%), 0 6px 16px rgb(0 0 0 / 22%);
+  --ids-shadow-card-strong: 0 3px 6px rgb(0 0 0 / 24%), 0 8px 20px rgb(0 0 0 / 34%);
   --ids-shadow-popup: 0 4px 16px rgb(0 0 0 / 32%);
   --ids-shadow-toast: 0 4px 16px rgb(0 0 0 / 40%);
   --ids-shadow-dialog: 0 16px 48px rgb(0 0 0 / 40%);

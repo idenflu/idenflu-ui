@@ -95,3 +95,23 @@ test('the default address and file name stay as they were and a themed address r
   for(const value of ['','{','{"brand":{"name":"a","light":{"--ids-primary":"red;}*{"}}}','{"brand":{"name":"\\"><script>"}}','{"brand":{"name":"a","light":{"--ids-text":"#000"}}}'])
     assert.ok(theme.requestedTheme(new URLSearchParams({theme:value})).error,value);
 });
+
+test('surface settings survive template addresses, JSON and downloaded CSS without changing older themes', () => {
+  for (const surfaceStyle of ['flat', 'shadow', 'outline']) {
+    const settings = {...plain, surfaceStyle, shadowStrength: 'strong'};
+    const files = theme.themedProject(projects.dashboard, settings);
+    assert.deepEqual(theme.parseThemeSettings(files['src/theme/theme.json']), {settings});
+    const url = new URL(theme.templateAddress('dashboard', settings), 'https://example.org');
+    assert.deepEqual(theme.requestedTheme(url.searchParams).settings, settings);
+    assert.ok(files['index.html'].includes(`data-surface-style="${surfaceStyle}" data-shadow-strength="strong"`));
+    assert.equal(files['src/theme/theme.css'], theme.templateThemeCss(settings));
+    if (surfaceStyle === 'shadow') assert.match(files['src/theme/theme.css'], /box-shadow: .*8px 20px/);
+    if (surfaceStyle === 'flat') assert.match(files['src/theme/theme.css'], /background: var\(--ids-surface\);/);
+  }
+  for (const key of ['surfaceStyle', 'shadowStrength']) {
+    for (const value of ['constructor', '', null, '"><script>', {}]) {
+      const result = theme.parseThemeSettings(JSON.stringify({brand: {name: 'app'}, [key]: value}));
+      assert.match(result.error, new RegExp(key));
+    }
+  }
+});
