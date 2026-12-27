@@ -35,6 +35,20 @@ test('tree grid selection, order and async status belong to their published clas
   }
 });
 
+test('tree grid marks only the requested first column on header and body cells', () => {
+  for (const stickyFirstColumn of [undefined, true]) {
+    const grid = render(h(TreeGrid, {
+      label: '조직', rows: ['팀'], getRowId: id => id, getChildRows: () => [],
+      columns: ['이름', '부서'].map(id => ({ id, header: id, accessor: row => row })),
+      stickyFirstColumn, classNames: { headerCell: 'app-headerCell', cell: 'app-cell' },
+    }));
+    for (const part of ['headerCell', 'cell']) {
+      expectState(grid, 'TreeGrid', part, 'data-pinned', stickyFirstColumn ? 'start' : null);
+      assert.equal(grid.querySelectorAll('.app-' + part)[1].getAttribute('data-pinned'), null);
+    }
+  }
+});
+
 test('tree grid rows without lazy loading expose expansion only when a branch has children', () => {
   for (const expanded of [true, false]) {
     const grid = render(h(TreeGrid, {

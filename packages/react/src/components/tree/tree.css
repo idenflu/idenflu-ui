@@ -53,6 +53,23 @@
     color: var(--ids-text);
   }
 
+  /* Only fields that let a branch be selected set aria-current here. The line takes its width
+     from the padding, as in a leaf. Nested branches already keep room for it. */
+  &:where([aria-current]) {
+    border-inline-start: 2px solid transparent;
+    padding-inline-start: calc(var(--ids-space-03) - 2px);
+  }
+
+  &[aria-current] {
+    border-inline-start-color: var(--ids-primary);
+    font-weight: var(--ids-font-weight-medium);
+
+    &,
+    &:where(:hover) {
+      color: var(--ids-text-accent);
+    }
+  }
+
   &[aria-disabled="true"] {
     color: var(--ids-text-disabled);
     cursor: var(--_ids-disabled-cursor);
@@ -68,6 +85,18 @@
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
+  }
+
+  /* The name selects, so the arrow gets a press area of its own up to the edges of the row. */
+  :where(.idsTree-selectableBranches) & {
+    box-sizing: content-box;
+    flex: none;
+    margin: calc(-1 * var(--ids-space-02)) calc(-1 * var(--ids-space-03));
+    padding: var(--ids-space-02) var(--ids-space-03);
+  }
+
+  :where(.idsTree-selectableBranches .idsTree-summary:not([aria-disabled="true"])) > &:where(:hover) {
+    color: var(--ids-primary);
   }
 }
 
@@ -118,8 +147,17 @@
   }
 }
 
-/* Default. Only current leaves are filled; branch summaries never carry aria-current. */
+/* Default. Current leaves are filled. */
 :where(.idsTree-selectedBackground) .idsTree-item[aria-current] {
+  background: var(--ids-surface-selected);
+
+  &:where(:not([aria-disabled="true"]):hover) {
+    background: var(--ids-surface-selected-hover);
+  }
+}
+
+/* Branch summaries carry aria-current only where a field lets them be selected. */
+:where(.idsTree-selectedBackground) .idsTree-summary[aria-current] {
   background: var(--ids-surface-selected);
 
   &:where(:not([aria-disabled="true"]):hover) {

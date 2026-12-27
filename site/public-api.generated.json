@@ -671,6 +671,10 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "selectableParents": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "size": {
         "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
@@ -7043,6 +7047,10 @@
         "type": "string",
         "optional": false
       },
+      "maxHeight": {
+        "type": "number | string | undefined",
+        "optional": true
+      },
       "onBlur": {
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
@@ -7093,6 +7101,10 @@
       },
       "sort": {
         "type": "null | TreeGridSort | undefined",
+        "optional": true
+      },
+      "stickyFirstColumn": {
+        "type": "boolean | undefined",
         "optional": true
       }
     },

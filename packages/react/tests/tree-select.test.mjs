@@ -465,3 +465,95 @@ test('clearable resets the selection once and returns focus to the field', async
     assert.equal(new FormData(form).get('department'), 'branch-ops');
   } finally { await f.dispose(); }
 });
+
+test('selectableParents selects a branch by its name, Enter and Space, and the arrow only opens it', async () => {
+  const f = fixture(), changes = [];
+  try {
+    await f.render(h('form', null, h(TreeSelect, { label:'소속 부서', name:'department', items, selectableParents:true, required:true, onValueChange:value => changes.push(value) })));
+    const form = f.node.querySelector('form');
+    await click(trigger(f.node));
+    const arrow = path => itemAt(f.node, path).querySelector('.idsTree-indicator');
+    const pressArrow = path => act(async () => arrow(path).dispatchEvent(new MouseEvent('click', { bubbles:true })));
+    await pressArrow('본사');
+    assert.equal(itemAt(f.node, '본사').getAttribute('aria-expanded'), 'true');
+    await pressArrow('본사');
+    assert.equal(itemAt(f.node, '본사').getAttribute('aria-expanded'), 'false');
+    assert.deepEqual(changes, [], 'the arrow never selects');
+
+    await click(itemAt(f.node, '본사').querySelector('.idsTreeSelect-label'));
+    assert.deepEqual(changes, ['hq']);
+    assert.equal(isOpen(f.node), false);
+    assert.ok(document.activeElement === trigger(f.node));
+    assert.equal(trigger(f.node).getAttribute('aria-label'), '소속 부서: 본사');
+    assert.deepEqual(new FormData(form).getAll('department'), ['hq'], 'only the branch is submitted, not its children');
+    assert.equal(form.checkValidity(), true);
+
+    await click(trigger(f.node));
+    assert.equal(itemAt(f.node, '본사').getAttribute('aria-current'), 'true');
+    await key(searchBox(f.node), 'ArrowDown');
+    assert.equal(pathOf(document.activeElement), '본사', 'the tree starts at the selected branch');
+    await press('ArrowRight');
+    assert.equal(itemAt(f.node, '본사').getAttribute('aria-expanded'), 'true');
+    await press('ArrowLeft');
+    assert.equal(itemAt(f.node, '본사').getAttribute('aria-expanded'), 'false');
+    await press('ArrowDown');
+    assert.deepEqual(changes, ['hq'], 'arrow keys never select');
+    const down = await key(document.activeElement, ' ');
+    assert.equal(down.defaultPrevented, true);
+    assert.equal(isOpen(f.node), true, 'Space waits for keyup, as on a leaf');
+    await key(document.activeElement, ' ', {}, 'keyup');
+    assert.deepEqual(changes, ['hq', 'branch']);
+
+    // A nested branch from a search, and a leaf as before.
+    await click(trigger(f.node));
+    await type(searchBox(f.node), '경영지원');
+    await key(searchBox(f.node), 'ArrowDown');
+    await press('Enter');
+    assert.deepEqual(changes, ['hq', 'branch', 'hq-support']);
+    assert.equal(trigger(f.node).getAttribute('aria-label'), '소속 부서: 본사 › 경영지원본부');
+    await click(trigger(f.node));
+    assert.ok(itemAt(f.node, '본사 › 경영지원본부'), 'opening reveals the selected branch');
+    await click(itemAt(f.node, '본사 › 개발팀'));
+    assert.deepEqual(changes, ['hq', 'branch', 'hq-support', 'hq-dev']);
+    await act(async () => form.reset());
+    assert.equal(new FormData(form).get('department'), '');
+  } finally { await f.dispose(); }
+});
+
+test('a disabled branch is neither selected nor opened with selectableParents', async () => {
+  const f = fixture(), changes = [];
+  try {
+    await f.render(h('form', null, h(TreeSelect, { label:'소속 부서', name:'department', items, selectableParents:true, defaultValue:'lab', onValueChange:value => changes.push(value) })));
+    assert.equal(trigger(f.node).getAttribute('aria-label'), '소속 부서: 연구소', 'the field still names a value that was disabled later');
+    assert.equal(new FormData(f.node.querySelector('form')).get('department'), '', 'and does not submit it');
+    await click(trigger(f.node));
+    const lab = itemAt(f.node, '연구소');
+    await click(lab);
+    await act(async () => lab.querySelector('.idsTree-indicator').dispatchEvent(new MouseEvent('click', { bubbles:true })));
+    await focus(lab);
+    await press('Enter');
+    await space(lab);
+    await press('ArrowRight');
+    assert.equal(lab.getAttribute('aria-expanded'), 'false');
+    assert.equal(isOpen(f.node), true);
+    assert.deepEqual(changes, []);
+  } finally { await f.dispose(); }
+});
+
+test('without selectableParents the name, Enter and Space of a branch only open and close it', async () => {
+  const f = fixture(), changes = [];
+  try {
+    await f.render(h(TreeSelect, { label:'소속 부서', items, onValueChange:value => changes.push(value) }));
+    await click(trigger(f.node));
+    const hq = itemAt(f.node, '본사');
+    await click(hq.querySelector('.idsTreeSelect-label'));
+    assert.equal(hq.getAttribute('aria-expanded'), 'true');
+    await focus(hq);
+    await press('Enter');
+    assert.equal(hq.getAttribute('aria-expanded'), 'false');
+    await space(hq);
+    assert.equal(hq.getAttribute('aria-expanded'), 'true');
+    assert.equal(popup(f.node).querySelector('.idsTree-selectableBranches'), null);
+    assert.deepEqual(changes, []);
+  } finally { await f.dispose(); }
+});

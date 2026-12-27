@@ -22,6 +22,8 @@ export type TreeGridPlaygroundValues = {
   selectionMode: NonNullable<TreeGridProps<Unit>["selectionMode"]>;
   size: NonNullable<TreeGridProps<Unit>["size"]>;
   showColumnDividers: boolean;
+  stickyFirstColumn: boolean;
+  maxHeight: "none" | "160";
   /** Set on every column; the grid itself has no such prop. */
   sortable: boolean;
 };
@@ -32,6 +34,8 @@ export const treeGridPlaygroundDefaults: TreeGridPlaygroundValues = {
   selectionMode: "none",
   size: "md",
   showColumnDividers: false,
+  stickyFirstColumn: false,
+  maxHeight: "none",
   sortable: false,
 };
 
@@ -48,6 +52,8 @@ export const treeGridPlaygroundControls: readonly PlaygroundControl<TreeGridPlay
   { name: "selectionMode", options: [{ value: "none" }, { value: "single" }, { value: "multiple" }] },
   { name: "size", options: sizes.map((value) => ({ value })) },
   { name: "showColumnDividers" },
+  { name: "stickyFirstColumn" },
+  { name: "maxHeight", options: [{ value: "none", label: "제한 없음" }, { value: "160", label: "160px" }] },
   { name: "sortable", label: "열 정렬 허용" },
 ];
 
@@ -56,6 +62,8 @@ export function treeGridPlaygroundProps(values: TreeGridPlaygroundValues) {
     selectionMode: values.selectionMode === treeGridPlaygroundDefaults.selectionMode ? undefined : values.selectionMode,
     size: values.size === treeGridPlaygroundDefaults.size ? undefined : values.size,
     showColumnDividers: values.showColumnDividers || undefined,
+    stickyFirstColumn: values.stickyFirstColumn || undefined,
+    maxHeight: values.maxHeight === "none" ? undefined : Number(values.maxHeight),
   };
 }
 
@@ -196,7 +204,7 @@ export function TreeGridPlaygroundDemos() {
       id="tree-grid-playground"
       numbered={false}
       title="조합 편집기"
-      description="행 선택과 크기, 열 구분선, 정렬을 바꿉니다. 하위 행을 ‘펼칠 때 요청’으로 두고 부산지사를 펼치면 처음에 실패하므로, 실패 안내와 다시 시도까지 확인할 수 있습니다. 열 정렬 허용은 모든 열의 sortable을 바꿉니다."
+      description="행 선택과 크기, 열 구분선, 고정, 정렬을 바꿉니다. 첫 열 고정은 미리보기 폭을 줄이면 확인할 수 있습니다. 하위 행을 ‘펼칠 때 요청’으로 두고 부산지사를 펼치면 처음에 실패하므로, 실패 안내와 다시 시도까지 확인할 수 있습니다. 열 정렬 허용은 모든 열의 sortable을 바꿉니다."
     >
       <PropsPlayground
         label="TreeGrid"

@@ -8,6 +8,7 @@ import { OrganizationGrid } from "./organization.example";
 import { TreeGridPlaygroundDemos } from "./playground-demo";
 import { SelectableTreeGrid } from "./selection.example";
 import { SortedTreeGrid } from "./sort.example";
+import { StickyTreeGrid } from "./sticky.example";
 
 function LoadStatusTable({ rows }: { rows: readonly (readonly [status: string, meaning: string, behavior: string])[] }) {
   return (
@@ -89,6 +90,22 @@ export function TreeGridPage() {
         <li>숫자는 크기로, 글자는 한국어 순서로 비교하며 글자 속 숫자도 크기로 봅니다. 그래서 2층이 10층보다 앞섭니다. 값이 같으면 전달한 순서를 유지합니다.</li>
         <li>null, undefined, 빈 문자열과 NaN은 방향과 관계없이 마지막에 둡니다. 0은 값으로 정렬합니다. 표시하는 값과 순서가 다르면 sortAccessor를 지정하세요.</li>
         <li>정렬은 받은 행에만 적용합니다. 서버가 정렬한 행을 전달해도 화면에서 같은 규칙으로 다시 정렬하므로, 서버의 기준이 다르면 sortAccessor로 맞추세요.</li>
+      </ul>
+    </Section>
+    <Section
+      id="tree-grid-sticky"
+      // Unnumbered, so the numbered addresses of later sections stay the same.
+      numbered={false}
+      title="머리글과 첫 열 고정"
+      description="월별 처리 건수를 오른쪽과 아래로 스크롤해 보세요. 조직 이름과 월이 남아 있어 어느 값인지 확인할 수 있습니다."
+    >
+      <StickyTreeGrid />
+      <CodeBlock code={sources["tree-grid/sticky"]} language="tsx" format="none" copy maxHeight={480} filename="StickyTreeGrid.tsx" />
+      <ul>
+        <li>maxHeight를 지정하면 넘치는 행을 표 안에서 스크롤하고 머리글을 고정합니다. stickyFirstColumn은 첫 열만 고정하며, 두 속성은 따로 쓸 수 있습니다.</li>
+        <li>화면이 좁아 첫 열과 나머지 중 가장 넓은 열을 함께 보일 수 없으면 첫 열도 함께 스크롤합니다. 휴대폰에서도 고정하려면 첫 열의 width를 줄이세요.</li>
+        <li>방향키로 이동한 셀은 고정한 머리글과 첫 열에 가려지지 않게 스크롤합니다.</li>
+        <li>고정한 첫 열은 행의 배경색을 따릅니다. classNames.row로 배경을 바꿀 때는 뒤의 값이 비치지 않게 불투명한 색을 쓰세요.</li>
       </ul>
     </Section>
     <Section

@@ -162,12 +162,12 @@ async function render(name, { parts, states }) {
     if (name === 'TreeGrid' && parts.includes('statusRow')) {
       // Probe optional states separately to preserve the original cell and toggle counts.
       await act(async () => root.render(h(ui.TreeGrid, {
-        ...props, selectionMode: 'multiple', selectedRowIds: ['team'],
+        ...props, selectionMode: 'multiple', selectedRowIds: ['team'], stickyFirstColumn: true,
         columns: props.columns.map(column => ({ ...column, sortable: true })),
         sort: { columnId: 'name', direction: 'asc' },
         getChildRows: () => [], getChildRowsStatus: () => 'loading',
       })));
-      recordStates('aria-selected', 'data-selected', 'aria-sort', 'data-status');
+      recordStates('aria-selected', 'data-selected', 'aria-sort', 'data-status', 'data-pinned');
       Object.assign(result.slots, observe(['statusRow'], []).slots);
     }
     if (name === 'DataGrid') {

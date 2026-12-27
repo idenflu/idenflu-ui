@@ -234,3 +234,114 @@ test('a parent waits, fails and loads in its own place, always at the height of 
   await expect(row(page, '연구소')).toBeVisible();
   await expect(parent.getByRole('rowheader')).toBeFocused();
 });
+
+// The first column and the header stay in place on their own or together.
+const pinnedBundle = buildSync({
+  stdin: {
+    contents: `
+      import {createElement as h} from 'react';
+      import {createRoot} from 'react-dom/client';
+      import {TreeGrid} from './dist/index.js';
+      const team = (parent, index) => ({id:parent + index, name:'팀 ' + index});
+      const rows = ['a', 'b', 'c'].map(id => ({id, name:'본부 ' + id, children:[1, 2, 3, 4].map(index => team(id, index))}));
+      const columns = [
+        {id:'name', header:'조직', accessor:item => item.name, width:140, sortable:true},
+        ...[1, 2, 3, 4, 5, 6, 7, 8].map(month => ({id:'m' + month, header:month + '월', accessor:item => item.id + '-' + month, width:120, sortable:true})),
+      ];
+      window.show = props => root.render(h(TreeGrid, {label:'조직', columns, rows, getRowId:item => item.id, getChildRows:item => item.children, defaultExpanded:['a', 'b', 'c'],
+        getChildRowsStatus:item => item.id === 'c' ? 'error' : undefined, selectionMode:'multiple', defaultSelectedRowIds:['a1'], ...props}));
+      // Force horizontal overflow on desktop too, keeping the mobile viewport's smaller width.
+      const grid = document.getElementById('grid');
+      grid.style.maxWidth = '640px';
+      const root = createRoot(grid);
+      window.show({stickyFirstColumn:true, maxHeight:240});
+    `,
+    resolveDir: resolve(__dirname, '../packages/react'),
+  },
+  bundle: true,
+  write: false,
+  define: { 'process.env.NODE_ENV': '"production"' },
+});
+async function scrollTo(page, left, top) {
+  const position = await page.getByRole('region').evaluate((node, [x, y]) => {
+    node.scrollLeft = getComputedStyle(node).direction === 'rtl' ? -x : x;
+    node.scrollTop = y;
+    return [Math.abs(node.scrollLeft), node.scrollTop];
+  }, [left, top]);
+  expect(position).toEqual([left, top]);
+}
+/** Where the first header, the first cell of a row and the area start. The start is right in RTL. */
+const edges = page => page.getByRole('region').evaluate(node => {
+  const rtl = getComputedStyle(node).direction === 'rtl', view = node.getBoundingClientRect();
+  const start = item => { const box = item.getBoundingClientRect(); return Math.round(rtl ? view.right - box.right : box.left - view.left); };
+  const top = item => Math.round(item.getBoundingClientRect().top - view.top);
+  return { header: [start(node.querySelector('th')), top(node.querySelector('th'))], cell: start(node.querySelector('tbody td')) };
+});
+
+for (const dir of ['ltr', 'rtl']) {
+  test(`the first column and header stay above scrolled cells (${dir})`, { tag: ['@theme', '@mobile'] }, async ({ page }, testInfo) => {
+    await mount(page, testInfo, dir, pinnedBundle);
+    await scrollTo(page, 200, 90);
+    expect(await edges(page)).toEqual({ header: [0, 0], cell: 0 });
+    // The pinned cells are what the pointer finds, and they let nothing through.
+    const found = await page.getByRole('region').evaluate(node => {
+      const rtl = getComputedStyle(node).direction === 'rtl', view = node.getBoundingClientRect(), x = rtl ? view.right - 100 : view.left + 100;
+      const clear = color => /rgba\(.*, 0\)|transparent/.test(color);
+      const row = [...node.querySelectorAll('tbody tr:not([data-status])')].find(item => item.getBoundingClientRect().top > view.top + 60);
+      const box = row.getBoundingClientRect(), at = y => document.elementFromPoint(x, y).closest('th, td');
+      return { corner: at(view.top + 10) === node.querySelector('th'), name: at(box.top + box.height / 2) === row.cells[0],
+        opaque: [...node.querySelectorAll('[data-pinned]')].every(cell => !clear(getComputedStyle(cell).backgroundColor)) };
+    });
+    expect(found).toEqual({ corner: true, name: true, opaque: true });
+    const [selected, plain] = await body(page).evaluateAll(rows => [1, 2].map(index => [getComputedStyle(rows[index]).backgroundColor, getComputedStyle(rows[index].cells[0]).backgroundColor]));
+    expect(selected[0]).toBe(selected[1]);
+    expect(plain[0]).toBe(plain[1]);
+    expect(selected[0]).not.toBe(plain[0]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect((await auditAxe(page, { include: '#grid' })).unexpected).toEqual([]);
+  });
+
+  test(`arrow keys never leave the focus behind the pinned parts (${dir})`, { tag: '@mobile' }, async ({ page }, testInfo) => {
+    await mount(page, testInfo, dir, pinnedBundle);
+    await body(page).first().locator('td').first().focus();
+    const clear = () => page.getByRole('region').evaluate(node => {
+      const cell = document.activeElement, view = node.getBoundingClientRect(), box = cell.getBoundingClientRect();
+      const head = node.querySelector('thead').getBoundingClientRect(), first = node.querySelector('tbody td').getBoundingClientRect(), rtl = getComputedStyle(node).direction === 'rtl';
+      const spans = cell.colSpan > 1, own = spans || !cell.cellIndex;
+      const left = view.left + (rtl || own ? 0 : first.width), right = view.left + node.clientWidth - (rtl && !own ? first.width : 0);
+      return box.top >= head.bottom - 1 && box.bottom <= view.top + node.clientTop + node.clientHeight + 1 && (spans || (box.left >= left - 1 && box.right <= right + 1));
+    });
+    const [forward, back] = dir === 'rtl' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
+    const keys = [...Array(8).fill(forward), ...Array(15).fill('ArrowDown'), ...Array(15).fill('ArrowUp'), ...Array(7).fill(back)];
+    for (const [index, key] of keys.entries()) {
+      await page.keyboard.press(key);
+      expect(await clear(), `${index}: ${key}`).toBe(true);
+    }
+  });
+}
+
+test('each part is pinned alone and the state of child rows keeps its text in view', async ({ page }, testInfo) => {
+  await mount(page, testInfo, 'ltr', pinnedBundle);
+  await page.evaluate(() => window.show({ stickyFirstColumn: true }));
+  await expect(page.getByRole('region')).not.toHaveAttribute('data-scroll-vertically', 'true');
+  await scrollTo(page, 200, 0);
+  expect((await edges(page)).cell).toBe(0);
+  const area = await page.getByRole('region').boundingBox(), retry = await page.getByRole('button', { name: '본부 c 다시 시도' }).boundingBox();
+  expect(retry.x).toBeGreaterThanOrEqual(area.x);
+  await page.evaluate(() => window.show({ maxHeight: 240 }));
+  await expect(page.getByRole('region')).toHaveAttribute('data-scroll-vertically', 'true');
+  await scrollTo(page, 200, 90);
+  expect(await edges(page)).toEqual({ header: [-200, 0], cell: -200 });
+});
+
+test('the first column scrolls away while there is no room beside it', async ({ page }, testInfo) => {
+  await mount(page, testInfo, 'ltr', pinnedBundle);
+  const width = value => page.locator('#grid').evaluate((node, next) => { node.style.width = next; }, value);
+  // 140px for the name and 120px for a month.
+  await width('260px');
+  await scrollTo(page, 100, 0);
+  expect((await edges(page)).cell).toBe(0);
+  await width('250px');
+  await scrollTo(page, 100, 0);
+  expect((await edges(page)).cell).toBe(-100);
+});

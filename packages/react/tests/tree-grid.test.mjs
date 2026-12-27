@@ -484,3 +484,67 @@ test('public types accept shared columns and reject editing', () => {
   });
   assert.deepEqual(ts.getPreEmitDiagnostics(program).map(({ messageText }) => ts.flattenDiagnosticMessageText(messageText, '\n')), []);
 });
+
+test('the first column and the height are pinned independently and stay off by default', async t => {
+  const view = await fixture(grid({ defaultExpanded: ['hq'] }));
+  t.after(view.dispose);
+  const area = () => view.container.querySelector('[role="region"]');
+  const pinned = () => view.all('[data-pinned]').map(node => node.cellIndex);
+  assert.deepEqual(pinned(), []);
+  assert.equal(area().hasAttribute('data-scroll-vertically'), false);
+  assert.equal(area().style.maxHeight, '');
+
+  await view.render(grid({ defaultExpanded: ['hq'], maxHeight: 240 }));
+  assert.equal(area().dataset.scrollVertically, 'true');
+  assert.equal(area().style.maxHeight, '240px');
+  assert.deepEqual(pinned(), []);
+
+  await view.render(grid({ defaultExpanded: ['hq'], stickyFirstColumn: true, className: 'own' }));
+  assert.equal(area().hasAttribute('data-scroll-vertically'), false);
+  assert.equal(area().style.maxHeight, '');
+  assert.deepEqual(pinned(), [0, 0, 0, 0, 0], 'the header and every row pin their first cell');
+  assert.ok(area().classList.contains('own'));
+  // The CSS lets the column go when this much does not fit.
+  assert.equal(area().style.getPropertyValue('--_ids-tree-grid-first-width'), '240px');
+  assert.equal(area().style.getPropertyValue('--_ids-tree-grid-widest-width'), '160px');
+
+  await view.render(grid({ stickyFirstColumn: true, maxHeight: '50vh', rows: [] }));
+  assert.equal(area().style.maxHeight, '50vh');
+  assert.equal(area().tabIndex, 0, 'an empty table can still be scrolled by keyboard');
+});
+
+test('the state of child rows is not pinned as a name', async t => {
+  const view = await fixture(grid({ defaultExpanded: ['branch'], stickyFirstColumn: true, getChildRowsStatus: row => row.id === 'branch' ? 'error' : undefined }));
+  t.after(view.dispose);
+  assert.equal(view.all('tr[data-status] [data-pinned]').length, 0);
+});
+
+test('a focused cell is scrolled clear of the pinned header and first column', async t => {
+  const view = await fixture(grid({ defaultExpanded: ['hq'], stickyFirstColumn: true, maxHeight: 100 }));
+  t.after(view.dispose);
+  const area = view.container.querySelector('[role="region"]');
+  const box = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
+  Object.defineProperty(area, 'clientHeight', { value: 100 });
+  let width = 500;
+  Object.defineProperty(area, 'clientWidth', { get: () => width });
+  area.getBoundingClientRect = () => box(0, 0, width, 100);
+  view.all('thead')[0].getBoundingClientRect = () => box(0, 0, 560, 30);
+  const matches = dom.window.Element.prototype.matches;
+  t.after(() => { dom.window.Element.prototype.matches = matches; });
+  // jsdom does not tell how the focus arrived.
+  dom.window.Element.prototype.matches = function (selector) { return selector === ':focus-visible' ? true : matches.call(this, selector); };
+  const visit = async (column, rect) => {
+    area.scrollTop = 50; area.scrollLeft = 60;
+    const cell = view.row('hq-dev').cells[column];
+    cell.getBoundingClientRect = () => rect;
+    await act(async () => cell.blur());
+    await view.focus('hq-dev', column);
+    return [area.scrollLeft, area.scrollTop];
+  };
+  assert.deepEqual(await visit(1, box(180, 10, 160, 40)), [0, 30], 'behind both');
+  assert.deepEqual(await visit(1, box(260, 80, 160, 40)), [60, 70], 'below the area');
+  assert.deepEqual(await visit(2, box(400, 40, 160, 40)), [120, 50], 'past the end');
+  assert.deepEqual(await visit(0, box(0, 40, 240, 40)), [60, 50], 'the pinned column itself scrolls nothing sideways');
+  width = 300;
+  assert.deepEqual(await visit(0, box(-60, 40, 240, 40)), [0, 50], 'without room the column scrolls like the others');
+});

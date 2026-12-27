@@ -49,6 +49,8 @@
 | TreeGrid | `row` | 본문 행 | `aria-selected` | `true`, `false` | 선택한 행은 true입니다. 선택 기능을 끄거나 선택할 수 없는 행이면 생략합니다. |
 | TreeGrid | `row` | 본문 행 | `data-selected` | `true` | 선택한 행에만 표시합니다. |
 | TreeGrid | `headerCell` | 열 머리글 | `aria-sort` | `ascending`, `descending`, `none` | 오름차순과 내림차순을 표시합니다. 정렬하지 않은 열은 none이며 정렬할 수 없는 열에는 생략합니다. |
+| TreeGrid | `headerCell` | 열 머리글 | `data-pinned` | `start` | stickyFirstColumn을 켠 첫 열에만 표시합니다. 폭이 좁아 고정이 풀려도 속성은 유지됩니다. |
+| TreeGrid | `cell` | 본문 셀 | `data-pinned` | `start` | stickyFirstColumn을 켠 첫 열에만 표시합니다. 폭이 좁아 고정이 풀려도 속성은 유지됩니다. |
 | TreeGrid | `statusRow` | 하위 행의 조회 상태 | `data-status` | `loading`, `error`, `empty` | 요청 대기와 조회 중에는 loading, 실패하면 error, 하위 행이 없으면 empty입니다. 상태 행에만 표시합니다. |
 | Tree | `summary` | 펼침 항목 | `aria-expanded` | `true`, `false` | 펼친 상태이면 true, 아니면 false입니다. |
 | Tree | `item` | 하위 목록이 없는 항목 | `aria-current` | `true`, `page` | 현재 항목에만 표시합니다. 링크는 page, 그 밖에는 true입니다. |

@@ -3,6 +3,69 @@
   table-layout: fixed;
 }
 
+/* maxHeight. Table pins the header; the area closes the frame that the last visible row may not reach. */
+.idsTreeGrid-root:where([data-scroll-vertically="true"]) {
+  box-sizing: border-box;
+  border-block-end: 1px solid var(--ids-border);
+
+  :where(&) > .idsTreeGrid-table {
+    & > :where(tbody) > :where(tr:last-child) > :where(td) {
+      border-bottom-color: transparent;
+    }
+  }
+}
+
+/*
+ * The first column stays while there is room for it and the widest other column. Percentages here
+ * are of the scroll area: with less room the offset turns far negative, so the column scrolls away.
+ */
+.idsTreeGrid-stickyFirstColumn {
+  /* TreeGrid writes both from the column widths. */
+  --_ids-tree-grid-first-width: 0px;
+  --_ids-tree-grid-widest-width: 0px;
+  --_ids-tree-grid-spare: calc((100% - var(--_ids-tree-grid-first-width) - var(--_ids-tree-grid-widest-width) + 1px) * 9999);
+  --_ids-pinned-inset: clamp(0px, var(--_ids-tree-grid-spare), var(--_ids-tree-grid-first-width));
+
+  /* The focused cell is scrolled clear of the column in TreeGrid. The column itself needs no scrolling. */
+  scroll-padding-inline-start: 0;
+
+  :where(&) > .idsTreeGrid-table {
+    /* Collapsed borders do not move with a sticky cell. */
+    border-collapse: separate;
+    border-spacing: 0;
+
+    /* With maxHeight the header is pinned too and stands above the first column. */
+    & > :where(thead) {
+      z-index: 2;
+    }
+
+    /* Opaque, so the pinned cell takes the color of its row and hides what passes below. */
+    & > :where(tbody) > :where(tr:not([data-selected="true"])) {
+      background: var(--ids-canvas);
+    }
+
+    & :where([data-pinned="start"]) {
+      position: sticky;
+      inset-inline-start: min(0px, var(--_ids-tree-grid-spare));
+      z-index: 1;
+      border-inline-end: 1px solid var(--ids-border-subtle);
+    }
+
+    & :where(td[data-pinned="start"]) {
+      background: inherit;
+    }
+
+    /* The state of the rows below stays beside the pinned names. */
+    & :where(tr[data-status] .idsTreeGrid-node) {
+      position: sticky;
+      inset-inline-start: var(--ids-space-04);
+      box-sizing: border-box;
+      width: fit-content;
+      max-width: calc(var(--_ids-tree-grid-first-width) + var(--_ids-tree-grid-widest-width) - 2 * var(--ids-space-04));
+    }
+  }
+}
+
 .idsTreeGrid-cell:focus-visible {
   /* Inside the cell, so the scroll area does not cut the ring. */
   outline: var(--_ids-focus-width) solid var(--ids-focus);

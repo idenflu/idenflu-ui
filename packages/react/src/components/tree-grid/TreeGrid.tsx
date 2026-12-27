@@ -12,7 +12,9 @@ import { DecorativeRing } from "../spinner/SpinnerRing";
 import { Table, TableBody, TableCell, TableContainer, TableHeader, TableHeaderCell, TableRow } from "../table/Table";
 import { sortSiblings } from "./tree-grid-sort";
 
-const treeGridClasses = cva("idsTreeGrid-root");
+const treeGridClasses = cva("idsTreeGrid-root", {
+  variants: { stickyFirstColumn: { true: "idsTreeGrid-stickyFirstColumn" } },
+});
 
 export interface TreeGridColumn<T> {
   /** 열의 고유 ID입니다. */
@@ -177,6 +179,17 @@ export interface TreeGridProps<T> extends FocusWithinProps {
    */
   showColumnDividers?: boolean;
   /**
+   * 가로로 스크롤해도 계층을 표시하는 첫 열을 앞쪽에 고정합니다. RTL에서는 오른쪽에 고정합니다. 첫 열과 나머지 중
+   * 가장 넓은 열을 함께 보일 공간이 없으면 고정을 해제합니다.
+   * @defaultValue false
+   */
+  stickyFirstColumn?: boolean;
+  /**
+   * 머리글을 포함한 표의 최대 높이입니다. 숫자는 px이며, 넘치는 행은 머리글을 고정한 채 표 안에서 스크롤합니다.
+   * @defaultValue undefined
+   */
+  maxHeight?: number | string;
+  /**
    * 바깥 요소의 id입니다.
    * @defaultValue undefined
    */
@@ -243,6 +256,8 @@ function TreeGridInner<T>(
     emptyMessage,
     size = "md",
     showColumnDividers = false,
+    stickyFirstColumn = false,
+    maxHeight,
     id,
     className,
     classNames = {},
@@ -263,6 +278,9 @@ function TreeGridInner<T>(
   const body = React.useRef<HTMLTableSectionElement>(null);
   const inside = React.useRef(false);
   const labelId = React.useId();
+  const cellWidths = columns.map(columnWidth);
+  const firstWidth = cellWidths[0] ?? 0, widestOther = Math.max(0, ...cellWidths.slice(1));
+  const capped = maxHeight !== undefined;
 
   const selecting = selectionMode !== "none";
   const selected = new Set(selectionMode === "single" ? listed.slice(0, 1) : listed);
@@ -304,6 +322,35 @@ function TreeGridInner<T>(
     // A state has one cell across all columns.
     const cells = body.current?.rows[row]?.cells;
     cells?.[Math.min(column, cells.length - 1)]?.focus();
+  };
+  /**
+   * Browsers count a cell behind the pinned header or first column as visible. Scrolls the area
+   * until the focused cell is clear of both. Presses keep their place under the pointer.
+   */
+  const reveal = (target: HTMLElement) => {
+    const area = root.current!, cell = target.closest<HTMLTableCellElement>("td, th");
+    if ((!capped && !stickyFirstColumn) || !cell || !area.contains(cell) || !target.matches(":focus-visible")) return;
+    const box = target.getBoundingClientRect(), view = area.getBoundingClientRect();
+    if (capped && body.current!.contains(cell)) {
+      const top = view.top + area.clientTop + (body.current!.previousElementSibling?.getBoundingClientRect().height ?? 0);
+      const bottom = view.top + area.clientTop + area.clientHeight;
+      if (box.top < top) area.scrollTop -= Math.ceil(top - box.top);
+      else if (box.bottom > bottom) area.scrollTop += Math.ceil(Math.min(box.bottom - bottom, box.top - top));
+    }
+    // The cell of a state spans the columns and keeps its text in view by itself.
+    if (!stickyFirstColumn || cell.colSpan > 1) return;
+    // The same condition as in tree-grid.css, which lets the column go when it leaves no room.
+    const pinned = area.clientWidth >= firstWidth + widestOther;
+    if (pinned && !cell.cellIndex) return;
+    const style = getComputedStyle(area), gap = parseFloat(style.scrollPaddingInlineEnd) || 0;
+    const covered = gap + (pinned ? firstWidth : 0), rtl = style.direction === "rtl";
+    const left = view.left + area.clientLeft + (rtl ? gap : covered);
+    const right = view.left + area.clientLeft + area.clientWidth - (rtl ? covered : gap);
+    const before = left - box.left, after = box.right - right;
+    // A cell wider than the room shows its start.
+    if (rtl ? after > 0 : before > 0) area.scrollLeft += rtl ? Math.ceil(after) : -Math.ceil(before);
+    else if (rtl ? before > 0 : after > 0)
+      area.scrollLeft += rtl ? -Math.ceil(Math.max(0, Math.min(before, -after))) : Math.ceil(Math.max(0, Math.min(after, -before)));
   };
   useClientLayoutEffect(() => {
     const item = visible[stopRow], column = columns[stopColumn];
@@ -395,11 +442,26 @@ function TreeGridInner<T>(
       ref={root}
       id={id}
       label={dataGrid.table(label)}
-      className={treeGridClasses({ className })}
+      className={treeGridClasses({ stickyFirstColumn, className })}
+      // Table pins the header of an area that scrolls vertically.
+      data-scroll-vertically={capped || undefined}
+      data-ids-pinned-start={stickyFirstColumn || undefined}
+      style={
+        capped || stickyFirstColumn
+          ? {
+              maxHeight,
+              ...(stickyFirstColumn && {
+                "--_ids-tree-grid-first-width": `${firstWidth}px`,
+                "--_ids-tree-grid-widest-width": `${widestOther}px`,
+              }),
+            } as React.CSSProperties
+          : undefined
+      }
       // The cells take focus and scroll the table. An empty table has none.
       tabIndex={visible.length ? -1 : 0}
       onFocus={(event) => {
         inside.current = true;
+        reveal(event.target);
         visit.onFocus?.(event);
       }}
       onBlur={(event) => {
@@ -415,11 +477,11 @@ function TreeGridInner<T>(
         size={size}
         showColumnDividers={showColumnDividers}
         className="idsTreeGrid-table"
-        style={{ minWidth: columns.reduce((sum, column, index) => sum + columnWidth(column, index), 0) }}
+        style={{ minWidth: cellWidths.reduce((sum, width) => sum + width, 0) }}
       >
         <colgroup>
           {columns.map((column, index) => (
-            <col key={column.id} style={{ width: columnWidth(column, index) }} />
+            <col key={column.id} style={{ width: cellWidths[index] }} />
           ))}
         </colgroup>
         <TableHeader role="rowgroup">
@@ -433,6 +495,7 @@ function TreeGridInner<T>(
                   role="columnheader"
                   scope="col"
                   aria-sort={column.sortable ? (direction ? (direction === "asc" ? "ascending" : "descending") : "none") : undefined}
+                  data-pinned={stickyFirstColumn && !index ? "start" : undefined}
                   className={classNames.headerCell}
                   style={{ textAlign: align }}
                 >
@@ -533,6 +596,7 @@ function TreeGridInner<T>(
                       aria-labelledby={index ? undefined : nameId}
                       aria-describedby={index || !selecting || canSelect ? undefined : `${labelId}-locked`}
                       tabIndex={rowIndex === stopRow && index === stopColumn ? 0 : -1}
+                      data-pinned={stickyFirstColumn && !index ? "start" : undefined}
                       className={`idsTreeGrid-cell${classNames.cell ? ` ${classNames.cell}` : ""}`}
                       style={index ? { textAlign: column.align || "start" } : undefined}
                       onFocus={() => {

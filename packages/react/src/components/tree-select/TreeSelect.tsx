@@ -18,11 +18,13 @@ import { KeyboardArrowDownIcon, XIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 import { NativeSelect } from "../select/NativeSelect";
 import type { SelectClassNames } from "../select/Select";
+import { SelectableBranchesContext } from "../tree/selectable-branches";
 import { Tree, type TreeNode } from "../tree/Tree";
 
 /**
  * TreeSelect의 계층 항목입니다. value는 트리 전체에서 고유하고 안정적이어야 합니다.
  * 하위 항목이 있으면 펼치고 접는 가지가 되고, 없으면 선택할 수 있는 말단 항목이 됩니다.
+ * 가지는 selectableParents를 켰을 때만 선택할 수 있습니다.
  */
 export interface TreeSelectNode {
   /** 선택, 펼침과 폼 제출에 사용하는 값입니다. 비어 있지 않은 문자열을 사용합니다. */
@@ -30,7 +32,7 @@ export interface TreeSelectNode {
   /** 트리와 선택한 경로에 표시하는 문구이며 검색 대상입니다. */
   label: string;
   /**
-   * 말단 항목은 고를 수 없고 가지는 펼칠 수 없습니다.
+   * 말단 항목은 고를 수 없고 가지는 고르거나 펼칠 수 없습니다.
    * @defaultValue false
    */
   disabled?: boolean;
@@ -52,7 +54,7 @@ export interface TreeSelectProps extends FocusWithinProps, LabelPositionProps {
    */
   hideLabel?: boolean;
   /**
-   * 선택한 말단 항목의 value입니다. 지정하면 앱이 선택을 제어하며, 빈 문자열은
+   * 선택한 항목의 value입니다. 지정하면 앱이 선택을 제어하며, 빈 문자열은
    * 선택하지 않은 상태입니다.
    * @defaultValue undefined
    */
@@ -63,11 +65,17 @@ export interface TreeSelectProps extends FocusWithinProps, LabelPositionProps {
    */
   defaultValue?: string;
   /**
-   * 말단 항목을 고르면 그 value를, 선택을 지우면 빈 문자열을 한 번 전달합니다.
+   * 항목을 고르면 그 value를, 선택을 지우면 빈 문자열을 한 번 전달합니다.
    * 탐색과 검색으로는 호출하지 않습니다.
    * @defaultValue undefined
    */
   onValueChange?: (value: string) => void;
+  /**
+   * 하위 항목이 있는 가지도 선택할 수 있게 합니다. 가지의 이름을 누르거나 Enter·Space를 누르면 선택하고,
+   * 화살표 아이콘이나 좌우 방향키로 펼치고 접습니다. 가지를 골라도 하위 항목은 함께 선택하지 않습니다.
+   * @defaultValue false
+   */
+  selectableParents?: boolean;
   /**
    * 처음 열 때 펼쳐 둘 가지의 value 목록입니다. 목록을 열면 선택한 항목의 상위 가지도
    * 함께 펼칩니다.
@@ -269,17 +277,17 @@ function toTreeNodes(
 }
 
 const isVisible = (element: HTMLElement) => !element.closest("[hidden]");
-/** A treeitem without aria-expanded is a leaf. Disabled leaves are left to Tree. */
-const isLeaf = (element: HTMLElement) =>
+/** A treeitem without aria-expanded is a leaf. Disabled items are left to Tree. */
+const isSelectable = (element: HTMLElement, selectableParents: boolean) =>
   element.getAttribute("role") === "treeitem" &&
-  !element.hasAttribute("aria-expanded") &&
+  (selectableParents || !element.hasAttribute("aria-expanded")) &&
   element.getAttribute("aria-disabled") !== "true";
 
 /**
  * Single selection from hierarchical data. The field follows Select; the popup holds a
  * search box and a Tree. Browsing, expanding and searching never change the value:
  * Enter, Space or a click on a leaf selects it, closes the popup and returns focus
- * to the field. Escape closes the popup and keeps the previous value.
+ * to the field. With selectableParents a branch does the same. Escape closes the popup and keeps the previous value.
  */
 export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
   function TreeSelect(
@@ -291,6 +299,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
       value,
       defaultValue = "",
       onValueChange,
+      selectableParents = false,
       defaultExpanded = [],
       id: idProp,
       name,
@@ -352,12 +361,12 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
     const [clearRequest, setClearRequest] = React.useState(0);
     // Whether focus entered the open popup, so focus lost with a removed item can return.
     const focusInPopup = React.useRef(false);
-    // The leaf that received a Space keydown and selects on its keyup.
+    // The item that received a Space keydown and selects on its keyup.
     const spaceTarget = React.useRef<HTMLElement | null>(null);
 
     const index = React.useMemo(() => indexTree(items), [items]);
     const entry = selected ? index.get(selected) : undefined;
-    const current = entry && !hasChildren(entry.node) ? entry : undefined;
+    const current = entry && (selectableParents || !hasChildren(entry.node)) ? entry : undefined;
     const ancestorLabels = current?.ancestors.map((node) => node.label) ?? [];
     const pathText = current
       ? [...ancestorLabels, current.node.label].join(` ${separator} `)
@@ -418,7 +427,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
 
     const openPopup = () => {
       if (disabled || readOnly) return;
-      // Reveal the selected leaf; the rest of the browsing expansion stays as it was.
+      // Reveal the selected item; the rest of the browsing expansion stays as it was.
       const reveal =
         current?.ancestors
           .filter((node) => !node.disabled && !expanded.includes(node.value))
@@ -459,7 +468,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
       setAttempted(false);
     });
 
-    // Opening moves focus to the search box. Scroll the selected leaf into view.
+    // Opening moves focus to the search box. Scroll the selected item into view.
     React.useEffect(() => {
       if (open) search.current?.focus({ preventScroll: true });
     }, [open]);
@@ -517,14 +526,14 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
         readOnly ||
         !target ||
         target.node.disabled ||
-        hasChildren(target.node)
+        (!selectableParents && hasChildren(target.node))
       )
         return;
       if (next !== selected) setSelected(next);
       closePopup(true);
     };
     // Search results start at the first selectable match; browsing starts at the
-    // selected leaf. Otherwise the tree's own tab stop takes focus.
+    // selected item. Otherwise the tree's own tab stop takes focus.
     const focusTree = () => {
       let target: HTMLElement | null = null;
       if (result) {
@@ -764,8 +773,8 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
                 )
                   return;
                 const item = event.target as HTMLElement;
-                if (event.key === " " && isLeaf(item)) {
-                  // Space selects a leaf on keyup like a native button. Moving focus to the
+                if (event.key === " " && isSelectable(item, selectableParents)) {
+                  // Space selects on keyup like a native button. Moving focus to the
                   // field during keydown would let the keyup activate the field again.
                   event.preventDefault();
                   spaceTarget.current = item;
@@ -793,18 +802,20 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
               }}
             >
               {treeItems.length > 0 && (
-                <Tree
-                  label={label}
-                  items={treeItems}
-                  value={current?.node.value ?? null}
-                  expanded={shownExpanded}
-                  onExpandedChange={(next) => {
-                    if (result) setSearchExpansion({ needle, expanded: next });
-                    else setExpanded(next);
-                  }}
-                  onValueChange={choose}
-                  size={size ?? "md"}
-                />
+                <SelectableBranchesContext.Provider value={selectableParents}>
+                  <Tree
+                    label={label}
+                    items={treeItems}
+                    value={current?.node.value ?? null}
+                    expanded={shownExpanded}
+                    onExpandedChange={(next) => {
+                      if (result) setSearchExpansion({ needle, expanded: next });
+                      else setExpanded(next);
+                    }}
+                    onValueChange={choose}
+                    size={size ?? "md"}
+                  />
+                </SelectableBranchesContext.Provider>
               )}
             </div>
             {open && !treeItems.length && (

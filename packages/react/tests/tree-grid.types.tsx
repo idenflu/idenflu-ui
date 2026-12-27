@@ -13,6 +13,8 @@ const base = { label: "조직", rows, getRowId: (row: Unit) => row.id, getChildR
 
 export const valid = [
   <TreeGrid ref={ref} {...base} columns={columns} data-testid="grid" defaultExpanded={["a"]} />,
+  <TreeGrid {...base} columns={columns} stickyFirstColumn maxHeight={320} />,
+  <TreeGrid {...base} columns={columns} maxHeight="50vh" />,
   <TreeGrid<Unit> {...base} columns={shared} expanded={["a"]} onExpandedChange={(ids) => ids.map((id) => id.length)} />,
 ];
 function Tasks() {
@@ -30,6 +32,8 @@ function Tasks() {
 }
 valid.push(<Tasks />);
 export const invalid = [
+  // @ts-expect-error The pinned column is always the first one.
+  <TreeGrid {...base} columns={columns} stickyFirstColumn="name" />,
   // @ts-expect-error A sort goes up or down. null is the order of the data.
   <TreeGrid {...base} columns={columns} sort={{ columnId: "head", direction: "none" }} />,
   // @ts-expect-error Rows are selected one by one or not at all.

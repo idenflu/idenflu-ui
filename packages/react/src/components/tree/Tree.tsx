@@ -7,6 +7,7 @@ import { useFormReset } from "../../shared/use-form-reset";
 import { useTypeahead } from "../../shared/use-typeahead";
 import { useValue } from "../../shared/use-value";
 import type { Size } from "../../shared/types";
+import { SelectableBranchesContext } from "./selectable-branches";
 
 export interface TreeNode {
   /** 항목을 구분하는 값입니다. 트리 전체에서 고유해야 합니다. */
@@ -136,6 +137,7 @@ const treeClasses = cva("idsTree-root idsControl", {
       true: "idsTree-selectedBackground",
       false: null,
     },
+    selectableBranches: { true: "idsTree-selectableBranches" },
   },
 });
 
@@ -197,6 +199,7 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
   onBlur,
   ...rest
 }, ref) {
+  const selectableBranches = React.useContext(SelectableBranchesContext);
   const [current, setCurrent, reset] = useValue<string | null>(
     value,
     defaultValue,
@@ -328,7 +331,7 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
         // Enter on a link keeps the browser's own activation, including its history entry.
         if (link && event.key === "Enter") return;
         if (node.disabled) break;
-        if (item.branch) setOpen(node.value, !item.open);
+        if (item.branch && !selectableBranches) setOpen(node.value, !item.open);
         else if (link) element.click();
         else setCurrent(node.value);
         break;
@@ -391,10 +394,13 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
               {...itemProps(item, level)}
               className={`idsTree-summary${classNames?.summary ? ` ${classNames.summary}` : ""}`}
               aria-expanded={isOpen}
+              aria-current={selectableBranches && current === item.value ? "true" : undefined}
               aria-owns={`${key}-group`}
               aria-labelledby={`${key}-label`}
-              onClick={() => {
-                if (!item.disabled) setOpen(item.value, !isOpen);
+              onClick={(event) => {
+                if (item.disabled) return;
+                if (selectableBranches && !(event.target as Element).closest(".idsTree-indicator")) setCurrent(item.value);
+                else setOpen(item.value, !isOpen);
               }}
             >
               <span id={`${key}-label`} className={`idsTree-label${classNames?.label ? ` ${classNames.label}` : ""}`}>
@@ -457,7 +463,7 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
       {...dataAttributes(rest)}
       ref={root}
       id={idProp}
-      className={treeClasses({ variant, showSelectedBackground, className })}
+      className={treeClasses({ variant, showSelectedBackground, selectableBranches, className })}
       role="tree"
       aria-label={label}
       data-variant={variant}

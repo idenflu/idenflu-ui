@@ -10,7 +10,7 @@ export function TreeSelectAPIReference() {
         id="tree-select-api"
         numbered={false}
         title="TreeSelect API"
-        description="필드와 상태 표시는 Select를, 팝업 안의 계층 탐색은 Tree를 따릅니다. 앱이 제공한 계층 데이터에서 말단 항목 하나를 선택합니다."
+        description="필드와 상태 표시는 Select를, 팝업 안의 계층 탐색은 Tree를 따릅니다. 앱이 제공한 계층 데이터에서 항목 하나를 선택합니다. 상위 항목은 selectableParents를 켰을 때 선택할 수 있습니다."
       >
         <p className="site-caption">{publicAPINote}</p>
         <ReferenceTable
@@ -20,14 +20,15 @@ export function TreeSelectAPIReference() {
             ["items", "필수", "계층 데이터입니다. 하위 항목이 있는 노드는 펼치고 접는 가지, 없는 노드는 선택할 수 있는 말단 항목입니다. 노드 구조는 다음 표를 확인하세요."],
             ["label / hideLabel", "필수 / false", "필드·팝업·트리의 접근 가능한 이름입니다. hideLabel은 화면의 라벨과 라벨 여백만 제거합니다."],
             ...labelPositionProps,
-            ["value / defaultValue", "undefined / ''", "선택한 말단 항목의 value입니다. 빈 문자열은 선택 없음이며, 가지나 목록에 없는 값은 선택으로 표시하지 않습니다. value는 부모가 제어하고 defaultValue는 비제어 상태의 초기값입니다. 두 방식을 섞지 마세요."],
-            ["onValueChange", "undefined", "말단 항목을 고르면 그 value를, 선택 지우기는 ''를 한 번 전달합니다. 이미 선택한 항목을 다시 고르거나 가지를 펼치고 접기, 검색어 입력·지우기, Escape로 닫기, 한글 조합 중 Enter로는 호출하지 않습니다."],
+            ["value / defaultValue", "undefined / ''", "선택한 항목의 value입니다. 빈 문자열은 선택 없음이며, 목록에 없는 값은 선택으로 표시하지 않습니다. 가지의 value는 selectableParents일 때만 선택으로 봅니다. value는 부모가 제어하고 defaultValue는 비제어 상태의 초기값입니다. 두 방식을 섞지 마세요."],
+            ["onValueChange", "undefined", "항목을 고르면 그 value를, 선택 지우기는 ''를 한 번 전달합니다. 이미 선택한 항목을 다시 고르거나 가지를 펼치고 접기, 검색어 입력·지우기, Escape로 닫기, 한글 조합 중 Enter로는 호출하지 않습니다."],
+            ["selectableParents", "false", "하위 항목이 있는 가지도 선택할 수 있게 합니다. 가지의 이름을 누르거나 Enter·Space를 누르면 선택하고, 화살표 아이콘이나 →·←로 펼치고 접습니다. 가지를 골라도 하위 항목은 함께 선택하지 않습니다."],
             ["defaultExpanded", "[]", "처음 열 때 펼쳐 둘 가지의 value 목록입니다. 목록을 열 때마다 현재 선택 항목의 상위 가지도 함께 펼칩니다. 탐색 중 펼친 상태는 닫았다 열어도 유지하고 form.reset()으로 처음 값을 복원합니다."],
             ["id", "자동 생성", "트리거 버튼의 id입니다. 라벨·도움말·오류·팝업의 id도 이 값으로 만듭니다. data-*도 트리거 버튼에 전달합니다."],
             ...focusProps,
-            ["name", "undefined", "선택한 말단 항목의 value 하나만 제출합니다. 화면에 보이는 라벨이나 경로는 제출하지 않습니다."],
+            ["name", "undefined", "선택한 항목의 value 하나만 제출합니다. 화면에 보이는 라벨이나 경로는 제출하지 않습니다."],
             ["placeholder", "LocaleProvider의 select.placeholder · '선택하세요'", "선택값이 없을 때 표시합니다. label을 대신하지 않습니다."],
-            ["disabled / readOnly / required", "false", "readOnly는 포커스와 값 제출을 유지하면서 팝업을 열지 않습니다. disabled 값은 제출되지 않습니다. required는 라벨에 필수 표시를 추가하며 수정 가능한 필드에서 선택 가능한 말단 항목을 골라야 통과합니다."],
+            ["disabled / readOnly / required", "false", "readOnly는 포커스와 값 제출을 유지하면서 팝업을 열지 않습니다. disabled 값은 제출되지 않습니다. required는 라벨에 필수 표시를 추가하며 수정 가능한 필드에서 선택 가능한 항목을 골라야 통과합니다."],
             ["requiredMark", "LocaleProvider의 requiredMark, 없으면 field.required 문구", "required일 때 라벨 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다 우선합니다. false·null은 표시와 여백을 없애고 undefined는 공통 설정을 따릅니다. 필수 검증과 접근 가능한 이름은 바뀌지 않습니다."],
             ["clearable", "false", "값이 있을 때 필드 안에 선택 지우기 버튼을 표시합니다. 누르면 onValueChange('')를 한 번 호출하고 트리거로 포커스를 돌려주며 팝업은 열지 않습니다. 빈 값·disabled·readOnly에서는 버튼을 숨깁니다."],
             ["helperText / error", "undefined", "필드 아래에 도움말과 외부 오류를 표시하고 트리거의 설명으로 연결합니다. undefined·null·false·빈 문자열은 오류가 없는 것으로 봅니다. 외부 error는 내부 필수 오류보다 우선합니다."],
@@ -45,7 +46,7 @@ export function TreeSelectAPIReference() {
           rows={[
             ["value", "필수", "선택·펼침·제출에 사용하는 값입니다. 이름이 같은 부서도 value로 구분하므로 트리 전체에서 겹치지 않고 비어 있지 않은 문자열을 사용하세요."],
             ["label", "필수", "트리와 선택 경로에 표시하는 문자열이며 검색 대상입니다."],
-            ["disabled", "false", "말단 항목은 선택할 수 없고 가지는 펼칠 수 없습니다. 비활성 가지의 하위 항목은 검색하지 않습니다. 비활성 항목도 방향키 포커스는 받습니다."],
+            ["disabled", "false", "말단 항목은 선택할 수 없고 가지는 선택하거나 펼칠 수 없습니다. 비활성 가지의 하위 항목은 검색하지 않습니다. 비활성 항목도 방향키 포커스는 받습니다."],
             ["children", "undefined", "하위 노드 목록입니다. 빈 배열은 말단 항목으로 봅니다."],
           ]}
         />
@@ -54,7 +55,7 @@ export function TreeSelectAPIReference() {
         id="tree-select-search-rules"
         numbered={false}
         title="검색과 경로 동작 기준"
-        description="검색과 펼침은 선택값을 바꾸지 않습니다. 말단 항목을 실행해야 값이 바뀝니다."
+        description="검색과 펼침은 선택값을 바꾸지 않습니다. 선택할 수 있는 항목을 실행해야 값이 바뀝니다."
       >
         <ReferenceTable
           label="TreeSelect 검색과 경로"
@@ -63,7 +64,7 @@ export function TreeSelectAPIReference() {
             ["일치 표시", "검색 결과", "—", "검색어와 일치한 글자를 굵게 표시합니다. 같은 이름의 결과를 구분하도록 상위 경로를 보조 기술에 함께 전달합니다."],
             ["검색 중 펼침", "검색 결과", "—", "검색 중 가지를 접거나 펼친 상태는 그 검색에만 적용합니다. 검색어를 지우면 검색 전 펼침 상태로 돌아가고, 팝업을 닫으면 검색어를 비웁니다."],
             ["선택 경로", "필드", "—", "상위 경로와 선택 항목을 ›로 이어 표시합니다. 좁은 필드에서는 상위 경로를 먼저 말줄임으로 줄이고 선택 항목 이름을 남깁니다. 트리거의 접근 가능한 이름에는 전체 경로를 유지합니다."],
-            ["포인터", "가지·빈 공간", "—", "검색창에 포커스가 있으면 가지를 눌러 펼치거나 접어도 포커스와 검색어를 유지합니다. 트리 항목에 포커스가 있으면 누른 항목으로 포커스가 이동합니다. 말단 항목을 누르면 선택합니다."],
+            ["포인터", "가지·빈 공간", "—", "검색창에 포커스가 있으면 가지를 눌러 펼치거나 접어도 포커스와 검색어를 유지합니다. 트리 항목에 포커스가 있으면 누른 항목으로 포커스가 이동합니다. 말단 항목을 누르면 선택합니다. selectableParents이면 가지의 이름은 선택하고 화살표 아이콘만 펼치거나 접습니다."],
             ["결과 없음", "검색 결과", "—", "LocaleProvider의 select.noResults를 상태 메시지로 표시합니다. 기본 문구는 ‘검색 결과가 없습니다.’입니다."],
           ]}
         />
@@ -101,6 +102,7 @@ export function TreeSelectAPIReference() {
             ["↓ / ↑ / Home / End", "트리", "이동", "보이는 항목 사이를 이동합니다. 첫 항목에서 ↑를 누르면 검색창으로 돌아갑니다."],
             ["→ / ←", "가지", "펼치기·접기", "닫힌 가지를 펼치거나 첫 하위 항목으로 이동하고, 펼친 가지를 접거나 상위 가지로 이동합니다. 선택값은 그대로입니다."],
             ["Enter / Space", "말단 항목", "선택", "선택한 뒤 팝업을 닫고 필드로 포커스를 돌려줍니다. Space는 키를 놓을 때 선택합니다. 비활성 항목은 반응하지 않습니다."],
+            ["Enter / Space", "가지", "펼치기·접기 또는 선택", "가지를 펼치거나 접습니다. selectableParents이면 말단 항목처럼 선택하고, 펼치기와 접기는 →·←로 합니다."],
             ["Escape", "팝업", "취소", "팝업을 닫고 이전 값과 필드 포커스를 유지합니다."],
             ["Tab / Shift+Tab", "팝업", "이동", "검색창, 검색어 지우기, 트리 순서로 이동합니다. 트리에서 Tab을 누르면 팝업을 닫고 다음 컨트롤로 이동합니다. 검색창에서 Shift+Tab을 누르면 팝업을 연 채 필드로 돌아가고, 필드에서 ↓를 누르면 다시 검색창으로 이동합니다."],
           ]}

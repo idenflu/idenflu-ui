@@ -32,6 +32,8 @@ export function TreeGridAPIReference() {
           ["emptyMessage", "dataGrid.empty 문구", "행이 없을 때 표시할 내용입니다."],
           ["size", "md", "셀의 위아래 여백으로 행 높이를 정합니다."],
           ["showColumnDividers", "false", "본문의 열 사이에 세로 구분선을 표시합니다."],
+          ["stickyFirstColumn", "false", "가로로 스크롤해도 첫 열을 앞쪽에 고정합니다. RTL에서는 오른쪽에 고정합니다. 첫 열과 나머지 중 가장 넓은 열을 함께 보일 공간이 없으면 고정을 해제합니다."],
+          ["maxHeight", "undefined", "머리글을 포함한 표의 최대 높이입니다. 숫자는 px입니다. 넘치는 행은 머리글을 고정한 채 표 안에서 스크롤합니다."],
           ["id", "undefined", "바깥 스크롤 영역의 id입니다. data-*도 같은 요소에 전달합니다."],
           ["className", "undefined", "바깥 스크롤 영역에 추가할 클래스입니다."],
           ["classNames", "undefined", "행, 열 제목, 셀, 펼침 버튼과 상태 행에 클래스를 추가합니다."],
@@ -79,6 +81,7 @@ export function TreeGridAPIReference() {
           ["row", "aria-selected=\"true\"", "행을 선택했을 때", "선택하지 않은 행은 \"false\"이고, selectionMode가 none이거나 선택할 수 없는 행에는 속성이 없습니다."],
           ["row", "data-selected=\"true\"", "행을 선택했을 때", "속성이 없습니다."],
           ["headerCell", "aria-sort=\"ascending\" / \"descending\"", "그 열로 정렬했을 때", "정렬하지 않은 sortable 열은 \"none\"이고, 나머지 열에는 속성이 없습니다."],
+          ["headerCell, cell", "data-pinned=\"start\"", "stickyFirstColumn을 켠 표의 첫 열. 공간이 모자라 고정을 해제해도 남습니다.", "속성이 없습니다."],
           ["statusRow", "data-status=\"loading\" / \"error\" / \"empty\"", "하위 행을 기다리거나, 실패했거나, 결과가 비었을 때", "행 자체가 없습니다."],
         ]}
       />
