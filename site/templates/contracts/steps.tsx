@@ -83,24 +83,26 @@ export function ItemStep({ values, onChange, errorOf, readOnly }: StepProps) {
   return (
     <div className="app-stack">
       {wide && <div className="con-item con-item-head" aria-hidden="true"><span>품목</span><span>수량</span><span>단가</span><span className="con-amount">금액</span></div>}
-      <ul className="con-items">
+      <ul className="con-items" aria-label="계약 품목">
         {items.map((item, index) => (
-          <li key={item.key} className="con-item" role="group" aria-label={`${index + 1}번째 품목`}>
-            <Field name={`${item.key}-name`}>
-              <TextField label="품목" hideLabel={wide} required maxLength={60} autoComplete="off" value={item.name} error={errorOf(`${item.key}-name`)} readOnly={readOnly}
-                onChange={(event) => update(item.key, { name: event.target.value })} />
-            </Field>
-            <Field name={`${item.key}-quantity`}>
-              <NumberField label="수량" hideLabel={wide} required decimals={0} min="1" max="99999" value={item.quantity} error={errorOf(`${item.key}-quantity`)} readOnly={readOnly}
-                onValueChange={(quantity) => update(item.key, { quantity })} />
-            </Field>
-            <Field name={`${item.key}-price`}>
-              <NumberField label="단가" hideLabel={wide} required grouping decimals={0} min="0" max="10000000000" unit="원" value={item.price} error={errorOf(`${item.key}-price`)} readOnly={readOnly}
-                onValueChange={(price) => update(item.key, { price })} />
-            </Field>
-            <span className="con-amount app-number"><span className="app-hidden">금액 </span>{won(amountOf(item))}</span>
-            <IconButton label={`${index + 1}번째 품목 삭제`} variant="ghost" color="secondary" disabled={readOnly || items.length === 1}
-              onClick={() => { onChange({ items: items.filter((other) => other !== item) }); keepFocus(); }}><TrashIcon /></IconButton>
+          <li key={item.key}>
+            <div className="con-item" role="group" aria-label={`${index + 1}번째 품목`}>
+              <Field name={`${item.key}-name`}>
+                <TextField label="품목" hideLabel={wide} required maxLength={60} autoComplete="off" value={item.name} error={errorOf(`${item.key}-name`)} readOnly={readOnly}
+                  onChange={(event) => update(item.key, { name: event.target.value })} />
+              </Field>
+              <Field name={`${item.key}-quantity`}>
+                <NumberField label="수량" hideLabel={wide} required decimals={0} min="1" max="99999" value={item.quantity} error={errorOf(`${item.key}-quantity`)} readOnly={readOnly}
+                  onValueChange={(quantity) => update(item.key, { quantity })} />
+              </Field>
+              <Field name={`${item.key}-price`}>
+                <NumberField label="단가" hideLabel={wide} required grouping decimals={0} min="0" max="10000000000" unit="원" value={item.price} error={errorOf(`${item.key}-price`)} readOnly={readOnly}
+                  onValueChange={(price) => update(item.key, { price })} />
+              </Field>
+              <span className="con-amount app-number"><span className="app-hidden">금액 </span>{won(amountOf(item))}</span>
+              <IconButton label={`${index + 1}번째 품목 삭제`} variant="ghost" color="secondary" disabled={readOnly || items.length === 1}
+                onClick={() => { onChange({ items: items.filter((other) => other !== item) }); keepFocus(); }}><TrashIcon /></IconButton>
+            </div>
           </li>
         ))}
       </ul>

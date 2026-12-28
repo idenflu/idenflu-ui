@@ -24,6 +24,18 @@ const titles = {
   attendance: '근태 관리',
 };
 const ids = Object.keys(titles);
+const interactive = {tag: ['@mobile', '@theme']};
+async function auditState(page) {
+  // A dialog or an error may have just appeared. Measure its final colors.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.allSettled(document.getAnimations()
+      .filter(animation => animation.effect?.getComputedTiming().endTime < Infinity)
+      .map(animation => animation.finished));
+  });
+  const {unexpected, incomplete} = await auditAxe(page);
+  expect({unexpected, incomplete}).toEqual({unexpected: [], incomplete: []});
+}
 const both = {tag: ['@mobile']};
 const narrow = page => page.viewportSize().width <= 720;
 const open = async (page, id) => {
@@ -43,7 +55,7 @@ const choose = async (page, scope, label, option) => {
 };
 const noOverflow = page => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
-test('dashboard: a rejection survives an error and focus moves to the list', both, async ({page}) => {
+test('dashboard: a rejection survives an error and focus moves to the list', interactive, async ({page}) => {
   await open(page, 'dashboard');
   await menu(page, '승인 요청');
   await situation(page, '다음 저장 실패');
@@ -55,6 +67,7 @@ test('dashboard: a rejection survives an error and focus moves to the list', bot
   await submit.click();
   await expect(reject.getByRole('alert')).toBeVisible();
   await expect(reason).toHaveValue('영수증이 없습니다');
+  await auditState(page);
   await submit.click();
   await expect(reject).toBeHidden();
   const title = page.getByRole('heading', {name: '기다리는 요청 3건'});
@@ -74,7 +87,7 @@ test('dashboard: a rejection survives an error and focus moves to the list', bot
   await noOverflow(page);
 });
 
-test('members: inviting, moving several members and the last administrator', both, async ({page}) => {
+test('members: inviting, moving several members and the last administrator', interactive, async ({page}) => {
   await open(page, 'members');
   if (narrow(page)) await expect(page.getByRole('combobox', {name: '조직', exact: true})).toHaveValue('한결제작소');
   await button(page, '구성원 초대').click();
@@ -86,6 +99,7 @@ test('members: inviting, moving several members and the last administrator', bot
   await button(invite, '초대 보내기').click();
   await expect(invite.getByText('이미 등록된 이메일입니다.')).toBeVisible();
   await expect(email).toBeFocused();
+  await auditState(page);
   await email.fill('gildong@hangyeol.example');
   await button(invite, '초대 보내기').click();
   await expect(invite).toBeHidden();
@@ -111,7 +125,7 @@ test('members: inviting, moving several members and the last administrator', bot
   await noOverflow(page);
 });
 
-test('orders: a shortage leaves its orders selected until stock arrives', both, async ({page}) => {
+test('orders: a shortage leaves its orders selected until stock arrives', interactive, async ({page}) => {
   await open(page, 'orders');
   const heading = name => page.getByRole('heading', {level: 2, name});
   await page.getByRole('checkbox', {name: /전체 선택/}).first().check();
@@ -126,6 +140,7 @@ test('orders: a shortage leaves its orders selected until stock arrives', both, 
     const receive = dialog(page, '입고 등록'), quantity = receive.locator('input').first();
     await button(receive, '입고').click();
     await expect(quantity).toBeFocused();
+    await auditState(page);
     await quantity.fill('30');
     await button(receive, '입고').click();
     await expect(receive).toBeHidden();
@@ -150,7 +165,7 @@ test('orders: a shortage leaves its orders selected until stock arrives', both, 
   await noOverflow(page);
 });
 
-test('permissions: dependent rights, the review before saving and unsaved changes', both, async ({page}) => {
+test('permissions: dependent rights, the review before saving and unsaved changes', interactive, async ({page}) => {
   await open(page, 'permissions');
   const right = (name, action) => narrow(page)
     ? page.getByRole('group', {name, exact: true}).getByRole('checkbox', {name: action})
@@ -172,6 +187,7 @@ test('permissions: dependent rights, the review before saving and unsaved change
   const review = dialog(page, /저장할까요/);
   await expect(review).toContainText('조회·승인 추가');
   await expect(review).toContainText('박하은, 최준서, 정유진 외 2명');
+  await auditState(page);
   await button(review, '권한 저장').click();
   await expect(review).toBeHidden();
   await expect(title).toBeFocused();
@@ -183,7 +199,7 @@ test('permissions: dependent rights, the review before saving and unsaved change
   await noOverflow(page);
 });
 
-test('contracts: an error summary, dependent fields, totals and a failed save', both, async ({page}) => {
+test('contracts: an error summary, dependent fields, totals and a failed save', interactive, async ({page}) => {
   await open(page, 'contracts');
   const next = () => button(page, '다음').click();
   const step = name => page.getByRole('heading', {level: 2, name, exact: true});
@@ -193,6 +209,7 @@ test('contracts: an error summary, dependent fields, totals and a failed save', 
   await expect(step('기본 정보')).toBeFocused();
   await next();
   await expect(summary).toBeFocused();
+  await auditState(page);
   await button(summary, '거래처를 골라주세요.').click();
   await expect(page.getByRole('combobox', {name: /거래처/})).toBeFocused();
   await choose(page, page, /거래처/, /바른오피스/);
@@ -210,6 +227,16 @@ test('contracts: an error summary, dependent fields, totals and a failed save', 
   await expect(step('품목과 금액')).toBeFocused();
 
   const item = page.getByRole('group', {name: '1번째 품목'});
+  const items = page.getByRole('list', {name: '계약 품목'}).getByRole('listitem');
+  const add = button(page, '품목 추가');
+  await add.click();
+  await expect(items).toHaveCount(2);
+  await expect(items.nth(1).getByRole('group', {name: '2번째 품목'})).toBeVisible();
+  await auditState(page);
+  await button(page, '2번째 품목 삭제').click();
+  await expect(add).toBeFocused();
+  await expect(items).toHaveCount(1);
+  await auditState(page);
   await item.getByRole('textbox', {name: /품목/}).fill('의자');
   await item.locator('input').nth(1).fill('3');
   await item.locator('input').nth(2).fill('150000');
@@ -220,19 +247,21 @@ test('contracts: an error summary, dependent fields, totals and a failed save', 
   await choose(page, page, /승인자/, /박하은/);
   await next();
   await expect(summary).toContainText('다른 사람이어야');
+  await auditState(page);
   await choose(page, page, /승인자/, /김서연/);
   await page.locator('input[type=file]').setInputFiles({name: '계약서.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x')});
   await next();
   await situation(page, '다음 저장 실패');
   await button(page, '계약 등록').click();
   await expect(page.getByRole('alert')).toContainText('입력한 내용은 그대로');
+  await auditState(page);
   await expect(page.getByText('계약서.pdf')).toBeVisible();
   await button(page, '계약 등록').click();
   await expect(page.getByRole('heading', {name: '등록한 계약 4건'})).toBeFocused();
   await noOverflow(page);
 });
 
-test('contracts: a draft is continued, a registered contract is edited and leaving asks first', async ({page}) => {
+test('contracts: a draft is continued, a registered contract is edited and leaving asks first', interactive, async ({page}) => {
   await open(page, 'contracts');
   await button(page, '새 계약').click();
   const name = page.getByRole('textbox', {name: /계약 이름/});
@@ -246,6 +275,7 @@ test('contracts: a draft is continued, a registered contract is edited and leavi
   await menu(page, '계약');
   await button(page, '브랜드 웹사이트 개편').click();
   await name.fill('브랜드 개편');
+  await auditState(page);
   for (const leave of [() => button(page, '목록으로').click(), () => menu(page, '작성 중'), () => situation(page, '데이터 없이 시작')]) {
     await leave();
     await button(page, '계속 작성').click();
@@ -261,15 +291,11 @@ for (const id of ids) {
   test(`${id}: loading errors, empty data and axe in each theme`, {tag: ['@theme', '@mobile']}, async ({page}) => {
     await open(page, id);
     await expect(page).toHaveTitle(`${titles[id]} — Idenflu UI 템플릿`);
-    const audit = async () => {
-      const {unexpected, incomplete} = await auditAxe(page);
-      expect({unexpected, incomplete}).toEqual({unexpected: [], incomplete: []});
-    };
     const views = await page.getByRole('navigation', {name: '주요 메뉴'}).getByRole('button').all();
     for (const view of views) {
       await view.click();
       await expect(page.locator('.idsSkeleton-root')).toHaveCount(0);
-      await audit();
+      await auditState(page);
       await noOverflow(page);
     }
     await situation(page, '조회 실패로 다시 열기');
@@ -280,7 +306,7 @@ for (const id of ids) {
     for (const view of views) {
       await view.click();
       await expect(page.locator('.idsSkeleton-root')).toHaveCount(0);
-      await audit();
+      await auditState(page);
       await noOverflow(page);
     }
   });
