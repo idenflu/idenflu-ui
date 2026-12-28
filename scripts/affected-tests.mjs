@@ -114,6 +114,10 @@ function directChecks({ changes, specs, sources, records, baseProblem }) {
         const [, , section, name] = file.split('/');
         group(`${section}/${name}`, () => all.filter(spec => spec.startsWith('site/') &&
           (kebabPrefix(spec, name) || specs[spec].includes(`${section}/${name}`))));
+      } else if (file.startsWith('site/pages/templates/')) {
+        // Every template document shares the same example and leads to the overview.
+        const name = file.split('/')[3];
+        group(`templates/${name}`, () => [`site/${name}-template.spec.cjs`, 'site/business-flows.spec.cjs', 'site/templates.spec.cjs', 'site/templates-theme.spec.cjs'].filter(spec => all.includes(spec)));
       } else if (/^site\/templates\/(?!shared\/)[^/]+\//.test(file)) {
         // One template: its own flow, then the checks every template has. Shared files stay with the common checks.
         const id = file.split('/')[2];

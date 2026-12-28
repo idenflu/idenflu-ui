@@ -42,8 +42,14 @@
   align-items: center;
   gap: var(--ids-space-02);
 }
+/* Four entries stand in one row or pair up, so none is left alone. */
 .site-app .overview-links {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 1280px) {
+  .site-app .overview-links {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 /* The top bar keeps the search as an icon where the title and menu button need the room. */
 .docs-search-open kbd {

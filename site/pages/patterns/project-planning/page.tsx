@@ -1,10 +1,10 @@
 import { Table, TableBody, TableCell, TableContainer, TableHeader, TableHeaderCell, TableRow } from "@idenflu/idf-ui-react";
 import { ExampleCode } from "../../../components/ExampleCode";
 import { ExpandableExample } from "../../../components/ExpandableExample";
+import { RecoveryTable } from "../../../components/RecoveryTable";
 import { Section } from "../../../components/Section";
 import completeExamples from "../../../dist/complete-examples.json";
 import { documentHref } from "../../../document-routes";
-import { RecoveryTable } from "../business-flow";
 import { ProjectPlanningDemo } from "./example";
 import { PlanningExportExample } from "./export/example";
 
@@ -65,10 +65,10 @@ export function ProjectPlanningPage() {
       </ul>
       <h3>편집이 반영되는 범위</h3>
       <RuleTable label="편집이 반영되는 범위" head={["편집", "저장하는 값", "다른 보기의 변화"]} rows={rules} />
-      <h3>관련 패턴</h3>
+      <h3>관련 문서</h3>
       <ul>
         <li><a href={documentHref("patterns/project-workflow")}>조회부터 저장까지</a> · 서버에서 한 페이지씩 조회하는 목록과 상세가 중심일 때 봅니다. 주소로 조건을 공유하는 방법도 있습니다.</li>
-        <li><a href={documentHref("patterns/calendar")}>일정 관리</a> · 기간보다 날짜와 시간의 겹침을 봐야 할 때 봅니다.</li>
+        <li><a href={documentHref("templates/calendar")}>일정 관리</a> · 기간보다 날짜와 시간의 겹침을 봐야 할 때 봅니다.</li>
       </ul>
     </Section>
     <Section

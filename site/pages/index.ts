@@ -6,7 +6,6 @@ import { SpacingDemos } from "./foundations/spacing/page";
 import { CustomizationPage } from "./getting-started/customization/page";
 import { OverviewPage } from "./getting-started/overview/page";
 import { InstallationPage } from "./getting-started/installation/page";
-import { TemplatesPage } from "./getting-started/templates/page";
 import { ColorDemos, usage as colorDemosUsage } from "./foundations/colors/page";
 import { TypographyDemos, usage as typographyDemosUsage } from "./foundations/typography/page";
 import { SizeDemos } from "./foundations/sizes/page";
@@ -78,27 +77,32 @@ import { SaveFormPattern } from "./patterns/save-form/page";
 import { DashboardPattern } from "./patterns/dashboard/page";
 import { FilesPattern } from "./patterns/files/page";
 import { PermissionsPattern } from "./patterns/permissions/page";
-import { ApprovalsPattern } from "./patterns/approvals/page";
-import { JobsPattern } from "./patterns/jobs/page";
-import { ExcelImportPattern } from "./patterns/excel-import/page";
-import { NotificationsPattern } from "./patterns/notifications/page";
-import { AdvancedSearchPattern } from "./patterns/advanced-search/page";
-import { CalendarPattern } from "./patterns/calendar/page";
 import { ProjectPlanningPage } from "./patterns/project-planning/page";
-import { SupportPattern } from "./patterns/support/page";
-import { ReservationsPattern } from "./patterns/reservations/page";
-import { SurveysPattern } from "./patterns/surveys/page";
-import { QuotesPattern } from "./patterns/quotes/page";
-import { InspectionsPattern } from "./patterns/inspections/page";
-import { AttendancePattern } from "./patterns/attendance/page";
 import { BasicFormPage } from "./patterns/form/basic/page";
 import { ProjectFormPage } from "./patterns/form/project/page";
 import { DataStatesPattern, usage as dataStatesPatternUsage } from "./patterns/data-states/page";
+import { TemplatesPage } from "./templates/overview/page";
+import { DashboardTemplate } from "./templates/dashboard/page";
+import { MembersTemplate } from "./templates/members/page";
+import { OrdersTemplate } from "./templates/orders/page";
+import { PermissionsTemplate } from "./templates/permissions/page";
+import { ContractsTemplate } from "./templates/contracts/page";
+import { ApprovalsTemplate } from "./templates/approvals/page";
+import { JobsTemplate } from "./templates/jobs/page";
+import { ExcelImportTemplate } from "./templates/excel-import/page";
+import { NotificationsTemplate } from "./templates/notifications/page";
+import { AdvancedSearchTemplate } from "./templates/advanced-search/page";
+import { CalendarTemplate } from "./templates/calendar/page";
+import { SupportTemplate } from "./templates/support/page";
+import { ReservationsTemplate } from "./templates/reservations/page";
+import { SurveysTemplate } from "./templates/surveys/page";
+import { QuotesTemplate } from "./templates/quotes/page";
+import { InspectionsTemplate } from "./templates/inspections/page";
+import { AttendanceTemplate } from "./templates/attendance/page";
 
 export const documentPages: Partial<Record<string, { Page: React.ComponentType; usage?: string; inlineUsage?: boolean }>> = {
   "overview": { Page: OverviewPage },
   "installation": { Page: InstallationPage },
-  "templates": { Page: TemplatesPage },
   "customization": { Page: CustomizationPage },
   "foundations/colors": { Page: ColorDemos, usage: colorDemosUsage },
   "foundations/typography": { Page: TypographyDemos, usage: typographyDemosUsage },
@@ -174,22 +178,28 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "patterns/dashboard": { Page: DashboardPattern },
   "patterns/files": { Page: FilesPattern },
   "patterns/permissions": { Page: PermissionsPattern },
-  "patterns/approvals": { Page: ApprovalsPattern },
-  "patterns/jobs": { Page: JobsPattern },
-  "patterns/excel-import": { Page: ExcelImportPattern },
-  "patterns/notifications": { Page: NotificationsPattern },
-  "patterns/advanced-search": { Page: AdvancedSearchPattern },
-  "patterns/calendar": { Page: CalendarPattern },
   "patterns/project-planning": { Page: ProjectPlanningPage },
-  "patterns/support": { Page: SupportPattern },
-  "patterns/reservations": { Page: ReservationsPattern },
-  "patterns/surveys": { Page: SurveysPattern },
-  "patterns/quotes": { Page: QuotesPattern },
-  "patterns/inspections": { Page: InspectionsPattern },
-  "patterns/attendance": { Page: AttendancePattern },
   "patterns/page-header": { Page: PageHeaderDemos },
   "patterns/layout": { Page: LayoutPattern },
   "patterns/form/basic": { Page: BasicFormPage, inlineUsage: true },
   "patterns/form/project": { Page: ProjectFormPage, inlineUsage: true },
   "patterns/data-states": { Page: DataStatesPattern, usage: dataStatesPatternUsage },
+  "templates": { Page: TemplatesPage },
+  "templates/dashboard": { Page: DashboardTemplate },
+  "templates/members": { Page: MembersTemplate },
+  "templates/orders": { Page: OrdersTemplate },
+  "templates/permissions": { Page: PermissionsTemplate },
+  "templates/contracts": { Page: ContractsTemplate },
+  "templates/approvals": { Page: ApprovalsTemplate },
+  "templates/jobs": { Page: JobsTemplate },
+  "templates/excel-import": { Page: ExcelImportTemplate },
+  "templates/notifications": { Page: NotificationsTemplate },
+  "templates/advanced-search": { Page: AdvancedSearchTemplate },
+  "templates/calendar": { Page: CalendarTemplate },
+  "templates/support": { Page: SupportTemplate },
+  "templates/reservations": { Page: ReservationsTemplate },
+  "templates/surveys": { Page: SurveysTemplate },
+  "templates/quotes": { Page: QuotesTemplate },
+  "templates/inspections": { Page: InspectionsTemplate },
+  "templates/attendance": { Page: AttendanceTemplate },
 };

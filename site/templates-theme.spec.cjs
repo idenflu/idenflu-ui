@@ -37,8 +37,16 @@ const themed = page => page.addInitScript(value => {
   sessionStorage.setItem('idenflu-ui-theme-editor', value);
   sessionStorage.setItem('idenflu-ui-template-theme', 'edited');
 }, JSON.stringify(settings));
+// Each template has a document of its own, opened from the list on the overview. The click also waits
+// for the overview to be on screen, so the document that follows moves focus to its title.
+const openDocument = async (page, id) => {
+  await page.locator(`#templates-list a[href="#/templates/${id}"]`).click();
+  await expect(page.locator('#doc-title')).toHaveText(templates[id].title);
+  await expect(page.locator('#doc-title')).toBeFocused();
+  return page.locator(`#${id}-example`);
+};
 const openPreview = async (page, id) => {
-  const {title} = templates[id], section = page.locator(`#template-${id}`);
+  const {title} = templates[id], section = await openDocument(page, id);
   await button(section, `${title} 미리보기`).click();
   const frame = page.frameLocator(`iframe[title="${title} 미리보기"]`);
   await expect(frame.getByRole('heading', {level: 1})).toBeVisible();
@@ -107,9 +115,16 @@ test('a theme edited in the editor reaches the templates, a reload and the downl
   expect(file('index.html')).toContain('data-brand="spring-app" data-screen-density="comfortable"');
   await expect(section.getByRole('status').filter({hasText: 'idenflu-template-orders-spring-app.zip'})).toBeVisible();
 
-  // The default stays one press away, with the project and the address it always had.
+  // The default stays one link and one press away, with the project and the address it always had.
+  await page.locator('.route-view').getByRole('link', {name: '적용할 테마', exact: true}).click();
+  await expect(page).toHaveURL(/#\/templates\?section=templates-theme$/);
   await button(choice, '기본 테마').click();
+  await openDocument(page, 'orders');
   await expect(section.getByRole('link', {name: '주문·재고 관리 새 탭에서 열기'})).toHaveAttribute('href', '?template=orders');
+  await button(section, '주문·재고 관리 소스 보기').click();
+  await section.getByRole('combobox', {name: '주문·재고 관리 파일'}).click();
+  await expect(page.getByRole('option', {name: 'src/theme/theme.css'})).toHaveCount(0);
+  await page.getByRole('option', {name: 'src/main.tsx'}).click();
   await expect(section.getByRole('region', {name: '주문·재고 관리 src/main.tsx'})).not.toContainText('theme.css');
   const plain = await downloadFrom(page, button(section, '주문·재고 관리 소스 내려받기'));
   expect(plain.name).toBe('idenflu-template-orders.zip');
@@ -240,7 +255,8 @@ test('edits show at once in the business screen of the editor and in a tab opene
 
   await page.goto('/index.html#/templates');
   await button(page.locator('#templates-theme'), '편집한 테마').click();
-  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('link', {name: '회원·조직 관리 새 탭에서 열기'}).click()]);
+  const members = await openDocument(page, 'members');
+  const [tab] = await Promise.all([context.waitForEvent('page'), members.getByRole('link', {name: '회원·조직 관리 새 탭에서 열기'}).click()]);
   await expect(tab).toHaveTitle('회원·조직 관리 · my-brand 테마 — Idenflu UI 템플릿');
   expect(await token(tab, '--ids-primary')).toBe('#176545');
   await button(tab, '구성원 초대').click();

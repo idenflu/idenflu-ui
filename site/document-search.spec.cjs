@@ -170,6 +170,16 @@ test('Korean group names and synonyms find documents',{tag:'@mobile'},async({pag
   await expect(page).toHaveURL(/#\/components\/time-picker$/);
 });
 
+test('a business flow is listed once and opens its template document',{tag:'@mobile'},async({page})=>{
+  await page.goto('/index.html#/overview');
+  const {input,documents}=await openDocumentSearch(page);
+  await input.fill('전자결재');
+  await expect(documents.filter({hasText:/^전자결재/})).toHaveCount(1);
+  await input.press('Enter');
+  await expect(page).toHaveURL(/#\/templates\/approvals$/);
+  await expect(page.getByRole('heading',{level:1,name:'전자결재',exact:true})).toBeFocused();
+});
+
 // #109: props, example headings and labels open the section that shows them.
 test('props, section titles and example labels open the matching section',{tag:'@mobile'},async({page})=>{
   await page.goto('/index.html#/overview');

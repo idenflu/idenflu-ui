@@ -359,6 +359,20 @@ test('each example of the joined form documents is found by its title and first 
   }
 });
 
+test('usage, recovery and testing sections are found only in the template documents they moved to', () => {
+  for (const id of ['approvals', 'jobs', 'excel-import', 'notifications', 'advanced-search', 'calendar',
+    'support', 'reservations', 'surveys', 'quotes', 'inspections', 'attendance']) {
+    for (const part of ['usage', 'recovery', 'testing']) {
+      const section = `${id}-${part}`;
+      assert.deepEqual(index.filter(item => item.section === section).map(item => item.route), [`templates/${id}`], section);
+    }
+  }
+  // The overview keeps the theme and the two guides; the screens are no longer sections of it.
+  const overview = index.filter(item => item.route === 'templates').map(item => item.section);
+  for (const section of ['templates-theme', 'templates-run', 'templates-adapt']) assert.ok(overview.includes(section), section);
+  assert.ok(overview.every(section => !section.startsWith('template-')), overview.join(', '));
+});
+
 test('two words may sit in different fields of a section or in the title of its document', () => {
   const sections = [
     { route:'components/buttons', section:'loading', title:'로딩 상태', names:['loading'], keywords:['저장 버튼'] },

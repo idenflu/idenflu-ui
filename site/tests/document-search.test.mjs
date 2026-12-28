@@ -34,7 +34,7 @@ test('the Charts preview takes precedence over passing mentions of charts', () =
 
 test('project planning, the calendar and each editor keep distinct search targets', () => {
   for (const [query, route] of [
-    ['일정 관리', 'patterns/calendar'], ['프로젝트 일정 관리', 'patterns/project-planning'],
+    ['일정 관리', 'templates/calendar'], ['프로젝트 일정 관리', 'patterns/project-planning'],
     ['프로젝트 보드', 'patterns/project-planning'], ['마일스톤', 'components/gantt-chart'],
     ['스윔레인', 'components/kanban-board'],
   ]) assert.equal(documentSearchTarget(searchDocuments(menu, query), query)?.route, route, query);
@@ -151,8 +151,8 @@ test('the former title of a joined document opens its example without the sectio
   for (const {title} of menu) assert.equal(target(title), undefined, title);
 });
 
-test('a business flow opens its pattern first and keeps the runnable template in the results', () => {
-  for (const [route, queries] of Object.entries({
+test('a business flow is listed once, as its template document', () => {
+  for (const [id, queries] of Object.entries({
     approvals: ['전자결재', '재상신', '반려 사유'], jobs: ['대량 작업 관리', '백그라운드 작업'],
     'excel-import': ['엑셀 일괄 등록', '엑셀 업로드', '열 매핑'], notifications: ['알림 센터', '알림함', '읽지 않음'],
     'advanced-search': ['고급 검색', '조건 저장'], calendar: ['일정 관리', '업무 캘린더'],
@@ -160,18 +160,60 @@ test('a business flow opens its pattern first and keeps the runnable template in
     surveys: ['설문 제작 및 결과 분석', '설문조사', '조건부 질문'], quotes: ['견적서 작성', '부가세', '인쇄'],
     inspections: ['품질 검사 관리', '체크리스트', '시정 조치'], attendance: ['근태 관리', '출퇴근', '교대근무', '휴가'],
   })) {
-    for (const query of queries) assert.ok(found(query).includes(`patterns/${route}`), query);
+    for (const query of queries) {
+      assert.ok(found(query).includes(`templates/${id}`), query);
+      assert.ok(!found(query).includes(`patterns/${id}`), query);
+    }
     const [title] = queries;
-    assert.equal(documentSearchTarget(searchDocuments(menu, title), title).route, `patterns/${route}`, title);
-    assert.ok(found(title).includes('templates'), title);
+    assert.equal(documentSearchTarget(searchDocuments(menu, title), title).route, `templates/${id}`, title);
+    assert.deepEqual(menu.filter(item => item.title === title).map(item => item.route), [`templates/${id}`], title);
+    // The overview lists the screens but is not another result for each of their names.
+    assert.ok(!found(title).includes('templates'), title);
   }
-  // A template without a pattern of the same title still opens its own section.
-  assert.equal(documentExampleTarget(menu, '주문·재고 관리').example.section, 'template-orders');
+});
+
+test('every name of a template opens its document with Enter', () => {
+  for (const [id, names] of Object.entries({
+    dashboard: ['관리자 대시보드', '대시보드 템플릿'],
+    members: ['회원·조직 관리', '회원 관리', '조직 관리', '구성원 관리'],
+    orders: ['주문·재고 관리', '주문 관리', '재고 관리'],
+    permissions: ['역할과 권한 설정', '역할 관리', '권한 템플릿'],
+    contracts: ['복합 등록과 수정', '계약 등록', '단계별 등록'],
+    approvals: ['전자결재', '결재 템플릿', '기안서'],
+    jobs: ['대량 작업 관리', '작업 관리 템플릿', '백그라운드 작업'],
+    'excel-import': ['엑셀 일괄 등록', '엑셀 등록', '엑셀 업로드'],
+    notifications: ['알림 센터', '알림 관리', '알림함'],
+    'advanced-search': ['고급 검색', '조건 검색', '검색 조건 저장'],
+    calendar: ['일정 관리', '일정 템플릿', '업무 캘린더'],
+    support: ['고객 상담 관리', '상담 관리', '고객 상담'],
+    reservations: ['시설 예약 관리', '시설 예약', '회의실 예약'],
+    surveys: ['설문 제작 및 결과 분석', '설문조사', '설문 관리'],
+    quotes: ['견적서 작성', '견적서', '견적 관리'],
+    inspections: ['품질 검사 관리', '품질 검사', '검사 관리'],
+    attendance: ['근태 관리', '출퇴근 관리', '교대근무표'],
+  })) for (const name of names) {
+    assert.equal(documentSearchTarget(searchDocuments(menu, name), name)?.route, `templates/${id}`, name);
+    // A template is a document now, so no section of the overview takes its name.
+    assert.equal(documentExampleTarget(menu, name), undefined, name);
+  }
+  // The patterns that stayed keep their own titles.
+  for (const [title, route] of [['대시보드', 'patterns/dashboard'], ['권한 관리', 'patterns/permissions']]) {
+    assert.equal(documentSearchTarget(searchDocuments(menu, title), title)?.route, route, title);
+  }
+});
+
+test('the words for templates open their overview and find every template document', () => {
+  for (const query of ['템플릿', 'Templates', '화면 템플릿', '업무 화면 템플릿']) {
+    assert.equal(documentSearchTarget(searchDocuments(menu, query), query)?.route, 'templates', query);
+  }
+  for (const query of ['템플릿', 'Templates']) {
+    for (const {route} of menu.filter(item => item.group === 'Templates')) assert.ok(found(query).includes(route), `${query}: ${route}`);
+  }
 });
 
 test('results are unique menu documents, so the count equals the listed links', () => {
   assert.deepEqual(found(''), menu.map(item => item.route));
-  for (const query of ['패턴', '폼', '토큰', 'form', '로딩']) {
+  for (const query of ['패턴', '템플릿', '일정 관리', '폼', '토큰', 'form', '로딩']) {
     const results = found(query);
     assert.equal(new Set(results).size, results.length, query);
     assert.ok(results.every(route => menu.some(item => item.route === route)), query);

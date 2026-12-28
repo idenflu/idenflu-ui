@@ -77,9 +77,7 @@ test('a task description leads to input validation, failed-query recovery and th
     ['access', '권한 관리', 'patterns/permissions', '역할'],
     ['list', '데이터 상태', 'patterns/data-states', '조회 실패와 재시도'],
     ['structure', '앱 레이아웃', 'patterns/layout', '샘플'],
-    ['flow', '고급 검색', 'patterns/advanced-search', 'AND나 OR'],
     ['flow', '프로젝트 일정 관리', 'patterns/project-planning', '같은 작업의 일정'],
-    ['flow', '견적서 작성', 'patterns/quotes', '할인과 세금'],
   ]) {
     await page.goto(overview);
     const section = page.locator(`#patterns-overview-${group}`);

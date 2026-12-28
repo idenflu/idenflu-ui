@@ -1,4 +1,4 @@
-/* Templates document. The templates themselves use site/templates/ and never load this file. */
+/* Templates documents. The templates themselves use site/templates/ and never load this file. */
 .template-tasks {
   display: grid;
   gap: var(--ids-space-02);

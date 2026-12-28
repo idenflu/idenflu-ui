@@ -34,8 +34,8 @@ export function explicitIds(source) {
 
 /**
  * A section link opens the element with that ID; the docs contents link to a Section's
- * heading, whose ID is the Section ID followed by -title. Sections named as examples in routes.json,
- * such as the templates, take their IDs from data and are listed there.
+ * heading, whose ID is the Section ID followed by -title. Sections named as examples in routes.json
+ * are accepted as well as the IDs written in page sources.
  */
 export function checkSiteLinks(documents, routes, sectionIds) {
   const known = new Map(routes.map(item => [item.route, (item.examples ?? []).map(example => example.section)]));

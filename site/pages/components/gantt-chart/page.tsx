@@ -49,7 +49,7 @@ export function GanttChartPage() {
         <ul>
           <li>이미 일어난 일을 순서대로 읽을 때는 <Link href="#/components/timeline">Timeline</Link>, 정해진 단계의 현재 위치를 보여 줄 때는 <Link href="#/components/stepper">Stepper</Link>를 사용합니다.</li>
           <li>기간을 비교할 필요 없이 정렬하고 필터링하거나 값을 고칠 때는 <Link href="#/components/data-grid">DataGrid</Link>를 사용합니다.</li>
-          <li>하루 단위의 일정만 표시합니다. 시간 단위 일정은 <Link href="#/patterns/calendar">일정 관리</Link>를 참고하세요.</li>
+          <li>하루 단위의 일정만 표시합니다. 시간 단위 일정은 <Link href="#/templates/calendar">일정 관리</Link>를 참고하세요.</li>
           <li>작업의 날짜를 바꿔도 후속 작업의 날짜는 따라 바뀌지 않습니다. 충돌을 표시할 뿐이므로 함께 옮겨야 하면 앱에서 계산해 새 tasks를 전달하세요.</li>
           <li>작업을 추가하고 삭제하는 버튼, 작업을 잇는 버튼과 내보내기 버튼은 각각 onTaskListChange, onDependenciesChange, exportable을 지정할 때만 나옵니다. 순서와 단계를 바꾸는 손잡이는 onTaskListChange와 reorderable을 함께 지정해야 나옵니다. 필요한 것만 켜세요.</li>
           <li>같은 작업을 간트 차트, 칸반 보드와 표로 전환하고 PNG, SVG, CSV로 저장하는 화면은 <Link href="#/patterns/project-planning">프로젝트 일정 관리</Link>를 참고하세요.</li>

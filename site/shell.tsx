@@ -149,7 +149,7 @@ function resolveRoute() {
   const moved = movedAddress(path, canonicalPath, section);
   if (moved) {
     const page = routes.find((item) => item.route === moved.route);
-    if (page) return { ...page, section: `${moved.section}-title` };
+    if (page) return { ...page, section: moved.section && `${moved.section}-title` };
   }
   const buttonSection =
     canonicalPath === "components/buttons" && section

@@ -57,6 +57,18 @@ test('routine checks add the flow of one template, and shared template files kee
   assert.equal(plan('affected', own).scope, 'full');
 });
 
+test('routine checks of a template document add its flow and the checks the documents share', () => {
+  const flow = 'site/approvals-template.spec.cjs';
+  const shared = ['site/business-flows.spec.cjs', 'site/templates-theme.spec.cjs', 'site/templates.spec.cjs'];
+  const known = { ...specs, [flow]: '' };
+  const plan = path => selectAffected({ mode: 'direct', changes: changed(path), specs: known, sources });
+  assert.deepEqual(plan('site/pages/templates/approvals/page.tsx').files.site.toSorted(), [flow, ...shared].toSorted());
+  // The overview and the example every document renders have no flow of their own.
+  for (const path of ['site/pages/templates/overview/page.tsx', 'site/pages/templates/template-example.tsx']) {
+    assert.deepEqual(plan(path).files.site.toSorted(), shared, path);
+  }
+});
+
 test('manual full checks ignore an empty diff and do not depend on a base', () => {
   for (const changes of [[], undefined]) {
     const plan = selectAffected({ mode: 'full', changes, specs, sources });

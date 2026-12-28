@@ -17,13 +17,17 @@ const projects=await createTemplateProjects();
 const zipModule=await build({entryPoints:[join(siteRoot,'templates/zip.ts')],bundle:true,write:false,format:'esm',platform:'node'});
 const {createZip}=await import(`data:text/javascript;base64,${Buffer.from(zipModule.outputFiles[0].text).toString('base64')}`);
 
-test('every template has a folder, a standalone screen, a download and a searchable section',async()=>{
+test('every template has a folder, a standalone screen, a download and a document of its own',async()=>{
   const ids=templates.map(item=>item.id);
   assert.equal(new Set(ids).size,17);
   const folders=(await readdir(join(siteRoot,'templates'),{withFileTypes:true})).filter(item=>item.isDirectory()&&item.name!=='shared').map(item=>item.name);
   assert.deepEqual(folders.sort(),[...ids].sort());
-  const routes=JSON.parse(await readFile(join(siteRoot,'routes.json'),'utf8')), route=routes.find(item=>item.route==='templates');
-  assert.deepEqual(route.examples.map(({section,title})=>({section,title})),templates.map(({id,title})=>({section:`template-${id}`,title})));
+  const routes=JSON.parse(await readFile(join(siteRoot,'routes.json'),'utf8')), documents=routes.filter(item=>item.group==='Templates');
+  // The overview first, then one document per template in the order of the catalog. No name is listed a second time as an example.
+  assert.deepEqual(documents.map(({route,title})=>({route,title})),[{route:'templates',title:'템플릿 개요'},...templates.map(({id,title})=>({route:`templates/${id}`,title}))]);
+  assert.deepEqual(documents.filter(item=>item.examples).map(item=>item.route),[]);
+  // The two templates whose pattern explains something else keep leading to it.
+  assert.deepEqual(templates.filter(({id})=>['dashboard','permissions'].includes(id)).map(({pattern})=>pattern),['patterns/dashboard','patterns/permissions']);
   const runtime=await readFile(join(siteRoot,'templates/runtime.tsx'),'utf8'), project=await readFile(join(siteRoot,'templates/project.ts'),'utf8');
   for(const id of ids) {
     // One import per template: opening a screen or a download never loads the other ones.

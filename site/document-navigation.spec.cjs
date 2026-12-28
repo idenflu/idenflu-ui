@@ -74,7 +74,9 @@ test('brand, overview cards and document links use the theme before and after na
   const brand = page.locator(isMobile ? '.mobile-brand > a' : '.sidebar-brand .wordmark');
   const cards = page.locator('.overview-links > a');
   const next = page.locator('#next-doc');
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(4);
+  expect(await cards.evaluateAll(items => items.map(item => item.getAttribute('href'))))
+    .toEqual(['#/foundations/colors', '#/components/buttons', '#/patterns/overview', '#/templates']);
   for (const link of [brand, ...await cards.all(), next]) {
     await expect(link).toHaveCSS('color', text);
     await expect(link).toHaveCSS('text-decoration-line', 'none');

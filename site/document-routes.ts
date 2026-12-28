@@ -58,6 +58,9 @@ export function groupDocumentSections(sections:DocumentSection[]) {
 }
 
 export type MovedAddress = {route:string; section:string};
+// Business flows once had a pattern and a section of the Templates document each. One template document replaced both.
+const flowTemplates = ["approvals", "jobs", "excel-import", "notifications", "advanced-search", "calendar", "support", "reservations", "surveys", "quotes", "inspections", "attendance"];
+const documentedTemplates = ["dashboard", "members", "orders", "permissions", "contracts", ...flowTemplates];
 /** Sections that moved to another document, keyed by the address they were shared at. */
 export const movedSections:Partial<Record<string, MovedAddress>> = {
   // The Migration document repeated part of the changelog, so its examples lead to the components.
@@ -95,6 +98,7 @@ export const movedSections:Partial<Record<string, MovedAddress>> = {
   "patterns/form/inquiry/doc-patterns-form-inquiry-section-2": { route: "patterns/files", section: "form-inquiry-code" },
   "patterns/form/booking/booking-components": { route: "patterns/form/project", section: "form-project-usage" },
   "patterns/form/states/form-save-pending": { route: "patterns/save-form", section: "form-save-pending" },
+  ...Object.fromEntries(documentedTemplates.map(id => [`templates/template-${id}`, { route: `templates/${id}`, section: `${id}-example` }])),
 };
 /** Documents that are gone, with the section that covers the whole document now. */
 export const movedDocuments:Partial<Record<string, MovedAddress>> = {
@@ -107,13 +111,19 @@ export const movedDocuments:Partial<Record<string, MovedAddress>> = {
   "patterns/form/booking": { route: "patterns/form/project", section: "form-booking" },
   "patterns/form/inquiry": { route: "patterns/files", section: "form-inquiry" },
 };
+/** Documents that only changed their address. Their sections kept their IDs. */
+export const renamedDocuments:Partial<Record<string, string>> =
+  Object.fromEntries(flowTemplates.map(id => [`patterns/${id}`, `templates/${id}`]));
 
 /**
  * Where a former address leads: a moved section first, then the section that replaced the
- * whole document. path is the address as requested and canonicalPath its resolved alias.
+ * whole document. A renamed document keeps the requested section, or opens at its top without one.
+ * path is the address as requested and canonicalPath its resolved alias.
  */
-export function movedAddress(path:string, canonicalPath:string, section?:string):MovedAddress | undefined {
+export function movedAddress(path:string, canonicalPath:string, section?:string):{route:string; section?:string} | undefined {
   const address = section?.replace(/-title$/, '') ?? '';
+  const renamed = renamedDocuments[canonicalPath];
+  if (renamed) return address ? {route:renamed, section:address} : {route:renamed};
   return movedSections[`${path}/${address}`]
     ?? movedSections[`${canonicalPath}/${address}`]
     ?? movedDocuments[path]

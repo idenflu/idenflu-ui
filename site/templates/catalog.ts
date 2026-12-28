@@ -9,7 +9,7 @@ export type Template = {
   description: string;
   /** 미리보기에서 해 볼 수 있는 일입니다. README에도 같은 문장을 적습니다. */
   tasks: readonly string[];
-  /** 같은 흐름의 사용 기준과 복구 방법을 설명하는 패턴 문서의 경로입니다. */
+  /** 템플릿 문서에 사용 기준과 복구 방법이 없을 때 같은 흐름을 설명하는 패턴 문서의 경로입니다. */
   pattern?: string;
   /** 새로고침한 뒤에 남는 것입니다. 없으면 예제 데이터가 메모리에만 있어 모두 처음으로 돌아갑니다. */
   kept?: string;
@@ -78,7 +78,6 @@ export const templates: readonly Template[] = [
       "예제 사용자를 바꿔 다음 결재자의 차례와 반려된 문서의 재상신을 이어서 확인합니다.",
       "상신부터 승인·반려까지 처리한 사람, 시각과 의견이 결재 이력에 남습니다.",
     ],
-    pattern: "patterns/approvals",
   },
   {
     id: "jobs",
@@ -89,7 +88,6 @@ export const templates: readonly Template[] = [
       "진행 중인 작업을 취소하기 전에 이미 보낸 곳과 멈출 곳을 확인합니다.",
       "실패한 거래처의 이메일을 고친 뒤 실패한 곳만 다시 시도합니다.",
     ],
-    pattern: "patterns/jobs",
   },
   {
     id: "excel-import",
@@ -100,7 +98,6 @@ export const templates: readonly Template[] = [
       "잘못된 행만 모아 이유를 확인하고, 화면에서 고치거나 제외합니다.",
       "통과한 행만 등록하며, 요청이 실패해도 고친 값을 그대로 두고 다시 시도합니다.",
     ],
-    pattern: "patterns/excel-import",
   },
   {
     id: "notifications",
@@ -111,7 +108,6 @@ export const templates: readonly Template[] = [
       "알림을 하나씩 또는 한꺼번에 읽음으로 표시하고, 실수했으면 되돌립니다.",
       "알림을 누르면 관련 업무가 열리고, 처리한 뒤 보던 알림으로 돌아옵니다.",
     ],
-    pattern: "patterns/notifications",
   },
   {
     id: "advanced-search",
@@ -122,7 +118,6 @@ export const templates: readonly Template[] = [
       "적용한 조건에 이름을 붙여 저장하고, 고친 뒤 같은 이름이나 다른 이름으로 다시 저장합니다.",
       "즐겨찾기한 조건은 검색 조건 위에서 바로 적용합니다.",
     ],
-    pattern: "patterns/advanced-search",
     kept: "저장한 조건은 사용자마다 이 브라우저에 보관해 새로고침하거나 새 탭에서 열어도 남습니다. 작성 중인 조건은 탭을 닫을 때까지 이어집니다. ‘예제 상황’의 ‘처음 데이터로 되돌리기’를 누르면 모두 지웁니다.",
   },
   {
@@ -134,7 +129,6 @@ export const templates: readonly Template[] = [
       "날짜나 시간을 골라 일정을 등록하며, 회의실이 겹치면 어느 일정과 겹치는지 알려줍니다.",
       "일정을 끌거나 메뉴로 다른 날짜로 옮기고, 필요하면 바로 되돌립니다.",
     ],
-    pattern: "patterns/calendar",
   },
   {
     id: "support",
@@ -145,7 +139,6 @@ export const templates: readonly Template[] = [
       "답변과 내부 메모를 따로 적고, 보내지 못해도 적은 내용을 이어서 씁니다.",
       "담당자와 사유를 골라 이관하고, 예제 사용자를 바꿔 넘겨받은 상담을 확인합니다.",
     ],
-    pattern: "patterns/support",
   },
   {
     id: "reservations",
@@ -156,7 +149,6 @@ export const templates: readonly Template[] = [
       "다른 예약과 겹치면 같은 시설의 다른 시간이나 같은 시간에 비어 있는 시설을 고릅니다.",
       "내 예약에서 시간과 시설을 바꾸거나 예약을 취소합니다.",
     ],
-    pattern: "patterns/reservations",
   },
   {
     id: "surveys",
@@ -167,7 +159,6 @@ export const templates: readonly Template[] = [
       "미리 응답으로 조건을 확인한 뒤 게시하고, 응답하기에서 답을 제출합니다.",
       "문항별 응답 비율을 보고, 특정 답을 고른 사람의 결과만 모아 봅니다.",
     ],
-    pattern: "patterns/surveys",
   },
   {
     id: "quotes",
@@ -178,7 +169,6 @@ export const templates: readonly Template[] = [
       "부가세 별도·포함과 면세를 바꿔 금액을 비교합니다.",
       "견적서를 발행한 뒤 인쇄하거나 PDF로 저장합니다.",
     ],
-    pattern: "patterns/quotes",
   },
   {
     id: "inspections",
@@ -189,7 +179,6 @@ export const templates: readonly Template[] = [
       "부적합 항목에 불량 사유와 사진을 남기고 크게 확인합니다.",
       "시정 조치를 기록해 재검사를 요청하고, 부적합이었던 항목만 다시 검사합니다.",
     ],
-    pattern: "patterns/inspections",
   },
   {
     id: "attendance",
@@ -200,6 +189,5 @@ export const templates: readonly Template[] = [
       "직원별 교대근무를 배정하고 겹치는 근무나 부족한 휴식을 확인합니다.",
       "휴가를 등록하고 기간별 근무 시간과 남은 연차를 확인합니다.",
     ],
-    pattern: "patterns/attendance",
   },
 ];

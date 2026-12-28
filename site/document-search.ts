@@ -11,6 +11,7 @@ export const documentGroupSearchTerms:Readonly<Record<string,string>> = {
   Foundations: '기초 스타일 파운데이션',
   Components: '컴포넌트 구성 요소',
   Patterns: '패턴 화면 패턴',
+  Templates: '템플릿 업무 화면 템플릿',
 };
 
 export const normalizeDocumentSearch = (text:string) => text.toLocaleLowerCase().replace(/[\s_-]+/g, '');
@@ -66,7 +67,7 @@ export function documentSearchTarget<T extends SearchableDocument>(shown:readonl
 /**
  * The example section whose title or former name is exactly the query. It is read from
  * routes.json, so it is found before the section index loads. A document of the same title comes
- * first instead, as 전자결재 names both a pattern and a template.
+ * first instead.
  */
 export function documentExampleTarget<T extends SearchableDocument>(documents:readonly T[], query:string):{document:T; example:DocumentExample} | undefined {
   const needle = normalizeDocumentSearch(query.trim());

@@ -286,21 +286,58 @@ for (const id of ids) {
   });
 }
 
-test('the document previews, shows and downloads the same project', both, async ({page}) => {
-  const requests = [];
-  page.on('request', request => requests.push(request.url()));
+test('the overview chooses the theme and lists every template without running one', both, async ({page}) => {
   await page.goto('/index.html#/templates');
-  await expect(page.getByRole('heading', {level: 1, name: 'Templates'})).toBeVisible();
-  for (const id of ids) await expect(page.locator(`#template-${id}-title`)).toHaveText(titles[id]);
+  await expect(page.getByRole('heading', {level: 1, name: '템플릿 개요'})).toBeVisible();
+  for (const section of ['theme', 'run', 'adapt']) await expect(page.locator(`#templates-${section}-title`)).toBeVisible();
+  const view = page.locator('.route-view');
+  const links = view.locator('a[href^="#/templates/"]');
+  await expect.poll(() => links.evaluateAll(items => items.map(item => item.getAttribute('href')))).toEqual(ids.map(id => `#/templates/${id}`));
+  await expect(links).toContainText(ids.map(id => titles[id]));
+  // Running, opening, reading and downloading belong to each template's own document.
+  await expect(page.locator('main iframe')).toHaveCount(0);
+  await expect(view.getByRole('button', {name: /(미리보기|내려받기|소스 보기)$/})).toHaveCount(0);
+  await expect(view.getByRole('link', {name: /새 탭에서 열기$/})).toHaveCount(0);
+  await noOverflow(page);
+  await links.nth(ids.indexOf('orders')).click();
+  await expect(page).toHaveURL(/#\/templates\/orders$/);
+  await expect(page.getByRole('heading', {level: 1, name: titles.orders, exact: true})).toBeFocused();
+});
+
+test('every template has its own document with its tasks, actions and the way to the theme', both, async ({page}) => {
+  const patterns = {dashboard: 'patterns/dashboard', permissions: 'patterns/permissions'};
+  await page.goto('/index.html#/templates');
+  // The first document is opened from the list, and each following one with the next document button.
+  for (const [index, id] of ids.entries()) {
+    await page.locator(index ? '#next-doc' : `#templates-list a[href="#/templates/${id}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`#/templates/${id}$`));
+    await expect(page.getByRole('heading', {level: 1, name: titles[id], exact: true})).toBeFocused();
+    const example = page.locator(`#${id}-example`);
+    await expect(example.getByRole('link', {name: `${titles[id]} 새 탭에서 열기`})).toHaveAttribute('href', `?template=${id}`);
+    for (const name of ['미리보기', '소스 내려받기', '소스 보기']) await expect(button(example, `${titles[id]} ${name}`)).toBeVisible();
+    expect(await example.locator('ul.template-tasks > li').count()).toBeGreaterThanOrEqual(3);
+    await expect(page.locator('.route-view').getByRole('link', {name: '적용할 테마', exact: true})).toHaveAttribute('href', '#/templates?section=templates-theme');
+    if (patterns[id]) await expect(page.locator(`.route-view a[href="#/${patterns[id]}"]`).first()).toBeVisible();
+    await expect(page.locator('main iframe')).toHaveCount(0);
+    await noOverflow(page);
+  }
+});
+
+test('a template document previews, shows and downloads the same project', both, async ({page}) => {
+  await page.goto('/index.html#/templates/orders');
+  await expect(page.getByRole('heading', {level: 1, name: titles.orders, exact: true})).toBeVisible();
   // Nothing runs until it is asked for.
   await expect(page.locator('main iframe')).toHaveCount(0);
-  const section = page.locator('#template-orders');
+  const section = page.locator('#orders-example');
   await expect(section.getByRole('link', {name: '주문·재고 관리 새 탭에서 열기'})).toHaveAttribute('href', '?template=orders');
   await button(section, '주문·재고 관리 미리보기').click();
   const preview = page.frameLocator('iframe[title="주문·재고 관리 미리보기"]');
   await expect(preview.getByRole('heading', {level: 1, name: '주문 관리'})).toBeVisible();
   // The documentation styles are off, as they are missing from the downloaded project.
-  expect(await preview.locator('html').evaluate(root => [...root.ownerDocument.querySelectorAll('link[href*="docs-dist/docs"]')].map(link => link.media))).toEqual(['not all']);
+  // The build links them, and the Vite server adds them as style elements.
+  const media = await preview.locator('html').evaluate(root => [...root.ownerDocument.querySelectorAll('link[rel="stylesheet"][href*="docs-dist/docs"], style[data-vite-dev-id*="/site/"]')].map(sheet => sheet.media));
+  expect(media.length).toBeGreaterThanOrEqual(1);
+  expect(media.filter(value => value !== 'not all')).toEqual([]);
   await section.getByText('320px', {exact: true}).click();
   await expect(preview.getByRole('combobox', {name: /주문 상태/})).toBeVisible();
   await button(section, '주문·재고 관리 소스 보기').click();
@@ -314,6 +351,10 @@ test('the document previews, shows and downloads the same project', both, async 
   expect(archive.includes('idenflu-template-orders/src/orders/api.ts')).toBe(true);
   await expect(section.getByRole('status').filter({hasText: '내려받았습니다'})).toBeVisible();
   await noOverflow(page);
+  // The steps to run the download are on the overview.
+  await section.getByRole('link', {name: '실행 방법', exact: true}).click();
+  await expect(page).toHaveURL(/#\/templates\?section=templates-run$/);
+  await expect(page.locator('#templates-run-title')).toBeFocused();
 });
 
 test('the document is found by a screen name and an unknown template lists the known ones', async ({page}) => {
@@ -321,6 +362,8 @@ test('the document is found by a screen name and an unknown template lists the k
   await page.keyboard.press('/');
   await page.getByRole('combobox', {name: /검색/}).or(page.getByRole('searchbox', {name: /문서 검색/})).first().fill('재고 관리');
   await expect(page.getByRole('option', {name: /주문·재고 관리/}).or(page.getByRole('link', {name: /주문·재고 관리/})).first()).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#\/templates\/orders$/);
   await page.goto('/index.html?template=toString');
   await expect(page.getByRole('heading', {level: 1, name: '템플릿을 찾을 수 없습니다'})).toBeVisible();
   await page.getByRole('link', {name: /관리자 대시보드/}).click();
