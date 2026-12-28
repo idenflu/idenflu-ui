@@ -1,4 +1,5 @@
-import { Alert, ButtonLink, Card, CardDescription, CardTitle, CodeBlock, Grid, Link, Segmented } from "@idenflu/idf-ui-react";
+import * as React from "react";
+import { Alert, Button, ButtonLink, Card, CardDescription, CardTitle, CodeBlock, Grid, Link, Segmented } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { documentHref } from "../../../document-routes";
 import { templates } from "../../../templates/catalog";
@@ -13,23 +14,40 @@ const install = `npm login --scope=@idenflu --registry=https://npm.pkg.github.co
 npm install
 npm run dev`;
 
-function ThemeChoice() {
+/** On a narrow screen the settings fold to one line, so the list comes sooner. */
+function ThemeChoice({ section }: { section?: string }) {
+  // A link to this section, such as from a template or the theme editor, asks for the settings.
+  const linked = !!section?.startsWith("templates-theme");
+  const [open, setOpen] = React.useState(linked);
+  React.useEffect(() => {
+    if (linked) setOpen(true);
+  }, [linked]);
+  const panel = React.useId();
   const theme = useTemplateTheme();
   const { settings } = useThemeEditor();
   const unchanged = sameSettings({ ...settings, name: defaultThemeSettings.name }, defaultThemeSettings);
   const warnings = createThemeOutput(settings).warnings.length;
   return (
     <div className="template-theme">
-      <div className="template-theme-controls">
-        <Segmented label="적용할 테마" value={theme} onValueChange={(value) => setTemplateTheme(value as TemplateTheme)} options={themeOptions} />
-        <ButtonLink variant="outline" color="secondary" href={documentHref("theme-editor")}>Theme editor에서 편집</ButtonLink>
+      <div className="template-theme-summary">
+        <span>적용 중: <strong>{theme === "default" ? "기본 테마" : `편집한 테마 · ${settings.name}`}</strong></span>
+        <Button variant="outline" color="secondary" size="sm" aria-expanded={open} aria-controls={panel} onClick={() => setOpen((value) => !value)}>
+          테마 설정
+        </Button>
       </div>
-      {theme === "edited" && <ThemeSummary settings={settings} />}
-      <p className="site-caption" role="status">
-        {theme === "default" ? "패키지의 기본 색, 모서리, 간격과 표면으로 표시하고 내려받습니다."
-          : unchanged ? "아직 바꾼 값이 없어 기본 테마와 같은 모습입니다. Theme editor에서 색, 모서리, 밀도나 표면 스타일을 바꿔보세요."
-          : `편집한 ${settings.name} 테마로 표시하고, 내려받는 프로젝트에도 넣습니다.`}
-      </p>
+      <div id={panel} className="template-theme-panel" data-open={open ? "" : undefined}
+        onFocusCapture={() => setOpen(true)}>
+        <div className="template-theme-controls">
+          <Segmented label="적용할 테마" value={theme} onValueChange={(value) => setTemplateTheme(value as TemplateTheme)} options={themeOptions} />
+          <ButtonLink variant="outline" color="secondary" href={documentHref("theme-editor")}>Theme editor에서 편집</ButtonLink>
+        </div>
+        {theme === "edited" && <ThemeSummary settings={settings} />}
+        <p className="site-caption" role="status">
+          {theme === "default" ? "패키지의 기본 색, 모서리, 간격과 표면으로 표시하고 내려받습니다."
+            : unchanged ? "아직 바꾼 값이 없어 기본 테마와 같은 모습입니다. Theme editor에서 색, 모서리, 밀도나 표면 스타일을 바꿔보세요."
+            : `편집한 ${settings.name} 테마로 표시하고, 내려받는 프로젝트에도 넣습니다.`}
+        </p>
+      </div>
       {theme === "edited" && warnings > 0 && (
         <Alert severity="warning">대비가 권장 기준보다 낮은 색 조합이 {warnings}개 있습니다. 내려받기 전에 Theme editor에서 확인하세요.</Alert>
       )}
@@ -37,12 +55,12 @@ function ThemeChoice() {
   );
 }
 
-export function TemplatesPage() {
+export function TemplatesPage({ section }: { section?: string }) {
   return (
     <>
       <Section id="templates-theme" title="적용할 테마" numbered={false}
         description="고른 테마를 모든 템플릿의 미리보기, 새 탭과 내려받는 프로젝트에 함께 적용합니다.">
-        <ThemeChoice />
+        <ThemeChoice section={section} />
       </Section>
       <Section id="templates-list" title="템플릿 목록" numbered={false} className="patterns-group"
         description="템플릿을 열면 화면을 미리 보거나 새 탭에서 실행하고, 소스를 확인해 내려받을 수 있습니다.">

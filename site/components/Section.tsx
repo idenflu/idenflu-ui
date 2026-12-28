@@ -8,6 +8,7 @@ import { Box } from "@idenflu/idf-ui-react";
 export const SectionHeadingContext = React.createContext<{
   title: string;
   actions: React.ReactNode;
+  Description?: React.ComponentType<{text: string}>;
 } | null>(null);
 
 export const Section = ({
@@ -26,6 +27,7 @@ export const Section = ({
   children: React.ReactNode;
 }) => {
   const heading = React.useContext(SectionHeadingContext);
+  const Description = heading?.Description;
   return (
     <Box
       as="section"
@@ -43,9 +45,9 @@ export const Section = ({
           {heading?.title ?? title}
         </h2>
         {heading?.actions}
-        {description && (
-          <p className="idenflu-ui-section-description">{description}</p>
-        )}
+        {description && (Description
+          ? <Description text={description} />
+          : <p className="idenflu-ui-section-description">{description}</p>)}
       </header>
       {children && (
         <div className="idenflu-ui-section-content">{children}</div>

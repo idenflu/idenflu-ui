@@ -32,6 +32,8 @@ Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](
 
 ### 편집한 테마를 적용해 내려받기
 
+좁은 화면에서는 템플릿 목록 위에 현재 적용 중인 테마가 표시됩니다. **테마 설정**을 눌러 바꿀 수 있습니다.
+
 [적용할 테마](https://idenflu.github.io/idenflu-ui/#/templates?section=templates-theme)에서 **편집한 테마**를 고르면 [Theme editor](#앱에-쓸-테마-만들기)에서 정한 색, 모서리, 밀도, 카드 표면과 차트 색을 템플릿에 적용합니다. 고른 테마는 모든 템플릿 문서에 함께 적용되며, 각 문서의 **적용할 테마** 링크로 다시 고릅니다. **기본 테마**로 돌리면 원래 화면과 ZIP을 그대로 사용합니다.
 
 - 미리보기에서 테마를 바꿔도 입력한 내용은 남습니다. **두 테마 나란히 비교**를 켜면 같은 너비로 두 화면을 놓고 메뉴와 예제 상황을 함께 바꿉니다. 저장하지 않은 입력이 있는 화면은 그대로 두며, 입력하거나 처리한 결과는 화면마다 따로 남습니다. **넓게 보기**를 누르면 두 화면을 더 크게 비교할 수 있습니다.
@@ -109,6 +111,8 @@ Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](
 [기간 입력 편집기](https://idenflu.github.io/idenflu-ui/#/components/date-picker?section=date-range-picker-playground)에서 날짜를 입력하고 오른쪽 막대를 끌어 보세요. 입력한 날짜를 유지하면서 `rangeLayout`에 따라 한 줄과 두 줄 배치가 어떻게 달라지는지 확인할 수 있습니다.
 
 ### 플레이그라운드에서 이어서 비교하기
+
+좁은 화면에서 컴포넌트를 고르면 설명이 접혀 있어 미리보기를 먼저 확인할 수 있습니다. 사용법이 필요하면 **설명 보기**를 누르세요.
 
 [간트 차트](https://idenflu.github.io/idenflu-ui/#/components/gantt-chart?section=gantt-chart-playground-title)와 [칸반 보드](https://idenflu.github.io/idenflu-ui/#/components/kanban-board?section=kanban-board-playground-title)는 각 문서에서 속성을 바꿔 보고, Playground에서 코드를 직접 편집할 수 있습니다.
 

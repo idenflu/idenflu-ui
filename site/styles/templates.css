@@ -38,6 +38,7 @@
 }
 
 .template-theme,
+.template-theme-panel,
 .template-frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -55,6 +56,58 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ids-space-03) var(--ids-space-04);
+}
+
+/* Wide screens show the settings themselves; the summary line is for narrow ones. */
+.template-theme-summary {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .template-theme-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ids-space-03);
+    min-width: 0;
+
+    & > span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & > button {
+      flex: none;
+    }
+  }
+
+  /* Focus left inside, such as after turning the screen, keeps the settings in place. */
+  .template-theme-panel:not([data-open], :focus-within) {
+    display: none;
+  }
+
+  #templates-theme:not(:has(.template-theme-panel[data-open])) .idenflu-ui-section-description {
+    display: none;
+  }
+
+  /* The contents above already end with a line, and the list follows the one line of the theme. */
+  .docs-content:has(> .route-templates) > .docs-toc {
+    margin-bottom: 0;
+  }
+
+  .route-templates > :is(#templates-theme, #templates-list) {
+    padding-block: var(--ids-space-05);
+
+    & > .idenflu-ui-section-content {
+      margin-top: var(--ids-space-03);
+    }
+  }
+
+  .route-templates > #templates-theme {
+    border-top: 0;
+  }
 }
 
 .template-preview > .site-caption {
