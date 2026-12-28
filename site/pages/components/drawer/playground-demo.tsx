@@ -62,7 +62,7 @@ export function DrawerPlaygroundExample({ values }: { values: DrawerPlaygroundVa
       <Drawer {...drawerPlaygroundProps(values)} open={open} onOpenChange={setOpen} aria-describedby={descriptionId}>
         <header>
           <DrawerTitle>작업 요약</DrawerTitle>
-          <IconButton label="작업 요약 닫기" onClick={() => setOpen(false)}>
+          <IconButton data-dialog-close="true" label="작업 요약 닫기" onClick={() => setOpen(false)}>
             <XIcon />
           </IconButton>
         </header>
@@ -97,7 +97,7 @@ export function drawerPlaygroundCode(values: DrawerPlaygroundValues) {
     `      <Drawer${attributes} open={open} onOpenChange={setOpen} aria-describedby={descriptionId}>`,
     "        <header>",
     "          <DrawerTitle>작업 요약</DrawerTitle>",
-    '          <IconButton label="작업 요약 닫기" onClick={() => setOpen(false)}>',
+    '          <IconButton data-dialog-close="true" label="작업 요약 닫기" onClick={() => setOpen(false)}>',
     '            <XIcon />',
     "          </IconButton>",
     "        </header>",

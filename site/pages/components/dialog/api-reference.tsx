@@ -64,6 +64,7 @@ export function APIReference() {
         label="Dialog 구성 요소"
         rows={[
           ["header", "HTML 요소", "—", "제목 옆에 설명이나 닫기 버튼을 둘 때 Dialog의 직접 자식인 header에 DialogTitle과 함께 배치합니다."],
+          ["data-dialog-close", "header 안의 닫기 버튼", "—", "\"true\"로 지정한 ghost 버튼을 중립 보조색으로 표시하고 제목 첫 줄 가운데에 맞춥니다. 닫기 동작은 onClick에서 처리합니다. Drawer에도 같습니다."],
           ["DialogContent", "div", "—", "직접 자식으로 두면 높이 제한을 넘을 때 본문만 스크롤하고 제목과 하단 버튼은 제자리에 둡니다. 스크롤 이벤트는 onScroll에서 받습니다. DialogContent가 없으면 창 전체가 스크롤됩니다. 링크나 입력이 없는 긴 본문에는 tabIndex={0}과 접근 가능한 이름을 지정합니다."],
           ["DialogActions", "div", "—", "하단 버튼 영역입니다. 본문의 폼을 제출할 때는 버튼의 form 속성을 폼의 id에 연결합니다."],
           ["form", "HTML 요소", "—", "창 안의 폼은 창 밖의 폼과 따로 제출하고 초기화합니다. 자체 폼이 없는 창을 다른 폼 안에 두면 창 안의 입력도 바깥 폼의 값과 검사에 포함되고, 창 안의 type=\"submit\" 버튼은 바깥 폼을 제출합니다. HTML은 폼 안의 폼을 허용하지 않아 React가 경고하고 서버에서 렌더링한 화면에서는 안쪽 폼이 빠지므로, 자체 폼이 있는 창은 바깥 폼 밖에 둡니다."],

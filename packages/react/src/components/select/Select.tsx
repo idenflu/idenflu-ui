@@ -216,8 +216,8 @@ interface SelectShared<Option extends SelectOption = SelectOption>
    */
   listNote?: React.ReactNode;
   /**
-   * 입력 영역의 스타일입니다. fill은 채운 배경을 사용하고 테두리는 호버와 포커스에서만
-   * 표시합니다. 목록과 팝업 검색창의 스타일은 바꾸지 않습니다.
+   * 입력 영역의 스타일입니다. fill은 채운 배경과 얇은 하단선을 사용하고 전체 테두리는
+   * 호버에서 표시합니다. 목록과 팝업 검색창의 스타일은 바꾸지 않습니다.
    * @defaultValue 'default'
    */
   variant?: "default" | "fill";

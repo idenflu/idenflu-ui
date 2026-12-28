@@ -238,11 +238,14 @@
  */
 :where(.idsSelect-fill) > :is(.idsSelect-trigger, .idsSelect-inlineControl) {
   --_ids-select-border: transparent;
+  /* 필드와 같이 편집할 수 있는 채움에만 아래쪽 선을 그린다. */
+  border-bottom-color: var(--ids-field-border, var(--_ids-boundary-context, var(--ids-border-field, var(--_ids-field-border-on-surface))));
 }
 
 :where(.idsSelect-fill[data-readonly="true"])
   > :is(.idsSelect-trigger, .idsSelect-inlineControl) {
   --_ids-select-border: var(--ids-border-subtle);
+  border-bottom-color: var(--_ids-select-border);
 }
 
 .idsSelect-fill {
@@ -256,6 +259,7 @@
   /* The search group draws the shared field border; hover, focus and error rules still win. */
   :where(&) > .idsSelect-searchControl {
     --_ids-control-group-border: transparent;
+    --_ids-control-group-line: var(--ids-field-border, var(--_ids-boundary-context, var(--ids-border-field, var(--_ids-field-border-on-surface))));
 
     &:where(:has(> .idsField-input[readonly])) {
       border-color: var(--ids-border-subtle);
@@ -271,10 +275,6 @@
     & :where(.idsSelect-optionIcon) {
       color: var(--ids-text-disabled);
     }
-  }
-
-  :where(& > .idsSelect-searchControl) > .idsField-input:disabled::placeholder {
-    color: var(--ids-text-disabled);
   }
 
   /* 포커스 링이 보이는 조건과 같을 때만 배경을 올린다. */

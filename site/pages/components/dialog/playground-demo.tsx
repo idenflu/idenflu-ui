@@ -61,7 +61,7 @@ export function DialogPlaygroundExample({ values }: { values: DialogPlaygroundVa
       <Dialog {...dialogPlaygroundProps(values)} open={open} onOpenChange={setOpen} aria-describedby={descriptionId}>
         <header>
           <DialogTitle>팀원 초대</DialogTitle>
-          <IconButton label="팀원 초대 닫기" onClick={() => setOpen(false)}>
+          <IconButton data-dialog-close="true" label="팀원 초대 닫기" onClick={() => setOpen(false)}>
             <XIcon />
           </IconButton>
         </header>
@@ -95,7 +95,7 @@ export function dialogPlaygroundCode(values: DialogPlaygroundValues) {
     `      <Dialog${jsxAttributes(dialogPlaygroundProps(values))} open={open} onOpenChange={setOpen} aria-describedby={descriptionId}>`,
     "        <header>",
     "          <DialogTitle>팀원 초대</DialogTitle>",
-    '          <IconButton label="팀원 초대 닫기" onClick={() => setOpen(false)}>',
+    '          <IconButton data-dialog-close="true" label="팀원 초대 닫기" onClick={() => setOpen(false)}>',
     '            <XIcon />',
     "          </IconButton>",
     "        </header>",

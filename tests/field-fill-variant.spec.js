@@ -64,7 +64,7 @@ function tokens(page) {
     const probe = document.createElement('span');
     document.body.append(probe);
     const color = value => { probe.style.color = value; return getComputedStyle(probe).color; };
-    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', 'surface-disabled', '_field-border', '_field-border-hover', 'focus', 'border-danger', 'border', 'border-subtle', 'surface-readonly', 'text', 'text-secondary', 'text-disabled', 'text-readonly']
+    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', 'surface-disabled', '_field-border', '_field-border-on-surface', '_field-border-hover', 'focus', 'border-danger', 'border', 'border-subtle', 'surface-readonly', 'text', 'text-secondary', 'text-muted', 'text-disabled', 'text-readonly']
       .map(name => [name, color(`var(--${name.startsWith('_') ? '_ids-' + name.slice(1) : 'ids-' + name})`)]));
     probe.remove();
     return result;
@@ -77,6 +77,7 @@ function paint(element) {
     const box = node.getBoundingClientRect();
     return {
       background:style.backgroundColor, border:style.borderTopColor, borderWidth:style.borderTopWidth,
+      sides:style.borderRightColor === style.borderTopColor && style.borderLeftColor === style.borderTopColor, line:style.borderBottomColor,
       shadow:style.boxShadow, afterShadow:after.content === 'none' ? 'none' : after.boxShadow,
       width:box.width, height:box.height,
     };
@@ -96,6 +97,11 @@ const luminance = rgb => {
     return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+const ratio = (a, b) => {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
 };
 
 test('fill keeps the default geometry and leaves the default variant on its bordered surface', {tag:['@theme']}, async ({page}, testInfo) => {
@@ -128,13 +134,18 @@ test('fill surfaces follow the hover, focus and error contract without overlappi
       const field = control(page, kind, state, 'fill'), box = surface(field, kind);
       const resting = await paint(box);
       expect([resting.background, resting.border, resting.borderWidth], `${kind.name} ${state} resting`).toEqual([color.surface, transparent, '1px']);
+      // Only the bottom edge is drawn, and it keeps 3:1 against the fill and the page.
+      expect([resting.sides, resting.line], `${kind.name} ${state} bottom line`).toEqual([true, color['_field-border-on-surface']]);
+      for (const behind of [color.surface, color.canvas]) expect(ratio(resting.line, behind), `${kind.name} ${state} bottom line contrast`).toBeGreaterThanOrEqual(3);
       await hover(page, box);
       const hovered = await paint(box);
       expect([hovered.background, hovered.border], `${kind.name} ${state} hover keeps the background`).toEqual([color.surface, color['_field-border-hover']]);
+      expect(hovered.line, `${kind.name} ${state} hover draws every side`).toBe(hovered.border);
       await page.mouse.move(0, 0);
       await field.focus();
       const focused = await paint(box);
       expect(focused.background, `${kind.name} ${state} focus background`).toBe(color['surface-raised']);
+      expect(focused.line, `${kind.name} ${state} focus replaces the bottom line`).toBe(transparent);
       expect(ring(focused, kind), `${kind.name} ${state} focus ring`).toMatch(/ 0px 0px 0px 2px inset$/);
       // #44: Select triggers share the field ring color --ids-focus.
       expect(ring(focused, kind), `${kind.name} ${state} focus ring color`).toBe(`${color.focus} 0px 0px 0px 2px inset`);
@@ -152,7 +163,8 @@ test('fill surfaces follow the hover, focus and error contract without overlappi
     const messageColor = await error.evaluate(node => getComputedStyle(node).color);
     const [light, dark] = [luminance(messageColor), luminance(color.canvas)].sort((a, b) => b - a);
     expect((light + 0.05) / (dark + 0.05), kind.name + ' error text on canvas').toBeGreaterThanOrEqual(4.5);
-    expect((await paint(invalidBox)).border, `${kind.name} error border`).toBe(color['border-danger']);
+    const invalidResting = await paint(invalidBox);
+    expect([invalidResting.border, invalidResting.line], `${kind.name} error border`).toEqual([color['border-danger'], color['border-danger']]);
     await hover(page, invalidBox);
     expect((await paint(invalidBox)).border, `${kind.name} hover keeps the error border`).toBe(color['border-danger']);
     await page.mouse.move(0, 0);
@@ -183,7 +195,7 @@ test('disabled fields follow the theme and stay distinct from read-only fields',
     const disabled = control(page, kind, '비활성', 'fill'), disabledBox = surface(disabled, kind);
     await expect(disabled).toBeDisabled();
     const resting = await paint(disabledBox);
-    expect(resting.border, `${kind.name} disabled border`).toBe(transparent);
+    expect([resting.border, resting.line], `${kind.name} disabled border`).toEqual([transparent, transparent]);
     expect(resting.background, `${kind.name} disabled differs from the fill background`).not.toBe(color.surface);
     expect(resting.background).toBe(color['surface-disabled']);
     if (dark) expect(luminance(resting.background), `${kind.name} dark disabled background stays dark`).toBeLessThan(0.1);
@@ -193,7 +205,9 @@ test('disabled fields follow the theme and stay distinct from read-only fields',
     await page.mouse.move(0, 0);
     expect(await disabled.evaluate(node => getComputedStyle(node).color), `${kind.name} disabled text`).toBe(color['text-disabled']);
     if (kind.placeholder) {
-      expect(await disabled.evaluate(node => getComputedStyle(node, '::placeholder').color), `${kind.name} disabled placeholder`).toBe(color['text-disabled']);
+      // Both variants keep the hint readable on the disabled surface.
+      for (const field of [plain, disabled])
+        expect(await field.evaluate(node => getComputedStyle(node, '::placeholder').color), `${kind.name} disabled placeholder`).toBe(color['text-muted']);
     }
     if (kind.surface === 'group' || kind.role === 'combobox') {
       const icons = await disabledBox.locator('svg.idsIcon-root').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).stroke));
@@ -203,7 +217,7 @@ test('disabled fields follow the theme and stay distinct from read-only fields',
 
     const readOnly = control(page, kind, '읽기 전용', 'fill'), readOnlyBox = surface(readOnly, kind);
     const readOnlyResting = await paint(readOnlyBox);
-    expect([readOnlyResting.background, readOnlyResting.border], `${kind.name} read-only resting`).toEqual([transparent, color['border-subtle']]);
+    expect([readOnlyResting.background, readOnlyResting.border, readOnlyResting.line], `${kind.name} read-only resting`).toEqual([transparent, color['border-subtle'], color['border-subtle']]);
     await hover(page, readOnlyBox);
     expect((await paint(readOnlyBox)).border, `${kind.name} read-only ignores hover`).toBe(color['border-subtle']);
     await page.mouse.move(0, 0);
@@ -225,7 +239,7 @@ test('NumberField fill stays active when only one step is disabled', {tag:['@the
   await expect(page.getByRole('button', {name:'최댓값 채움 감소'})).toBeEnabled();
   await expect(input).toBeEnabled();
   const resting = await paint(group);
-  expect([resting.background, resting.border]).toEqual([color.surface, transparent]);
+  expect([resting.background, resting.border, resting.line]).toEqual([color.surface, transparent, color['_field-border-on-surface']]);
   await hover(page, input);
   expect((await paint(group)).border).toBe(color['_field-border-hover']);
 });
@@ -310,4 +324,35 @@ test('read-only values read like body text on a surface of their own', {tag:['@t
       expect(text, `${kind.name} ${variant} read-only differs from disabled`).not.toBe(disabledText);
     }
   }
+});
+
+test('app variables and classes style the bottom line of a filled field', async ({page}) => {
+  const fields = [
+    ['TextField', ''], ['TextArea', ''], ['Select', 'options={options}'], ['SearchSelect', 'options={options}'],
+    ['MultiSelect', 'options={options} presentation="inline"'],
+  ];
+  await mountPackage(page, `
+    const options = ${JSON.stringify(options)};
+    export default () => <main>${fields.map(([name, props]) => `
+      <div className="brand" data-field="${name}"><ui.${name} label="${name}" variant="fill" ${props} /></div>`).join('')}
+      <ui.TextField label="직접 지정" variant="fill" classNames={{ input: 'direct' }} />
+      <ui.Select label="직접 선택" options={options} variant="fill" classNames={{ trigger: 'direct' }} />
+    </main>;
+  `);
+  await page.addStyleTag({content:`
+    *, *::before, *::after { transition: none !important; }
+    .brand { --ids-field-border: rgb(200, 0, 120); --ids-field-border-hover: rgb(0, 120, 200); }
+    .direct { border-color: rgb(1, 2, 3); }
+  `});
+  const edges = element => element.evaluate(node => [getComputedStyle(node).borderTopColor, getComputedStyle(node).borderBottomColor]);
+  for (const [name] of fields) {
+    const box = page.locator(`[data-field="${name}"]`).locator('.idsSelect-inlineControl, .idsSelect-searchControl, .idsSelect-trigger, .idsTextArea-input, input.idsField-input').first();
+    await page.mouse.move(0, 0);
+    expect(await edges(box), name).toEqual([transparent, 'rgb(200, 0, 120)']);
+    await hover(page, box);
+    expect(await edges(box), `${name} hover`).toEqual(['rgb(0, 120, 200)', 'rgb(0, 120, 200)']);
+  }
+  await page.mouse.move(0, 0);
+  for (const direct of await page.locator('.direct').all())
+    expect(await edges(direct)).toEqual(['rgb(1, 2, 3)', 'rgb(1, 2, 3)']);
 });

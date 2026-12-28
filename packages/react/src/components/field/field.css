@@ -26,6 +26,8 @@
   min-width: 0;
   height: var(--_ids-control-height, var(--ids-control-base-height));
   border: 1px solid var(--_ids-control-group-border);
+  /* A filled search group draws only its bottom edge. Hover and the states below set every side. */
+  border-bottom-color: var(--_ids-control-group-line, var(--_ids-control-group-border));
   border-radius: var(--ids-control-radius);
   background: var(--ids-field-bg, var(--ids-surface-raised));
   transition: border-color var(--ids-motion-fast) var(--ids-motion-easing),
@@ -156,6 +158,8 @@
   :where(& > .idsField-body > .idsControl:not(.idsField-group)) > .idsField-input,
   :where(& > .idsField-body) > .idsField-group {
     border-color: transparent;
+    /* 편집할 수 있는 채움은 아래쪽 선으로 읽기 전용과 구분한다. 회색 채움 위에서 3:1을 지키는 색을 쓴다. */
+    border-bottom-color: var(--ids-field-border, var(--_ids-boundary-context, var(--ids-border-field, var(--_ids-field-border-on-surface))));
     background: var(--ids-field-fill-bg, var(--ids-surface));
 
     /* 오류와 포커스 테두리가 우선하도록 상태를 :where로 묶는다. */
@@ -178,13 +182,6 @@
 
   :where(& > .idsField-body > .idsField-group) > .idsField-input {
     background: transparent;
-  }
-
-  /* 날짜·시간 선택은 본문이 컨트롤이고 입력 그룹이 그 바로 아래에 있다. */
-  :where(&) > .idsField-input:where(textarea):disabled::placeholder,
-  :where(& > .idsField-body > .idsControl) > .idsField-input:disabled::placeholder,
-  :where(& > .idsField-body > .idsField-group) > .idsField-input:disabled::placeholder {
-    color: var(--ids-text-disabled);
   }
 }
 

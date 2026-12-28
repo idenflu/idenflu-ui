@@ -81,6 +81,21 @@
   }
 }
 
+/* Zero specificity, so an app title class keeps its own line height. */
+:where(.idsDialog-root > header:has([data-dialog-close="true"])) :where(.idsDialog-title) {
+  line-height: var(--ids-line-height-heading);
+}
+
+/*
+ * Only the button the app marks with data-dialog-close="true" changes; other header
+ * buttons keep their look. Its center sits on the center of the first title line,
+ * whatever its size, without changing the header height.
+ */
+:where(.idsDialog-root > header) [data-dialog-close="true"] {
+  color: var(--ids-button-text, var(--ids-text-secondary));
+  translate: 0 calc(var(--ids-line-height-heading) / 2 - 50%);
+}
+
 .idsDialog-sm {
   --_ids-dialog-size: 360px;
 }

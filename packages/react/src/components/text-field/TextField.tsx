@@ -99,8 +99,8 @@ export interface TextFieldProps
    */
   size?: Size;
   /**
-   * default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에
-   * 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다.
+   * default는 테두리로, fill은 채운 배경과 얇은 하단선으로 입력 영역을 구분합니다.
+   * fill에 마우스를 올리면 전체 테두리를, 포커스하면 포커스 링을 표시합니다.
    * @defaultValue 'default'
    */
   variant?: "default" | "fill";
