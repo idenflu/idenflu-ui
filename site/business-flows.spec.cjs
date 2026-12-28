@@ -34,14 +34,15 @@ for (const [id, title] of Object.entries(flows)) {
     }
     await expect(page.locator(`#${id}-recovery`).getByRole('row').nth(3)).toBeVisible();
     expect(await page.locator(`#${id}-testing ol > li`).count()).toBeGreaterThanOrEqual(4);
-    await expect(page.locator('main iframe')).toHaveCount(0);
+    // The preview of this flow is open without a press, and it is the only screen.
+    await expect(page.locator('main iframe')).toHaveCount(1);
     // Related patterns and components point at documents that exist, not at the replaced addresses.
     const linked = await page.locator('.route-view a[href^="#/"]').evaluateAll(links => links.map(link => link.getAttribute('href').slice(2).split('?')[0]));
     expect(linked.filter(route => !published.has(route))).toEqual([]);
 
     const example = page.locator(`#${id}-example`);
     await expect(example.getByRole('link', {name: `${title} 새 탭에서 열기`})).toHaveAttribute('href', `?template=${id}`);
-    await button(example, `${title} 미리보기`).click();
+    await expect(button(example, `${title} 미리보기 닫기`)).toHaveAttribute('aria-expanded', 'true');
     const frame = page.frameLocator(`iframe[title="${title} 미리보기"]`);
     await expect(frame.getByRole('heading', {level: 1})).toBeVisible();
     const widths = example.getByRole('group', {name: `${title} 미리보기 너비`, exact: true});
@@ -66,11 +67,10 @@ test('opening one template loads that screen alone', async ({page}) => {
   const opened = [];
   page.on('request', request => { if (template(request.url())) opened.push(template(request.url())); });
   await page.goto('/index.html#/templates');
-  await page.locator('.route-view a[href="#/templates/jobs"]').click();
-  const example = page.locator('#jobs-example');
-  await expect(example).toBeVisible();
+  await expect(page.getByRole('heading', {level: 1, name: '템플릿 개요'})).toBeVisible();
+  await expect(page.locator('main iframe')).toHaveCount(0);
   expect(opened).toEqual([]);
-  await button(example, '대량 작업 관리 미리보기').click();
+  await page.locator('.route-view a[href="#/templates/jobs"]').click();
   await expect(page.frameLocator('iframe[title="대량 작업 관리 미리보기"]').getByRole('heading', {level: 1})).toBeVisible();
   expect(new Set(opened)).toEqual(new Set(['jobs']));
   await expect(page.locator('main iframe')).toHaveCount(1);

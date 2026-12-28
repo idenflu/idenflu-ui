@@ -4,7 +4,7 @@ import { documentHref } from "../../document-routes";
 import { TemplateActions } from "../../templates/actions";
 import { templates, type TemplateId } from "../../templates/catalog";
 
-/** The runnable template of a document: preview, new tab, download and source, loaded only when opened. */
+/** The runnable template of a document: an open preview, with new tab, download and source on request. */
 export function TemplateExample({ id }: { id: TemplateId }) {
   const { title, tasks, kept, pattern } = templates.find((item) => item.id === id)!;
   return (

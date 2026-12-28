@@ -14,13 +14,26 @@ test('documentation routes have no axe violations outside reviewed exceptions', 
     await expect(page.locator(`.route-view[data-route="${route}"]`).first()).toBeVisible();
     await expect(page.locator('main h1').first()).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    const result = await auditAxe(page);
-    for (const id of Object.keys(result.accepted)) accepted.add(id);
-    reviewCount += result.reviewCount;
-    for (const [reason, count] of Object.entries(result.reviewReasons)) reviewReasons[reason] = (reviewReasons[reason] ?? 0) + count;
-    for (const rule of [...result.unexpected, ...result.incomplete.map(rule => ({...rule, id:`${rule.id} (incomplete)`}))]) {
-      findings[rule.id] ??= [];
-      findings[rule.id].push(`${route}: ${rule.targets.slice(0, 3).join(' | ')}${rule.targets.length > 3 ? ` (+${rule.targets.length - 3})` : ''}`);
+    const audits = [];
+    // Audit the preview separately because axe in the parent document cannot inspect the frame.
+    if (route.startsWith('templates/')) {
+      const preview = '.template-preview iframe', screen = page.frameLocator(preview);
+      await expect(screen.getByRole('heading', {level: 1})).toBeVisible();
+      await expect(screen.locator('.idsSkeleton-root')).toHaveCount(0);
+      const frame = await (await page.locator(preview).elementHandle()).contentFrame();
+      audits.push([`${route} [문서]`, page, {exclude: [preview]}], [`${route} [미리보기]`, frame, {}]);
+    } else {
+      audits.push([route, page, {}]);
+    }
+    for (const [place, scope, options] of audits) {
+      const result = await auditAxe(scope, options);
+      for (const id of Object.keys(result.accepted)) accepted.add(id);
+      reviewCount += result.reviewCount;
+      for (const [reason, count] of Object.entries(result.reviewReasons)) reviewReasons[reason] = (reviewReasons[reason] ?? 0) + count;
+      for (const rule of [...result.unexpected, ...result.incomplete.map(rule => ({...rule, id:`${rule.id} (incomplete)`}))]) {
+        findings[rule.id] ??= [];
+        findings[rule.id].push(`${place}: ${rule.targets.slice(0, 3).join(' | ')}${rule.targets.length > 3 ? ` (+${rule.targets.length - 3})` : ''}`);
+      }
     }
   }
   expect(findings).toEqual({});

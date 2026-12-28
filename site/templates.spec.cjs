@@ -314,11 +314,14 @@ test('every template has its own document with its tasks, actions and the way to
     await expect(page.getByRole('heading', {level: 1, name: titles[id], exact: true})).toBeFocused();
     const example = page.locator(`#${id}-example`);
     await expect(example.getByRole('link', {name: `${titles[id]} 새 탭에서 열기`})).toHaveAttribute('href', `?template=${id}`);
-    for (const name of ['미리보기', '소스 내려받기', '소스 보기']) await expect(button(example, `${titles[id]} ${name}`)).toBeVisible();
+    for (const name of ['미리보기 닫기', '소스 내려받기', '소스 보기']) await expect(button(example, `${titles[id]} ${name}`)).toBeVisible();
     expect(await example.locator('ul.template-tasks > li').count()).toBeGreaterThanOrEqual(3);
     await expect(page.locator('.route-view').getByRole('link', {name: '적용할 테마', exact: true})).toHaveAttribute('href', '#/templates?section=templates-theme');
     if (patterns[id]) await expect(page.locator(`.route-view a[href="#/${patterns[id]}"]`).first()).toBeVisible();
-    await expect(page.locator('main iframe')).toHaveCount(0);
+    // Its own preview is open without a press, and no other screen runs.
+    await expect(button(example, `${titles[id]} 미리보기 닫기`)).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('main iframe')).toHaveCount(1);
+    await expect(example.locator(`iframe[title="${titles[id]} 미리보기"]`)).toHaveCount(1);
     await noOverflow(page);
   }
 });
@@ -326,11 +329,18 @@ test('every template has its own document with its tasks, actions and the way to
 test('a template document previews, shows and downloads the same project', both, async ({page}) => {
   await page.goto('/index.html#/templates/orders');
   await expect(page.getByRole('heading', {level: 1, name: titles.orders, exact: true})).toBeVisible();
-  // Nothing runs until it is asked for.
-  await expect(page.locator('main iframe')).toHaveCount(0);
   const section = page.locator('#orders-example');
   await expect(section.getByRole('link', {name: '주문·재고 관리 새 탭에서 열기'})).toHaveAttribute('href', '?template=orders');
-  await button(section, '주문·재고 관리 미리보기').click();
+  // The preview is open as soon as the document is, and it closes and opens again.
+  const close = button(section, '주문·재고 관리 미리보기 닫기'), show = button(section, '주문·재고 관리 미리보기');
+  await expect(close).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('main iframe')).toHaveCount(1);
+  await close.click();
+  await expect(show).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('main iframe')).toHaveCount(0);
+  await show.click();
+  await expect(close).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('main iframe')).toHaveCount(1);
   const preview = page.frameLocator('iframe[title="주문·재고 관리 미리보기"]');
   await expect(preview.getByRole('heading', {level: 1, name: '주문 관리'})).toBeVisible();
   // The documentation styles are off, as they are missing from the downloaded project.
@@ -341,6 +351,8 @@ test('a template document previews, shows and downloads the same project', both,
   await section.getByText('320px', {exact: true}).click();
   await expect(preview.getByRole('combobox', {name: /주문 상태/})).toBeVisible();
   await button(section, '주문·재고 관리 소스 보기').click();
+  await expect(button(section, '주문·재고 관리 소스 닫기')).toHaveAttribute('aria-expanded', 'true');
+  await expect(show).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('main iframe')).toHaveCount(0);
   await choose(page, section, '주문·재고 관리 파일', 'src/orders/api.ts');
   await expect(section.getByRole('region', {name: '주문·재고 관리 src/orders/api.ts'})).toContainText('createOrdersApi');

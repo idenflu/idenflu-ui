@@ -47,7 +47,9 @@ const openDocument = async (page, id) => {
 };
 const openPreview = async (page, id) => {
   const {title} = templates[id], section = await openDocument(page, id);
-  await button(section, `${title} 미리보기`).click();
+  // The document opens its preview by itself.
+  await expect(button(section, `${title} 미리보기 닫기`)).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('main iframe')).toHaveCount(1);
   const frame = page.frameLocator(`iframe[title="${title} 미리보기"]`);
   await expect(frame.getByRole('heading', {level: 1})).toBeVisible();
   return {title, section, frame};
