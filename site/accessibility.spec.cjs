@@ -13,6 +13,9 @@ test('documentation routes have no axe violations outside reviewed exceptions', 
     await page.goto(`/index.html#/${route}`);
     await expect(page.locator(`.route-view[data-route="${route}"]`).first()).toBeVisible();
     await expect(page.locator('main h1').first()).toBeVisible();
+    if (route === 'components/data-grid') {
+      await expect(page.locator('[data-deferred-example]')).toHaveCount(0, {timeout: 30000});
+    }
     await page.evaluate(() => document.fonts.ready);
     const audits = [];
     // Audit the preview separately because axe in the parent document cannot inspect the frame.

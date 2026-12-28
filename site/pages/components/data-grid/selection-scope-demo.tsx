@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { CodeBlock, DataGrid, type DataGridColumn } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
+import { DeferredExample } from '../../../components/DeferredExample';
 
 type Request = {id:string; title:string; team:string; done:boolean};
 const teams = ['디자인','개발','기획'];
@@ -19,11 +20,13 @@ export function DataGridSelectionScopeDemo() {
   const [selected,setSelected] = React.useState<string[]>([]);
   return <Section id="data-grid-select-all-results" title="현재 페이지와 검색 결과 전체 선택"
     description="헤더 체크박스로 현재 페이지를 선택한 뒤 상단의 ‘검색 결과 전체 N건 선택’으로 범위를 넓힙니다. 처리 완료 행은 선택할 수 없습니다.">
-    <DataGrid label="일괄 처리 데이터그리드" rows={requests} columns={columns}
-      getRowId={row=>row.id} getRowLabel={row=>row.title}
-      selectable isRowSelectable={isPending} selectedRowIds={selected} onSelectedRowIdsChange={setSelected}
-      showSelectAllResults searchLabel="일괄 처리 검색" defaultPageSize={5} pageSizeOptions={[5,10]}
-      exportable exportFileName="review-requests.csv" maxHeight={360} />
+    <DeferredExample height={460}>
+      <DataGrid label="일괄 처리 데이터그리드" rows={requests} columns={columns}
+        getRowId={row=>row.id} getRowLabel={row=>row.title}
+        selectable isRowSelectable={isPending} selectedRowIds={selected} onSelectedRowIdsChange={setSelected}
+        showSelectAllResults searchLabel="일괄 처리 검색" defaultPageSize={5} pageSizeOptions={[5,10]}
+        exportable exportFileName="review-requests.csv" maxHeight={360} />
+    </DeferredExample>
     <p role="status" className="component-helper">선택 ID {selected.length}개{selected.length ? ` · ${selected.slice(0,3).join(', ')}${selected.length > 3 ? ` 외 ${selected.length - 3}개` : ''}` : ''}</p>
     <p className="site-caption">키보드에서는 헤더 체크박스를 Space로 선택한 뒤 Shift+Tab을 여러 번 눌러 툴바의 ‘검색 결과 전체 21건 선택’ 버튼으로 이동하고 Enter로 실행합니다. 건수는 검색·필터 결과에 따라 바뀌며, 중간에 거치는 내보내기·도구 버튼 수가 화면 너비에 따라 달라 누르는 횟수도 달라집니다. 실행 후에는 같은 버튼이 ‘검색 결과 선택 해제’로 바뀝니다. 담당 팀 필터나 검색으로 결과를 좁힌 뒤 선택하면 그 결과에 속한 선택 가능한 행만 추가합니다.</p>
     <dl className="detail-list site-grid-guidelines">

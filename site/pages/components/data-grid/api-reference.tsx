@@ -122,7 +122,7 @@ const displayProps: readonly PropertyRow[] = [
 const exportProps: readonly PropertyRow[] = [
   ['exportable','false','exportFormats에 지정한 형식의 전체 내보내기 버튼을 표시합니다. 선택이 있으면 같은 형식의 선택 행 내보내기도 표시합니다. 현재 페이지나 렌더링된 가상 행만 내보내는 기능이 아닙니다. 저장할 열이 모두 파일에서 제외되면 버튼을 비활성화합니다.'],
   ['exportColumns',"'visible'",'visible은 보이는 열만, all은 표시 열 메뉴나 hiddenColumnIds로 숨긴 열까지 저장합니다. 전체와 선택한 행, CSV와 Excel에 같은 규칙을 적용하고 열 순서는 화면과 같습니다. 열의 exportable이 false이면 두 값 모두 제외합니다.'],
-  ['exportFormats',"['csv']",'csv와 xlsx 중 제공할 형식을 지정합니다. 두 형식을 지정하면 CSV와 Excel 버튼을 함께 표시하며, Excel 버튼에는 microsoft-excel 아이콘을 사용합니다. exportable이 true여야 표시됩니다.'],
+  ['exportFormats',"['csv']",'csv와 xlsx 중 제공할 형식을 지정합니다. 두 형식을 지정하면 그리드 너비가 600px 이하일 때 메뉴에서 CSV와 Excel을 고르고, 더 넓을 때는 각 형식의 버튼을 누릅니다. Excel에는 microsoft-excel 아이콘을 사용합니다. exportable이 true여야 표시됩니다.'],
   ['exportFileName',"'data-grid.csv'",'저장 시 제안할 파일명입니다. CSV·XLSX에 맞게 확장자를 바꾸며 선택 행은 -selected.csv 또는 -selected.xlsx를 붙입니다. 최종 파일명과 저장 위치는 저장 대화상자 또는 브라우저 설정을 따릅니다.'],
 ];
 
@@ -401,7 +401,7 @@ export function DataGridReference() {
         ['밀도 전환', '기본 행 간격과 compact를 전환합니다. 로딩·오류 상태에서는 비활성화합니다.'],
         ['표시 열', '열이 둘 이상일 때 표시 열 메뉴를 제공합니다. 최소 한 개의 열은 유지하며, 숨긴 열은 exportColumns가 all일 때만 CSV·XLSX에 저장하고 exportable이 false인 열은 항상 제외합니다. ‘기본 열 복원’은 defaultHiddenColumnIds와 defaultColumnOrder에 맞춰 열 표시와 순서를 되돌리고 검색·필터·정렬·선택·페이지와 조절한 열 너비는 유지합니다. 복원으로 숨긴 열의 필터는 숨긴 열 필터에 표시합니다.'],
         ['검색', '전체 rows에서 accessor 값을 검색합니다. 검색어를 제어하려면 query와 onQueryChange를 함께 연결합니다.'],
-        ['CSV·Excel 내보내기', 'exportFormats에 지정한 형식별 버튼을 표시합니다. 화면의 열 순서로 저장합니다. 서버 조회 시 현재 페이지, 그 밖에는 페이지나 가상화 여부에 관계없이 검색·필터·정렬 결과 전체가 대상입니다. 로딩·오류·결과 없음·저장 중에는 비활성화합니다.'],
+        ['CSV·Excel 내보내기', '그리드 너비가 600px 이하이면 두 형식을 하나의 메뉴로 묶습니다. 형식이 하나면 버튼으로 표시합니다. 화면의 열 순서로 저장합니다. 서버 조회 시 현재 페이지, 그 밖에는 페이지나 가상화 여부에 관계없이 검색·필터·정렬 결과 전체가 대상입니다. 로딩·오류·결과 없음·저장 중에는 비활성화합니다.'],
         ['선택 도구', 'selectable이며 선택 가능한 행을 선택하면 selection 묶음을 표시합니다. 선택 해제와 exportable일 때의 형식별 선택 행 내보내기가 포함됩니다. CSV·Excel 모두 검색 결과 밖의 선택도 포함합니다. selectionActions로 직접 구현한 선택 작업을 추가할 수 있습니다. 600px 이하 화면에서는 선택 전에도 내장 선택 도구의 공간을 확보해 툴바 높이를 유지하며, selectionActions는 내용에 따라 줄바꿈합니다.'],
         ['필터 초기화', '적용 중인 열별 필터 값이 있을 때 resetFilters 위치에 표시합니다. 클릭하면 필터를 비우고 onFiltersChange({})를 호출합니다.'],
       ]} />
@@ -415,7 +415,7 @@ export function DataGridReference() {
         ['showColumnVisibility','true','표시 열 메뉴를 숨기려면 false로 지정합니다. 메뉴의 ‘기본 열 복원’도 함께 숨겨집니다.'],
         ['defaultHiddenColumnIds','[]','최초에 숨길 열 ID이자 ‘기본 열 복원’의 기준입니다. 사용자가 바꾼 구성을 저장하려면 hiddenColumnIds와 onHiddenColumnIdsChange를 연결합니다.'],
         ['searchable / searchLabel',"true / LocaleProvider의 dataGrid.search",'검색 입력의 표시 여부와 접근 가능한 이름을 지정합니다. searchable=false이면 전체 검색도 적용하지 않습니다.'],
-        ['exportable / exportFormats',"false / ['csv']","전체·선택 내보내기를 켜고 csv·xlsx 형식을 지정합니다. exportFormats={['csv', 'xlsx']}이면 두 형식의 버튼을 표시합니다."],
+        ['exportable / exportFormats',"false / ['csv']","전체·선택 내보내기를 켜고 csv·xlsx 형식을 지정합니다. exportFormats={['csv', 'xlsx']}이면 두 형식을 제공합니다. 그리드 너비가 600px 이하이면 내보낼 범위별로 메뉴 하나를 표시합니다."],
         ['exportFileName',"'data-grid.csv'",'형식에 맞는 제안 파일명을 지정합니다. 선택 행 파일명에는 -selected.csv 또는 -selected.xlsx를 붙입니다.'],
         ['toolbarActions','undefined','직접 구현한 상시 작업의 UI를 전달하는 확장 슬롯입니다. 기본 위치는 내장 도구 뒤이며 toolbarOrder의 actions로 묶음 전체를 이동합니다. 묶음 안의 버튼 순서는 전달한 JSX로 정합니다.'],
         ['selectionActions','undefined','직접 구현한 선택 작업의 UI를 전달하는 확장 슬롯입니다. selectable이며 유효한 선택이 있을 때 표시하고 toolbarOrder의 selection으로 선택 내보내기·해제와 함께 이동합니다. 부모에서 선택 상태를 연결합니다.'],

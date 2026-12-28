@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Button, Chip, CodeBlock, DataGrid, type DataGridColumn } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
+import { DeferredExample } from '../../../components/DeferredExample';
 
 type StatusCode = 'A'|'I'|'R';
 type Equipment = {id:string; name:string; status:StatusCode; price:number|null};
@@ -26,9 +27,11 @@ export function DataGridExportValuesDemo() {
       cell:row=><Button size="sm" variant="outline" color="secondary" aria-label={`${row.name} 점검 요청`} onClick={()=>setNotice(`${row.name}의 점검을 요청했습니다.`)}>점검</Button>},
   ];
   return <Section id="data-grid-export-values" numbered={false} title="코드값을 이름으로 내보내기" description="상태는 코드 A·I·R로 정렬하고 필터하며, 화면과 파일에는 이름을 표시합니다. 버튼만 있는 작업 열은 파일에서 제외합니다.">
-    <DataGrid label="장비 데이터그리드" rows={rows} columns={columns} getRowId={row=>row.id} getRowLabel={row=>row.name}
-      selectable searchable={false} pagination={false}
-      exportable exportFormats={['csv','xlsx']} exportFileName="equipment.csv" />
+    <DeferredExample height={320}>
+      <DataGrid label="장비 데이터그리드" rows={rows} columns={columns} getRowId={row=>row.id} getRowLabel={row=>row.name}
+        selectable searchable={false} pagination={false}
+        exportable exportFormats={['csv','xlsx']} exportFileName="equipment.csv" />
+    </DeferredExample>
     <p role="status" className="component-helper">{notice}</p>
     <dl className="detail-list">
       <div><dt>저장 값</dt><dd>exportAccessor가 있으면 그 값을, 없으면 accessor 값을 저장합니다. 전체와 선택한 행, CSV와 Excel에 같은 규칙을 적용합니다. cell은 화면에만 사용합니다.</dd></div>

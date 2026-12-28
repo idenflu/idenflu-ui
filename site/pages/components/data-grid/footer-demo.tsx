@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Button, CodeBlock, DataGrid, type DataGridColumn } from '@idenflu/idf-ui-react';
 import { RotateIcon } from '@idenflu/idf-ui-react/icons';
 import { Section } from '../../../components/Section';
+import { DeferredExample } from '../../../components/DeferredExample';
 
 type Project = { id:string; name:string; team:string; budget:number };
 const rows:Project[] = [
@@ -31,18 +32,20 @@ export function DataGridFooterDemo() {
   },[loading]);
 
   return <Section id="data-grid-footer-demo" title="사용자 지정 하단" description="페이지네이션 없이 합계·선택 건수·마지막 조회 일시를 표시합니다. 검색·필터를 바꾸거나 행을 선택해 하단 값이 갱신되는지 확인하세요.">
-    <DataGrid label="하단 요약 데이터그리드" rows={rows} columns={columns} getRowId={row=>row.id} getRowLabel={row=>row.name}
-      selectable pagination={false} searchLabel="하단 요약 검색" maxHeight={360} loading={loading}
-      toolbarActions={<Button variant="outline" disabled={loading} onClick={()=>setLoading(true)}><RotateIcon />{loading ? '조회 중' : '다시 조회'}</Button>}
-      footer={({totalCount,filteredCount,filteredRows,selectedCount,selectedRows,loading})=><div className="site-grid-footer-summary">
-        {loading ? <span>데이터를 조회하는 중입니다.</span> : <dl className="site-grid-footer-metrics">
-          <div><dt>조회</dt><dd>{filteredCount} / {totalCount}건</dd></div>
-          <div><dt>조회 예산 합계</dt><dd>{budget(filteredRows)}</dd></div>
-          <div><dt>선택</dt><dd>{selectedCount}건</dd></div>
-          <div><dt>선택 예산 합계</dt><dd>{budget(selectedRows)}</dd></div>
-        </dl>}
-        <span className="site-grid-footer-updated">마지막 조회 <time dateTime={lastQueriedAt.toISOString()}>{dateTime.format(lastQueriedAt)}</time></span>
-      </div>} />
+    <DeferredExample height={420}>
+      <DataGrid label="하단 요약 데이터그리드" rows={rows} columns={columns} getRowId={row=>row.id} getRowLabel={row=>row.name}
+        selectable pagination={false} searchLabel="하단 요약 검색" maxHeight={360} loading={loading}
+        toolbarActions={<Button variant="outline" disabled={loading} onClick={()=>setLoading(true)}><RotateIcon />{loading ? '조회 중' : '다시 조회'}</Button>}
+        footer={({totalCount,filteredCount,filteredRows,selectedCount,selectedRows,loading})=><div className="site-grid-footer-summary">
+          {loading ? <span>데이터를 조회하는 중입니다.</span> : <dl className="site-grid-footer-metrics">
+            <div><dt>조회</dt><dd>{filteredCount} / {totalCount}건</dd></div>
+            <div><dt>조회 예산 합계</dt><dd>{budget(filteredRows)}</dd></div>
+            <div><dt>선택</dt><dd>{selectedCount}건</dd></div>
+            <div><dt>선택 예산 합계</dt><dd>{budget(selectedRows)}</dd></div>
+          </dl>}
+          <span className="site-grid-footer-updated">마지막 조회 <time dateTime={lastQueriedAt.toISOString()}>{dateTime.format(lastQueriedAt)}</time></span>
+        </div>} />
+    </DeferredExample>
     <p className="site-caption">조회 합계는 검색·필터 결과 전체, 선택 합계는 필터로 숨겨진 행을 포함한 전체 선택 기준입니다. 마지막 조회 시각(KST)은 다시 조회가 완료될 때만 갱신하며 검색·선택으로 바뀌지 않습니다.</p>
     <CodeBlock language="tsx" aria-label="사용자 지정 하단 코드" copy code={`const sum = (items: readonly Project[]) => items.reduce((total, row) => total + row.budget, 0);
 

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Button, CodeBlock, DataGrid, type DataGridColumn } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
+import { DeferredExample } from '../../../components/DeferredExample';
 
 type Order = {id:string; item:string; partner:string; status:string; amount:number; due:string};
 const partners = ['한빛상사','서해물류','대성정밀','미래전자'];
@@ -36,11 +37,13 @@ export function DataGridColumnSettingsDemo() {
     try { localStorage.setItem(storageKey,JSON.stringify(next)); } catch { /* 저장하지 못해도 현재 화면에는 적용합니다. */ }
   };
   return <Section id="data-grid-column-settings" numbered={false} title="열 설정 저장과 복원" description="열을 숨기거나 너비를 조절한 뒤 페이지를 새로 고치세요. 마지막에 맞춘 열 구성으로 다시 표시합니다.">
-    <DataGrid label="발주 데이터그리드" rows={rows} columns={columns} getRowId={row=>row.id} getRowLabel={row=>row.item}
-      searchable={false} pagination={false}
-      defaultHiddenColumnIds={defaultHidden} hiddenColumnIds={settings.hidden} onHiddenColumnIdsChange={hidden=>save({...settings,hidden})}
-      columnWidths={settings.widths} onColumnWidthsChange={widths=>save({...settings,widths})}
-      toolbarActions={<Button variant="outline" color="secondary" onClick={()=>save(initialSettings)}>처음 설정으로</Button>} />
+    <DeferredExample height={300}>
+      <DataGrid label="발주 데이터그리드" rows={rows} columns={columns} getRowId={row=>row.id} getRowLabel={row=>row.item}
+        searchable={false} pagination={false}
+        defaultHiddenColumnIds={defaultHidden} hiddenColumnIds={settings.hidden} onHiddenColumnIdsChange={hidden=>save({...settings,hidden})}
+        columnWidths={settings.widths} onColumnWidthsChange={widths=>save({...settings,widths})}
+        toolbarActions={<Button variant="outline" color="secondary" onClick={()=>save(initialSettings)}>처음 설정으로</Button>} />
+    </DeferredExample>
     <p role="status" className="component-helper">숨긴 열: {settings.hidden.length ? settings.hidden.map(id=>columns.find(column=>column.id === id)?.header ?? id).join(', ') : '없음'} · 저장한 너비: {Object.entries(settings.widths).map(([id,width])=>`${columns.find(column=>column.id === id)?.header ?? id} ${width}px`).join(', ') || '없음'}</p>
     <dl className="detail-list">
       <div><dt>저장 시점</dt><dd>onHiddenColumnIdsChange는 열을 숨기거나 표시할 때, onColumnWidthsChange는 끌기를 마치거나 키를 한 번 누를 때마다 한 번씩 호출합니다. 끄는 동안과 값이 그대로일 때는 호출하지 않습니다. 저장 위치는 앱이 정합니다.</dd></div>

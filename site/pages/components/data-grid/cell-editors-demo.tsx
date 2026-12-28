@@ -1,11 +1,14 @@
 import { CodeBlock } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
+import { DeferredExample } from '../../../components/DeferredExample';
 import sources from '../../../dist/demo-sources.json';
 import OrderGrid from './cell-editors.example';
 
 export function DataGridCellEditorsDemo() {
   return <Section id="data-grid-cell-editors" numbered={false} title="값에 맞는 셀 편집기" description="품목과 수량은 입력하고 상태는 목록에서, 납기일은 달력에서, 거래처는 검색해 고릅니다. 출고 완료한 주문은 편집할 수 없습니다.">
-    <OrderGrid />
+    <DeferredExample height={420}>
+      <OrderGrid />
+    </DeferredExample>
     <dl className="detail-list">
       <div><dt>저장과 취소</dt><dd>고르거나 입력한 값은 초안입니다. 저장 버튼이나 Enter로 한 번 전달하고, 취소 버튼이나 Escape로 버립니다. 목록에서는 값을 바꾼 뒤 Enter를 누르면 저장하고, 바꾸기 전에는 목록을 엽니다.</dd></div>
       <div><dt>열린 목록과 달력</dt><dd>방향키와 Enter, Escape는 열린 목록이나 달력을 먼저 조작합니다. 닫으면 셀의 입력으로 돌아와 이어서 저장하거나 취소할 수 있습니다.</dd></div>

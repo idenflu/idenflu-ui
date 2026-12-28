@@ -1,11 +1,14 @@
 import { CodeBlock } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
+import { DeferredExample } from '../../../components/DeferredExample';
 import sources from '../../../dist/demo-sources.json';
 import OrderGrid from './async-edit.example';
 
 export function DataGridAsyncEditDemo() {
   return <Section id="data-grid-async-edit" numbered={false} title="서버에 셀 저장" description="저장 결과를 기다렸다가 확정된 값을 표시합니다. 저장하지 못하면 입력한 값을 남겨 같은 셀에서 다시 저장할 수 있습니다.">
-    <OrderGrid />
+    <DeferredExample height={440}>
+      <OrderGrid />
+    </DeferredExample>
     <dl className="detail-list">
       <div><dt>거절과 재시도</dt><dd>납기일을 2026-12-25로 저장하면 서버가 이유와 함께 거절합니다. 값을 고쳐 다시 저장하거나 취소해 원래 값으로 돌아갈 수 있습니다. 연결 실패는 ‘서버 연결 끊기’를 켜고 확인하세요.</dd></div>
       <div><dt>결과 전달</dt><dd>저장했으면 rows에 확정된 값을 반영한 뒤 끝내고, 거절되면 error에 이유를 담아 반환합니다. Promise가 실패하면 다시 저장하라고 안내합니다. validate의 입력 오류와 달리 서버 오류는 값이 잘못되었다고 표시하지 않습니다.</dd></div>

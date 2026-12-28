@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { CodeBlock, DataGrid, Segmented, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, type DataGridColumn } from '@idenflu/idf-ui-react';
 import {Section} from '../../../components/Section';
+import { DeferredExample } from '../../../components/DeferredExample';
 import {StatusChip,statusDefinitions,type DemoStatus} from '../../../status-definitions';
 
 const statuses=Object.keys(statusDefinitions) as DemoStatus[];
@@ -56,7 +57,9 @@ export function DataGridStatusDemos() {
   ];
   return <Section id="data-grid-status-demo" title="상태 표시" description="상태 칩·토스트와 같은 상태 도형을 셀에서 사용합니다. accessor는 문자열을 반환해 검색·정렬·내보내기의 원시 값을 유지합니다.">
     <Segmented label="그리드 상태 칩 외형" value={variant} onValueChange={value=>setVariant(value==='fill'||value==='outline'?value:'soft')} options={[{value:'soft',label:'soft'},{value:'outline',label:'outline'},{value:'fill',label:'fill'}]} />
-    <DataGrid label="상태 기준 데이터그리드" rows={rows} columns={columns} getRowId={row=>row.id} getRowLabel={row=>row.label} searchable={false} pagination={false} defaultDensity="compact" showColumnVisibility={false} maxHeight={440} />
+    <DeferredExample height={440}>
+      <DataGrid label="상태 기준 데이터그리드" rows={rows} columns={columns} getRowId={row=>row.id} getRowLabel={row=>row.label} searchable={false} pagination={false} defaultDensity="compact" showColumnVisibility={false} maxHeight={440} />
+    </DeferredExample>
     <CodeBlock language="tsx" aria-label="상태 표시 데이터그리드 코드" copy code={statusGridCode} />
   </Section>;
 }
