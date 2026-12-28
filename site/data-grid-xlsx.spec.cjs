@@ -117,16 +117,18 @@ test('selected Excel export includes chosen records outside current results and 
   expect(rows.map(row=>row[0]).sort()).toEqual([...selected].sort());
 });
 
-test('the export menus of a narrow grid save every result and the selected rows',{tag:'@mobile-only'},async({page})=>{
+test('the export menu of a narrow grid saves every result and the selected rows',{tag:'@mobile-only'},async({page})=>{
   await openGrid(page);
   const projectGrid=grid(page);
   await projectGrid.locator('tbody tr[data-grid-row-id]').first().getByRole('checkbox').check();
   const title=await projectGrid.locator('tbody tr[data-grid-row-id] .site-grid-project strong').first().textContent();
   const visibleCount=await projectGrid.locator('tbody tr[data-grid-row-id]').count();
-  const save=async(menu,format)=>{
+  const save=async(scope,format)=>{
+    const menu='내보내기';
     const trigger=projectGrid.getByRole('button',{name:menu,exact:true});
     await trigger.click();
-    const item=projectGrid.getByRole('menu',{name:menu,exact:true}).getByRole('menuitem',{name:format,exact:true});
+    const item=projectGrid.getByRole('menu',{name:menu,exact:true})
+      .getByRole('group',{name:scope,exact:true}).getByRole('menuitem',{name:format,exact:true});
     await expectIcon(item,format==='Excel'?'excel':'download');
     const downloading=page.waitForEvent('download');
     page.once('dialog',dialog=>dialog.accept());
@@ -135,13 +137,14 @@ test('the export menus of a narrow grid save every result and the selected rows'
     await expect(trigger).toBeFocused();
     return {name:file.suggestedFilename(),bytes:await readFile(await file.path())};
   };
-  const all=await save('검색 결과 전체 내보내기','Excel');
+  const all=await save('검색 결과 전체 120건','Excel');
   expect(all.name).toBe('idenflu-projects.xlsx');
-  expect((await workbookRows(page,all.bytes)).length-1).toBeGreaterThan(visibleCount);
-  const selected=await save('선택한 행 내보내기','Excel');
+  expect((await workbookRows(page,all.bytes)).length-1).toBe(120);
+  expect(visibleCount).toBeLessThan(120);
+  const selected=await save('선택한 행 1건','Excel');
   expect(selected.name).toBe('idenflu-projects-selected.xlsx');
   expect((await workbookRows(page,selected.bytes)).slice(1).map(row=>row[0])).toEqual([title]);
-  const csv=await save('선택한 행 내보내기','CSV');
+  const csv=await save('선택한 행 1건','CSV');
   expect(csv.name).toBe('idenflu-projects-selected.csv');
   expect(csv.bytes.toString('utf8').trimEnd().split('\r\n')).toHaveLength(2);
 });

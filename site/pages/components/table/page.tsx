@@ -437,7 +437,7 @@ function JumpPagesDemo({ children }: DemoChildren) {
     <Section
       id="pagination-jump"
       title="많은 페이지와 바로 이동"
-      description="1,000건을 10개씩 나눈 100페이지입니다. 생략 부호(…)를 눌러 페이지 번호를 입력하고 Enter나 이동 버튼으로 확정하면 그 페이지로 이동하며, Escape로 취소합니다. 8페이지부터는 페이지를 바꿔도 버튼 수가 7개로 유지돼 이전·다음 버튼의 위치가 바뀌지 않습니다."
+      description="1,000건을 10개씩 나눈 100페이지입니다. 번호가 한 줄에 들어가지 않으면 이전, 현재/전체 페이지, 다음만 남고, 현재/전체 페이지를 눌러 같은 방법으로 이동합니다. 생략 부호(…)를 눌러 페이지 번호를 입력하고 Enter나 이동 버튼으로 확정하면 그 페이지로 이동하며, Escape로 취소합니다. 8페이지부터는 페이지를 바꿔도 버튼 수가 7개로 유지돼 이전·다음 버튼의 위치가 바뀌지 않습니다."
     >
       <div className="site-table-footer">
         <p role="status" className="component-helper">

@@ -406,6 +406,25 @@
   }
 }
 
+/* The menu grows to its longest scope instead of wrapping it at the width of the button. */
+.idsDataGrid-exportPopup {
+  width: max-content;
+}
+
+.idsDataGrid-exportScope + :where(.idsDataGrid-exportScope) {
+  margin-block-start: var(--ids-space-01);
+  border-block-start: 1px solid var(--ids-border);
+}
+
+.idsDataGrid-exportScopeName {
+  padding: var(--ids-space-02) var(--ids-space-03) var(--ids-space-01);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ids-font-weight-medium);
+  line-height: var(--ids-line-height-caption);
+}
+
 /* Tells the actions on selected rows apart from the same icons for every row. */
 .idsDataGrid-selectionLabel {
   color: var(--ids-text-secondary);

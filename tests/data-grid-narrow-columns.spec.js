@@ -113,19 +113,28 @@ test('exports of the selected rows are named in the toolbar', { tag: ['@mobile']
   await mount(page, { exportable: true, exportFormats: ['csv', 'xlsx'] });
   await page.evaluate(() => { document.getElementById('root').style.width = 'auto'; });
   const actions = page.locator('.idsDataGrid-selectionActions'), label = actions.getByText('선택한 행', { exact: true });
-  await expect(label).toBeVisible();
-  expect(await actions.evaluate(node => [...node.children].map(child => child.textContent.trim() || child.querySelector('button').getAttribute('aria-label')).slice(0, 1))).toEqual(['선택한 행']);
-  const boxes = await page.locator('.idsDataGrid-tools :is(button, .idsDataGrid-selectionLabel)').evaluateAll(all => all.filter(node => node.offsetWidth).map(node => { const { left, right, top, bottom } = node.getBoundingClientRect(); return { left, right, top, bottom }; }));
   const width = await page.evaluate(() => document.documentElement.clientWidth);
+  if (width <= 600) {
+    const trigger = page.getByRole('button', { name: '내보내기', exact: true });
+    await expect(label).toHaveCount(0);
+    await trigger.click();
+    await expect(page.getByRole('group', { name: '선택한 행 1건' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  } else {
+    await expect(label).toBeVisible();
+    await expect(actions.locator(':scope > :first-child')).toHaveText('선택한 행');
+  }
+  const boxes = await page.locator('.idsDataGrid-tools :is(button, .idsDataGrid-selectionLabel)').evaluateAll(all => all.filter(node => node.offsetWidth).map(node => { const { left, right, top, bottom } = node.getBoundingClientRect(); return { left, right, top, bottom }; }));
   for (const [index, a] of boxes.entries()) {
     expect(a.left).toBeGreaterThanOrEqual(0);
     expect(a.right).toBeLessThanOrEqual(width);
     for (const b of boxes.slice(index + 1)) expect(a.right <= b.left + 0.5 || b.right <= a.left + 0.5 || a.bottom <= b.top + 0.5 || b.bottom <= a.top + 0.5).toBe(true);
   }
-  // The label leaves room for the default tools on one row, down to a 360px phone. The column filter toggle needs 390px.
+  // Sharing the menu leaves room for the filter toggle even on a 360px phone.
   if (width < 600) {
     const viewport = page.viewportSize();
-    await setProps(page, { exportable: true, exportFormats: ['csv', 'xlsx'], showColumnFilterToggle: false });
+    await expect(page.getByRole('button', {name:'컬럼 필터'})).toBeVisible();
     await page.setViewportSize({ width: 360, height: 740 });
     const middles = await page.locator('.idsDataGrid-tools button').evaluateAll(all => all.filter(node => node.offsetWidth).map(node => { const { top, height } = node.getBoundingClientRect(); return Math.round(top + height / 2); }));
     expect(new Set(middles).size, String(middles)).toBe(1);
@@ -153,8 +162,12 @@ test('several export formats share one menu in a narrow grid', { tag: ['@mobile'
     await page.evaluate(next => { document.getElementById('root').style.width = next + 'px'; }, value);
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
   };
-  const button = name => page.getByRole('button', { name, exact: true }), item = name => page.getByRole('menuitem', { name, exact: true });
-  const all = button('검색 결과 전체 내보내기'), selected = button('선택한 행 내보내기');
+  const button = name => page.getByRole('button', { name, exact: true });
+  const all = button('내보내기');
+  const menu = page.getByRole('menu', { name: '내보내기', exact: true });
+  const item = (name, selected = false) => menu.getByRole('group', {
+    name: selected ? '선택한 행 1건' : '검색 결과 전체 4건', exact: true,
+  }).getByRole('menuitem', { name, exact: true });
   await expect(button('CSV 내보내기')).toBeVisible();
   await expect(button('Excel 내보내기')).toBeVisible();
   await expect(all).toHaveCount(0);
@@ -176,28 +189,31 @@ test('several export formats share one menu in a narrow grid', { tag: ['@mobile'
   await expect(all).toBeFocused();
   await expect(all).toBeInViewport();
 
-  for (const [trigger, format, file] of [[all, 'CSV', '프로젝트.csv'], [all, 'Excel', '프로젝트.xlsx'], [selected, 'CSV', '프로젝트-selected.csv'], [selected, 'Excel', '프로젝트-selected.xlsx']]) {
-    if (isMobile) await trigger.tap();
-    else await trigger.click();
+  await expect(page.locator('button[data-grid-export][aria-haspopup="menu"]')).toHaveCount(1);
+  for (const [selected, format, file] of [[false, 'CSV', '프로젝트.csv'], [false, 'Excel', '프로젝트.xlsx'], [true, 'CSV', '프로젝트-selected.csv'], [true, 'Excel', '프로젝트-selected.xlsx']]) {
+    if (isMobile) await all.tap();
+    else await all.click();
     const download = page.waitForEvent('download');
-    if (isMobile) await item(format).tap();
-    else await item(format).click();
+    if (isMobile) await item(format, selected).tap();
+    else await item(format, selected).click();
     expect((await download).suggestedFilename()).toBe(file);
-    await expect(trigger).toBeFocused();
-    await expect(trigger).toBeEnabled();
+    await expect(all).toBeFocused();
+    await expect(all).toBeEnabled();
   }
   await all.press('Enter');
+  await page.keyboard.press('End');
+  await expect(item('Excel', true)).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(item('CSV')).toHaveCount(0);
+  await expect(menu).toBeHidden();
   await expect(all).toBeFocused();
 });
 
 test('one export format stays a button in a narrow grid, and no rows disable the menu', async ({ page }) => {
-  await mount(page, { exportable: true, exportFormats: ['xlsx'] });
+  await mount(page, { exportable: true, exportFormats: ['xlsx'], selectedRowIds: [] });
   await page.evaluate(() => { document.getElementById('root').style.width = '360px'; });
   await expect(page.locator('.idsDataGrid-root')).toHaveJSProperty('offsetWidth', 360);
   await expect(page.getByRole('button', { name: 'Excel 내보내기', exact: true })).toBeVisible();
   await expect(page.locator('[data-grid-export][aria-haspopup="menu"]')).toHaveCount(0);
-  await setProps(page, { exportable: true, exportFormats: ['csv', 'xlsx'], count: 0 });
-  await expect(page.getByRole('button', { name: '검색 결과 전체 내보내기', exact: true })).toBeDisabled();
+  await setProps(page, { exportable: true, exportFormats: ['csv', 'xlsx'], count: 0, selectedRowIds: [] });
+  await expect(page.getByRole('button', { name: '내보내기', exact: true })).toBeDisabled();
 });

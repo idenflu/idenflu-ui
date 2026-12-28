@@ -185,12 +185,12 @@ test('a pressed list item looks like the current one, not like one under the poi
   expect(await settled(item('고른 항목'))).toMatchObject({background:color['surface-selected-hover'], shadow:chosen.shadow});
 });
 
-test('DataGrid tools keep their solid fill while on', {tag:'@theme'}, async ({page}, testInfo) => {
+test('DataGrid tools use the common pressed tint and accent edge', {tag:'@theme'}, async ({page}, testInfo) => {
   await mount(page, testInfo.project.use.colorScheme);
-  const color = await tokens(page, ['primary', 'primary-hover', 'text-on-color']);
+  const color = await tokens(page, ['surface-selected', 'surface-selected-hover', 'text-accent', 'border-accent']);
   const density = page.getByRole('button', {name:'촘촘한 행 간격', exact:true});
   await expect(density).toBeVisible();
-  expect(await settled(density)).toMatchObject({background:color.primary, color:color['text-on-color'], shadow:'none'});
+  expect(await settled(density)).toMatchObject({background:color['surface-selected'], color:color['text-accent'], shadow:edge(color['border-accent'], 1)});
   await density.hover();
-  expect(await settled(density)).toMatchObject({background:color['primary-hover']});
+  expect(await settled(density)).toMatchObject({background:color['surface-selected-hover'], shadow:edge(color['border-accent'], 1)});
 });

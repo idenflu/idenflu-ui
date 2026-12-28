@@ -395,14 +395,14 @@ export function DataGridReference() {
       <p className="site-grid-reference-notes">컴포넌트는 렌더 함수 밖에 선언해 입력 포커스를 유지하세요. 기본 도구는 한 번씩 그대로 배치하면 이름·이벤트·ref·상태와 classNames.search, selection, toolbarActions가 유지됩니다. 툴바 바깥과 도구 묶음에는 toolbar와 tools, 하단에는 footer가 그대로 적용됩니다.</p>
       <p className="site-grid-reference-notes">결과 건수와 빈 상태는 그리드가 한 번만 알립니다. 교체한 UI에 별도 라이브 영역을 추가하지 마세요. 직접 만든 버튼의 이름·키보드 조작·비활성 표시는 앱이 지정합니다. 제어 모드에서는 변경 콜백의 값을 앱 상태에 반영하세요.</p>
     </Section>
-    <Section id="data-grid-toolbar" title="상단 도구 모음" className="site-grid-reference" description="toolbarSize로 상단 도구와 컬럼 필터의 공통 크기를, toolbarOrder로 도구의 배치와 Tab 순서를 설정합니다. 내장 도구는 표시 속성으로 설정하고, 업무 버튼은 toolbarActions 또는 selectionActions로 추가합니다. 아이콘 버튼으로 표시하는 내장 도구는 접근 가능한 이름과 툴팁을 제공합니다. 제목과 데이터가 먼저 보이도록 내장 도구는 중립색 외곽선으로 표시하고, 켜진 컬럼 필터와 밀도 토글만 Primary로 채워 눌린 상태를 구분합니다.">
+    <Section id="data-grid-toolbar" title="상단 도구 모음" className="site-grid-reference" description="toolbarSize로 상단 도구와 컬럼 필터의 공통 크기를, toolbarOrder로 도구의 배치와 Tab 순서를 설정합니다. 내장 도구는 표시 속성으로 설정하고, 업무 버튼은 toolbarActions 또는 selectionActions로 추가합니다. 아이콘 버튼으로 표시하는 내장 도구는 접근 가능한 이름과 툴팁을 제공합니다. 제목과 데이터가 먼저 보이도록 내장 도구는 중립색 외곽선으로 표시하고, 켜진 컬럼 필터와 밀도 토글은 다른 눌림 버튼처럼 연한 강조 배경과 테두리로 구분합니다.">
       <DetailTable title="내장 도구의 역할" rows={[
         ['컬럼 필터 토글', 'showColumnFilterToggle=true이고 필터 가능한 열이 있으면 표시합니다. 초기에는 꺼져 있으며 켜면 열별 필터 행을 표시하고 조건을 적용합니다. 끄면 필터 행을 숨기고 조건을 적용하지 않으며 onFiltersChange({})로 초기화를 요청합니다.'],
         ['밀도 전환', '기본 행 간격과 compact를 전환합니다. 로딩·오류 상태에서는 비활성화합니다.'],
         ['표시 열', '열이 둘 이상일 때 표시 열 메뉴를 제공합니다. 최소 한 개의 열은 유지하며, 숨긴 열은 exportColumns가 all일 때만 CSV·XLSX에 저장하고 exportable이 false인 열은 항상 제외합니다. ‘기본 열 복원’은 defaultHiddenColumnIds와 defaultColumnOrder에 맞춰 열 표시와 순서를 되돌리고 검색·필터·정렬·선택·페이지와 조절한 열 너비는 유지합니다. 복원으로 숨긴 열의 필터는 숨긴 열 필터에 표시합니다.'],
         ['검색', '전체 rows에서 accessor 값을 검색합니다. 검색어를 제어하려면 query와 onQueryChange를 함께 연결합니다.'],
-        ['CSV·Excel 내보내기', '그리드 너비가 600px 이하이면 두 형식을 하나의 메뉴로 묶습니다. 형식이 하나면 버튼으로 표시합니다. 화면의 열 순서로 저장합니다. 서버 조회 시 현재 페이지, 그 밖에는 페이지나 가상화 여부에 관계없이 검색·필터·정렬 결과 전체가 대상입니다. 로딩·오류·결과 없음·저장 중에는 비활성화합니다.'],
-        ['선택 도구', 'selectable이며 선택 가능한 행을 선택하면 selection 묶음을 표시합니다. 선택 해제와 exportable일 때의 형식별 선택 행 내보내기가 포함됩니다. CSV·Excel 모두 검색 결과 밖의 선택도 포함합니다. selectionActions로 직접 구현한 선택 작업을 추가할 수 있습니다. 600px 이하 화면에서는 선택 전에도 내장 선택 도구의 공간을 확보해 툴바 높이를 유지하며, selectionActions는 내용에 따라 줄바꿈합니다.'],
+        ['CSV·Excel 내보내기', '그리드 너비가 600px 이하이면 ‘내보내기’ 메뉴 하나로 묶고 대상 범위와 건수 아래에 형식을 표시합니다. 행을 선택하면 같은 메뉴에 선택한 행이 추가됩니다. 형식이 하나이고 선택한 행이 없으면 버튼으로 표시합니다. slots.toolbar로 배치를 바꾸면 tools.export와 tools.selection이 각각의 내보내기를 유지합니다. 화면의 열 순서로 저장합니다. 서버 조회 시 현재 페이지, 그 밖에는 페이지나 가상화 여부에 관계없이 검색·필터·정렬 결과 전체가 대상입니다. 로딩·오류·결과 없음·저장 중에는 비활성화합니다.'],
+        ['선택 도구', 'selectable이며 선택 가능한 행을 선택하면 selection 묶음을 표시합니다. 선택 해제와 exportable일 때의 형식별 선택 행 내보내기가 포함됩니다. 그리드 너비가 600px 이하인 기본 도구 모음에서는 선택 행 내보내기를 export 위치의 메뉴에 표시합니다. CSV·Excel 모두 검색 결과 밖의 선택도 포함합니다. selectionActions로 직접 구현한 선택 작업을 추가할 수 있습니다. 600px 이하 화면에서는 선택 전에도 내장 선택 도구의 공간을 확보해 툴바 높이를 유지하며, selectionActions는 내용에 따라 줄바꿈합니다.'],
         ['필터 초기화', '적용 중인 열별 필터 값이 있을 때 resetFilters 위치에 표시합니다. 클릭하면 필터를 비우고 onFiltersChange({})를 호출합니다.'],
       ]} />
       <PropertyTable title="상단 도구의 표시와 제어" contracts="DataGrid<T>" rows={[

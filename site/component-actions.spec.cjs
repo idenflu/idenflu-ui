@@ -4,10 +4,29 @@ const views = { tag: ['@theme', '@mobile'] };
 const button = (root, name) => root.getByRole('button', {name, exact:true});
 const press = (node, touch) => touch ? node.tap() : node.click();
 
-test('Table, DataGrid and Slides keep keyboard focus at both ends', views, async ({page}) => {
+test('Table, DataGrid and Slides keep keyboard focus at both ends', views, async ({page,isMobile}) => {
   for (const [route, name] of [['table', '페이지 탐색'], ['data-grid', '프로젝트 데이터그리드 페이지 탐색']]) {
     await page.goto('/index.html#/components/' + route);
     const nav = page.getByRole('navigation', {name, exact:true});
+    if (isMobile && route === 'data-grid') {
+      const current = nav.locator('[aria-current="page"]');
+      await expect(current).toHaveText('1 / 24');
+      await button(nav, '다음').press('Enter');
+      await expect(current).toHaveText('2 / 24');
+      await button(nav, '이전').press('Space');
+      await expect(current).toBeFocused();
+      await expect(current).toHaveText('1 / 24');
+      await page.keyboard.press('Tab');
+      await expect(button(nav, '다음')).toBeFocused();
+      await current.press('Enter');
+      await nav.getByRole('textbox').fill('23');
+      await page.keyboard.press('Enter');
+      await expect(current).toHaveText('23 / 24');
+      await button(nav, '다음').press('Enter');
+      await expect(current).toHaveText('24 / 24');
+      await expect(current).toBeFocused();
+      continue;
+    }
     const numbers = nav.locator('button[aria-label$="페이지"]');
     await button(nav, '2페이지').press('Enter');
     await button(nav, '이전').press('Space');
@@ -75,7 +94,8 @@ test('Page jumps and the all-tabs list reveal and focus the requested item', vie
   await input.fill('57');
   if (isMobile) await button(nav, '이동').tap();
   else await input.press('Enter');
-  await expect(nav.locator('[aria-current="page"]')).toHaveText('57');
+  // The narrow row shows the current page with the total.
+  await expect(nav.locator('[aria-current="page"]')).toHaveText(isMobile ? '57 / 100' : '57');
   await expect(nav.locator('[aria-current="page"]')).toBeFocused();
   await expect(page.locator('#pagination-jump .component-helper')).toContainText('561–570');
 

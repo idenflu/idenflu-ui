@@ -41,7 +41,7 @@ test('density and selection actions share a stable, accessible top toolbar',{tag
   await expect(toolbar.locator('.idsDataGrid-selectionCount')).toHaveText('1개 선택됨');
   await expect(grid.locator(':scope > .idsDataGrid-selection')).toHaveCount(0);
   expect(await toolbar.evaluate(el=>el.getBoundingClientRect().height)).toBeCloseTo(height,0);
-  for(const name of ['표시 열',...(isMobile ? ['검색 결과 전체 내보내기'] : ['CSV 내보내기','Excel 내보내기','선택한 행 Excel 내보내기']),'선택한 행 내보내기','선택 해제']) {
+  for(const name of ['표시 열',...(isMobile ? ['내보내기'] : ['CSV 내보내기','Excel 내보내기','선택한 행 Excel 내보내기','선택한 행 내보내기']),'선택 해제']) {
     const button=toolbar.getByRole('button',{name,exact:true});
     await expect(button).toBeVisible();
     await expect(button).toHaveText('');

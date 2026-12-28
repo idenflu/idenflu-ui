@@ -603,11 +603,7 @@ export const FileUpload = React.forwardRef<
               />
               <ul
                 ref={list}
-                className={
-                  managed
-                    ? "idsFileUpload-result idsFileUpload-attachments"
-                    : "idsFileUpload-result"
-                }
+                className="idsFileUpload-result"
                 aria-label={managed ? text.attachmentList : text.selectedFiles}
                 role="list"
               >

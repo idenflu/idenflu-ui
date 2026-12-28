@@ -363,16 +363,21 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     ? renderDataGridCard(view, row, {...rowProps(row), ...(virtualEnabled && {'data-index':rowIndex, 'aria-setsize':total, 'aria-posinset':position(rowIndex)})}, measure)
     : renderDataGridTableRow(view, layout, row, {...rowProps(row), ...(virtualEnabled && {'data-index':rowIndex, 'aria-rowindex':position(rowIndex) + headerRows})}, measure);
 
-  // Secondary tools stay neutral so the title and data read first. A pressed toggle fills
-  // with primary, which keeps its state at 3:1 or more against the toolbar in both themes.
+  // Secondary tools stay neutral so the title and data read first. A pressed toggle has the
+  // tint and accent edge of every pressed button, so only main actions have a solid fill.
   const exportReady = enabledExportFormats.length > 0 && !blocked && !exporting && fileColumns.some(isDataGridColumnExported);
   const canExport = exportReady && hasRows, canExportSelected = exportReady && (remote ? selectedOnPage : selectedCount) > 0;
   const iconTool = (label: string, icon: React.ReactNode, props: React.ComponentProps<typeof Button>, tooltip = label, key?: string) =>
     <Tooltip key={key} content={tooltip}><Button iconOnly aria-label={label} {...props}>{icon}</Button></Tooltip>;
   const toggleTool = (label: string, icon: React.ReactNode, pressed: boolean, tooltip: string, props: React.ComponentProps<typeof Button>) =>
-    iconTool(label, icon, {color:pressed ? 'primary' : 'secondary', variant:pressed ? 'default' : 'outline', 'data-ids-filled-toggle':'true', 'aria-pressed':pressed, disabled, ...props} as React.ComponentProps<typeof Button>, tooltip);
-  const exportMenu = compactTools && enabledExportFormats.length > 1;
-  const exportTools = (selectedOnly: boolean) => exportMenu ? renderExportMenu(selectedOnly) : enabledExportFormats.map(format => {
+    iconTool(label, icon, {color:'secondary', variant:'outline', 'aria-pressed':pressed, disabled, ...props}, tooltip);
+  const formatCount = enabledExportFormats.length;
+  const exportMenu = compactTools && formatCount > 1;
+  // A narrow default toolbar has one export button for the results and the selected rows. An app that
+  // places the tools itself may use only one of them, so there each keeps its own export.
+  const joinsExports = compactTools && Toolbar === undefined && formatCount > 0;
+  const joinedMenu = joinsExports && (exportMenu || selectedCount > 0);
+  const exportTools = (selectedOnly: boolean) => exportMenu || joinedMenu ? renderExportMenu(selectedOnly) : enabledExportFormats.map(format => {
     const name = formatName(format);
     // One page of the server must not read as the whole result.
     const [label, tooltip] = remote && paginated
@@ -383,20 +388,37 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
       ...{'data-grid-export':`${selectedOnly ? 'selected' : 'all'}:${format}`},
     }, tooltip(name), format);
   });
-  /** One button for every format, so a narrow toolbar keeps its other tools on the same row. */
+  const exportItems = (selectedOnly: boolean) => enabledExportFormats.map(format => {
+    const value = `${selectedOnly ? 'selected' : 'all'}:${format}`;
+    return <DropdownMenuItem key={value} value={value} disabled={!exporting && !(selectedOnly ? canExportSelected : canExport)} data-grid-export={value} icon={format === 'xlsx' ? <ExcelIcon /> : <DownloadIcon />}>{formatName(format)}</DropdownMenuItem>;
+  });
+  /** The rows that go into the file and how many, above their formats. */
+  const exportScope = (selectedOnly: boolean) => {
+    const headingId = `${id}-export-${selectedOnly ? 'selected' : 'all'}`;
+    const rowCount = !selectedOnly ? filtered.length : remote ? selectedOnPage : selectedCount;
+    return <div className="idsDataGrid-exportScope" role="group" aria-labelledby={headingId}>
+      <div className="idsDataGrid-exportScopeName" id={headingId}>{text.exportScope(selectedOnly, remote && paginated, rowCount)}</div>
+      {exportItems(selectedOnly)}
+    </div>;
+  };
   const renderExportMenu = (selectedOnly: boolean) => {
-    const label = text.exportMenu(selectedOnly, remote && paginated), scope = selectedOnly ? 'selected' : 'all';
-    const available = selectedOnly ? canExportSelected : canExport;
-    return <DropdownMenu placement="bottom-end" onSelect={format => { if (available) void exportFile(format as DataGridExportFormat, selectedOnly); }} trigger={
+    const label = joinedMenu ? text.export : text.exportMenu(selectedOnly, remote && paginated);
+    const available = selectedOnly ? canExportSelected : canExport || (joinedMenu && canExportSelected);
+    return <DropdownMenu placement="bottom-end" classNames={{popup:'idsDataGrid-exportPopup'}} onSelect={value => {
+      const [target, format] = value.split(':');
+      if (!exporting && (target === 'selected' ? canExportSelected : canExport)) void exportFile(format as DataGridExportFormat, target === 'selected');
+    }} trigger={
       // Stays focusable while a file is being made, because the menu returns focus to it.
-      <IconButton data-grid-export={scope} variant={selectedOnly ? 'ghost' : 'outline'} color={selectedOnly ? 'primary' : 'secondary'} label={label} tooltip={label}
+      <IconButton data-grid-export={selectedOnly ? 'selected' : 'all'} variant={selectedOnly ? 'ghost' : 'outline'} color={selectedOnly ? 'primary' : 'secondary'} label={label} tooltip={label}
         disabled={!available && !exporting} aria-disabled={exporting || undefined} aria-busy={exporting || undefined}
         onClick={event => { if (exporting) event.preventDefault(); }}
         onKeyDown={event => { if (exporting && event.key.startsWith('Arrow')) event.preventDefault(); }}><DownloadIcon /></IconButton>
     }>
-      {enabledExportFormats.map(format => <DropdownMenuItem key={format} value={format} data-grid-export={`${scope}:${format}`} icon={format === 'xlsx' ? <ExcelIcon /> : <DownloadIcon />}>{formatName(format)}</DropdownMenuItem>)}
+      {joinedMenu ? exportScope(false) : exportItems(selectedOnly)}
+      {joinedMenu && selectedCount > 0 && exportScope(true)}
     </DropdownMenu>;
   };
+  const selectionLabel = !joinsExports && enabledExportFormats.length > 0 && <span className="idsDataGrid-selectionLabel">{text.selectedRows}</span>;
   const filterTool = {'data-grid-filters':'true', 'aria-controls':filterRowVisible ? `${id}-filters` : undefined};
   const compact = density === 'compact';
   const toolbarItems: Record<DataGridToolbarItem, React.ReactNode> = {
@@ -404,13 +426,13 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     selection: selectable && (selectedCount ? <div className={joinClass('idsDataGrid-selection', classNames.selection)}>
       <div className="idsDataGrid-selectionActions">
         {selectionActions}
-        {enabledExportFormats.length > 0 && <span className="idsDataGrid-selectionLabel">{text.selectedRows}</span>}
-        {exportTools(true)}
+        {selectionLabel}
+        {!joinsExports && exportTools(true)}
         {iconTool(text.clearSelection, <XIcon />, {variant:'ghost', onClick:clearSelection})}
       </div>
     </div> : <div className={joinClass('idsDataGrid-selectionSpace', classNames.selection)} aria-hidden="true">
-      {enabledExportFormats.length > 0 && <span className="idsDataGrid-selectionLabel">{text.selectedRows}</span>}
-      {Array.from({length:(exportMenu ? 1 : enabledExportFormats.length) + 1}, (_, index) => <span key={index} />)}
+      {selectionLabel}
+      {Array.from({length:(joinsExports ? 0 : exportMenu ? 1 : formatCount) + 1}, (_, index) => <span key={index} />)}
     </div>),
     columnFilters: anyFilters && (showColumnFilterToggle ? toggleTool(text.columnFilters, <FilterIcon />, filtersEnabled, filtersEnabled ? text.hideColumnFilters : text.showColumnFilters, {...filterTool, onClick:() => {
       if (keepsDraft()) return;
@@ -488,7 +510,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
         ) : <Pagination data-ids-condense="true" page={page} pageCount={pageCount} onPageChange={changePage} aria-label={text.pagination(label)} />)}
       </div>}</> : footerContent}
     </div>}
-    <DataGridLayoutFocus layout={`${cards} ${exportMenu}`} rootRef={root} scrollRef={scroll} leaveRow={leaveRow} />
+    <DataGridLayoutFocus layout={`${cards} ${exportMenu}`} exportLayout={joinedMenu} rootRef={root} scrollRef={scroll} leaveRow={leaveRow} />
   </div>;
 }) as <T>(
   props: DataGridProps<T> & React.RefAttributes<HTMLDivElement>

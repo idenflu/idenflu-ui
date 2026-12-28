@@ -88,13 +88,14 @@ test('a word break that lets text shrink does not squeeze what is beside it', as
   await mountPackage(page, `export default () => <>
     <ui.List><ui.ListItem><span>냉각수순환펌프정기점검결과확인보고서</span><span>정상가동</span><time>2026-12-24</time></ui.ListItem></ui.List>
     <ui.DataGrid label="설비" rows={[{ id: 'a', name: '펌프' }]} columns={[{ id: 'name', header: '이름', accessor: row => row.name }]} getRowId={row => row.id}
-      selectable defaultSelectedRowIds={['a']} exportable />
+      selectable defaultSelectedRowIds={['a']} exportable
+      slots={{toolbar:({ tools }) => <div>{tools.selection}{tools.export}</div>}} />
   </>;`, { width: '300px' });
   await page.setViewportSize({ width: 390, height: 844 });
   const size = locator => locator.evaluate(node => { const { width, height } = node.getBoundingClientRect(); return [Math.round(width), Math.round(height)]; });
   expect((await size(page.getByText('정상가동')))[1]).toBe(22);
   expect(await page.locator('.idsList-root').evaluate(list => list.scrollWidth <= list.clientWidth)).toBe(true);
-  // Two lines as wide as the longer word, next to the export buttons.
+  // A custom toolbar keeps the two separate export buttons and their two-line label.
   const [width, height] = await size(page.locator('.idsDataGrid-selection .idsDataGrid-selectionLabel'));
   expect(width).toBeGreaterThan(24);
   expect(height).toBe(32);

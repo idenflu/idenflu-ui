@@ -48,7 +48,7 @@ function findSuccessors(root: HTMLElement, lost: HTMLElement): () => HTMLElement
     };
   }
   const tool = lost.closest<HTMLElement>('[data-grid-export]')?.dataset.gridExport;
-  if (tool) return () => [...all(root, `[data-grid-export="${tool}"]`), ...all(root, `[data-grid-export^="${tool.split(':')[0]}"]`)];
+  if (tool) return () => [...all(root, `[data-grid-export="${tool}"]`), ...all(root, `[data-grid-export^="${tool.split(':')[0]}"]`), ...all(root, '[data-grid-export]')];
   const state = lost.closest<HTMLElement>('.idsDataGrid-state');
   if (state) {
     const sameAction = same(state);
@@ -89,6 +89,8 @@ function captureFocus(root: HTMLElement | null, scroll: HTMLElement | null, leav
 interface LayoutFocusProps {
   /** Changes when controls move to another part of the document. */
   layout: string;
+  /** Changes when only the export buttons turn into one menu or back, as a selection starts or ends. */
+  exportLayout: boolean;
   rootRef: React.RefObject<HTMLDivElement | null>;
   scrollRef: React.RefObject<HTMLDivElement | null>;
   /** Focus is no longer in a row. */
@@ -103,8 +105,11 @@ interface LayoutFocusProps {
  */
 export class DataGridLayoutFocus extends React.Component<LayoutFocusProps, object, (() => void) | null> {
   getSnapshotBeforeUpdate(previous: LayoutFocusProps) {
-    const { layout, rootRef, scrollRef, leaveRow } = this.props;
-    return previous.layout === layout ? null : captureFocus(rootRef.current, scrollRef.current, leaveRow);
+    const { layout, exportLayout, rootRef, scrollRef, leaveRow } = this.props;
+    // The other controls of a selection move their focus themselves.
+    const moved = previous.layout !== layout || (previous.exportLayout !== exportLayout
+      && !!rootRef.current?.ownerDocument.activeElement?.closest('[data-grid-export]'));
+    return !moved ? null : captureFocus(rootRef.current, scrollRef.current, leaveRow);
   }
 
   componentDidUpdate(_props: LayoutFocusProps, _state: object, restore: (() => void) | null) {

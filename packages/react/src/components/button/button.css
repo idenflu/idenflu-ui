@@ -340,11 +340,10 @@
  *
  * Forced colors have their own fill above. An app class with aria-pressed can override
  * the selected state. App --ids-button-* values come first: the pressed
- * values, then the fill with its own label. data-ids-filled-toggle is for package parts
- * that show the state with a solid fill instead.
+ * values, then the fill with its own label.
  */
 @media (forced-colors: none) {
-  .idsButton-root[aria-pressed="true"]:where(:not([data-ids-filled-toggle="true"])) {
+  .idsButton-root[aria-pressed="true"] {
     --_ids-button-on-tint: var(--ids-surface-selected);
     --_ids-button-on-ink: var(--ids-text-accent);
     --_ids-button-on-width: 2px;

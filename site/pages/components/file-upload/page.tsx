@@ -77,6 +77,10 @@ export function FileDemos() {
             전달합니다. File 객체를 새로 만들어 files에 넣지 않습니다.
           </li>
           <li>
+            파일을 고르면 버튼 옆에 목록을 표시합니다. 좁은 패널이나 모바일처럼
+            파일 영역의 폭이 부족하면 목록을 버튼 아래에 표시합니다.
+          </li>
+          <li>
             파일이 아닌 링크나 텍스트를 받을 때는 TextField를 사용합니다.
           </li>
           <li>고른 파일의 전송 상태와 재시도까지 관리하는 화면은 <a className="foundation-token-link" href="#/patterns/files">파일 관리</a>에서 확인합니다.</li>

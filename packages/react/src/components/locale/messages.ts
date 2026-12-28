@@ -368,6 +368,10 @@ export interface DataGridMessages {
   exportPageSelectedTooltip?: (format: string) => string;
   /** Names the button that offers the file formats in a menu. `page` is true with one page from the server. */
   exportMenu?: (selected: boolean, page: boolean) => string;
+  /** Names the one export button of a narrow toolbar. Its menu offers every scope below. */
+  export?: string;
+  /** Names the rows that go into the file, above their formats. `page` is true with one page from the server. */
+  exportScope?: (selected: boolean, page: boolean, count: number) => string;
   exportFailed: (format: string) => string;
   columnFilters: string;
   showColumnFilters: string;
@@ -797,6 +801,9 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
       `현재 페이지에서 선택한 행만 ${format === "Excel" ? "Excel (.xlsx)" : format} 내보내기`,
     exportMenu: (selected, page) =>
       `${page ? (selected ? "현재 페이지에서 선택한 행" : "현재 페이지") : selected ? "선택한 행" : "검색 결과 전체"} 내보내기`,
+    export: "내보내기",
+    exportScope: (selected, page, count) =>
+      `${page ? (selected ? "현재 페이지에서 선택한 행" : "현재 페이지") : selected ? "선택한 행" : "검색 결과 전체"} ${count}건`,
     exportFailed: (format) =>
       `${format} 파일을 저장하지 못했습니다. 다시 시도해주세요.`,
     columnFilters: "컬럼 필터",
@@ -1179,6 +1186,9 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
       `Export only selected rows on this page as ${format === "Excel" ? "Excel (.xlsx)" : format}`,
     exportMenu: (selected, page) =>
       `Export ${selected ? "selected rows" : page ? "this page" : "all results"}${selected && page ? " on this page" : ""}`,
+    export: "Export",
+    exportScope: (selected, page, count) =>
+      `${selected ? "Selected rows" : page ? "This page" : "All results"}${selected && page ? " on this page" : ""} (${count})`,
     exportFailed: (format) => `Couldn't save the ${format} file. Try again.`,
     columnFilters: "Column filters",
     showColumnFilters: "Show column filters",

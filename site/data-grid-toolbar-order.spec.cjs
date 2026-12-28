@@ -12,9 +12,10 @@ const orders = [
   {label:'컬럼 필터 먼저',idle:['컬럼 필터',search,...builtins.slice(1)],selected:['컬럼 필터',search,...selection,...builtins.slice(1)]},
   {label:'내보내기 먼저',idle:[...exportButtons,search,...builtins.slice(0,3)],selected:[...exportButtons,search,...selection,...builtins.slice(0,3)]},
 ];
-// A grid of 600px or less offers its formats in one menu for every row and one for the selected rows.
-const exportMenu = '검색 결과 전체 내보내기', selectedExportMenu = '선택한 행 내보내기';
-const narrowNames = names => [...new Set(names.map(name => exportButtons.includes(name) ? exportMenu : name === '선택한 행 Excel 내보내기' ? selectedExportMenu : name))];
+// In a narrow default toolbar both scopes share the export position.
+const exportMenu = '내보내기';
+const narrowNames = names => [...new Set(names.filter(name => !selection.slice(0,2).includes(name))
+  .map(name => exportButtons.includes(name) ? exportMenu : name))];
 const toolbarControls = tools => tools.getByRole('searchbox').or(tools.getByRole('button'));
 const controlFor = (tools,name) => tools.getByRole(name === search ? 'searchbox' : 'button', {name,exact:true});
 
@@ -33,12 +34,17 @@ async function expectOrder(page, tools, names, {keyboard = false} = {}) {
   }
 }
 
-async function expectMenuFormats(page, tools, name) {
+async function expectMenuFormats(page, tools, selected, formats = ['CSV','Excel']) {
+  const name = exportMenu;
   const trigger = controlFor(tools,name);
   await expect(trigger).toHaveAttribute('aria-haspopup','menu');
   await trigger.click();
   const menu = tools.getByRole('menu', {name,exact:true});
-  await expect(menu.getByRole('menuitem')).toHaveText(['CSV','Excel']);
+  const scopes = selected ? ['검색 결과 전체 3건','선택한 행 1건'] : ['검색 결과 전체 3건'];
+  await expect(menu.getByRole('group')).toHaveCount(scopes.length);
+  for (const scope of scopes) {
+    await expect(menu.getByRole('group', {name:scope,exact:true}).getByRole('menuitem')).toHaveText(formats);
+  }
   const box = await menu.boundingBox();
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
@@ -84,7 +90,7 @@ test('toolbar sizes apply to built-in controls independently of row density',{ta
   const rowHeight = await row.evaluate(element => element.getBoundingClientRect().height);
   const small = await expectControlSize(tools,'sm',isMobile ? 5 : 6);
   await row.getByRole('checkbox').check();
-  await expect(grid.getByRole('button', {name:'선택한 행 내보내기',exact:true})).toBeVisible();
+  await expect(grid.getByRole('button', {name:isMobile ? exportMenu : '선택한 행 내보내기',exact:true})).toBeVisible();
   await expectControlSize(tools,'sm');
   const heights = [small];
   for (const [size,label] of [['md','MD'],['lg','LG']]) {
@@ -155,7 +161,7 @@ test('hidden built-in controls stay absent after reordering and large tools fit 
   await expectNoOverflow(page,tools);
 });
 
-test('a narrow toolbar offers two formats in menus and one format as a button',{tag:'@mobile-only'}, async ({page}) => {
+test('a narrow toolbar groups formats and scopes only when there is a choice',{tag:'@mobile-only'}, async ({page}) => {
   await page.goto(route);
   const example = exampleFor(page), grid = gridFor(page), tools = grid.locator('.idsDataGrid-tools');
   const setFormats = async (csv, excel) => {
@@ -163,16 +169,20 @@ test('a narrow toolbar offers two formats in menus and one format as a button',{
     await example.getByRole('checkbox', {name:'Excel 버튼 표시',exact:true}).setChecked(excel);
   };
   await expectOrder(page,tools,narrowNames(orders[0].idle));
-  await expectMenuFormats(page,tools,exportMenu);
-  await grid.locator('tbody tr[data-grid-row-id]').first().getByRole('checkbox').check();
+  await expectMenuFormats(page,tools,false);
+  const checkbox = grid.locator('tbody tr[data-grid-row-id]').first().getByRole('checkbox');
+  await checkbox.check();
   await expectOrder(page,tools,narrowNames(orders[0].selected));
-  await expectMenuFormats(page,tools,exportMenu);
-  await expectMenuFormats(page,tools,selectedExportMenu);
-  for (const [formats,hidden] of [[[true,false],['Excel 내보내기','선택한 행 Excel 내보내기']],[[false,true],['CSV 내보내기','선택한 행 내보내기']]]) {
-    await setFormats(...formats);
-    await expectOrder(page,tools,orders[0].selected.filter(name => !hidden.includes(name)));
+  await expectMenuFormats(page,tools,true);
+  for (const format of ['CSV','Excel']) {
+    await setFormats(format === 'CSV', format === 'Excel');
+    await expectOrder(page,tools,narrowNames(orders[0].selected));
+    await expectMenuFormats(page,tools,true,[format]);
+    await checkbox.uncheck();
+    await expectOrder(page,tools,[search,...builtins.slice(0,3),format + ' 내보내기']);
     await expect(tools.locator('[aria-haspopup="menu"]')).toHaveCount(0);
     await expectNoOverflow(page,tools);
+    await checkbox.check();
   }
   await setFormats(true,true);
   await expectOrder(page,tools,narrowNames(orders[0].selected));

@@ -62,3 +62,41 @@ test('the native file chooser submits edited contents when the path stays the sa
   }
   expect(errors).toEqual([]);
 });
+
+test('a narrow panel lists selected files below the button, with or without attachments', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 800 });
+  const long = '2026년_하반기_물류센터_설비_점검_결과_보고서_최종_수정본_관리자_확인용.pdf';
+  const errors = await mountPackage(page, `
+    const file = new File(['1'], ${JSON.stringify(long)});
+    export default function () {
+      const [width, setWidth] = React.useState(800);
+      window.setPanelWidth = setWidth;
+      return <div style={{ width }}>
+        <ui.FileUpload label="일반" files={[file]} />
+        <ui.FileUpload label="첨부" files={[file]} attachments={[]} />
+      </div>;
+    }
+  `);
+  const layout = () => page.locator('.idsFileUpload-dropzone').evaluateAll(nodes => nodes.map(node => {
+    const box = selector => node.querySelector(selector).getBoundingClientRect();
+    const zone = node.getBoundingClientRect(), picker = box('.idsFileUpload-picker'), list = box('ul');
+    const name = box('strong'), remove = box('li button'), divider = box('.idsFileUpload-divider');
+    return {
+      below: list.top >= picker.bottom,
+      divider: divider.width > 0,
+      inside: node.scrollWidth <= node.clientWidth && remove.right <= zone.right,
+      apart: name.right <= remove.left,
+      removeSize: [remove.width, remove.height],
+    };
+  }));
+  const expected = below => Array(2).fill({ below, divider: !below, inside: true, apart: true, removeSize: [32, 32] });
+  await expect.poll(layout).toEqual(expected(false));
+  // The panel decides, not the 1000px screen.
+  for (const width of [560, 358, 240]) {
+    await page.evaluate(value => window.setPanelWidth(value), width);
+    await expect.poll(layout, `${width}px`).toEqual(expected(true));
+  }
+  await page.getByRole('button', { name: `${long} 제거` }).first().focus();
+  await expect(page.getByRole('button', { name: `${long} 제거` }).first()).toBeFocused();
+  expect(errors).toEqual([]);
+});

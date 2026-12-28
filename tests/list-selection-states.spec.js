@@ -589,6 +589,8 @@ test('Segmented and Pagination keep the current value apart from hover and focus
   expect(await page.evaluate(() => new FormData(document.getElementById('period-form')).get('period'))).toBe('month');
 
   // Pagination: the current page keeps a selected fill at the first, middle and last page.
+  // Ten numbers do not fit the mobile width, where a compact control replaces them.
+  if (!hover) await page.setViewportSize({width:560, height:844});
   for (const [label, currentName, neighbourName, disabledName, back] of [
     ['첫 페이지 목록', '1페이지', '2페이지', '이전', false],
     ['중간 페이지 목록', '5페이지', '6페이지', null, false],
