@@ -35,4 +35,4 @@ description: 여러 컴포넌트가 공유하는 색상·타이포그래피·간
 
 ## 실행 검증
 
-`paths.testing`을 참고해 `commands.checkStyles`와 `commands.buildPackage`를 실행한다. 생성 문서나 토큰 JSON이 어긋나면 `paths.testing`의 생성 명령으로 원본에서 다시 만든다. 최신 빌드와 공개 스타일만 쓰는 예제에서 기본값, 전역 재정의, 영역 재정의와 재정의 제거를 같은 조건으로 비교한다. 관련 `commands.testPublicStyles`와 문서 예제로 영향 범위를 확인한다.
+토큰 원본이 바뀌면 `commands.syncTokens`로 문서와 토큰 JSON을 갱신한다. 변경 내역을 검토하고 `commands.checkTokens`로 일치 여부를 확인한 뒤 `commands.checkStyles`와 `commands.buildPackage`를 실행한다. 최신 빌드와 공개 스타일만 쓰는 예제에서 기본값, 전역 재정의, 영역 재정의와 재정의 제거를 같은 조건으로 비교한다. 관련 `commands.testPublicStyles`와 문서 예제로 영향 범위를 확인한다.

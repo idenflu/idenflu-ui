@@ -24,7 +24,17 @@ Claude Code에서는 같은 이름 앞에 `/`를 붙입니다. 예를 들어 `/d
 
 예를 들어 표의 합계가 눈에 잘 띄는지 평가할 때는 `ds-critique`를 씁니다. 숫자 정렬을 유지하면서 합계를 강조하는 시안은 `ds-ideate`로 비교합니다. 선택한 시안을 Table 기본 스타일에 적용할 때는 `ds-component`를 쓰고, 좁은 화면에서 합계가 잘리는지 확인할 때는 `ds-audit`을 씁니다.
 
-여러 화면에 걸친 검색·선택·복귀 방식은 `ds-pattern`으로 설계하고, 실제 앱에 연결할 때는 `ds-use`를 씁니다. 여러 컴포넌트에서 글자 크기와 행간이 함께 달라져야 한다면 `ds-foundation`으로 공통 규칙과 영향 범위부터 검토합니다.
+### 업무 화면을 다룰 때
+
+| 결정할 일 | 사용할 스킬 |
+| --- | --- |
+| 결재를 반려한 뒤 어떤 화면으로 돌아가고 무엇을 유지할지 정하기 | `ds-pattern`으로 사용자 행동과 상태 전환을 설계합니다. |
+| 사용 기준과 복구 절차를 문서에 추가하기 | `ds-docs`로 해당 Templates 상세 문서를 갱신합니다. 여러 업무가 공유하는 목록 복귀 방식은 Patterns에 두고 연결합니다. |
+| 미리보기가 열리지 않거나 내려받은 앱이 다르게 보이는 원인 찾기 | `ds-audit`으로 문서와 미리보기 내부, 새 탭과 ZIP의 실행 결과를 비교합니다. |
+| 실제 앱의 결재 API와 권한 정책 연결하기 | `ds-use`로 앱에 설치된 패키지와 기존 래퍼를 조합합니다. |
+| 여러 앱이 공유할 기능이나 스타일 바꾸기 | 컴포넌트의 공개 동작은 `ds-component`, 여러 컴포넌트에 걸친 토큰은 `ds-foundation`을 씁니다. |
+
+패턴은 [재사용할 화면 구성](site-guide.md#업무에-맞는-패턴-찾기), 템플릿은 [실행하고 내려받을 업무 화면](site-guide.md#업무-화면-템플릿으로-시작하기)에서 찾습니다. 같은 업무의 예제와 오류 복구 절차를 두 메뉴에 중복해서 만들지 않습니다.
 
 업무 화면의 정보 밀도와 시안 비교 기준은 [Impeccable의 디자인 지침](https://github.com/pbakaus/impeccable/blob/main/.agents/skills/impeccable/SKILL.md)을 참고했습니다. 이 저장소의 스킬은 Impeccable 설치 없이 동작합니다.
 
@@ -36,21 +46,34 @@ Claude Code에서는 같은 이름 앞에 `/`를 붙입니다. 예를 들어 `/d
 node scripts/design-system.mjs
 ```
 
-`paths`에는 저장소 루트 기준으로 실제 존재하는 경로를 적습니다. 등록한 경로는 조회할 때 검증합니다. 설정을 바꾸면 위 명령으로 결과를 확인하고 `node --test tests/design-system-skills.test.mjs`를 실행합니다. 이 검사는 스킬 본문이 언급한 `paths`·`commands`·`devServer` 항목이 설정에 있는지도 확인하므로, 설정 이름을 바꾸면 스킬 본문도 함께 고칩니다.
+`paths`에는 저장소 루트 기준으로 실제 존재하는 경로를 적습니다. 등록한 경로는 조회할 때 검증합니다. 설정이나 스킬을 바꾸면 위 명령으로 결과를 확인하고 `node --test tests/design-system-skills.test.mjs`를 실행합니다. 스킬과 이 안내에서 설정을 가리킬 때는 `paths.routes`, `commands.checkSite`, `devServer.url`처럼 그룹과 키를 함께 적습니다. 검사는 이 참조와 npm 스크립트의 존재를 확인합니다.
 
 | 설정 | 용도 |
 | --- | --- |
 | `name`, `paths` | 필수 항목입니다. 표시 이름과 하나 이상의 참조 경로를 지정합니다. |
 | `framework`, `themes` | 구현 환경과 확인할 테마를 지정합니다. |
 | `devServer.command`, `devServer.url` | 실제 화면을 확인할 개발 서버 명령과 주소입니다. 주소 뒤에 `paths.routes`의 경로를 붙여 엽니다. |
-| `paths.package`, `styleEntry` | package.json에서 패키지명과 버전을 읽습니다. 스타일 공개 경로를 지정하면 exports에 등록되어 있는지 확인합니다. |
+| `paths.package`, `styleEntry` | 로컬 package.json에서 패키지명과 버전을 읽습니다. 스타일 공개 경로를 지정하면 exports에 등록되어 있는지 확인합니다. |
 | `paths.principles` | 문서 사이트의 Overview와 스킬이 함께 쓰는 [디자인 철학과 원칙](../reference/design-principles.md)입니다. |
 | `paths.issueGuide`, `paths.issueTemplates` | 이슈 관리 기준과 GitHub 작성 양식 폴더입니다. |
-| `paths.entry`, `components`, `styleInputs`, `foundations` | 공개 API와 컴포넌트, 활성 스타일 입력, 기초 스타일 문서를 찾습니다. |
-| `paths.colors`, `spacing`, `fonts`, `shared` | 색상, 간격, 타이포그래피와 공통 컨트롤 값의 원본을 찾습니다. |
-| `paths.site`, `routes`, `pages`, `apiCheck` | 예제와 페이지 등록, API 검사 위치를 찾습니다. |
-| `paths.componentGuide`, `excludedStyles`, `docsGuide`, `consumerGuide`, `testing`, `commitGuide` | 각 작업에서 참조할 프로젝트 지침을 연결합니다. |
-| `commands` | 빌드와 검사 명령을 기록합니다. 조회 도구가 명령을 실행하지 않습니다. |
+| `paths.entry`, `paths.components`, `paths.styleInputs`, `paths.foundations` | 공개 API와 컴포넌트, 활성 스타일 입력, 기초 스타일 문서를 찾습니다. |
+| `paths.colors`, `paths.spacing`, `paths.fonts`, `paths.shared` | 색상, 간격, 타이포그래피와 공통 컨트롤 값의 원본을 찾습니다. |
+| `paths.site`, `paths.routes`, `paths.pages`, `paths.documentRoutes`, `paths.apiCheck` | 예제와 페이지 등록, 기존 주소 연결, API 검사 위치를 찾습니다. |
+| `paths.siteGuide`, `paths.templateCatalog`, `paths.templateProjects` | 화면 사용법, 템플릿 제목과 순서, 내려받는 프로젝트의 구성을 확인합니다. |
+| `paths.componentGuide`, `paths.excludedStyles`, `paths.docsGuide`, `paths.consumerGuide` | 컴포넌트 구현, 문서 작성, 앱 적용 기준을 찾습니다. |
+| `paths.testing`, `paths.commitGuide`, `paths.deployment` | 검사 범위, 커밋 규칙, 배포와 게시 절차를 확인합니다. |
+| `commands` | 빌드와 검사 명령을 기록합니다. 조회 도구는 명령을 실행하지 않습니다. |
+
+컴포넌트 타입은 `commands.checkPackage`, 공개 컴포넌트별 검사 등록은 `commands.checkQuality`로 확인합니다. 토큰이나 문서 분류를 바꿨다면 `commands.syncTokens`로 생성 자료를 갱신한 뒤 변경 내역을 검토하고 `commands.checkTokens`로 확인합니다.
+
+### 버전 확인
+
+| 확인할 대상 | 기준 |
+| --- | --- |
+| 작업 중인 소스 | 조회 결과의 `package.version`은 현재 브랜치의 `paths.package` 값입니다. 게시 작업은 `dev`와 `main`의 버전을 변경하지 않습니다. |
+| 게시한 패키지 | [게시 절차](../development/deployment.md#버전과-변경-이력)에 따라 레지스트리의 버전과 `release` 브랜치의 `release.json`을 대조합니다. |
+| 내려받은 템플릿 | `paths.templateProjects`의 `minimumPackageVersion`과 ZIP 안의 package.json에서 허용한 범위를 확인합니다. 미리보기는 저장소 소스로 실행합니다. |
+| 소비 앱 | 앱의 잠금 파일과 실제 설치된 패키지에서 버전을 확인합니다. 아래 조회 도구를 사용할 수 있습니다. |
 
 ## 외부 앱에서 사용
 

@@ -1,4 +1,4 @@
 interface:
   display_name: "디자인 시스템 문서 작성"
-  short_description: "실행 예제와 복사 코드, API 표를 실제 컴포넌트에 맞춥니다"
+  short_description: "컴포넌트·패턴·템플릿 문서의 예제와 API 표, 주소를 관리합니다"
   default_prompt: "$ds-docs Dialog의 실행 예제와 복사 코드, API 표를 공개 API에 맞춰줘."
