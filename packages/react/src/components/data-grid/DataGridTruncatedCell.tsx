@@ -13,7 +13,7 @@ const control = 'a[href],button,input,select,textarea,[tabindex]';
  * and becomes a Tab stop unless the cell already has a control that can take the focus.
  * The text stays complete in the DOM, so assistive technology does not need the bubble.
  */
-export function DataGridTruncatedCell({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
+export function DataGridTruncatedCell({ columnId, children, action }: { columnId: string; children: React.ReactNode; action?: React.ReactNode }) {
   const wrap = React.useRef<HTMLSpanElement>(null), value = React.useRef<HTMLSpanElement>(null), bubble = React.useRef<HTMLSpanElement>(null);
   const [tabStop, setTabStop] = React.useState(false);
   const [full, setFull] = React.useState<string | null>(null);
@@ -44,7 +44,7 @@ export function DataGridTruncatedCell({ children, action }: { children: React.Re
   const hide = () => { clearTimeout(timer.current); setFull(null); };
   useTooltipPosition(open, 'top', wrap, bubble);
   useEscapeLayer(open, wrap, hide);
-  return <div className="idsDataGrid-cellContent" onFocus={event => {
+  return <div className="idsDataGrid-cellContent" data-grid-column-id={columnId} onFocus={event => {
     focused.current = event.target.matches(':focus-visible');
     if (focused.current) show();
   }} onBlur={event => {

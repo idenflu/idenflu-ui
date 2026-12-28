@@ -201,7 +201,7 @@ test('project names lead their id and progress, and the filter edge stays subtle
 });
 
 test('narrow project toolbars keep the tools on one line and hold the table still on selection',async({page})=>{
-  const names=['새 프로젝트','컬럼 필터','촘촘한 행 간격','CSV 내보내기','Excel 내보내기'];
+  const names=['새 프로젝트','컬럼 필터','촘촘한 행 간격','검색 결과 전체 내보내기'];
   const hintText='행을 선택하면 수정하거나 삭제할 수 있습니다.';
   for(const width of [390,430,464]){
     await page.setViewportSize({width,height:844});
@@ -233,6 +233,15 @@ test('narrow project toolbars keep the tools on one line and hold the table stil
     const after=await place();
     expect(Math.abs(after.row-before.row),`${width}px first row stays in place`).toBeLessThanOrEqual(1);
     after.tools.forEach((middle,index)=>expect(Math.abs(middle-before.tools[index]),`${width}px ${names[index]}`).toBeLessThanOrEqual(1));
+    // Every row and the selected rows each offer both formats in one menu.
+    for(const [area,name] of [[grid.locator('.layout-project-toolbar'),'검색 결과 전체 내보내기'],[selection,'선택한 행 내보내기']]){
+      const trigger=area.getByRole('button',{name,exact:true});
+      await trigger.click();
+      await expect(area.getByRole('menu',{name,exact:true}).getByRole('menuitem')).toHaveText(['CSV','Excel']);
+      await page.keyboard.press('Escape');
+      await expect(area.getByRole('menuitem')).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+    }
     // They also come first in the keyboard order, before the tools below them.
     const clear=selection.getByRole('button',{name:'선택 해제',exact:true});
     await clear.focus();
@@ -253,6 +262,9 @@ test('narrow project toolbars keep the tools on one line and hold the table stil
     const grid=panel(page).getByRole('group',{name:'전체 프로젝트 목록',exact:true});
     await expect(grid.locator('tbody tr[data-grid-row-id]').first()).toBeVisible();
     await expect(grid.getByText(hintText,{exact:true})).toBeHidden();
+    // The grid leaves the menu for separate buttons once it is wider than 600px.
+    for(const [name,count] of [['검색 결과 전체 내보내기',width>600?0:1],['CSV 내보내기',width>600?1:0],['Excel 내보내기',width>600?1:0]])
+      await expect(grid.getByRole('button',{name,exact:true}),`${width}px ${name}`).toHaveCount(count);
     const create=await grid.getByRole('button',{name:'새 프로젝트',exact:true}).boundingBox();
     const bar=await grid.locator('.layout-project-tools').boundingBox();
     expect(bar.height-create.height,`${width}px one line`).toBeLessThanOrEqual(1);

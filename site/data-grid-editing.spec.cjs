@@ -22,9 +22,13 @@ test('text, number, list, date and searched values edit in one table', { tag: '@
   await expect(row).toContainText('생산 중');
   await button('알루미늄 프레임 납기일 편집').click();
   await editor('납기일').getByRole('textbox').fill('20261224');
+  const pageOverflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(await pageOverflow()).toBe(0);
   await page.keyboard.press('Enter');
   await button('알루미늄 프레임 거래처 편집').click();
   await editor('거래처').getByRole('combobox').fill('가온');
+  // A visually hidden label in a scrolled column must stay inside the table.
+  expect(await pageOverflow()).toBe(0);
   await page.getByRole('option', { name: '가온테크' }).click();
   await button('거래처 저장').click();
   for (const value of ['70', '생산 중', '2026-12-24', '가온테크']) await expect(row).toContainText(value);

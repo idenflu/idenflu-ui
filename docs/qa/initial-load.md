@@ -110,6 +110,13 @@ npm --prefix packages/react run build
 UPDATE_BUNDLE_SIZE=1 node --test packages/react/tests/tree-shaking.test.mjs
 ```
 
+### DataGrid 화면 전환과 내보내기
+
+표와 카드 사이에서 포커스를 복원하고, 좁은 그리드에서 내보내기 형식을
+DropdownMenu로 선택하도록 바꿨습니다. Node.js 22.23.4에서 DataGrid 표본의
+JS gzip 크기가 66,602 B에서 68,670 B로 늘었습니다. 이 표본의 기준만 갱신하고
+허용 증가량은 1,000 B로 유지했습니다.
+
 ### 간트 차트 작업 정보 열과 드래그 안내
 
 Node.js 22.23.4에서 공통 CSS를 측정했습니다. 날짜 안내선, 막대 손잡이, 작업 정보 열을

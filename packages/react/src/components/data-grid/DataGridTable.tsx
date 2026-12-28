@@ -72,7 +72,7 @@ export function renderDataGridTable<T>(
       </TableRow>
       {renderFilter && <TableRow id={`${id}-filters`} className="idsControl idsDataGrid-filterRow" data-size={toolbarSize} aria-rowindex={virtual ? 2 : undefined}>
         {selectAll && <TableCell className="idsDataGrid-selectCell" />}
-        {columns.map(column => <TableCell key={column.id} className={cellClass(column)} style={layout.cellStyle(column)}>{renderFilter(column)}</TableCell>)}
+        {columns.map(column => <TableCell key={column.id} data-grid-column-id={column.id} className={cellClass(column)} style={layout.cellStyle(column)}>{renderFilter(column)}</TableCell>)}
       </TableRow>}
     </TableHeader>
     {body}

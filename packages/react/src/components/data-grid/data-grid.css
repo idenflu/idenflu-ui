@@ -836,6 +836,8 @@
 .idsDataGrid-editor {
   --_ids-boundary-context: var(--ids-color-neutral-550);
 
+  /* Keep absolutely positioned field labels inside the horizontally scrolled cell. */
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: start;

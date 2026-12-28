@@ -366,6 +366,8 @@ export interface DataGridMessages {
   exportPageTooltip?: (format: string) => string;
   exportPageSelected?: (format: string) => string;
   exportPageSelectedTooltip?: (format: string) => string;
+  /** Names the button that offers the file formats in a menu. `page` is true with one page from the server. */
+  exportMenu?: (selected: boolean, page: boolean) => string;
   exportFailed: (format: string) => string;
   columnFilters: string;
   showColumnFilters: string;
@@ -793,6 +795,8 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
       `현재 페이지에서 선택한 행 ${format} 내보내기`,
     exportPageSelectedTooltip: (format) =>
       `현재 페이지에서 선택한 행만 ${format === "Excel" ? "Excel (.xlsx)" : format} 내보내기`,
+    exportMenu: (selected, page) =>
+      `${page ? (selected ? "현재 페이지에서 선택한 행" : "현재 페이지") : selected ? "선택한 행" : "검색 결과 전체"} 내보내기`,
     exportFailed: (format) =>
       `${format} 파일을 저장하지 못했습니다. 다시 시도해주세요.`,
     columnFilters: "컬럼 필터",
@@ -1173,6 +1177,8 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
       `Export selected rows on this page as ${format}`,
     exportPageSelectedTooltip: (format) =>
       `Export only selected rows on this page as ${format === "Excel" ? "Excel (.xlsx)" : format}`,
+    exportMenu: (selected, page) =>
+      `Export ${selected ? "selected rows" : page ? "this page" : "all results"}${selected && page ? " on this page" : ""}`,
     exportFailed: (format) => `Couldn't save the ${format} file. Try again.`,
     columnFilters: "Column filters",
     showColumnFilters: "Show column filters",

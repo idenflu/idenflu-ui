@@ -13,6 +13,7 @@
 | `data-grid-editing.tsx` | 편집 중인 행과 열을 ID로 추적하고 초안 보호와 포커스 복원을 담당한다. |
 | `data-grid-column-layout.ts`, `data-grid-column-move.tsx` | 표시 순서, 너비, 고정 위치, 포인터와 키보드 이동을 처리한다. |
 | `data-grid-viewport.ts`, `data-grid-virtual.ts` | 영역 너비와 스크롤을 관찰하고 화면에 필요한 행과 포커스가 있는 행을 유지한다. |
+| `data-grid-layout-focus.ts` | 너비가 바뀌어 표와 카드, 내보내기 버튼과 메뉴가 교체될 때 포커스를 같은 행과 열의 동작으로 옮긴다. 같은 동작이 없으면 그 행의 다른 컨트롤, 스크롤 영역 순서로 옮긴다. |
 | `data-grid-view.ts` | 표와 카드에 전달할 데이터, 상태와 셀 표시 함수의 계약을 정의한다. |
 | `data-grid-view-settings.ts` | 저장한 열 배치를 현재 열에 맞추고 비교한다. 사용자와 화면별 저장소는 앱에서 관리한다. |
 | `DataGridTable.tsx`, `DataGridCards.tsx` | 같은 결과를 표 또는 카드로 표현한다. |

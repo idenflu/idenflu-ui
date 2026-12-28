@@ -674,7 +674,8 @@ export interface DataGridProps<T> extends FocusWithinProps {
    */
   exportFileName?: string;
   /**
-   * 제공할 파일 형식입니다. exportable이 true일 때 형식마다 버튼을 표시합니다.
+   * 제공할 파일 형식입니다. exportable이 true일 때 형식마다 버튼을 표시합니다. 그리드 너비가
+   * 600px 이하이고 형식이 둘 이상이면 버튼 하나를 누르고 메뉴에서 형식을 고릅니다.
    * @defaultValue ['csv']
    */
   exportFormats?: readonly DataGridExportFormat[];

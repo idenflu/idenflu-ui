@@ -11,6 +11,7 @@ import { Pagination } from '../pagination/Pagination';
 import { DecorativeRing } from '../spinner/SpinnerRing';
 import { TableCell, TableContainer, TableRow } from '../table/Table';
 import { TextField } from '../text-field/TextField';
+import { DropdownMenu, DropdownMenuItem } from '../dropdown-menu/DropdownMenu';
 import { Popover } from '../popover/Popover';
 import { Tooltip } from '../tooltip/Tooltip';
 import { Select } from '../select/Select';
@@ -29,6 +30,7 @@ import { renderDataGridFilter, renderDataGridTable, renderDataGridTableRow } fro
 import { moveDataGridColumn, orderDataGridColumns, resolveDataGridColumnOrder, useDataGridColumnLayout, visibleDataGridColumns } from './data-grid-column-layout';
 import { useDataGridColumnMove } from './data-grid-column-move';
 import { useDataGridEditing } from './data-grid-editing';
+import { DataGridLayoutFocus } from './data-grid-layout-focus';
 import { dataGridFilterText, filterDataGridRows, hasDataGridFilter, resolveDataGridPage, resolveDataGridPageSize, resolveDataGridSorting, sliceDataGridPage, sortDataGridRows } from './data-grid-rows';
 import { useDataGridSelection } from './data-grid-selection';
 import { nextDataGridRequest } from './data-grid-server';
@@ -160,7 +162,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     return [ids, [...columns].sort((a, b) => ranks.get(a.id)! - ranks.get(b.id)!)];
   }, [columns, savedOrder]);
   const visibleColumns = React.useMemo(() => visibleDataGridColumns(columns, hidden, orderedColumns), [columns, hidden, orderedColumns]);
-  const [viewportWidth, narrow] = useDataGridViewport(root, scroll, cardBreakpoint, scrollResetKey);
+  const [viewportWidth, narrow, compactTools] = useDataGridViewport(root, scroll, cardBreakpoint, scrollResetKey);
   const layout = useDataGridColumnLayout(visibleColumns, selectable, viewportWidth, columnWidths, defaultColumnWidths, onColumnWidthsChange);
   const columnCount = Math.max(1, visibleColumns.length + (selectable ? 1 : 0));
 
@@ -183,7 +185,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
 
   const rowLabel = (row: T) => String(getRowLabel ? getRowLabel(row) : getRowId(row));
   const { editing, cards, keepsDraft, refusalCount, renderEditor, renderEditButton, saveMessage } = useDataGridEditing(root, scroll, {getRowId, rowLabel, onCellEdit, onCellSave, narrow, text});
-  const [focusedRowId, focusCapture] = useDataGridFocusedRow(root, scroll, shownIds, blocked);
+  const [focusedRowId, focusCapture, leaveRow] = useDataGridFocusedRow(root, scroll, shownIds, blocked);
   const keepRowIds = React.useMemo(() => [...new Set([editing?.rowId, focusedRowId].filter((value): value is string => value != null))], [editing?.rowId, focusedRowId]);
 
   const columnMove = useDataGridColumnMove(reorderable && !cards, scroll, visibleColumns, text, (...move) => setOrder(moveDataGridColumn(fullOrder, ...move)));
@@ -300,7 +302,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     ) : value;
     const editButton = renderEditButton(row, column);
     // A card has room for the whole value.
-    return column.truncate && !cards ? <DataGridTruncatedCell action={editButton}>{content}</DataGridTruncatedCell> : <div className="idsDataGrid-cellContent"><span>{content}</span>{editButton}</div>;
+    return column.truncate && !cards ? <DataGridTruncatedCell columnId={column.id} action={editButton}>{content}</DataGridTruncatedCell> : <div className="idsDataGrid-cellContent" data-grid-column-id={column.id}><span>{content}</span>{editButton}</div>;
   };
   const position = (rowIndex: number) => (paginated ? (page - 1) * size : 0) + rowIndex + 1;
   const renderFilter = (column: DataGridColumn<T>) =>
@@ -369,7 +371,8 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     <Tooltip key={key} content={tooltip}><Button iconOnly aria-label={label} {...props}>{icon}</Button></Tooltip>;
   const toggleTool = (label: string, icon: React.ReactNode, pressed: boolean, tooltip: string, props: React.ComponentProps<typeof Button>) =>
     iconTool(label, icon, {color:pressed ? 'primary' : 'secondary', variant:pressed ? 'default' : 'outline', 'data-ids-filled-toggle':'true', 'aria-pressed':pressed, disabled, ...props} as React.ComponentProps<typeof Button>, tooltip);
-  const exportTools = (selectedOnly: boolean) => enabledExportFormats.map(format => {
+  const exportMenu = compactTools && enabledExportFormats.length > 1;
+  const exportTools = (selectedOnly: boolean) => exportMenu ? renderExportMenu(selectedOnly) : enabledExportFormats.map(format => {
     const name = formatName(format);
     // One page of the server must not read as the whole result.
     const [label, tooltip] = remote && paginated
@@ -377,8 +380,23 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
       : selectedOnly ? [text.exportSelected, text.exportSelectedTooltip] : [text.exportAll, text.exportAllTooltip];
     return iconTool(label(name), format === 'xlsx' ? <ExcelIcon /> : <DownloadIcon />, {
       ...(selectedOnly ? {variant:'ghost'} : {color:'secondary', variant:'outline'}), disabled:!(selectedOnly ? canExportSelected : canExport), 'aria-busy':exporting || undefined, onClick:() => exportFile(format, selectedOnly),
+      ...{'data-grid-export':`${selectedOnly ? 'selected' : 'all'}:${format}`},
     }, tooltip(name), format);
   });
+  /** One button for every format, so a narrow toolbar keeps its other tools on the same row. */
+  const renderExportMenu = (selectedOnly: boolean) => {
+    const label = text.exportMenu(selectedOnly, remote && paginated), scope = selectedOnly ? 'selected' : 'all';
+    const available = selectedOnly ? canExportSelected : canExport;
+    return <DropdownMenu placement="bottom-end" onSelect={format => { if (available) void exportFile(format as DataGridExportFormat, selectedOnly); }} trigger={
+      // Stays focusable while a file is being made, because the menu returns focus to it.
+      <IconButton data-grid-export={scope} variant={selectedOnly ? 'ghost' : 'outline'} color={selectedOnly ? 'primary' : 'secondary'} label={label} tooltip={label}
+        disabled={!available && !exporting} aria-disabled={exporting || undefined} aria-busy={exporting || undefined}
+        onClick={event => { if (exporting) event.preventDefault(); }}
+        onKeyDown={event => { if (exporting && event.key.startsWith('Arrow')) event.preventDefault(); }}><DownloadIcon /></IconButton>
+    }>
+      {enabledExportFormats.map(format => <DropdownMenuItem key={format} value={format} data-grid-export={`${scope}:${format}`} icon={format === 'xlsx' ? <ExcelIcon /> : <DownloadIcon />}>{formatName(format)}</DropdownMenuItem>)}
+    </DropdownMenu>;
+  };
   const filterTool = {'data-grid-filters':'true', 'aria-controls':filterRowVisible ? `${id}-filters` : undefined};
   const compact = density === 'compact';
   const toolbarItems: Record<DataGridToolbarItem, React.ReactNode> = {
@@ -392,7 +410,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
       </div>
     </div> : <div className={joinClass('idsDataGrid-selectionSpace', classNames.selection)} aria-hidden="true">
       {enabledExportFormats.length > 0 && <span className="idsDataGrid-selectionLabel">{text.selectedRows}</span>}
-      {Array.from({length:enabledExportFormats.length + 1}, (_, index) => <span key={index} />)}
+      {Array.from({length:(exportMenu ? 1 : enabledExportFormats.length) + 1}, (_, index) => <span key={index} />)}
     </div>),
     columnFilters: anyFilters && (showColumnFilterToggle ? toggleTool(text.columnFilters, <FilterIcon />, filtersEnabled, filtersEnabled ? text.hideColumnFilters : text.showColumnFilters, {...filterTool, onClick:() => {
       if (keepsDraft()) return;
@@ -439,14 +457,14 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
       </div>}
       {hiddenFilters.length > 0 && <div className="idsDataGrid-hiddenFilters" role="group" aria-labelledby={`${id}-hidden-filters`}>
         <span id={`${id}-hidden-filters`}>{cards ? text.appliedFilters : text.hiddenFilters}</span>
-        {hiddenFilters.map(({column, text: value}) => <Chip key={column.id} data-ids-remove-filter="true" className="idsDataGrid-filterChip" size={toolbarSize} closable disabled={disabled} closeLabel={text.removeFilter(column.header, value)} onClose={event => removeHiddenFilter(column.id, event.currentTarget)}>{`${column.header} · ${value}`}</Chip>)}
+        {hiddenFilters.map(({column, text: value}) => <Chip key={column.id} data-ids-remove-filter="true" data-grid-column-id={column.id} className="idsDataGrid-filterChip" size={toolbarSize} closable disabled={disabled} closeLabel={text.removeFilter(column.header, value)} onClose={event => removeHiddenFilter(column.id, event.currentTarget)}>{`${column.header} · ${value}`}</Chip>)}
       </div>}
       {scope}
       {exportError && <p className="idsDataGrid-exportError" role="alert">{exportError}</p>}
     </div>}
 
     {cards && filterRowVisible && <div className="idsControl idsDataGrid-cardFilters" id={`${id}-filters`} data-size={toolbarSize} role="group" aria-label={text.columnFilters}>
-      {visibleColumns.filter(column => column.filter).map(column => <div key={column.id}><span aria-hidden="true">{column.header}</span>{renderFilter(column)}</div>)}
+      {visibleColumns.filter(column => column.filter).map(column => <div key={column.id} data-grid-column-id={column.id}><span aria-hidden="true">{column.header}</span>{renderFilter(column)}</div>)}
     </div>}
     {cards && renderDataGridCardBar(view, sortColumns)}
     <div className={joinClass('idsDataGrid-viewport', classNames.viewport)} style={{maxHeight:viewportMaxHeight, flexBasis:viewportBasis}}>
@@ -470,6 +488,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
         ) : <Pagination data-ids-condense="true" page={page} pageCount={pageCount} onPageChange={changePage} aria-label={text.pagination(label)} />)}
       </div>}</> : footerContent}
     </div>}
+    <DataGridLayoutFocus layout={`${cards} ${exportMenu}`} rootRef={root} scrollRef={scroll} leaveRow={leaveRow} />
   </div>;
 }) as <T>(
   props: DataGridProps<T> & React.RefAttributes<HTMLDivElement>
