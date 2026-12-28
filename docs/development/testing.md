@@ -187,6 +187,7 @@ npm run test:visual
 - `check:quality --ci`는 공개 컴포넌트의 필수 검사 결과가 빠지면 실패합니다. `component-quality` 아티팩트에서 `component-quality.json`을 확인합니다.
 - Chromium에서 배포본의 문서 검색, Select 조작, 테마 전환·복원, 320px 메뉴와 가로 넘침을 검사합니다. 공개 스타일의 Button, TextField·NumberField, Select, DropdownMenu, Dialog·Drawer, DataGrid, Popover도 확인합니다.
 - [핵심 검사 설정](../../playwright.smoke.config.cjs)은 `@smoke`를 데스크톱에서, `@smokeMobile`을 320px에서 실행합니다. 실패 시 브라우저 보고서와 추적 파일을 7일간 보관합니다.
+- [컨트롤 높이 검사](../../tests/package-style-contracts.spec.js)는 두 테마, 세 밀도, 세 크기에서 Button, TextField, Select와 태그형 MultiSelect의 전체 표시·축약·읽기 전용 높이를 확인합니다. [측정 예제](../../tests/fixtures/control-heights.cjs)는 일관성 스킬과 공유합니다. 한 줄 높이는 밀도별 기본값 32·36·40px에서 작은 크기는 4px 빼고 큰 크기는 4px 더합니다.
 - `visual` 작업은 `mcr.microsoft.com/playwright:v1.64.1-noble` 컨테이너에서 패키지를 빌드하고 `npm run test:visual`을 `baselines/linux/`와 비교합니다. 실패하면 실제·기준·차이 이미지와 보고서를 `visual-diff` 아티팩트로 7일간 보관합니다.
 - `main` 푸시와 수동 실행은 항상 시각 비교를 합니다. PR은 패키지 소스·에셋·빌드, 사이트, 시각 표본, 의존성 또는 관련 CI 설정이 바뀌었을 때 실행합니다. 비교 기준을 읽지 못하면 시각 비교를 유지합니다.
 
