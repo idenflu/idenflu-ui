@@ -10,11 +10,8 @@
   --_ids-table-scroll-inset: var(--_ids-table-frame-width);
   /* The shades never cover the lines above the first row and below the last one. */
   --_ids-table-scroll-block-inset: 1px;
-  /*
-   * Black in both themes, at the density of --ids-shadow-popup, so columns read as
-   * passing under the edge instead of being washed out by the canvas color.
-   */
-  --_ids-table-scroll-fade: rgb(0 0 0 / 10%);
+  /* Keep text readable even at the strongest point of the white fade. */
+  --_ids-table-scroll-fade: rgb(255 255 255 / 32%);
   --_ids-table-scroll-start-inset: 0px;
   --_ids-table-scroll-layer: 2;
   --_ids-table-scroll-height: 0px;

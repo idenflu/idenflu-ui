@@ -53,6 +53,7 @@ test('table and grid shades follow actual overflow, direction, resize and forced
       await expect.poll(()=>edges(view)).toEqual([false,true]);
       const end=await shade(view,'::after');
       expect(end.paint).toContain('linear-gradient');
+      expect(end.width).toBe(16);
       expect(end.events).toBe('none');
       expect(end.duration).toBe('0s');
       const width=await view.evaluate(el=>el.clientWidth);
@@ -101,9 +102,9 @@ test('table and grid shades follow actual overflow, direction, resize and forced
   }
 });
 
-test('shades darken the edge per theme, including a dark area on a light page', async({page})=>{
+test('both edges fade to white in light areas and black in dark areas, including nested themes', async({page})=>{
   const views=await mount(page,'light');
-  const density=async()=>{
+  const gradients=async()=>{
     const found=[];
     for(const view of await views.all()){
       await shift(view,100);
@@ -112,16 +113,19 @@ test('shades darken the edge per theme, including a dark area on a light page', 
     }
     return new Set(found);
   };
-  const black=opacity=>new Set([`linear-gradient(to right, rgba(0, 0, 0, ${opacity}), rgba(0, 0, 0, 0))`]);
-  expect(await density()).toEqual(black('0.1'));
+  const fade=rgb=>new Set([`linear-gradient(to right, rgba(${rgb}, 0.32), rgba(0, 0, 0, 0))`]);
+  expect(await gradients()).toEqual(fade('255, 255, 255'));
   await page.locator('main').evaluate(el=>el.dataset.theme='dark');
-  expect(await density()).toEqual(black('0.32'));
+  expect(await gradients()).toEqual(fade('0, 0, 0'));
+  await page.locator('main > div').evaluate(el=>el.dataset.theme='light');
+  expect(await gradients()).toEqual(fade('255, 255, 255'));
+  await page.locator('main > div').evaluate(el=>delete el.dataset.theme);
   await page.locator('main').evaluate(el=>delete el.dataset.theme);
   // An app can also mark only the scroll area itself as dark.
   await views.first().evaluate(el=>el.dataset.theme='dark');
   expect((await shade(views.first(),'::after')).paint).toContain('rgba(0, 0, 0, 0.32)');
 
-  // The shade must not wash out what it covers: text keeps 4.5:1 at the darkest point.
+  // Text must keep 4.5:1 contrast at the strongest point of the fade.
   const contrast=await page.evaluate(()=>{
     const canvas=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
     const luminance=(layers)=>{
