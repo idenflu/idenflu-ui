@@ -19,7 +19,7 @@ export function RenewalSchedule() {
       tasks={tasks}
       today="2027-10-18"
       defaultScale="fit"
-      defaultColumns={["id", "assignee", "start", "end", "duration", "progress"]}
+      defaultColumns={["id", "assignee", "end"]}
       editable
       onTasksChange={setTasks}
       onDependenciesChange={setTasks}

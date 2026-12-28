@@ -114,6 +114,7 @@ export function SubmitFilterDemo() {
       title="조회한 조건 표시"
       description="조건을 편집한 뒤 Enter나 검색으로 적용합니다. 결과와 적용된 조건은 조회가 끝난 뒤에만 바뀝니다. 상태 필드에서 ×를 누르면 선택만 지우고, 적용된 조건의 ×를 누르면 해당 조건을 빼고 다시 조회합니다."
     >
+      <style>{".project-filter-status { --ids-text-muted: var(--ids-text); }"}</style>
       <FilterBar
         classNames={{ fields: "project-filter-fields", actions: "project-filter-actions" }}
         label="프로젝트 검색"
@@ -279,20 +280,23 @@ export function ProjectSearch({ fetchProjects }: { fetchProjects: (criteria: Cri
   ];
 
   return (
-    <FilterBar label="프로젝트 검색"
-               classNames={{ fields: "project-filter-fields", actions: "project-filter-actions" }}
-               onSubmit={() => query({ keyword: keyword.trim(), team, statuses: selected })}
-               filters={filters} filtersLabel="적용된 조건" onFilterRemove={remove}
-               actions={<>
-                 <Button variant="outline" onClick={reset}><RotateIcon />초기화</Button>
-                 <Button type="submit" loading={loading}><SearchIcon />검색</Button>
-               </>}>
-      <TextField label="프로젝트명" type="search" value={keyword}
-                 onChange={event => setKeyword(event.target.value)} />
-      <Select label="담당 팀" value={team} onValueChange={setTeam} options={teams} />
-      <MultiSelect classNames={{ trigger: "project-filter-status" }} label="상태" value={selected} onValueChange={setSelected}
-                   options={statuses} placeholder="전체 상태"
-                   presentation="inline" clearable={selected.length > 0} />
-    </FilterBar>
+    <>
+      <style>{".project-filter-status { --ids-text-muted: var(--ids-text); }"}</style>
+      <FilterBar label="프로젝트 검색"
+                 classNames={{ fields: "project-filter-fields", actions: "project-filter-actions" }}
+                 onSubmit={() => query({ keyword: keyword.trim(), team, statuses: selected })}
+                 filters={filters} filtersLabel="적용된 조건" onFilterRemove={remove}
+                 actions={<>
+                   <Button variant="outline" onClick={reset}><RotateIcon />초기화</Button>
+                   <Button type="submit" loading={loading}><SearchIcon />검색</Button>
+                 </>}>
+        <TextField label="프로젝트명" type="search" value={keyword}
+                   onChange={event => setKeyword(event.target.value)} />
+        <Select label="담당 팀" value={team} onValueChange={setTeam} options={teams} />
+        <MultiSelect classNames={{ trigger: "project-filter-status" }} label="상태" value={selected} onValueChange={setSelected}
+                     options={statuses} placeholder="전체 상태"
+                     presentation="inline" clearable={selected.length > 0} />
+      </FilterBar>
+    </>
   );
 }`;

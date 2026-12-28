@@ -124,6 +124,12 @@ test('the submitted search keeps the status field one line high and its × apart
     // Desktop ends at 1280px (about 764px of content), where the actions sit under the inputs.
     const layout = isMobile ? {oneRow:false, actions:'below'} : {oneRow:true, actions:'below'};
     await page.evaluate(() => document.fonts.ready);
+    const expectAllColors = async () => {
+      const team = form.locator('.idsSelect-valueText').filter({hasText:'전체 팀'});
+      const statusText = form.getByText('전체 상태', {exact:true});
+      await expect(statusText).toHaveCSS('color', await team.evaluate(node => getComputedStyle(node).color));
+    };
+    await expectAllColors();
     await expect(clear).toHaveCount(0);
     if (isMobile) await expectSubmitLayout(form, 'mobile', layout);
     else {
@@ -156,6 +162,7 @@ test('the submitted search keeps the status field one line high and its × apart
     await expect(status).toHaveAccessibleName('상태: 전체 상태');
     await expect(applied).toHaveCount(4);
     await expect(note).toHaveText('조회 1회 · 결과 6건 · 편집한 조건은 아직 적용하지 않았습니다.');
+    await expectAllColors();
     await expectSubmitLayout(form, 'cleared statuses', layout);
     // The × of an applied condition queries again without it.
     await form.getByRole('button', {name:'상태 필터 해제: 완료', exact:true}).click();

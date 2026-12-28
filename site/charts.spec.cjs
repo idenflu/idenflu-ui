@@ -169,12 +169,17 @@ test('card trends start counts at zero, draw the rate without a fill and stay in
     await choose(page, dashboard, /^조회 월/, month);
     const cards = await dashboard.locator('[data-metric]').evaluateAll(nodes => nodes.map(card => {
       const frame = card.getBoundingClientRect(), chart = card.querySelector('.chart-metric-trend').getBoundingClientRect();
+      const label = card.querySelector('.chart-metric-history > span:first-child');
+      const period = label.getBoundingClientRect();
       const marks = [...card.querySelectorAll('.idsSparkline-line, .idsSparkline-dot, .idsChart-area')].map(node => node.getBoundingClientRect());
       return {
         row:Math.round(frame.top), height:Math.round(frame.height), bottom:Math.round(frame.bottom - chart.bottom),
-        inside:[chart, ...marks].every(box => box.left >= frame.left - 0.5 && box.right <= frame.right + 0.5 && box.top >= frame.top && box.bottom <= frame.bottom),
+        labeled:label.textContent === '최근 8주' && period.width > 0 && period.right < chart.left && chart.width > 0
+          && Math.abs(period.top + period.height / 2 - chart.top - chart.height / 2) <= 1,
+        inside:[period, chart, ...marks].every(box => box.left >= frame.left - 0.5 && box.right <= frame.right + 0.5 && box.top >= frame.top && box.bottom <= frame.bottom),
       };
     }));
+    expect(cards.every(card => card.labeled), month).toBe(true);
     expect(cards.every(card => card.inside), month).toBe(true);
     for (const row of new Set(cards.map(card => card.row))) {
       const same = cards.filter(card => card.row === row);

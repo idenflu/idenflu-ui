@@ -64,9 +64,11 @@ export function ManyFieldsExample() {
               onChange={(e) => setFields({ ...fields, name: e.target.value })} />
             <Select label="담당 팀" options={options(["전체", "디자인", "개발"])}
               value={fields.team} onValueChange={(team) => setFields({ ...fields, team })} />
-            <MultiSelect classNames={{ trigger: "project-filter-status" }} label="상태" options={options(["준비 중", "진행 중", "완료"])}
-              placeholder="전체 상태" presentation="inline" clearable={fields.states.length > 0}
-              value={fields.states} onValueChange={(states) => setFields({ ...fields, states })} />
+            <Grid style={{ "--ids-text-muted": "var(--ids-text)" } as React.CSSProperties}>
+              <MultiSelect label="상태" options={options(["준비 중", "진행 중", "완료"])}
+                placeholder="전체 상태" presentation="inline" clearable={fields.states.length > 0}
+                value={fields.states} onValueChange={(states) => setFields({ ...fields, states })} />
+            </Grid>
             <TextField label="담당자" value={fields.owner}
               onChange={(e) => setFields({ ...fields, owner: e.target.value })} />
             {/* The period takes two cells in two or three columns and one cell in a single column. */}
