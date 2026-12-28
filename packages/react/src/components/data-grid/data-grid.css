@@ -692,13 +692,9 @@
 .idsDataGrid-endPinned {
   --_ids-data-grid-pinned-end-width: 0px;
 
-  /* The shade is as wide as --ids-space-04 and stands before the pinned columns. */
+  /* Table positions the shade and reserves space for keyboard focus. */
   @media (min-width: 600.02px) {
-    scroll-padding-inline-end: calc(var(--_ids-data-grid-pinned-end-width) + var(--ids-space-04) + var(--_ids-focus-width));
-
-    &::after {
-      inset-inline-start: calc(100% - var(--_ids-data-grid-pinned-end-width) - var(--ids-space-04));
-    }
+    --_ids-pinned-end-inset: var(--_ids-data-grid-pinned-end-width);
 
     :where(&) .idsDataGrid-table {
       :where(&) [data-pinned="end"] {

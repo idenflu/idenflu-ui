@@ -342,8 +342,11 @@ function TreeGridInner<T>(
     // The same condition as in tree-grid.css, which lets the column go when it leaves no room.
     const pinned = area.clientWidth >= firstWidth + widestOther;
     if (pinned && !cell.cellIndex) return;
-    const style = getComputedStyle(area), gap = parseFloat(style.scrollPaddingInlineEnd) || 0;
-    const covered = gap + (pinned ? firstWidth : 0), rtl = style.direction === "rtl";
+    const style = getComputedStyle(area), pinnedWidth = pinned ? firstWidth : 0;
+    // A narrow viewport may fit the cell but not both fades. Keep the whole cell in view.
+    const spare = Math.max(0, area.clientWidth - pinnedWidth - box.width);
+    const gap = Math.min(parseFloat(style.scrollPaddingInlineEnd) || 0, Math.floor(spare / 2));
+    const covered = gap + pinnedWidth, rtl = style.direction === "rtl";
     const left = view.left + area.clientLeft + (rtl ? gap : covered);
     const right = view.left + area.clientLeft + area.clientWidth - (rtl ? covered : gap);
     const before = left - box.left, after = box.right - right;

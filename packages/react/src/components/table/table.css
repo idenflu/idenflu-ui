@@ -1,6 +1,6 @@
 .idsTable-scroll {
   /* Keep scroll padding stable. Only inset the shades while the focus ring is visible. */
-  --_ids-table-scroll-shade: var(--ids-space-04);
+  --_ids-table-scroll-shade: var(--ids-space-08);
   /*
    * Width of the side lines, 0px until showSideBorders is set. They are drawn
    * over the viewport edge and take no layout space, so column widths and row
@@ -11,8 +11,9 @@
   /* The shades never cover the lines above the first row and below the last one. */
   --_ids-table-scroll-block-inset: 1px;
   /* Keep text readable even at the strongest point of the white fade. */
-  --_ids-table-scroll-fade: rgb(255 255 255 / 32%);
+  --_ids-table-scroll-fade: rgb(255 255 255 / 36%);
   --_ids-table-scroll-start-inset: 0px;
+  --_ids-pinned-end-inset: 0px;
   --_ids-table-scroll-layer: 2;
   --_ids-table-scroll-height: 0px;
   --_ids-table-scroll-block-size: max(0px, calc(var(--_ids-table-scroll-height) - 2 * var(--_ids-table-scroll-block-inset)));
@@ -30,6 +31,7 @@
     --_ids-table-scroll-start-inset: var(--_ids-pinned-inset, 0px);
     --_ids-table-scroll-layer: 5;
     scroll-padding-inline-start: calc(var(--_ids-table-scroll-start-inset) + var(--_ids-table-scroll-shade) + var(--_ids-focus-width));
+    scroll-padding-inline-end: calc(var(--_ids-pinned-end-inset) + var(--_ids-table-scroll-shade) + var(--_ids-focus-width));
   }
 
   /* A host pins its first column at --_ids-pinned-inset. The shade starts there, above the pinned cells. */
@@ -96,7 +98,7 @@
       block-size: var(--_ids-table-scroll-block-size);
       margin-inline-end: calc(-1 * var(--_ids-table-scroll-shade));
       pointer-events: none;
-      background: linear-gradient(to right, var(--_ids-table-scroll-fade), transparent);
+      background: linear-gradient(to right, var(--_ids-table-scroll-fade) var(--ids-space-02), transparent);
     }
 
     &:where([data-scroll-start="true"])::before {
@@ -105,7 +107,7 @@
     }
 
     &:where([data-scroll-end="true"])::after {
-      inset-inline-start: calc(100% - var(--_ids-table-scroll-shade) - var(--_ids-table-scroll-inset));
+      inset-inline-start: calc(100% - var(--_ids-table-scroll-shade) - max(var(--_ids-table-scroll-inset), var(--_ids-pinned-end-inset)));
       margin-block-start: calc(-1 * var(--_ids-table-scroll-block-size));
     }
 
