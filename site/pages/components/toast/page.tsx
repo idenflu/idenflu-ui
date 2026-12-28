@@ -216,7 +216,8 @@ export function ToastDemos() {
           <li>모달 Dialog나 Drawer 안에서 표시한 알림은 ToastProvider로 관리합니다. 모달이 열려 있어도 패널 위에 보이고 누를 수 있습니다. Toast를 직접 렌더링하거나 이 패키지가 아닌 모달을 쓴다면 알림이나 ToastProvider를 그 모달 안에 둡니다.</li>
           <li>입력 오류처럼 원인이 있는 위치에서 확인해야 하는 안내는 필드의 error나 화면 안의 <a className="foundation-token-link" href="#/components/alert">Alert</a>로 표시합니다.</li>
           <li>계속하기 전에 결정이 필요하다면 Toast 대신 Dialog로 확인합니다.</li>
-          <li>오류처럼 조치가 필요한 알림은 사용자가 닫을 때까지 유지하고, 다시 시도나 실행 취소 동작을 함께 제공합니다.</li>
+          <li>다시 시도나 실행 취소를 알림에서만 할 수 있다면 <code>duration: null</code>로 지정해 사용자가 실행하거나 닫을 때까지 유지합니다. ToastProvider는 severity나 action을 보고 시간을 늘리지 않습니다.</li>
+          <li>결과만 알리는 안내나 같은 작업을 화면에서도 할 수 있는 알림은 기본 5초를 사용합니다.</li>
         </ul>
       </Section>
       <ToastManagerDemo />

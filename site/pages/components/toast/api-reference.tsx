@@ -58,7 +58,7 @@ export function APIReference() {
           ["message", "필수", "알림 메시지입니다."],
           ["severity / variant / icon", "'info' / 'default' / 상태 아이콘", "Toast 속성과 같습니다. danger는 alert, 그 외는 status 역할입니다."],
           ["action", "undefined", "재시도·실행 취소 등의 동작입니다. 동작에 포커스가 있는 동안에는 자동으로 닫히지 않습니다."],
-          ["duration", "ToastProvider의 duration", "이 알림만의 자동 닫힘 시간입니다. null이면 닫을 때까지 유지합니다. 조치가 필요한 오류에 사용하세요."],
+          ["duration", "ToastProvider의 duration", "이 알림만의 자동 닫힘 시간입니다. null이면 닫을 때까지 유지합니다. 조치가 필요한 오류, 또는 다시 시도·실행 취소를 이 알림에서만 할 수 있을 때 사용하세요."],
           ["closable", "true", "false이면 닫기 버튼을 숨깁니다. 자동 닫힘이나 동작으로 닫히도록 하세요."],
           ["onClose", "undefined", "사용자, 시간 만료, dismiss 중 어떤 방법으로든 닫힐 때 한 번 호출됩니다."],
         ]}
