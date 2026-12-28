@@ -7,3 +7,11 @@ playwright-report/
 /assets/
 .idea/
 /.ai/mcp/mcp.json
+
+# Optional upstream skills are installed per checkout from skills-lock.json.
+/.agents/skills/vercel-composition-patterns/
+/.agents/skills/vercel-react-best-practices/
+/.agents/skills/web-design-guidelines/
+/.claude/skills/vercel-composition-patterns
+/.claude/skills/vercel-react-best-practices
+/.claude/skills/web-design-guidelines

@@ -6,6 +6,11 @@
 
 | 작업 | Codex에서 요청하는 예 |
 | --- | --- |
+| [컴포넌트 일관성 검사](../../.agents/skills/ds-consistency/SKILL.md) | `$ds-consistency MultiSelect의 +1개가 나타날 때 다른 입력란과 높이가 달라지는지 확인해줘.` |
+| [디자인 시스템 성능 분석](../../.agents/skills/ds-performance/SKILL.md) | `$ds-performance DataGrid 문서를 검색해서 열 때 어떤 단계가 느린지 측정해줘.` |
+| [디자인 시스템 배포 확인](../../.agents/skills/ds-release/SKILL.md) | `$ds-release main의 최신 품질 검사와 Pages 배포가 같은 커밋으로 성공했는지 확인해줘.` |
+| [화면 변경 비교](../../.agents/skills/ds-visual-regression/SKILL.md) | `$ds-visual-regression 표 음영 변경 전후를 비교하고 의도하지 않은 차이가 있는지 확인해줘.` |
+| [디자인 시스템 사례 조사](../../.agents/skills/ds-research/SKILL.md) | `$ds-research 여러 간트 차트의 의존 관계 편집과 키보드 대안을 조사해줘.` |
 | [업무 화면 패턴](../../.agents/skills/ds-pattern/SKILL.md) | `$ds-pattern 멤버 검색에서 상세를 보고 목록으로 돌아올 때 검색 조건과 선택을 유지하는 흐름을 설계해줘.` |
 | [토큰 설계](../../.agents/skills/ds-foundation/SKILL.md) | `$ds-foundation 공통 컨트롤 높이를 조정할 때 Button, TextField, Select와 앱 재정의에 미치는 영향을 검토해줘.` |
 | [구현 검수](../../.agents/skills/ds-audit/SKILL.md) | `$ds-audit Dialog의 닫기 버튼이 패키지와 문서 중 어디서 깨지는지 확인해줘.` |
@@ -24,6 +29,21 @@ Claude Code에서는 같은 이름 앞에 `/`를 붙입니다. 예를 들어 `/d
 
 예를 들어 표의 합계가 눈에 잘 띄는지 평가할 때는 `ds-critique`를 씁니다. 숫자 정렬을 유지하면서 합계를 강조하는 시안은 `ds-ideate`로 비교합니다. 선택한 시안을 Table 기본 스타일에 적용할 때는 `ds-component`를 쓰고, 좁은 화면에서 합계가 잘리는지 확인할 때는 `ds-audit`을 씁니다.
 
+### 비교 대상에 따라 선택하기
+
+- 같은 화면의 서로 다른 컨트롤은 `ds-consistency`, 수정 전후의 같은 장면은 `ds-visual-regression`으로 비교합니다. 선택한 시안의 번호와 적용 조건을 남기면 구현 후 같은 장면을 재현하기 쉽습니다.
+- 키보드와 터치, 접근성 검수는 `ds-audit`, 공개 API 검토는 `ds-component`, 플레이그라운드 편집기와 복사 코드 작성은 `ds-docs`에 포함됩니다.
+- CI 실패는 `ds-release`에서 실패한 커밋과 기록을 확인합니다. 실제 렌더링 지연이 의심되면 `ds-performance`로 구간별 시간을 측정합니다.
+
+저장소 루트에서 의존성과 Playwright Chromium을 준비한 뒤 컨트롤 높이를 측정할 수 있습니다.
+
+```sh
+npm --prefix packages/react run build
+node .agents/skills/ds-consistency/scripts/measure.mjs
+```
+
+Button, TextField, Select와 태그형 MultiSelect 세 상태를 비교합니다. 테마 2종, 밀도 3종, 크기 3종을 조합한 18행에서 `delta`는 최고 높이와 최저 높이의 차이입니다. 단위는 CSS 픽셀입니다. `--json`을 붙이면 변경 전후 값을 비교하기 좋습니다. 측정이 완료돼도 차이가 있는 행은 별도로 검토합니다.
+
 ### 업무 화면을 다룰 때
 
 | 결정할 일 | 사용할 스킬 |
@@ -37,6 +57,24 @@ Claude Code에서는 같은 이름 앞에 `/`를 붙입니다. 예를 들어 `/d
 패턴은 [재사용할 화면 구성](site-guide.md#업무에-맞는-패턴-찾기), 템플릿은 [실행하고 내려받을 업무 화면](site-guide.md#업무-화면-템플릿으로-시작하기)에서 찾습니다. 같은 업무의 예제와 오류 복구 절차를 두 메뉴에 중복해서 만들지 않습니다.
 
 업무 화면의 정보 밀도와 시안 비교 기준은 [Impeccable의 디자인 지침](https://github.com/pbakaus/impeccable/blob/main/.agents/skills/impeccable/SKILL.md)을 참고했습니다. 이 저장소의 스킬은 Impeccable 설치 없이 동작합니다.
+
+## 선택 설치하는 외부 스킬
+
+전용 스킬 14개는 독립적으로 작동합니다. [Vercel의 보조 스킬](https://github.com/vercel-labs/agent-skills)은 [설치 기록](../../skills-lock.json)에 원본 커밋과 해시를 고정하고 설치 폴더는 Git에서 제외합니다.
+
+- `vercel-composition-patterns`로 조합 API를 검토할 때는 최소 지원 React 버전에서도 동작하는지 확인합니다.
+- `vercel-react-best-practices`는 측정에서 병목이 발견된 렌더링·번들 경로에 적용합니다.
+- `web-design-guidelines`로 접근성과 사용성 관련 코드를 검토하고 실제 키보드와 터치 조작은 별도로 확인합니다.
+
+새 작업 폴더에서 외부 스킬도 사용하려면 다음 명령으로 복원합니다. 기존 Claude Code 연결은 유지합니다.
+
+```sh
+npx skills@1.5.14 experimental_install
+for skill in vercel-composition-patterns vercel-react-best-practices web-design-guidelines; do
+  test -f ".agents/skills/$skill/SKILL.md" || continue
+  test -e ".claude/skills/$skill" || ln -s "../../.agents/skills/$skill" ".claude/skills/$skill"
+done
+```
 
 ## 작업 설정
 
@@ -62,9 +100,12 @@ node scripts/design-system.mjs
 | `paths.siteGuide`, `paths.templateCatalog`, `paths.templateProjects` | 화면 사용법, 템플릿 제목과 순서, 내려받는 프로젝트의 구성을 확인합니다. |
 | `paths.componentGuide`, `paths.excludedStyles`, `paths.docsGuide`, `paths.consumerGuide` | 컴포넌트 구현, 문서 작성, 앱 적용 기준을 찾습니다. |
 | `paths.testing`, `paths.commitGuide`, `paths.deployment` | 검사 범위, 커밋 규칙, 배포와 게시 절차를 확인합니다. |
+| `paths.visualGuide`, `paths.bundleBudget` | 화면 비교 환경과 앱별 번들 크기 기준을 확인합니다. |
 | `commands` | 빌드와 검사 명령을 기록합니다. 조회 도구는 명령을 실행하지 않습니다. |
 
 컴포넌트 타입은 `commands.checkPackage`, 공개 컴포넌트별 검사 등록은 `commands.checkQuality`로 확인합니다. 토큰이나 문서 분류를 바꿨다면 `commands.syncTokens`로 생성 자료를 갱신한 뒤 변경 내역을 검토하고 `commands.checkTokens`로 확인합니다.
+
+배포용 빌드는 `commands.buildProduction`입니다. 최신 패키지 빌드로 화면을 비교할 때는 `commands.testVisual`, 소비 앱 번들 크기와 트리 셰이킹을 확인할 때는 `commands.testBundles`를 사용합니다.
 
 ### 버전 확인
 

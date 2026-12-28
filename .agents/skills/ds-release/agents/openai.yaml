@@ -1,0 +1,4 @@
+interface:
+  display_name: "디자인 시스템 배포 확인"
+  short_description: "커밋과 원격 브랜치, CI 및 문서 배포 결과를 추적합니다"
+  default_prompt: "$ds-release main의 최신 품질 검사와 Pages 배포가 같은 커밋으로 성공했는지 확인해줘."

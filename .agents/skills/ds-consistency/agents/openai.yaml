@@ -1,0 +1,4 @@
+interface:
+  display_name: "컴포넌트 일관성 검사"
+  short_description: "같은 역할의 컨트롤을 나란히 놓고 크기와 정렬 차이를 측정합니다"
+  default_prompt: "$ds-consistency MultiSelect의 +1개가 나타날 때 다른 입력란과 높이가 달라지는지 확인해줘."

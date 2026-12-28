@@ -7,6 +7,8 @@ import test from 'node:test';
 import { designSystem } from '../scripts/design-system.mjs';
 
 const root = resolve(import.meta.dirname, '..');
+const skillRoot = join(root, '.agents/skills');
+const designSkills = dir => readdirSync(dir).filter(name => name.startsWith('ds-')).sort();
 
 function workspace(t) {
   const dir = mkdtempSync(join(tmpdir(), 'ds-skills-'));
@@ -46,9 +48,8 @@ test('setting checks distinguish qualified references from API names and command
 
 test('settings named in the skill instructions and guide exist in the repository profile', () => {
   const system = designSystem(root);
-  const skills = join(root, '.agents/skills');
-  for (const name of readdirSync(skills)) {
-    checkSettings(system, readFileSync(join(skills, name, 'SKILL.md'), 'utf8'), name);
+  for (const name of designSkills(skillRoot)) {
+    checkSettings(system, readFileSync(join(skillRoot, name, 'SKILL.md'), 'utf8'), name);
   }
   const guide = 'docs/guides/design-system-skills.md';
   checkSettings(system, readFileSync(join(root, guide), 'utf8'), guide);
@@ -86,13 +87,30 @@ test('invalid system paths and unavailable style exports fail early', t => {
 });
 
 test('Codex and Claude Code resolve the same design system skills', () => {
-  const codex = join(root, '.agents/skills');
   const claude = join(root, '.claude/skills');
-  const names = dir => readdirSync(dir).filter(name => name.startsWith('ds-')).sort();
-  const skills = names(codex);
-  assert.deepEqual(names(claude), skills);
+  const skills = designSkills(skillRoot);
+  assert.deepEqual(designSkills(claude), skills);
   for (const name of skills) {
-    assert.equal(realpathSync(join(claude, name)), realpathSync(join(codex, name)), name);
+    assert.equal(realpathSync(join(claude, name)), realpathSync(join(skillRoot, name)), name);
+  }
+});
+
+test('guide links, invocation names and cross-skill references resolve to the installed skills', () => {
+  const guide = join(root, 'docs/guides/design-system-skills.md');
+  const text = readFileSync(guide, 'utf8');
+  const links = [...text.matchAll(/\]\(([^)]+\/(ds-[a-z-]+)\/SKILL\.md)\)/g)];
+  const skills = designSkills(skillRoot);
+  assert.deepEqual([...new Set(links.map(([, , name]) => name))].sort(), skills);
+  for (const [, path, name] of links) {
+    const file = join(skillRoot, name, 'SKILL.md');
+    assert.equal(realpathSync(resolve(dirname(guide), path)), realpathSync(file));
+    const instructions = readFileSync(file, 'utf8');
+    assert.equal(instructions.match(/^name: (\S+)$/m)?.[1], name);
+    const ui = readFileSync(join(skillRoot, name, 'agents/openai.yaml'), 'utf8');
+    assert.equal(ui.match(/default_prompt: "\$(ds-[a-z-]+)\s/)?.[1], name);
+    for (const [, other] of instructions.matchAll(/`(ds-[a-z-]+)`/g)) {
+      assert.ok(skills.includes(other), `${name} references missing skill ${other}`);
+    }
   }
 });
 
