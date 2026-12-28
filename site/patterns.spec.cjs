@@ -1,18 +1,18 @@
 const { test, expect } = require('@playwright/test');
 
-test('Patterns shows its groups open and omits Layout and Page samples', {tag:'@mobile'}, async ({page,isMobile}) => {
+test('Patterns links directly to its documents and omits Layout and Page samples', {tag:'@mobile'}, async ({page,isMobile}) => {
   await page.goto('/index.html#/patterns/form/basic');
   if (isMobile) await page.getByRole('button',{name:'메뉴',exact:true}).click();
   const nav = page.locator('#site-nav');
   const patterns = nav.getByRole('treeitem',{name:'Patterns',exact:true});
   await expect(patterns).toHaveAttribute('aria-expanded','true');
-  const formItem = nav.getByRole('treeitem',{name:'입력·저장',exact:true});
-  await expect(formItem).toHaveAttribute('aria-expanded','true');
-  const form = nav.locator('.docs-tree-summary').filter({hasText:/^입력·저장$/}).locator('..');
-  await expect(form.locator('a.docs-tree-item')).toHaveCount(4);
+  const current = nav.locator('a[aria-current="page"]');
+  await expect(current).toHaveAttribute('aria-level','2');
+  await current.press('ArrowLeft');
+  await expect(patterns).toBeFocused();
   await expect(nav.locator('a[href*="patterns/layout/"]')).toHaveCount(0);
   await expect(nav.locator('a[href*="patterns/page/"]')).toHaveCount(0);
-  await form.getByRole('treeitem',{name:'입력 검증과 오류 처리',exact:true}).click();
+  await nav.getByRole('treeitem',{name:'입력 검증과 오류 처리',exact:true}).click();
   await expect(page).toHaveURL(/patterns\/form\/project$/);
   await expect(page.getByRole('heading',{level:1})).toBeFocused();
 });

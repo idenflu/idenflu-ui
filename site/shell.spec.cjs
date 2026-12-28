@@ -2,6 +2,7 @@ const { test, expect } = require('@playwright/test');
 const {openDocumentSearch} = require('./document-search.helper.cjs');
 const routes = require('./routes.json');
 const componentRoutes = routes.map(item => item.route).filter(route => route.startsWith('components/'));
+const patternRoutes = routes.map(item => item.route).filter(route => route.startsWith('patterns/') && !/^patterns\/(layout|page)\//.test(route));
 const flowRoutes = routes.filter(item => item.group === 'Patterns / 업무 흐름').map(item => item.route);
 const templateRoutes = routes.filter(item => item.group === 'Templates').map(item => item.route);
 
@@ -146,21 +147,21 @@ test('sidebar tree links open in a new tab or navigate with the keyboard', { tag
   await expect(next).toHaveAttribute('aria-current', 'page');
 });
 
-test('the menu names its component headings and folds them with the keyboard', { tag: ['@mobile', '@theme'] }, async ({ page, isMobile }) => {
+test('the keyboard moves directly between Components and its documents', { tag: ['@mobile', '@theme'] }, async ({ page, isMobile }) => {
   await page.goto('/index.html#/components/selection');
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
   const tree = page.getByRole('tree', {name:'문서 목록'});
-  const heading = tree.getByRole('treeitem', {name:'입력', exact:true});
+  const heading = tree.getByRole('treeitem', {name:'Components', exact:true});
   const current = tree.getByRole('treeitem', {name:'Checkbox · Radio · Switch', exact:true});
   await expect(current).toHaveAttribute('aria-current', 'page');
-  await expect(current).toHaveAttribute('aria-level', '3');
+  await expect(current).toHaveAttribute('aria-level', '2');
   await current.press('ArrowLeft');
   await expect(heading).toBeFocused();
   await heading.press('ArrowLeft');
   await expect(heading).toHaveAttribute('aria-expanded', 'false');
   await expect(current).toBeHidden();
   await heading.press('ArrowDown');
-  await expect(tree.getByRole('treeitem', {name:'동작', exact:true})).toBeFocused();
+  await expect(tree.getByRole('treeitem', {name:'Patterns', exact:true})).toBeFocused();
   await page.keyboard.press('ArrowUp');
   await heading.press('ArrowRight');
   await heading.press('ArrowRight');
@@ -170,13 +171,12 @@ test('the menu names its component headings and folds them with the keyboard', {
   expect(scroll).toBeLessThanOrEqual(client);
 });
 
-test('desktop sidebar indents each document level in Components, Patterns and Templates', {tag:'@theme'}, async ({page}) => {
+test('desktop sidebar indents each document one level under its menu', {tag:'@theme'}, async ({page}) => {
   await page.setViewportSize({width:1024, height:900});
   const menu = page.getByRole('tree', {name:'문서 목록'});
   for (const [route, ...labels] of [
-    ['components/avatar', 'Components', '데이터 표시', 'Avatar'],
-    ['patterns/form/project', 'Patterns', '입력·저장', '입력 검증과 오류 처리'],
-    // Templates has no subgroups: its documents sit directly under it.
+    ['components/avatar', 'Components', 'Avatar'],
+    ['patterns/form/project', 'Patterns', '입력 검증과 오류 처리'],
     ['templates/orders', 'Templates', '주문·재고 관리'],
   ]) {
     await page.goto('/index.html#/' + route);
@@ -203,15 +203,9 @@ test('TOC and document pagination move focus and use the visible menu order', { 
   await page.goto('/index.html#/components/text-fields');
   const components = page.locator('#site-nav .docs-tree-summary').filter({hasText:/^Components$/}).locator('..');
   await expect(components).toHaveCount(1);
-  // Opening Components shows every document under six headings that start open.
-  const headings = components.locator('.docs-tree-children .docs-tree-summary');
-  await expect(headings).toHaveText(['입력', '동작', '데이터 표시', '피드백', '팝업', '이동과 배치']);
-  const links = await components.locator('a').evaluateAll(items => items.map(item => item.getAttribute('href').slice(2)));
+  await expect(components.locator('.docs-tree-summary')).toHaveCount(1);
+  const links = await components.locator('a[aria-level="2"]').evaluateAll(items => items.map(item => item.getAttribute('href').slice(2)));
   expect(links).toEqual(componentRoutes);
-  for (const heading of await headings.all()) {
-    await expect(heading).toHaveAttribute('aria-expanded', 'true');
-    await expect(heading).toHaveAttribute('aria-level', '2');
-  }
   if (isMobile) await page.locator('.docs-toc > summary').click();
   const link = page.getByRole('navigation', {name:'이 페이지 목차'}).getByRole('link', {name:'아이콘과 입력 보조'});
   const target = await link.getAttribute('href');
@@ -222,7 +216,7 @@ test('TOC and document pagination move focus and use the visible menu order', { 
   await expect(page).toHaveURL(/#\/components\/time-picker$/);
   await expect(page.getByRole('heading', {level:1})).toBeFocused();
   await expect(page.getByRole('navigation', {name:'현재 위치'})).toContainText('TimePicker');
-  // The next document crosses from one heading, and from one menu, to the next.
+  // The document order is unchanged across categories and menus.
   await page.locator('#next-doc').click();
   await expect(page).toHaveURL(/#\/components\/transfer-list$/);
   await expect(page.locator('#previous-doc')).toHaveAttribute('href','#/components/time-picker');
@@ -248,7 +242,9 @@ test('the templates follow the patterns in menu order and end the documents', { 
   const group = label => page.locator('#site-nav .docs-tree-summary').filter({hasText:label}).locator('..');
   const next = page.locator('#next-doc');
   await page.goto('/index.html#/patterns/permissions');
-  await expect.poll(() => hrefs(group(/^업무 흐름$/).locator('a'))).toEqual(flowRoutes);
+  const patterns = group(/^Patterns$/);
+  await expect(patterns.locator('.docs-tree-summary')).toHaveCount(1);
+  await expect.poll(() => hrefs(patterns.locator('a[aria-level="2"]'))).toEqual(patternRoutes);
   let previous = 'patterns/permissions';
   for (const route of [...flowRoutes, ...templateRoutes]) {
     await expect(next).toHaveAttribute('href', `#/${route}`);

@@ -30,22 +30,29 @@ const menuRoutes = navigation
   .filter((item) => item && !/^patterns\/(layout|page)\//.test(item.route));
 // The first group, Getting started, is listed flat above the folded groups.
 const startGroup = menuRoutes[0].group;
-// routes.json lists each group's documents together, so the sidebar, previous/next links
-// and search results share one order; tests/document-menu.test.mjs checks it.
-const menuSections = [...new Set(menuRoutes.map((item) => item.group))].filter(
-  (group) => group !== startGroup
-);
-const menuGroups = [...new Set(menuSections.map((group) => group.split(" / ")[0]))];
-// Subgroups such as Components / 입력 start open, so opening a group shows every document
-// under its heading. Readers can still fold a subgroup they do not need.
-const subgroups = menuSections.filter((group) => group.includes(" / "));
-const currentGroups = (group: string) => {
-  const [parent] = group.split(" / ");
-  return parent === group ? [group] : [parent, group];
+// Keep the full category for search and breadcrumbs. The sidebar lists documents
+// directly under their top-level menu, in the same order as previous/next.
+const menuGroup = (group: string) => group.split(" / ")[0];
+const menuGroups = [...new Set(menuRoutes.map((item) => menuGroup(item.group)))];
+const navigationItems = menuGroups.flatMap<TreeNode>((group) => {
+  const children = menuRoutes
+    .filter((item) => menuGroup(item.group) === group)
+    .map((item) => ({
+      value: item.route,
+      label: item.previewLabel ? (
+        <span className="docs-preview-label">
+          {item.title}
+          <Chip size="sm" variant="outline" color="info">{item.previewLabel}</Chip>
+        </span>
+      ) : item.title,
+      href: documentHref(item.route),
+    }));
+  return group === startGroup ? children : [{ value: group, label: group, children }];
+});
+const openCurrentGroup = (expanded: string[], group: string) => {
+  const parent = menuGroup(group);
+  return parent === startGroup || expanded.includes(parent) ? expanded : [...expanded, parent];
 };
-const openCurrentGroups = (expanded: string[], group: string) => [
-  ...new Set([...expanded, ...currentGroups(group)]),
-];
 // Where an opened section sits in the viewport (top) and the document (offset).
 type AlignedSection = { element: HTMLElement; top: number; offset: number };
 const alignSection = (element: HTMLElement): AlignedSection => {
@@ -274,9 +281,7 @@ export function DocumentShell({
   const mobile = useMedia("(max-width: 900px)");
   const wide = useMedia("(min-width: 1280px)");
   const [menuOpen, setMenuOpen] = React.useState(false);
-  const [expanded, setExpanded] = React.useState(() =>
-    openCurrentGroups(subgroups, current.group)
-  );
+  const [expanded, setExpanded] = React.useState(() => openCurrentGroup([], current.group));
   const [toc, setToc] = React.useState<DocumentSection[]>([]);
   const layout = React.useRef<HTMLDivElement>(null),
     topbar = React.useRef<HTMLElement>(null),
@@ -469,7 +474,7 @@ export function DocumentShell({
   React.useLayoutEffect(showCurrentDocument, [values.controlHeight, values.spacing]);
 
   React.useLayoutEffect(() => {
-    setExpanded((previous) => openCurrentGroups(previous, current.group));
+    setExpanded((previous) => openCurrentGroup(previous, current.group));
     restoreFocus.current = false;
     setMenuOpen(false);
     const headings = [
@@ -512,36 +517,6 @@ export function DocumentShell({
   );
   const previous = index > 0 ? menuRoutes[index - 1] : null,
     next = index >= 0 ? menuRoutes[index + 1] : null;
-  const documentNode = (item: DocumentRoute): TreeNode => ({
-    value: item.route,
-    label: item.previewLabel ? (
-      <span className="docs-preview-label">
-        {item.title}
-        <Chip size="sm" variant="outline" color="info">{item.previewLabel}</Chip>
-      </span>
-    ) : item.title,
-    href: documentHref(item.route),
-  });
-  const documentsIn = (group: string) =>
-    menuRoutes
-      .filter((item) => item.group === group)
-      .map(documentNode);
-  const navigationItems = documentsIn(startGroup);
-  for (const group of menuGroups) {
-    const children = [
-      ...documentsIn(group),
-      ...subgroups
-        .filter((subgroup) => subgroup.startsWith(`${group} / `))
-        .map((subgroup) => ({
-          value: subgroup,
-          label: subgroup.split(" / ").pop(),
-          children: documentsIn(subgroup),
-        }))
-        .filter((subgroup) => subgroup.children.length),
-    ];
-    if (children.length)
-      navigationItems.push({ value: group, label: group, children });
-  }
   return (
     <div className="docs-layout site-app" ref={layout}>
       <a
@@ -593,7 +568,7 @@ export function DocumentShell({
           aria-label="문서 탐색"
         >
           <Tree
-            classNames={{ children: "docs-tree-children", branch: "docs-tree-branch", summary: "docs-tree-summary", item: "docs-tree-item" }}
+            classNames={{ children: "docs-tree-children", summary: "docs-tree-summary", item: "docs-tree-item" }}
             label="문서 목록"
             items={navigationItems}
             value={current.route}

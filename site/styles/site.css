@@ -28,12 +28,12 @@
   padding: var(--ids-space-05);
   overflow-wrap: anywhere;
 }
-/* Keep both Tree guides and share the available indent across the two nested levels. */
+/* Leave room for long document titles beside the tree guide. */
 @media (width > 900px) {
   .docs-navigation .docs-tree-children {
     margin-inline-start: var(--ids-space-03);
   }
-  .docs-navigation .docs-tree-children :is(.docs-tree-summary, .docs-tree-item) {
+  .docs-navigation .docs-tree-children .docs-tree-item {
     padding-inline-start: var(--ids-space-02);
   }
 }
@@ -57,18 +57,6 @@
   font: inherit;
 }
 @media (max-width: 900px) {
-  .docs-navigation .docs-tree-children .docs-tree-children {
-    margin-inline-start: 0;
-    border-inline-start: 0;
-  }
-  .docs-navigation .docs-tree-children > .docs-tree-branch:not(:first-child) {
-    margin-block-start: var(--ids-space-03);
-  }
-  .docs-navigation .docs-tree-children > .docs-tree-branch > .docs-tree-summary {
-    font-size: var(--ids-font-size-caption);
-    line-height: var(--ids-line-height-caption);
-    font-weight: var(--ids-font-weight-semibold);
-  }
   .docs-search-open {
     width: 32px;
     padding: 0;
