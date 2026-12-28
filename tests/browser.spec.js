@@ -222,7 +222,10 @@ for (const prefix of ['', '/dist']) {
       await search.fill(title);
       await expect(dialog.getByRole('option').first()).toContainText(title);
       await search.press('Enter');
-      await expect(page.locator(`[data-route="${route}"]`)).toBeVisible();
+      // DataGrid mounts dozens of examples after the URL changes, as in data-grid-xlsx.spec.cjs.
+      const renderOptions = route === 'components/data-grid' ? { timeout: 20_000 } : {};
+      await expect(page.locator(`[data-route="${route}"]`)).toBeVisible(renderOptions);
+      await expect(page).toHaveURL(url => url.hash === `#/${route}`);
       await expect(page.getByRole('heading', {level:1})).toHaveText(title);
       await expect(page.getByRole('heading', {level:1})).toBeFocused();
       if (isMobile) {
