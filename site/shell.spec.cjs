@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const {auditAxe} = require('../tests/axe.cjs');
 const {openDocumentSearch} = require('./document-search.helper.cjs');
 const routes = require('./routes.json');
 const componentRoutes = routes.map(item => item.route).filter(route => route.startsWith('components/'));
@@ -99,6 +100,108 @@ test('navigation remembers collapsed groups and fills the selected link', { tag:
   await foundations.click();
   await expect(foundations).toHaveAttribute('aria-expanded', 'false');
   await expect(active).toHaveCSS('background-color', selected);
+});
+
+async function openMenuFilter(page, mobile) {
+  await page.goto('/index.html#/components/data-grid');
+  if (mobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
+  const sidebar = page.locator('#sidebar');
+  const input = sidebar.getByRole('searchbox', {name:'메뉴 필터'});
+  await expect(input).toBeVisible();
+  return {sidebar, input, nav: sidebar.locator('#site-nav')};
+}
+
+test('menu filter keeps document order and restores the tree and scroll position', {tag:['@theme','@mobile']}, async ({page, isMobile}) => {
+  const {sidebar, input, nav} = await openMenuFilter(page, isMobile);
+  await page.evaluate(() => document.fonts.ready);
+  await nav.getByRole('treeitem', {name:'Foundations', exact:true}).click();
+  const expanded = nav.locator('[role=treeitem][aria-expanded=true]');
+  await expect(expanded).toHaveText(['Foundations', 'Components']);
+  await nav.evaluate(el => { el.scrollTop = 640; });
+  await input.fill('일정');
+  await expect(nav).toHaveJSProperty('scrollTop', 0);
+  await expect(expanded).toHaveText([/^Components.*2/, /^Patterns.*2/, /^Templates.*2/]);
+  const links = nav.locator('a[role=treeitem]');
+  expect(await links.evaluateAll(rows => rows.map(row => row.hash))).toEqual([
+    '#/components/datetime-picker', '#/components/gantt-chart', '#/patterns/layout',
+    '#/patterns/project-planning', '#/templates/calendar', '#/templates/projects',
+  ]);
+  await expect(links.first()).toContainText('일정');
+  await expect(nav.locator('a[href="#/templates/calendar"] mark')).toHaveText('일정');
+  await expect(nav.locator('[aria-current]')).toHaveCount(0);
+  expect((await auditAxe(page, {include:'#sidebar'})).unexpected).toEqual([]);
+  await expanded.first().click();
+  await sidebar.getByRole('button', {name:'메뉴 필터 지우기'}).click();
+  await expect(expanded).toHaveText(['Foundations', 'Components']);
+  await expect(nav).toHaveJSProperty('scrollTop', 640);
+
+  await input.fill('달력');
+  await sidebar.getByRole('button', {name:/현재 문서 위치/}).click();
+  await expect(input).toHaveValue('');
+  await expect(nav.locator('[aria-current=page]')).toBeFocused();
+  await expect(nav.locator('[aria-current=page]')).toBeInViewport();
+});
+
+test('menu filter lets Korean composition finish before moving focus and opening a result', {tag:'@mobile'}, async ({page, isMobile}) => {
+  const {input, nav} = await openMenuFilter(page, isMobile);
+  await input.fill('달력');
+  await input.dispatchEvent('keydown', {key:'Enter', isComposing:true, bubbles:true});
+  await expect(input).toBeFocused();
+  await input.press('ArrowDown');
+  await expect(nav.locator('[href="#/components/date-picker"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('');
+  await input.fill('date_PICKER');
+  await input.press('Enter');
+  await expect(nav.locator('[href="#/components/date-picker"]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', {name:'DatePicker', level:1})).toBeFocused();
+  if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
+  await expect(input).toHaveValue('date_PICKER');
+  await input.press('Escape');
+  const current = nav.locator('[aria-current=page]');
+  await expect(current).toHaveText('DatePicker');
+  await expect(current).toBeInViewport();
+});
+
+test('menu filter offers a one-time handoff to document search for an empty result', {tag:['@mobile','@theme']}, async ({page, isMobile}) => {
+  const {input, nav} = await openMenuFilter(page, isMobile);
+  await input.fill('--ids-primary');
+  await expect(nav.getByRole('tree')).toHaveCount(0);
+  await nav.getByRole('button', {name:'문서 검색에서 찾기'}).click();
+  const search = page.getByRole('dialog', {name:'문서 검색'}).getByRole('combobox');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('--ids-primary');
+  await search.press('Escape');
+  await expect(search).toBeHidden();
+  await expect((await openDocumentSearch(page)).input).toHaveValue('');
+});
+
+test('menu filter avoids focus zoom on narrow screens and respects larger text', {tag:'@mobile'}, async ({page, isMobile}) => {
+  // Exercise narrow layouts with both coarse and fine primary pointers.
+  if (!isMobile) await page.setViewportSize({width:375, height:740});
+  const {input, sidebar} = await openMenuFilter(page, true);
+  await expect(sidebar.getByRole('button', {name:'메뉴 닫기'})).toBeFocused();
+  const fontSize = () => input.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  const size = await fontSize();
+  expect(size).toBeGreaterThanOrEqual(16);
+  const scale = await page.evaluate(() => visualViewport.scale);
+  if (isMobile) await input.tap();
+  else await input.click();
+  await expect(input).toBeFocused();
+  expect(await fontSize()).toBe(size);
+  expect(await page.evaluate(() => visualViewport.scale)).toBe(scale);
+  await page.evaluate(() => window.IdenfluPreferences.set({fontSize:18, lineHeight:28}));
+  await expect.poll(fontSize).toBeGreaterThanOrEqual(18);
+  await input.fill('그리드');
+  await expect(sidebar.locator('[aria-current=page]')).toContainText('DataGrid');
+  expect(await sidebar.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await input.press('Escape');
+  await expect(input).toHaveValue('');
+  await expect(input).toBeFocused();
+  await input.press('Escape');
+  await expect(page.getByRole('button', {name:'메뉴', exact:true})).toBeFocused();
 });
 
 test('mobile menu traps focus, dismisses on Escape and restores focus', { tag: ['@mobile', '@mobile-only'] }, async ({ page, isMobile }) => {
@@ -237,7 +340,7 @@ test('TOC and document pagination move focus and use the visible menu order', { 
 test('the templates follow the patterns in menu order and end the documents', { tag: '@mobile' }, async ({ page }) => {
   expect(flowRoutes).toEqual(['patterns/project-planning']);
   expect(templateRoutes[0]).toBe('templates');
-  expect(templateRoutes).toHaveLength(18);
+  expect(templateRoutes).toHaveLength(26);
   const hrefs = links => links.evaluateAll(items => items.map(item => item.getAttribute('href').slice(2)));
   const group = label => page.locator('#site-nav .docs-tree-summary').filter({hasText:label}).locator('..');
   const next = page.locator('#next-doc');

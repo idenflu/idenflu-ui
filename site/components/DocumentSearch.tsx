@@ -95,13 +95,14 @@ function searchResults(
   ];
 }
 
-/** Mounted only while the dialog is open, so every search starts empty. */
-function SearchPalette({ documents, input, onSelect }: {
+/** Mounted only while the dialog is open, so every search starts empty or with the query it was opened with. */
+function SearchPalette({ documents, input, initialQuery, onSelect }: {
   documents: readonly SearchDocument[];
   input: React.Ref<HTMLInputElement>;
+  initialQuery: string;
   onSelect: (result: SearchResult) => void;
 }) {
-  const [query, setQuery] = React.useState("");
+  const [query, setQuery] = React.useState(initialQuery);
   // undefined while loading, null when the request failed.
   const [sections, setSections] = React.useState<SectionIndex | null>();
   React.useEffect(() => {
@@ -143,14 +144,31 @@ function SearchPalette({ documents, input, onSelect }: {
   );
 }
 
+export type DocumentSearchHandle = {
+  /** Opens the search with a query already entered elsewhere, such as in the menu filter. */
+  open: (query: string) => void;
+};
+
 /** The search button in the top bar and its dialog, also opened with / or ⌘K and Ctrl+K. */
-export function DocumentSearch({ documents, onSelect }: {
+export const DocumentSearch = React.forwardRef<DocumentSearchHandle, {
   documents: readonly SearchDocument[];
   onSelect: (route: string, section?: string) => void;
-}) {
+}>(function DocumentSearch({ documents, onSelect }, ref) {
   const [open, setOpen] = React.useState(false);
+  const [initialQuery, setInitialQuery] = React.useState("");
   const input = React.useRef<HTMLInputElement>(null);
   const trigger = React.useRef<HTMLButtonElement>(null);
+  const show = (query = "") => {
+    setInitialQuery(query);
+    setOpen(true);
+  };
+  React.useImperativeHandle(ref, () => ({
+    open: (query) => {
+      // The dialog returns focus here, because the control that asked may be in the closed mobile menu.
+      trigger.current?.focus();
+      show(query);
+    },
+  }), []);
   React.useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       // Listening on window lets an example that handles the same keys, such as
@@ -165,7 +183,7 @@ export function DocumentSearch({ documents, onSelect }: {
       // An open dialog, the mobile menu or a wide example covers the button.
       if (document.querySelector("dialog:modal") || trigger.current?.closest("[inert]")) return;
       event.preventDefault();
-      setOpen(true);
+      show();
     };
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
@@ -182,7 +200,7 @@ export function DocumentSearch({ documents, onSelect }: {
         aria-label="문서 검색"
         aria-haspopup="dialog"
         aria-keyshortcuts="/ Control+K Meta+K"
-        onClick={() => setOpen(true)}
+        onClick={() => show()}
       >
         <SearchIcon />
         <span className="docs-search-open-text">문서 검색</span>
@@ -208,6 +226,7 @@ export function DocumentSearch({ documents, onSelect }: {
               <SearchPalette
                 documents={documents}
                 input={input}
+                initialQuery={initialQuery}
                 onSelect={({ route, section }) => {
                   setOpen(false);
                   onSelect(route, section);
@@ -220,4 +239,4 @@ export function DocumentSearch({ documents, onSelect }: {
       )}
     </>
   );
-}
+});

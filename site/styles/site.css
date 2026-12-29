@@ -42,6 +42,71 @@
   align-items: center;
   gap: var(--ids-space-02);
 }
+/* The menu filter stays above the scrolling document menu. */
+.docs-menu-filter {
+  flex-shrink: 0;
+  padding: var(--ids-space-03);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+.docs-menu-filter + .docs-navigation {
+  padding-block-start: var(--ids-space-03);
+}
+/* iOS zooms in on a focused field under 16px. Narrow windows keep the size without a coarse pointer too. */
+@media (max-width: 900px), (any-pointer: coarse) {
+  .docs-menu-filter .docs-menu-filter-input {
+    font-size: max(16px, var(--ids-font-size-body));
+  }
+}
+.docs-menu-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-01) var(--ids-space-03);
+  margin-block-start: var(--ids-space-02);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+.docs-menu-match {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--ids-space-02);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.docs-menu-note {
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+  font-weight: var(--ids-font-weight-regular);
+}
+.docs-menu-mark {
+  background: color-mix(in srgb, var(--ids-primary) 18%, transparent);
+  color: var(--ids-text);
+  font-weight: var(--ids-font-weight-semibold);
+}
+/* The current document already has a tinted row, so its match is underlined instead. */
+.docs-tree-item[aria-current] .docs-menu-mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+@media (forced-colors: active) {
+  .docs-menu-mark {
+    background: none;
+    text-decoration: underline 2px;
+  }
+}
+.docs-menu-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--ids-space-02);
+  padding: var(--ids-space-03);
+  overflow-wrap: anywhere;
+}
 /* Four entries stand in one row or pair up, so none is left alone. */
 .site-app .overview-links {
   grid-template-columns: repeat(2, minmax(0, 1fr));

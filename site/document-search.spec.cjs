@@ -4,13 +4,18 @@ const routes=require('./routes.json');
 
 const noOverflow=page=>page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth);
 
-test('the sidebar has no search and the top bar opens it with a button, / and Ctrl+K',{tag:['@mobile','@theme']},async({page})=>{
+test('the top bar opens document search independently of the menu filter with a button, / and Ctrl+K',{tag:['@mobile','@theme']},async({page,isMobile})=>{
   await page.goto('/index.html#/components/card');
-  await expect(page.locator('#sidebar input')).toHaveCount(0);
   const trigger=page.getByRole('button',{name:'문서 검색',exact:true});
   await expect(trigger).toBeInViewport();
   const dialog=page.getByRole('dialog',{name:'문서 검색',exact:true});
   const input=dialog.getByRole('combobox',{name:'문서 검색',exact:true});
+  if(isMobile)await page.getByRole('button',{name:'메뉴',exact:true}).click();
+  const filter=page.getByRole('searchbox',{name:'메뉴 필터'});
+  await filter.press('/');
+  await expect(filter).toHaveValue('/');
+  await expect(dialog).toBeHidden();
+  if(isMobile)await page.getByRole('dialog',{name:'문서 메뉴'}).getByRole('button',{name:'메뉴 닫기'}).click();
   for(const open of [()=>trigger.click(),()=>page.keyboard.press('/'),()=>page.keyboard.press('Control+k')]){
     await trigger.focus();
     await open();
