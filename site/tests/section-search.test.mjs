@@ -174,6 +174,10 @@ test('each FilterBar workflow can be found by its heading', () => {
     ['width', '필드 너비 조정'],
     ['surface', '테두리와 배경으로 외곽 지정'],
     ['many', '필드가 많은 조회'],
+    ['grid', '필드마다 다른 너비로 배치'],
+    ['action-layout', '조회 버튼 배치'],
+    ['details', '상세 조건 접기'],
+    ['groups', '같은 항목의 조건 묶기'],
     ['failure', '조회 실패와 다시 시도'],
     ['summary', '적용 조건 요약만 표시'],
   ]) {

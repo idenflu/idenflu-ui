@@ -323,6 +323,11 @@ export interface DescriptionListMessages {
   noValue: string;
 }
 
+export interface FilterBarMessages {
+  /** Button that shows and hides the detailed conditions. */
+  details: string;
+}
+
 /** File formats are "CSV" or "Excel". */
 export interface DataGridMessages {
   search: string;
@@ -535,6 +540,7 @@ export interface LocaleMessages {
   stepper?: StepperMessages;
   link?: LinkMessages;
   descriptionList?: DescriptionListMessages;
+  filterBar?: FilterBarMessages;
   dialog?: DialogMessages;
   imageViewer?: ImageViewerMessages;
   kanbanBoard?: KanbanBoardMessages;
@@ -930,6 +936,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
   stepper: { completed: "완료" },
   link: { opensInNewTab: "새 탭에서 열림" },
   descriptionList: { noValue: "값 없음" },
+  filterBar: { details: "상세 필터" },
   dialog: { confirm: "확인", cancel: "취소", retry: "다시 시도", pending: "처리하고 있습니다." },
   imageViewer: {
     viewer: "이미지 보기",
@@ -1315,6 +1322,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
   stepper: { completed: "Completed" },
   link: { opensInNewTab: "opens in a new tab" },
   descriptionList: { noValue: "No value" },
+  filterBar: { details: "More filters" },
   dialog: { confirm: "Confirm", cancel: "Cancel", retry: "Try again", pending: "Working…" },
   imageViewer: {
     viewer: "Image viewer",

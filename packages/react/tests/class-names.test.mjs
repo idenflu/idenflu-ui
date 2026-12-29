@@ -253,7 +253,7 @@ test('Segmented and Tree attach classes to every option, branch and category wit
 test('FilterBar, CommandPalette and popup classes mark the requested content', () => {
   const node = document.createElement('div');
   node.innerHTML = renderToStaticMarkup(h(React.Fragment, null,
-    h(FilterBar, { label: '조회', actions: '검색', classNames: { fields: 'fields', actions: 'actions' } }, '기간'),
+    h(FilterBar, { label: '조회', details: '담당자', actions: '검색', classNames: { fields: 'fields', details: 'details', actions: 'actions' } }, '기간'),
     h(CommandPalette, {
       label: '명령', items: [{ id: 'a', label: '편집', description: '수정' }, { id: 'b', label: '이동' }],
       onSelect() {}, classNames: { option: 'option', description: 'description' },
@@ -263,6 +263,7 @@ test('FilterBar, CommandPalette and popup classes mark the requested content', (
       h(DropdownMenuItem, { value: 'save', className: 'save' }, '저장')),
   ));
   assert.equal(node.querySelector('.fields').textContent, '기간');
+  assert.equal(node.querySelector('.details').textContent, '담당자');
   assert.equal(node.querySelector('.actions').textContent, '검색');
   assert.equal(node.querySelectorAll('.option[role=option]').length, 2);
   assert.equal(node.querySelectorAll('.description').length, 1);

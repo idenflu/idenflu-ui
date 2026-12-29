@@ -511,7 +511,7 @@ TextField·TextArea·NumberField, Select 계열, 날짜·시간 선택이 함께
 | `Tabs` | `list` · `tab` · `panel` · `closeButton` · `scrollButton` · `allTabsButton` | 목록 · 각 탭 · 숨긴 패널을 포함한 각 내부 패널 · 닫기 버튼 · 이전과 다음 이동 버튼 · 전체 탭 버튼 |
 | `Segmented` | `item` | 각 옵션 버튼 |
 | `Tree` | `branch` · `summary` · `label` · `children` · `item` · `categoryGroup` · `categoryLabel` | 가지 · 펼침 버튼 · 버튼 이름 · 하위 목록 · 끝 항목 · 분류 그룹 · 분류 제목 |
-| `FilterBar` | `fields` · `actions` | 필드 묶음 · 작업 영역 |
+| `FilterBar` | `fields` · `details` · `actions` | 기본 조건 · 상세 조건 · 작업 영역 |
 | `CommandPalette` | `option` · `description` | 각 결과 항목 · 항목 설명 |
 | `Popover`, `DropdownMenu` | `popup` | 팝업 |
 | `ImageViewer` | `stage` · `image` | 이미지를 표시하는 영역 · 현재 이미지. `className`은 `dialog`에 붙습니다. |
