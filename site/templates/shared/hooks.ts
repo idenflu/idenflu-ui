@@ -1,5 +1,5 @@
 import * as React from "react";
-import { failNext } from "./server";
+import { clearFailures, failNext } from "./server";
 
 /**
  * 화면을 열거나 load가 바뀌면 조회합니다. 앞선 요청은 취소하므로 늦게 온 응답이 새 조건의 결과를
@@ -148,14 +148,18 @@ export function useScreenLink(onChange: (change: ScreenChange) => void) {
 /** 예제 데이터와 '예제 상황' 메뉴를 연결합니다. key가 바뀌면 화면을 처음부터 다시 엽니다. */
 export function useExample<Api>(create: (empty: boolean) => Api) {
   const [run, setRun] = React.useState(() => ({ key: 0, api: create(false) }));
+  const start = (empty: boolean) => {
+    clearFailures();
+    setRun((current) => ({ key: current.key + 1, api: create(empty) }));
+  };
   const situations: Situations = {
     failRead: () => {
       failNext("read");
       setRun((current) => ({ ...current, key: current.key + 1 }));
     },
     failWrite: () => failNext("write"),
-    showEmpty: () => setRun((current) => ({ key: current.key + 1, api: create(true) })),
-    restore: () => setRun((current) => ({ key: current.key + 1, api: create(false) })),
+    showEmpty: () => start(true),
+    restore: () => start(false),
   };
   return { api: run.api, key: run.key, situations };
 }

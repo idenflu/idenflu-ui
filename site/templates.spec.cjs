@@ -147,7 +147,7 @@ test('orders: a shortage leaves its orders selected until stock arrives', intera
     await expect(heading(/부족한 상품/)).toBeFocused();
   }
   await menu(page, '주문');
-  await page.getByRole('checkbox', {name: /전체 선택/}).first().check();
+  // The two orders are still selected, so the reader does not look for them again.
   await button(page, '2건 출고').click();
   await expect(heading('출고 준비 0건')).toBeFocused();
   // Cancelling a shipped order returns its stock and leaves a record.
@@ -163,6 +163,82 @@ test('orders: a shortage leaves its orders selected until stock arrives', intera
   await menu(page, '입출고 이력');
   await expect(page.getByText(/출고 취소$/).first()).toBeVisible();
   await noOverflow(page);
+});
+
+for (const viewport of [{width: 1280, height: 900}, {width: 320, height: 740}]) {
+  test(`orders: only the order that failed is tried again after stock arrives, by keyboard at ${viewport.width}px`, async ({page}) => {
+    await page.setViewportSize(viewport);
+    await open(page, 'orders');
+    const heading = name => page.getByRole('heading', {level: 2, name});
+    const pick = id => page.getByRole('checkbox', {name: new RegExp(id)});
+    const receive = async (name, amount) => {
+      await button(page, `${name} 입고`).press('Enter');
+      const box = dialog(page, '입고 등록');
+      await expect(box.locator('input').first()).toBeFocused();
+      await page.keyboard.type(String(amount));
+      await button(box, '입고').press('Enter');
+      await expect(box).toBeHidden();
+    };
+    const goTo = name => button(page.getByRole('navigation', {name: '주요 메뉴'}), name).press('Enter');
+    for (const id of ['O-26114', 'O-26110']) await pick(id).press('Space');
+    await button(page, '2건 출고').press('Enter');
+    await expect(heading('출고 준비 6건')).toBeFocused();
+    await expect(page.getByRole('alert')).toContainText('O-26110: 접이식 북스탠드 1개 부족');
+    await button(page, '부족한 재고 보기').press('Enter');
+    await receive('접이식 북스탠드', 30);
+    await goTo('주문');
+    await expect(pick('O-26110')).toBeChecked();
+    await expect(page.getByRole('checkbox', {checked: true})).toHaveCount(1);
+    await expect(page.getByText(/개 부족/)).toHaveCount(0);
+    await expect(page.getByText('지금 재고로 다시 출고할 수 있는 주문 1건: O-26110')).toBeVisible();
+    await button(page, '1건 출고').press('Enter');
+    await expect(heading('출고 준비 5건')).toBeFocused();
+    await expect(page.getByText(/출고할 수 있는 주문/)).toHaveCount(0);
+    await noOverflow(page);
+    // Each product of the two orders left one record, and no other order was touched.
+    await goTo('입출고 이력');
+    await expect(page.getByText('O-26110 출고', {exact: true})).toHaveCount(1);
+    await expect(page.getByText('O-26114 출고', {exact: true})).toHaveCount(2);
+    for (const id of ['O-26113', 'O-26112', 'O-26111', 'O-26109', 'O-26108']) await expect(page.getByText(`${id} 출고`, {exact: true})).toHaveCount(0);
+  });
+}
+
+test('orders: a partial delivery leaves the exact shortage, and a cancelled order is not tried again', async ({page}) => {
+  await open(page, 'orders');
+  const heading = name => page.getByRole('heading', {level: 2, name});
+  await page.getByRole('checkbox', {name: /전체 선택/}).first().check();
+  await button(page, /건 출고$/).click();
+  const shortage = page.getByRole('alert').filter({hasText: '출고하지 못한 주문'});
+  const first = 'O-26110', second = 'O-26108';
+  await expect(shortage).toContainText('무선 충전 독서등 1개 부족');
+  const change = async (kind, amount) => {
+    await button(page, `무선 충전 독서등 ${kind}`).click();
+    const box = page.getByRole('dialog');
+    await box.locator('input').first().fill(String(amount));
+    if (kind === '재고 조정') await box.getByRole('textbox', {name: /조정 사유/}).fill('파손 폐기');
+    await button(box, kind === '입고' ? '입고' : '조정').click();
+    await expect(box).toHaveCount(0);
+  };
+  // The count follows the stock both ways: nothing left, then one of the three the order needs.
+  await button(shortage, '부족한 재고 보기').click();
+  await change('재고 조정', 0);
+  await menu(page, '주문');
+  await expect(shortage).toContainText('무선 충전 독서등 3개 부족');
+  await menu(page, '재고');
+  await change('입고', 1);
+  await menu(page, '주문');
+  await expect(shortage).toContainText('무선 충전 독서등 2개 부족');
+  await expect(shortage).toContainText('접이식 북스탠드 1개 부족');
+  await expect(button(page, '2건 출고')).toBeVisible();
+  await button(page, first).click();
+  await button(dialog(page, `${first} 주문`), '주문 취소').click();
+  await choose(page, dialog(page, /주문 취소$/), /취소 사유/, '주소 오류');
+  await button(dialog(page, /주문 취소$/), '주문 취소').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(heading('출고 준비 1건')).toBeVisible();
+  await expect(shortage).not.toContainText(first);
+  await expect(shortage).toContainText(second);
+  await expect(button(page, '1건 출고')).toBeVisible();
 });
 
 test('permissions: dependent rights, the review before saving and unsaved changes', interactive, async ({page}) => {
@@ -285,6 +361,38 @@ test('contracts: a draft is continued, a registered contract is edited and leavi
   await button(page, '변경 저장').click();
   await expect(button(page, '브랜드 개편')).toBeVisible();
   await expect(page.getByRole('heading', {name: '등록한 계약 3건'})).toBeFocused();
+});
+
+test('contracts: starting over also clears a failure that was waiting', interactive, async ({page}) => {
+  await open(page, 'contracts');
+  const saveDraft = async name => {
+    await button(page, '새 계약').click();
+    await page.getByRole('textbox', {name: /계약 이름/}).fill(name);
+    await button(page, '초안 저장').click();
+  };
+  const saved = page.getByText(/· 저장됨/), failed = page.getByRole('alert');
+  for (const start of ['처음 데이터로 되돌리기', '데이터 없이 시작']) {
+    await situation(page, '다음 저장 실패');
+    await situation(page, start);
+    await saveDraft('첫 요청');
+    await expect(saved).toBeVisible();
+    await expect(failed).toHaveCount(0);
+    await button(page, '목록으로').click();
+  }
+  // Without starting over the failure happens once and the input stays.
+  await situation(page, '다음 저장 실패');
+  await saveDraft('한 번 실패');
+  await expect(failed).toBeVisible();
+  await expect(page.getByRole('textbox', {name: /계약 이름/})).toHaveValue('한 번 실패');
+  await button(page, '초안 저장').click();
+  await expect(saved).toBeVisible();
+  // Deciding to stay does not start over, so the failure still waits.
+  await page.getByRole('textbox', {name: /계약 이름/}).fill('이어서 작성');
+  await situation(page, '다음 저장 실패');
+  await situation(page, '처음 데이터로 되돌리기');
+  await button(page, '계속 작성').click();
+  await button(page, '초안 저장').click();
+  await expect(failed).toBeVisible();
 });
 
 for (const id of ids) {

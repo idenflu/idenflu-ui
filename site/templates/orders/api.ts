@@ -3,10 +3,11 @@ import { Rejection, respond } from "../shared/server";
 import {
   movements as sampleMovements, orders as sampleOrders, products as sampleProducts, type Movement, type MovementKind, type Order, type Product,
 } from "./data";
+import { planShipping } from "./rules";
 
 export type Shop = { orders: Order[]; products: Product[]; movements: Movement[] };
-export type Shortage = { product: string; lack: number };
-export type ShipResult = { shop: Shop; shipped: string[]; failed: { id: string; shortages: Shortage[] }[] };
+/** failed는 재고가 모자라 출고하지 못한 주문입니다. 부족한 수량은 화면이 최신 재고로 계산합니다. */
+export type ShipResult = { shop: Shop; shipped: string[]; failed: string[] };
 
 /** 주문, 재고와 이력은 서로 맞아야 하므로 처리한 뒤의 세 자료를 한 번에 반환합니다. */
 export function createOrdersApi(empty: boolean) {
@@ -38,26 +39,14 @@ export function createOrdersApi(empty: boolean) {
       return shop();
     }),
 
-    /** 한 주문의 모든 상품이 있을 때만 출고합니다. 모자란 주문은 부족 수량과 함께 돌려줍니다. */
+    /** 한 주문의 모든 상품이 있을 때만 출고합니다. 그사이 출고하거나 취소한 주문은 건너뜁니다. */
     ship: (ids: readonly string[]) => respond("write", (): ShipResult => {
-      const shipped: string[] = [];
-      const failed: ShipResult["failed"] = [];
-      for (const id of ids) {
-        const order = find(id);
-        if (order.status !== "ready") continue;
-        const shortages = order.lines.flatMap(({ product, quantity }) => {
-          const lack = quantity - products.find((item) => item.id === product)!.stock;
-          return lack > 0 ? [{ product, lack }] : [];
-        });
-        if (shortages.length) {
-          failed.push({ id, shortages });
-          continue;
-        }
-        for (const { product, quantity } of order.lines) changeStock(product, -quantity, "ship", `${id} 출고`);
+      const plan = planShipping(ids.map(find), products);
+      for (const id of plan.ready) {
+        for (const { product, quantity } of find(id).lines) changeStock(product, -quantity, "ship", `${id} 출고`);
         patch(id, { status: "shipped" });
-        shipped.push(id);
       }
-      return { shop: shop(), shipped, failed };
+      return { shop: shop(), shipped: plan.ready, failed: plan.short.map((item) => item.id) };
     }),
 
     /** 이미 출고한 주문을 취소하면 상품을 재고로 되돌립니다. */
