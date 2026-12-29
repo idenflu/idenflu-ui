@@ -1,5 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";
+import sources from "../../../dist/demo-sources.json";
 import { DatePickerAPIReference } from "./api-reference";
 import { TemporalFieldFormExample } from "../../../temporal-field-form-example";
 import { DateBindingExample } from "./binding-example";
@@ -8,6 +9,7 @@ import { DateRangeLayoutDemo } from "./range-layout-demo";
 import { DateLabelPositionDemo } from "./label-position-demo";
 import { DatePickerLocaleDemo } from "./locale-demo";
 import { DateJumpDemo } from "./jump-demo";
+import { DateMotionExample } from "./motion.example";
 import { DateRangePresetsDemo } from "./range-presets-demo";
 import { DateUnavailableDemo } from "./unavailable-dates-demo";
 import { DatePickerPlaygroundDemos, DateRangePickerPlaygroundDemos } from "./playground-demo";
@@ -104,6 +106,21 @@ export function DateDemos() {
       <DateRangePickerPlaygroundDemos />
       {/* Unnumbered so the generated addresses of the following sections stay the same. */}
       <DateJumpDemo />
+      <Section
+        id="date-motion"
+        numbered={false}
+        title="달 이동 방향"
+        description="달력을 열고 상단 화살표를 누르면 다음 달은 오른쪽에서, 이전 달은 왼쪽에서 들어옵니다. 연도·월 목록도 같은 방향으로 움직이며 제목과 요일은 제자리에 있습니다. 속도는 가장 가까운 data-motion을 따르고, 없음이나 운영체제의 동작 줄이기에서는 바로 바뀝니다."
+      >
+        <DateMotionExample />
+        <CodeBlock
+          code={sources["date-picker/motion"]}
+          language="tsx"
+          copy
+          aria-label="달 이동 방향 코드"
+          maxHeight={480}
+        />
+      </Section>
       <DateUnavailableDemo />
       <DateRangePresetsDemo />
       <Section title="입력 상태">
