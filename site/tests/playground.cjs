@@ -3,6 +3,19 @@ const {expect} = require('@playwright/test');
 const views = {tag: ['@mobile', '@theme']};
 const noOverflow = page => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
+/** The props editors of each component document. A new editor is added here to have its code run. */
+const documentEditors = {
+  selection: ['Checkbox', 'Radio', 'Switch'], 'date-picker': ['DatePicker', 'DateRangePicker'], 'file-upload': ['FileUpload'],
+  'filter-bar': ['FilterBar'], 'number-fields': ['NumberField'], select: ['Select', 'SearchSelect', 'MultiSelect'],
+  'text-fields': ['TextField', 'TextArea'],
+  buttons: ['Button'], 'icon-button': ['IconButton'], link: ['Link'], badge: ['Badge'],
+  charts: ['BarChart', 'LineChart', 'ComboChart', 'PieChart', 'ProportionBar', 'Sparkline'],
+  chips: ['Chip'], 'data-grid': ['DataGrid'], 'gantt-chart': ['GanttChart'], 'kanban-board': ['KanbanBoard'],
+  'description-list': ['DescriptionList'], typography: ['Heading', 'Text', 'Caption'], table: ['Table'], 'tree-grid': ['TreeGrid'],
+  alert: ['Alert'], spinner: ['Spinner'], dialog: ['Dialog', 'ConfirmDialog'], drawer: ['Drawer'], tabs: ['Tabs'],
+};
+const sectionId = name => name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase() + '-playground';
+
 function editor(page, name) {
   const root = page.getByRole('group', {name: `${name} 조합 편집기`, exact: true});
   const code = root.getByRole('region', {name: `${name} 조합 코드`, exact: true});
@@ -55,7 +68,7 @@ function editor(page, name) {
 }
 
 async function open(page, context, route, name) {
-  const id = name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase() + '-playground';
+  const id = sectionId(name);
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto(`/index.html#/components/${route}?section=${id}-title`);
   await expect(page.locator(`#${id}-title`)).toBeFocused();
@@ -90,4 +103,4 @@ const write = async (page, editor, code) => {
   }, code);
 };
 
-module.exports = {editor, markup, open, noOverflow, views, write};
+module.exports = {documentEditors, editor, markup, open, noOverflow, sectionId, views, write};

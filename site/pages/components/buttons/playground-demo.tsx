@@ -97,7 +97,6 @@ export function ButtonPlaygroundDemos() {
         controls={buttonPlaygroundControls}
         defaults={buttonPlaygroundDefaults}
         code={buttonPlaygroundCode}
-        editable
       >
         {(values) => <ButtonPlaygroundExample values={values} />}
       </PropsPlayground>

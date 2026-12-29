@@ -16,8 +16,12 @@ import { tags } from "@lezer/highlight";
 // downloads the editor or the compiler by itself. Edited code runs in the reader's own
 // page and nowhere else: it is not stored and not part of a shared link.
 
-/** Name of the edited module in stack traces, which tells its errors from those of the page. */
-const fileName = "playground-example.tsx";
+/**
+ * Name of the edited module in stack traces, which tells its errors from those of the page. Each
+ * preview has its own, because a document can have several editors open at once.
+ */
+let previews = 0;
+const newFileName = () => `playground-example-${++previews}.tsx`;
 
 export type PlaygroundProblem = {
   /** Kind, line and cause in one line. */
@@ -100,7 +104,7 @@ const isComponent = (value: unknown): value is React.ComponentType =>
   typeof value === "function" || (typeof value === "object" && value !== null && "$$typeof" in value);
 
 /** Compiles a TSX module and returns the component it exports. Lines keep their numbers. */
-export function compilePlaygroundCode(code: string): React.ComponentType {
+export function compilePlaygroundCode(code: string, fileName = "playground-example.tsx"): React.ComponentType {
   const compile = (text: string) => transform(text, {
     transforms: ["typescript", "jsx", "imports"], jsxRuntime: "automatic", production: true, filePath: fileName,
   }).code;
@@ -143,7 +147,7 @@ const reactErrors: Readonly<Record<string, string>> = {
   301: "렌더링 중에 상태를 계속 바꾸고 있어 실행을 멈췄습니다.",
 };
 
-function describe(error: unknown) {
+function describe(error: unknown, fileName: string) {
   const { message, stack } = error instanceof Error ? error : { message: String(error), stack: "" };
   const code = /^Minified React error #(\d+)/.exec(message)?.[1];
   const line = error instanceof PlaygroundCodeError && error.line
@@ -192,6 +196,7 @@ export function PlaygroundCodePreview({ code, worked, onWorked, onProblem }: {
   onWorked: (code: string) => void;
   onProblem: (problem: PlaygroundProblem | null) => void;
 }) {
+  const [fileName] = React.useState(newFileName);
   const ids = React.useRef(0);
   const working = React.useRef<Run | null>(null);
   const [run, setRun] = React.useState<Run | null>(null);
@@ -202,11 +207,11 @@ export function PlaygroundCodePreview({ code, worked, onWorked, onProblem }: {
   React.useLayoutEffect(() => {
     const compile = () => {
       try {
-        start(code, compilePlaygroundCode(code));
+        start(code, compilePlaygroundCode(code, fileName));
       } catch (error) {
-        latest.current.onProblem({ text: describe(error), stale: true });
+        latest.current.onProblem({ text: describe(error, fileName), stale: true });
         // Code opened again may be broken from the start.
-        if (!ids.current && worked !== code) start(worked, compilePlaygroundCode(worked), true);
+        if (!ids.current && worked !== code) start(worked, compilePlaygroundCode(worked, fileName), true);
       }
     };
     // The first code replaces the preview at once; later ones wait for a pause in typing.
@@ -218,8 +223,8 @@ export function PlaygroundCodePreview({ code, worked, onWorked, onProblem }: {
   // Event handlers and promises fail outside of React's error boundary.
   React.useEffect(() => {
     const report = (error: unknown) => {
-      if (error instanceof Error && (error instanceof PlaygroundCodeError || error.stack?.includes(fileName)))
-        latest.current.onProblem({ text: describe(error), stale: false });
+      if (error instanceof Error && error.stack?.includes(fileName))
+        latest.current.onProblem({ text: describe(error, fileName), stale: false });
     };
     const onError = (event: ErrorEvent) => report(event.error);
     const onRejection = (event: PromiseRejectionEvent) => report(event.reason);
@@ -241,9 +246,9 @@ export function PlaygroundCodePreview({ code, worked, onWorked, onProblem }: {
         const previous = working.current;
         working.current = null;
         const first = !previous && !run.restored && worked !== run.code;
-        latest.current.onProblem({ text: describe(error), stale: !!previous || first });
+        latest.current.onProblem({ text: describe(error, fileName), stale: !!previous || first });
         if (previous) start(previous.code, previous.Component, true);
-        else if (first) start(worked, compilePlaygroundCode(worked), true);
+        else if (first) start(worked, compilePlaygroundCode(worked, fileName), true);
         else setRun(null);
       }}
     >

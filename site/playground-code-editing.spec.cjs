@@ -1,17 +1,20 @@
 const {test, expect} = require('@playwright/test');
 const {readFileSync} = require('node:fs');
-const {markup, noOverflow, open, views, write} = require('./tests/playground.cjs');
+const {documentEditors, markup, noOverflow, open, sectionId, views, write} = require('./tests/playground.cjs');
 
 // 코드 직접 수정: the code of a props editor opens in a text editor and the preview runs it.
-const routes = {Button: 'buttons', DataGrid: 'data-grid'};
+const codeTools = (root, name) => ({
+  editor: root.getByRole('textbox', {name: `${name} 코드 편집기`, exact: true}),
+  editButton: root.getByRole('button', {name: '코드 직접 수정', exact: true}),
+  discard: root.getByRole('button', {name: '되돌리기', exact: true}),
+  problem: root.locator('.site-playground-problem'),
+});
 const start = async (page, context, name = 'Button') => {
-  const playground = await open(page, context, routes[name], name);
+  const route = Object.keys(documentEditors).find(route => documentEditors[route].includes(name));
+  const playground = await open(page, context, route, name);
   return {
     ...playground,
-    editor: playground.root.getByRole('textbox', {name: `${name} 코드 편집기`, exact: true}),
-    editButton: playground.root.getByRole('button', {name: '코드 직접 수정', exact: true}),
-    discard: playground.root.getByRole('button', {name: '되돌리기', exact: true}),
-    problem: playground.root.locator('.site-playground-problem'),
+    ...codeTools(playground.root, name),
   };
 };
 const component = (body, head = '') => `import { useEffect, useState } from 'react';
@@ -59,6 +62,91 @@ for (const name of ['Button', 'DataGrid']) {
     expect(errors).toEqual([]);
   });
 }
+
+// The playground page compares the previews of every editor, so here the code only has to run.
+for (const part of [0, 1]) test(`every component document opens the code of its editors, ${part + 1} of 2`, async ({page}) => {
+  test.slow();
+  const errors = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  await page.goto('/index.html');
+  for (const [route, names] of Object.entries(documentEditors).filter((_, index) => index % 2 === part)) {
+    for (const name of names) {
+      await page.evaluate(hash => { location.hash = hash; }, `#/components/${route}?section=${sectionId(name)}-title`);
+      await expect(page.locator(`#${sectionId(name)}-title`)).toBeFocused();
+      const root = page.getByRole('group', {name: `${name} 조합 편집기`, exact: true});
+      const {editor, editButton, discard, problem} = codeTools(root, name);
+      const source = await root.getByRole('region', {name: `${name} 조합 코드`, exact: true}).textContent();
+      await editButton.click();
+      await expect(editor, name).toBeFocused();
+      await expect(editor.locator('.cm-line').first(), name).toHaveText(source.split('\n')[0]);
+      await expect(root.locator('.site-playground-preview > *').first(), name).toBeAttached();
+      await expect(problem, name).toBeEmpty();
+      await discard.click();
+      await expect(editButton, name).toBeFocused();
+    }
+    await expect(page.getByRole('group', {name: / 조합 편집기$/}), route).toHaveCount(names.length);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('TextField takes an icon and text before its value, while TextArea keeps its own props and code', views, async ({page, context}) => {
+  const field = await start(page, context, 'TextField');
+  const areaRoot = page.getByRole('group', {name: 'TextArea 조합 편집기', exact: true});
+  const area = {
+    ...codeTools(areaRoot, 'TextArea'),
+    required: areaRoot.getByRole('switch', {name: 'required', exact: true}),
+    text: areaRoot.getByRole('region', {name: 'TextArea 미리보기', exact: true}).getByRole('textbox', {name: '자기소개'}),
+  };
+  await field.toggle('required');
+  await field.editButton.press('Enter');
+  await expect(field.editor).toBeFocused();
+  await expect(field.editor).toContainText('<TextField label="닉네임" required');
+  const edited = `import { useState } from 'react';
+import { TextField } from '@idenflu/idf-ui-react';
+import { UserIcon } from '@idenflu/idf-ui-react/icons';
+
+export function Example() {
+  const [value, setValue] = useState('1024');
+  return <TextField label="사번" prefix={<><UserIcon /> EMP-</>} value={value} onChange={(event) => setValue(event.target.value)} />;
+}`;
+  await write(page, field.editor, edited);
+  const number = field.preview.getByRole('textbox', {name: /사번/});
+  await expect(number).toHaveValue('1024');
+  await expect(field.preview.getByText('EMP-')).toBeVisible();
+  await expect(field.preview.locator('svg')).toBeVisible();
+  await expect(field.problem).toBeEmpty();
+  await field.root.getByRole('button', {name: '코드 복사', exact: true}).press('Space');
+  await expect(field.root.getByText('코드를 복사했습니다.', {exact: true})).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(edited);
+  await number.fill('2048');
+  await expect(number).toHaveValue('2048');
+  expect(await noOverflow(page)).toBe(true);
+
+  // The other editor of the document still follows its own props.
+  await expect(area.required).toBeEnabled();
+  await area.required.press('Space');
+  await expect(area.text).toHaveAttribute('required', '');
+  await area.text.fill('소개를 고쳤습니다.');
+  await expect(number).toHaveValue('2048');
+
+  // Both can be open at once. Code that fails says so beside itself only.
+  await area.editButton.click();
+  await expect(area.editor).toContainText('<TextArea label="자기소개" required');
+  await write(page, area.editor, component(`  return <Button onClick={() => { throw new Error('저장 실패'); }}>누르면 실패</Button>;`));
+  await areaRoot.getByRole('button', {name: '누르면 실패', exact: true}).click();
+  await expect(area.problem).toContainText('저장 실패');
+  await expect(field.problem).toBeEmpty();
+  await expect(number).toHaveValue('2048');
+
+  await field.discard.press('Enter');
+  await expect(field.editButton).toBeFocused();
+  await expect(field.preview.getByRole('textbox', {name: /닉네임/})).toHaveAttribute('required', '');
+  await expect(field.code).toContainText('<TextField label="닉네임" required');
+  await expect(area.editor).toContainText('누르면 실패');
+  await area.discard.click();
+  await expect(area.text).toHaveValue('반갑습니다.');
+  await expect(area.required).toBeChecked();
+});
 
 test('edits run in the preview, and 되돌리기 returns to the chosen props', views, async ({page, context}) => {
   const playground = await start(page, context);
