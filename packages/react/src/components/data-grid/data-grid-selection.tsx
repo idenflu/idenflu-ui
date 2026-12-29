@@ -97,6 +97,13 @@ export function useDataGridSelection<T>(
     const rowClickable = selectable && selectOnRowClick && (!isRowSelectable || isRowSelectable(row));
     return {
       'data-grid-row-id': rowId,
+      onDoubleClick: (event: React.MouseEvent<HTMLElement>) => {
+        const target = event.target as Element;
+        if (event.defaultPrevented || event.button !== 0 || isRowControl(target) ||
+            target.closest('[data-grid-row-id]') !== event.currentTarget) return;
+        const cell = target.closest('.idsDataGrid-cellContent, td[data-grid-column-id]');
+        cell?.querySelector<HTMLButtonElement>(':scope > [data-grid-edit], :scope > .idsDataGrid-cellContent > [data-grid-edit]')?.click();
+      },
       'data-selected': selectable && selectedSet.has(rowId) || undefined, 'data-row-selectable': rowClickable || undefined,
       onMouseDown: selectable ? (event: React.MouseEvent<HTMLElement>) => {
         // Shift+press would extend the text selection over the rows the click is about to select.

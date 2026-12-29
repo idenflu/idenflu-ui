@@ -86,7 +86,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   density: controlledDensity, defaultDensity = 'default', onDensityChange, showDensityToggle = true, showColumnDividers = false, showSideBorders = false, showColumnFilterToggle = false, showColumnVisibility = true,
   hiddenColumnIds, defaultHiddenColumnIds = [], onHiddenColumnIdsChange, columnOrder, defaultColumnOrder = [], onColumnOrderChange, reorderable = false, columnWidths, defaultColumnWidths, onColumnWidthsChange,
   loading = false, error, onRetry, externalConditions, emptyMessage: emptyMessageProp, maxHeight, fillHeight = false, cardBreakpoint, scrollResetKey, className, classNames = {},
-  exportable = false, exportFileName = 'data-grid.csv', exportFormats = ['csv'], exportColumns = 'visible', onCellEdit, onCellSave,
+  exportable = false, exportFileName = 'data-grid.csv', exportFormats = ['csv'], exportColumns = 'visible', onCellEdit, onCellSave, editOnTab,
   virtualized = false, pagination, slots: overrides, footer, onFocus, onBlur, ...rest
 }: DataGridProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const text = useLocale().messages.dataGrid;
@@ -184,7 +184,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   });
 
   const rowLabel = (row: T) => String(getRowLabel ? getRowLabel(row) : getRowId(row));
-  const { editing, cards, keepsDraft, refusalCount, renderEditor, renderEditButton, saveMessage } = useDataGridEditing(root, scroll, {getRowId, rowLabel, onCellEdit, onCellSave, narrow, text});
+  const { editing, cards, keepsDraft, refusalCount, renderEditor, renderEditButton, saveMessage } = useDataGridEditing(root, scroll, {getRowId, rowLabel, onCellEdit, onCellSave, narrow, text, editOnTab, rows:shownRows, columns:visibleColumns});
   const [focusedRowId, focusCapture, leaveRow] = useDataGridFocusedRow(root, scroll, shownIds, blocked);
   const keepRowIds = React.useMemo(() => [...new Set([editing?.rowId, focusedRowId].filter((value): value is string => value != null))], [editing?.rowId, focusedRowId]);
 

@@ -266,13 +266,24 @@ const rootClasses = cva("idsField-root", {
   },
 });
 
-export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
+/** A cell owns its commit timing and errors, including partially typed values. */
+export function cellDecimal(raw: string): string | undefined {
+  const places = halfWidth(raw).split(".")[1]?.length ?? 0;
+  const number = readNumber(raw, places, false, []);
+  if (number.error) return undefined;
+  if (number.value == null) return "";
+  const value = formatNumber(number.value, places, false, number.digits);
+  return Number.isFinite(Number(value)) ? value : undefined;
+}
+
+export const NumberFieldControl = React.forwardRef<HTMLInputElement, NumberFieldProps & {cellEditor?: boolean}>(
   function NumberField(
     {
       label,
       hideLabel = false,
       hideStepper = false,
       changeOnInput = false,
+      cellEditor = false,
       placeholder,
       id,
       name,
@@ -611,7 +622,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               }}
               onBlur={() => {
                 focusPointer.current = null;
-                commit(setErrorAfterPress);
+                if (!cellEditor) commit(setErrorAfterPress);
               }}
               onFocus={(event) => {
                 if (selectOnFocus && !disabled) event.currentTarget.select();
@@ -669,7 +680,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
                 if (keys[event.key]) {
                   event.preventDefault();
                   adjust(...keys[event.key]);
-                } else if (event.key === "Enter") {
+                } else if (event.key === "Enter" && !cellEditor) {
                   event.preventDefault();
                   commit();
                 }
@@ -753,3 +764,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     );
   }
 );
+
+export const NumberField: React.ForwardRefExoticComponent<
+  NumberFieldProps & React.RefAttributes<HTMLInputElement>
+> = NumberFieldControl;

@@ -1799,6 +1799,10 @@
         "type": "\"compact\" | \"default\" | undefined",
         "optional": true
       },
+      "editOnTab": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "emptyMessage": {
         "type": "React.ReactNode",
         "optional": true

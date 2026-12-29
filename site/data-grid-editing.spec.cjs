@@ -60,3 +60,17 @@ test('a refused date is fixed and saved, and a lost connection is retried', { ta
   await button('품목 저장').click();
   await expect(row).toContainText('강화 프레임');
 });
+
+test('the order example saves and continues editing with Tab in either direction', {tag:'@mobile'}, async ({page}) => {
+  const {button,editor} = await open(page,'data-grid-cell-editors');
+  await button('알루미늄 프레임 수량 편집').press('F2');
+  const qty = editor('수량').getByRole('spinbutton');
+  await qty.fill('42');
+  await qty.press('Tab');
+  const state = editor('상태').getByRole('combobox');
+  await expect(state).toBeFocused();
+  await state.press('Shift+Tab');
+  await expect(qty).toBeFocused();
+  await expect(qty).toHaveValue('42');
+  await expect(editor('수량').getByRole('button',{name:'수량 취소'})).toBeInViewport();
+});

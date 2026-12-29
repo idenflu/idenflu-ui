@@ -64,7 +64,8 @@ function tokens(page, names) {
 // The editor boundary and the first opaque background behind it, after transitions end.
 const sample = input => input.evaluate(async element => {
   await Promise.all(element.closest('tr').getAnimations({subtree:true}).filter(animation => animation instanceof CSSTransition).map(animation => animation.finished));
-  const style = getComputedStyle(element);
+  // NumberField draws the border on the group around its input.
+  const style = getComputedStyle(element.closest('.idsField-group') || element);
   let node = element.closest('td'), background = 'rgba(0, 0, 0, 0)';
   while (node && (background = getComputedStyle(node).backgroundColor) === 'rgba(0, 0, 0, 0)') node = node.parentElement;
   return {border:style.borderTopColor, shadow:style.boxShadow, background};

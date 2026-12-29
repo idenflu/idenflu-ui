@@ -38,7 +38,7 @@ const columns: DataGridColumn<Order>[] = [
 export default function OrderGrid() {
   const [rows, setRows] = useState(firstRows);
 
-  return <DataGrid label="셀 편집 발주 목록" rows={rows} columns={columns} getRowId={row => row.id} getRowLabel={row => row.item} pagination={false}
+  return <DataGrid editOnTab label="셀 편집 발주 목록" rows={rows} columns={columns} getRowId={row => row.id} getRowLabel={row => row.item} pagination={false}
     onCellEdit={({ rowId, columnId, value }) => setRows(current => current.map(row => (
       row.id === rowId ? { ...row, [columnId]: columnId === 'quantity' ? Number(value) : value } : row
     )))} />;

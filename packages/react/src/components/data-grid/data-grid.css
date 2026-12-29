@@ -501,6 +501,7 @@
    * These follow the Table rules: hover or keyboard focus on an unselected row uses the
    * hover tone, and hover on a selected row uses the selected hover tone.
    */
+  & :where(.idsDataGrid-table tbody tr:not([data-selected="true"]):has(.idsDataGrid-editor) > td),
   & :where(.idsDataGrid-table tbody tr:not([data-selected="true"], .idsDataGrid-virtualSpacer)):has(:focus-visible)
     > :where(td:not(.idsDataGrid-stateCell)),
   &:where(:not([data-scrolling="true"]))
@@ -853,20 +854,29 @@
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  align-items: start;
+  align-items: center;
   gap: var(--ids-space-01);
   min-width: 0;
+  text-align: start;
 
   :where(&) > .idsField-input {
-    flex: 1 1 96px;
+    flex: 1 1 88px;
     box-sizing: border-box;
     min-width: 0;
   }
 
-  /* A date with its calendar button is wider than a word. The buttons move below when needed. */
+  /* Preserve the usable width of calendars and custom fields before wrapping actions. */
   :where(&) > .idsDataGrid-editorField {
     flex: 1 1 136px;
     min-width: 0;
+  }
+
+  :where(&[data-editor="number"]) > .idsDataGrid-editorField {
+    flex-basis: 64px;
+  }
+
+  :where(&[data-editor="select"]) > .idsDataGrid-editorField {
+    flex-basis: 96px;
   }
 
   /* Takes focus from a search or filter whose text must not continue in the draft. The move
@@ -891,10 +901,15 @@
 }
 
 .idsDataGrid-editorButton {
-  width: 28px;
+  width: var(--_ids-control-height);
   height: var(--_ids-control-height);
   min-height: 0;
   padding: 6px;
+
+  @media (pointer: coarse) {
+    min-width: 36px;
+    min-height: 36px;
+  }
 }
 
 .idsDataGrid-editorError,
@@ -1011,6 +1026,7 @@
     }
   }
 
+  &:where(:has(.idsDataGrid-editor)),
   &:has(:focus-visible) {
     background: var(--ids-surface-hover);
   }

@@ -691,6 +691,12 @@ export interface DataGridProps<T> extends FocusWithinProps {
    */
   exportColumns?: 'visible' | 'all';
   /**
+   * 입력에서 Tab 또는 Shift+Tab으로 저장 후 같은 페이지의 다음 또는 이전 셀을 편집합니다.
+   * 이동할 셀이 없으면 기본 포커스 순서를 따릅니다.
+   * @defaultValue false
+   */
+  editOnTab?: boolean;
+  /**
    * 셀 편집을 저장할 때 호출합니다. 그리드는 rows를 바꾸지 않으므로 앱에서 값을 반영합니다.
    * onCellEdit과 onCellSave를 모두 생략하면 셀을 편집할 수 없습니다.
    * @defaultValue undefined
