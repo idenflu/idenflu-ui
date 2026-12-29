@@ -99,6 +99,14 @@ import { SurveysTemplate } from "./templates/surveys/page";
 import { QuotesTemplate } from "./templates/quotes/page";
 import { InspectionsTemplate } from "./templates/inspections/page";
 import { AttendanceTemplate } from "./templates/attendance/page";
+import { SettlementTemplate } from "./templates/settlement/page";
+import { BudgetTemplate } from "./templates/budget/page";
+import { CmsTemplate } from "./templates/cms/page";
+import { SalesTemplate } from "./templates/sales/page";
+import { AuditTemplate } from "./templates/audit/page";
+import { ProjectsTemplate } from "./templates/projects/page";
+import { AssetsTemplate } from "./templates/assets/page";
+import { SettingsTemplate } from "./templates/settings/page";
 
 export const documentPages: Partial<Record<string, { Page: React.ComponentType; usage?: string; inlineUsage?: boolean }>> = {
   "overview": { Page: OverviewPage },
@@ -202,4 +210,12 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "templates/quotes": { Page: QuotesTemplate },
   "templates/inspections": { Page: InspectionsTemplate },
   "templates/attendance": { Page: AttendanceTemplate },
+  "templates/settlement": { Page: SettlementTemplate },
+  "templates/budget": { Page: BudgetTemplate },
+  "templates/cms": { Page: CmsTemplate },
+  "templates/sales": { Page: SalesTemplate },
+  "templates/audit": { Page: AuditTemplate },
+  "templates/projects": { Page: ProjectsTemplate },
+  "templates/assets": { Page: AssetsTemplate },
+  "templates/settings": { Page: SettingsTemplate },
 };

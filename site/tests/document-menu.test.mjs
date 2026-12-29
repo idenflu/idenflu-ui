@@ -22,7 +22,7 @@ test('the menu runs from Getting started to Templates, which lists its overview 
   assert.deepEqual(groups.filter(group => parent(group) === 'Templates'), ['Templates']);
   const [overview, ...templates] = documents('Templates').map(item => item.route);
   assert.equal(overview, 'templates');
-  assert.equal(templates.length, 17);
+  assert.equal(templates.length, 25);
   assert.ok(templates.every(route => /^templates\/[a-z-]+$/.test(route)), templates.join(', '));
 });
 

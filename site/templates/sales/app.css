@@ -1,0 +1,133 @@
+.sal-pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+
+.sal-pipeline,
+.sal-detail {
+  gap: var(--ids-space-06);
+}
+
+.sal-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 200px);
+  gap: var(--ids-space-04);
+}
+
+.sal-stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  margin: var(--ids-space-04) 0 0;
+  border-block: 1px solid var(--ids-border);
+}
+
+.sal-stages > div {
+  padding: var(--ids-space-03) var(--ids-space-02);
+}
+
+.sal-stages dt {
+  color: var(--ids-text-secondary);
+}
+
+.sal-stages dd {
+  margin: var(--ids-space-01) 0 0;
+  font-weight: var(--ids-font-weight-semibold);
+}
+
+.sal-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-03);
+  min-height: 32px;
+}
+
+.sal-bulk-field {
+  flex: 0 1 140px;
+  min-width: 0;
+}
+
+.sal-card {
+  display: grid;
+  gap: var(--ids-space-02);
+  min-width: 0;
+}
+
+.sal-card > strong {
+  color: var(--ids-text);
+}
+
+.sal-next {
+  display: block;
+  color: var(--ids-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.sal-next[data-late] {
+  color: var(--ids-text-danger);
+}
+
+.sal-customer {
+  width: 100%;
+  padding: var(--ids-space-03);
+  border: 0;
+  background: transparent;
+  color: var(--ids-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.sal-customer:hover {
+  background: var(--ids-surface-hover);
+}
+
+.sal-customer[aria-current] {
+  background: var(--ids-surface-selected);
+  box-shadow: inset 3px 0 var(--ids-primary);
+}
+
+/* 선택 배경에서는 보조 글자색의 대비가 모자라 본문 색을 씁니다. */
+.sal-customer[aria-current] .app-sub,
+.sal-card[data-picked],
+.sal-card[data-picked] :is(.app-sub, .sal-next) {
+  color: var(--ids-text);
+}
+
+.sal-customer:focus-visible {
+  outline: 2px solid var(--ids-focus);
+  outline-offset: -2px;
+}
+
+.sal-deals {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ids-border);
+  list-style: none;
+}
+
+.sal-deals > li {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--ids-space-04);
+  padding-block: var(--ids-space-04);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+.sal-deals > li > :first-child {
+  min-width: 0;
+}
+
+.sal-deals .sal-next {
+  margin-top: var(--ids-space-02);
+}
+
+@media (max-width: 720px) {
+  .sal-filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sal-stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -7,28 +7,28 @@
 문서 수와 메뉴 순서는 [routes.json](../../site/routes.json)을 기준으로 합니다. 아래 문장은 이 목록에서 생성하며 `npm run docs:tokens`로 갱신하고 `npm run check`가 일치 여부를 확인합니다.
 
 <!-- generated:document-count:start -->
-Getting started 5개, Foundations 10개, Components 54개(입력 14개, 동작 6개, 데이터 표시 15개, 피드백 6개, 팝업 5개, 이동과 배치 8개 포함), Patterns 16개(화면 구성 3개, 조회·목록 4개, 상세·편집 2개, 입력·저장 4개, 접근 제어 1개, 업무 흐름 1개 포함), Templates 18개로 총 103개 문서입니다.
+Getting started 5개, Foundations 10개, Components 54개(입력 14개, 동작 6개, 데이터 표시 15개, 피드백 6개, 팝업 5개, 이동과 배치 8개 포함), Patterns 16개(화면 구성 3개, 조회·목록 4개, 상세·편집 2개, 입력·저장 4개, 접근 제어 1개, 업무 흐름 1개 포함), Templates 26개로 총 111개 문서입니다.
 <!-- generated:document-count:end -->
 
 Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](../reference/design-principles.md)을 업무 화면 예시로 설명합니다. 기본값을 정한 이유 옆에는 현재 브라우저에 적용한 색상과 크기를 표시합니다. 설치 방법과 변경 이력은 [Installation](https://idenflu.github.io/idenflu-ui/#/installation)에서 확인합니다.
 
 ## 업무 화면 템플릿으로 시작하기
 
-[템플릿 개요](https://idenflu.github.io/idenflu-ui/#/templates)에서 적용할 테마를 고르고 업무 화면 17종의 목록을 확인합니다. 화면마다 따로 있는 문서에서 실행해 보고 전체 프로젝트를 내려받습니다. 한 부분의 구성만 필요하면 [패턴](#업무에-맞는-패턴-찾기)을 먼저 확인하세요.
+[템플릿 개요](https://idenflu.github.io/idenflu-ui/#/templates)에서 업무 화면 25종을 살펴볼 수 있습니다. 업무 분류를 고르거나 ‘입고’처럼 하려는 일을 검색해 화면 구성과 대표 컴포넌트를 비교합니다. 템플릿을 열었다가 브라우저의 뒤로 가기를 누르면 보던 목록으로 돌아옵니다. 한 부분의 구성만 필요하면 [패턴](#업무에-맞는-패턴-찾기)을 먼저 확인하세요.
 
 | 업무 | 템플릿 |
 | --- | --- |
-| 현황과 관리 | [관리자 대시보드](https://idenflu.github.io/idenflu-ui/#/templates/dashboard), [회원·조직 관리](https://idenflu.github.io/idenflu-ui/#/templates/members), [주문·재고 관리](https://idenflu.github.io/idenflu-ui/#/templates/orders), [역할과 권한 설정](https://idenflu.github.io/idenflu-ui/#/templates/permissions), [근태 관리](https://idenflu.github.io/idenflu-ui/#/templates/attendance) |
-| 등록과 결재 | [복합 등록과 수정](https://idenflu.github.io/idenflu-ui/#/templates/contracts), [전자결재](https://idenflu.github.io/idenflu-ui/#/templates/approvals), [엑셀 일괄 등록](https://idenflu.github.io/idenflu-ui/#/templates/excel-import), [견적서 작성](https://idenflu.github.io/idenflu-ui/#/templates/quotes) |
-| 처리와 알림 | [대량 작업 관리](https://idenflu.github.io/idenflu-ui/#/templates/jobs), [알림 센터](https://idenflu.github.io/idenflu-ui/#/templates/notifications), [고객 상담 관리](https://idenflu.github.io/idenflu-ui/#/templates/support), [품질 검사 관리](https://idenflu.github.io/idenflu-ui/#/templates/inspections) |
-| 찾기와 분석 | [고급 검색](https://idenflu.github.io/idenflu-ui/#/templates/advanced-search), [설문 제작 및 결과 분석](https://idenflu.github.io/idenflu-ui/#/templates/surveys) |
-| 일정과 예약 | [일정 관리](https://idenflu.github.io/idenflu-ui/#/templates/calendar), [시설 예약 관리](https://idenflu.github.io/idenflu-ui/#/templates/reservations) |
+| 현황과 관리 | [관리자 대시보드](https://idenflu.github.io/idenflu-ui/#/templates/dashboard), [회원·조직 관리](https://idenflu.github.io/idenflu-ui/#/templates/members), [주문·재고 관리](https://idenflu.github.io/idenflu-ui/#/templates/orders), [역할과 권한 설정](https://idenflu.github.io/idenflu-ui/#/templates/permissions), [근태 관리](https://idenflu.github.io/idenflu-ui/#/templates/attendance), [자산 관리](https://idenflu.github.io/idenflu-ui/#/templates/assets), [시스템 환경설정](https://idenflu.github.io/idenflu-ui/#/templates/settings) |
+| 등록과 결재 | [복합 등록과 수정](https://idenflu.github.io/idenflu-ui/#/templates/contracts), [전자결재](https://idenflu.github.io/idenflu-ui/#/templates/approvals), [엑셀 일괄 등록](https://idenflu.github.io/idenflu-ui/#/templates/excel-import), [견적서 작성](https://idenflu.github.io/idenflu-ui/#/templates/quotes), [콘텐츠 관리](https://idenflu.github.io/idenflu-ui/#/templates/cms) |
+| 처리와 알림 | [대량 작업 관리](https://idenflu.github.io/idenflu-ui/#/templates/jobs), [알림 센터](https://idenflu.github.io/idenflu-ui/#/templates/notifications), [고객 상담 관리](https://idenflu.github.io/idenflu-ui/#/templates/support), [품질 검사 관리](https://idenflu.github.io/idenflu-ui/#/templates/inspections), [매출 정산·대사](https://idenflu.github.io/idenflu-ui/#/templates/settlement), [영업 파이프라인](https://idenflu.github.io/idenflu-ui/#/templates/sales) |
+| 찾기와 분석 | [고급 검색](https://idenflu.github.io/idenflu-ui/#/templates/advanced-search), [설문 제작 및 결과 분석](https://idenflu.github.io/idenflu-ui/#/templates/surveys), [예산 편성·집행](https://idenflu.github.io/idenflu-ui/#/templates/budget), [감사 로그](https://idenflu.github.io/idenflu-ui/#/templates/audit) |
+| 일정과 예약 | [일정 관리](https://idenflu.github.io/idenflu-ui/#/templates/calendar), [시설 예약 관리](https://idenflu.github.io/idenflu-ui/#/templates/reservations), [프로젝트 관리](https://idenflu.github.io/idenflu-ui/#/templates/projects) |
 
-전자결재부터 근태 관리까지 업무 흐름이 긴 12종의 문서에는 동작하는 예제와 함께 사용 기준, 실패했을 때의 복구 방법과 테스트 절차가 있습니다.
+각 문서에는 실행할 수 있는 예제와 사용 기준, 오류 복구 방법, 테스트 절차가 있습니다. **작업별 컴포넌트와 구현 파일**에서 컴포넌트를 누르면 사용법이 열리고, 파일을 누르면 해당 작업을 구현한 소스가 열립니다.
 
-- 템플릿 문서를 열면 그 화면의 미리보기가 바로 나타납니다. **미리보기 닫기**로 접고 **미리보기**로 다시 엽니다. **소스 보기**를 누르면 같은 자리에 소스가 대신 나타납니다. 미리보기 너비를 768px와 320px로 바꿔 좁은 화면을 확인하고, 1280px를 고르면 데스크톱 화면을 자리에 맞게 줄여 보여줍니다. **새 탭에서 열기**는 `?template=dashboard`처럼 화면마다 정해진 주소를 엽니다.
-- 화면 오른쪽 위의 **예제 상황**에서 조회 실패, 다음 저장 실패, 데이터 없는 상태를 만들 수 있습니다. 입력한 데이터는 브라우저 메모리에만 있어 새로고침하면 처음으로 돌아갑니다. 고급 검색에서 저장한 조건은 예외로, 사용자마다 이 브라우저에 남습니다. **처음 데이터로 되돌리기**를 누르면 지워집니다.
-- **소스 내려받기**는 `package.json`과 실행 설정까지 들어 있는 ZIP을 만듭니다. 미리보기와 같은 소스이며, 실행 방법과 실제 API를 연결할 파일은 함께 들어 있는 `README.md`에 있습니다. `@idenflu/idf-ui-react` 0.24.0 이상 0.25.0 미만을 설치합니다.
+- 템플릿 문서를 열면 그 화면의 미리보기가 바로 나타납니다. **미리보기 닫기**로 접고 **미리보기**로 다시 엽니다. **소스 보기**로 코드를 확인하고 **미리보기**로 돌아오면 입력과 화면 너비가 유지됩니다. 두 테마를 비교 중이면 양쪽 입력이 따로 남습니다. 미리보기 너비를 768px와 320px로 바꿔 좁은 화면을 확인하고, 1280px를 고르면 데스크톱 화면을 자리에 맞게 줄여 보여줍니다. **새 탭에서 열기**는 `?template=dashboard`처럼 화면마다 정해진 주소를 엽니다.
+- 화면 오른쪽 위의 **예제 상황**에서 조회 실패, 다음 저장 실패, 데이터 없는 상태를 만들 수 있습니다. 입력한 데이터는 브라우저 메모리에만 있어 새로고침하면 처음으로 돌아갑니다. 고급 검색에서 저장한 조건은 이 브라우저에 사용자별로 남습니다. **처음 데이터로 되돌리기**를 누르면 예제 데이터가 초기화되고 예약한 저장 실패도 해제됩니다.
+- **소스 내려받기**는 `package.json`과 실행 설정까지 들어 있는 ZIP을 만듭니다. 미리보기와 같은 소스이며, 실행 방법과 실제 API를 연결할 파일은 함께 들어 있는 `README.md`에 있습니다. `@idenflu/idf-ui-react` 0.26.0 이상 0.27.0 미만을 설치합니다.
 
 ### 편집한 테마를 적용해 내려받기
 

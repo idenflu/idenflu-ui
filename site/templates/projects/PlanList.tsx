@@ -1,10 +1,11 @@
 import * as React from "react";
 import { Chip, DataGrid, Select, TextField, type DataGridColumn, type DataGridEditorProps, type DataGridSort } from "@idenflu/idf-ui-react";
 import {
-  editableFields, isOverdue, ownerName, patchProblem, planOptions, planPeople, planPhases, planStatusColors, planStatuses, settlePatch,
+  planPeople, planPhases, planStatusColors, planStatuses,
   type PlanField, type PlanPatch, type PlanStatus, type PlanTask, type PlanUser,
-} from "./plan";
-import type { PlanViewSettings } from "./plan-view-settings";
+} from "./data";
+import { editableFields, isOverdue, ownerName, patchProblem, planOptions, settlePatch } from "./rules";
+import type { PlanViewSettings } from "./view-settings";
 
 const planStatusOrder = Object.keys(planStatuses);
 /** 목록, CSV와 이미지가 같은 값과 순서를 쓰도록 한곳에 둡니다. */

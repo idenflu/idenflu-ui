@@ -1,0 +1,76 @@
+.ast-filter {
+  flex: 0 1 200px;
+  min-width: 0;
+}
+
+.ast-pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+
+.ast-progress {
+  display: grid;
+  gap: var(--ids-space-02);
+}
+
+.ast-progress > p {
+  margin: 0;
+  color: var(--ids-text-secondary);
+}
+
+.ast-detail {
+  gap: var(--ids-space-08);
+}
+
+.ast-race {
+  display: grid;
+  justify-items: start;
+  gap: var(--ids-space-03);
+  padding: var(--ids-space-04);
+  border: 1px dashed var(--ids-border-strong);
+}
+
+.ast-race > p {
+  margin: 0;
+}
+
+.ast-find-row {
+  align-items: flex-end;
+}
+
+.ast-find {
+  flex: 0 1 280px;
+  min-width: 0;
+}
+
+.ast-checks {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ids-border);
+  list-style: none;
+}
+
+.ast-checks > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-03) var(--ids-space-05);
+  padding: var(--ids-space-04) var(--ids-space-02);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+.ast-check-main {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ast-difference {
+  margin: var(--ids-space-02) 0 0;
+}
+
+@media (max-width: 720px) {
+  .ast-filter,
+  .ast-find {
+    flex: 1 1 100%;
+  }
+}

@@ -3,8 +3,9 @@ import {
   Alert, Box, Button, Caption, Checkbox, CheckboxGroup, Dialog, DialogActions, DialogContent, DialogTitle, Drawer, DrawerActions, DrawerContent, DrawerTitle,
   EmptyState, Spinner, Timeline,
 } from "@idenflu/idf-ui-react";
-import type { PlanChange } from "./plan-server";
-import { editableFields, pickFields, planItems, sameItem, type PlanItem, type PlanPatch, type PlanTask, type PlanUser } from "./plan";
+import type { PlanChange } from "./api";
+import { type PlanPatch, type PlanTask, type PlanUser } from "./data";
+import { editableFields, pickFields, planItems, sameItem, type PlanItem } from "./rules";
 
 const historyTime = (at: string) => new Date(at).toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
 const historyPage = 20;

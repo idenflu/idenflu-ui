@@ -4,28 +4,10 @@ const {auditAxe} = require('../tests/axe.cjs');
 
 // The templates as standalone screens (?template=<id>) and the document that offers them.
 // Each new flow has its own <id>-template.spec.cjs. The files of the downloaded projects are covered by tests/templates.test.mjs.
-const titles = {
-  dashboard: '관리자 대시보드',
-  members: '회원·조직 관리',
-  orders: '주문·재고 관리',
-  permissions: '역할과 권한 설정',
-  contracts: '복합 등록과 수정',
-  approvals: '전자결재',
-  jobs: '대량 작업 관리',
-  'excel-import': '엑셀 일괄 등록',
-  notifications: '알림 센터',
-  'advanced-search': '고급 검색',
-  calendar: '일정 관리',
-  support: '고객 상담 관리',
-  reservations: '시설 예약 관리',
-  surveys: '설문 제작 및 결과 분석',
-  quotes: '견적서 작성',
-  inspections: '품질 검사 관리',
-  attendance: '근태 관리',
-};
+const titles = require('./template-titles.cjs');
 const ids = Object.keys(titles);
 const interactive = {tag: ['@mobile', '@theme']};
-async function auditState(page) {
+async function auditState(page, options) {
   // A dialog or an error may have just appeared. Measure its final colors.
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -33,7 +15,7 @@ async function auditState(page) {
       .filter(animation => animation.effect?.getComputedTiming().endTime < Infinity)
       .map(animation => animation.finished));
   });
-  const {unexpected, incomplete} = await auditAxe(page);
+  const {unexpected, incomplete} = await auditAxe(page, options);
   expect({unexpected, incomplete}).toEqual({unexpected: [], incomplete: []});
 }
 const both = {tag: ['@mobile']};
@@ -421,6 +403,8 @@ for (const id of ids) {
 }
 
 test('the overview chooses the theme and lists every template without running one', both, async ({page}) => {
+  const requested = [];
+  page.on('request', request => { if (/template-(?!styles)[\w-]+\.json|template=/.test(request.url())) requested.push(request.url()); });
   await page.goto('/index.html#/templates');
   await expect(page.getByRole('heading', {level: 1, name: '템플릿 개요'})).toBeVisible();
   for (const section of ['theme', 'run', 'adapt']) await expect(page.locator(`#templates-${section}-title`)).toBeVisible();
@@ -428,14 +412,79 @@ test('the overview chooses the theme and lists every template without running on
   const links = view.locator('a[href^="#/templates/"]');
   await expect.poll(() => links.evaluateAll(items => items.map(item => item.getAttribute('href')))).toEqual(ids.map(id => `#/templates/${id}`));
   await expect(links).toContainText(ids.map(id => titles[id]));
+  // Every card shows what the screen looks like and which components it is made of.
+  const cards = page.locator('#templates-list article');
+  await expect(cards).toHaveCount(ids.length);
+  await expect(cards.locator('svg.template-scene')).toHaveCount(ids.length);
+  for (const text of await cards.locator('p:last-child').allTextContents()) expect(text).toMatch(/^[A-Z][A-Za-z]+( · [A-Z][A-Za-z]+)*$/);
   // Running, opening, reading and downloading belong to each template's own document.
   await expect(page.locator('main iframe')).toHaveCount(0);
   await expect(view.getByRole('button', {name: /(미리보기|내려받기|소스 보기)$/})).toHaveCount(0);
   await expect(view.getByRole('link', {name: /새 탭에서 열기$/})).toHaveCount(0);
+  expect(requested).toEqual([]);
   await noOverflow(page);
   await links.nth(ids.indexOf('orders')).click();
   await expect(page).toHaveURL(/#\/templates\/orders$/);
   await expect(page.getByRole('heading', {level: 1, name: titles.orders, exact: true})).toBeFocused();
+});
+
+test('the mobile contents lead from the preview to usage, recovery and testing', {tag: ['@mobile', '@mobile-only']}, async ({page}) => {
+  const toc = page.locator('.docs-toc');
+  for (const id of ['dashboard', 'members', 'orders', 'permissions', 'contracts']) {
+    await page.goto(`/index.html#/templates/${id}`);
+    await expect(page.locator(`#${id}-example iframe`)).toBeVisible();
+    for (const part of ['usage', 'recovery', 'testing']) {
+      const heading = `${id}-${part}-title`;
+      await toc.locator('summary').press('Space');
+      await toc.locator(`a[href$="section=${heading}"]`).press('Enter');
+      await expect(page.locator(`#${heading}`)).toBeFocused();
+      await expect(toc.getByRole('navigation')).toBeHidden();
+    }
+  }
+});
+
+test('the overview is searched and narrowed by keyboard, and Back returns to the same place', interactive, async ({page}) => {
+  await page.goto('/index.html#/templates');
+  const list = page.locator('#templates-list'), links = list.locator('a[href^="#/templates/"]');
+  const search = list.getByRole('searchbox', {name: '업무나 동작으로 찾기'}), category = list.getByRole('group', {name: '업무 분류'});
+  const titleOf = id => list.getByRole('link', {name: titles[id], exact: true});
+  await search.fill('입고');
+  await expect(titleOf('orders')).toBeVisible();
+  await expect(links).not.toHaveCount(ids.length);
+  await search.fill('');
+  await category.getByRole('button', {name: /^일정과 예약 \d+$/}).press('Enter');
+  await expect(titleOf('calendar')).toBeVisible();
+  await expect(titleOf('reservations')).toBeVisible();
+  await expect(titleOf('orders')).toHaveCount(0);
+  // Both conditions apply together.
+  await search.fill('입고');
+  await expect(links).toHaveCount(0);
+  await expect(list.getByRole('heading', {name: '조건에 맞는 템플릿이 없습니다'})).toBeVisible();
+  await auditState(page);
+  await button(list, '조건 지우기').press('Enter');
+  await expect(search).toBeFocused();
+  await expect(links).toHaveCount(ids.length);
+  expect(new Set(await links.evaluateAll(items => items.map(item => item.getAttribute('href')))).size).toBe(ids.length);
+  await auditState(page);
+  await noOverflow(page);
+
+  await search.fill('승인');
+  const count = await links.count();
+  await titleOf('approvals').focus();
+  const position = await page.evaluate(() => scrollY);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', {level: 1, name: titles.approvals, exact: true})).toBeFocused();
+  await page.goBack();
+  await expect(titleOf('approvals')).toBeFocused();
+  await expect(titleOf('approvals')).toBeInViewport();
+  await expect(search).toHaveValue('승인');
+  await expect(links).toHaveCount(count);
+  expect(Math.abs(await page.evaluate(() => scrollY) - position)).toBeLessThanOrEqual(2);
+  // A link to the overview opens the whole list from its top.
+  await page.goto('/index.html#/overview');
+  await page.locator('main a[href="#/templates"]').first().click();
+  await expect(page.getByRole('heading', {level: 1, name: '템플릿 개요'})).toBeFocused();
+  await expect(links).toHaveCount(ids.length);
 });
 
 test('every template has its own document with its tasks, actions and the way to the theme', both, async ({page}) => {
@@ -487,7 +536,9 @@ test('a template document previews, shows and downloads the same project', both,
   await button(section, '주문·재고 관리 소스 보기').click();
   await expect(button(section, '주문·재고 관리 소스 닫기')).toHaveAttribute('aria-expanded', 'true');
   await expect(show).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('main iframe')).toHaveCount(0);
+  // The preview stays open behind the source, out of sight and out of reach.
+  await expect(page.locator('main iframe')).toHaveCount(1);
+  await expect(page.locator('main iframe')).not.toBeInViewport();
   await choose(page, section, '주문·재고 관리 파일', 'src/orders/api.ts');
   await expect(section.getByRole('region', {name: '주문·재고 관리 src/orders/api.ts'})).toContainText('createOrdersApi');
   const [download] = await Promise.all([page.waitForEvent('download'), button(section, '주문·재고 관리 소스 내려받기').click()]);
@@ -501,6 +552,78 @@ test('a template document previews, shows and downloads the same project', both,
   await section.getByRole('link', {name: '실행 방법', exact: true}).click();
   await expect(page).toHaveURL(/#\/templates\?section=templates-run$/);
   await expect(page.locator('#templates-run-title')).toBeFocused();
+});
+
+test('reading the source keeps unsaved input, its step and the width of the preview', interactive, async ({page}) => {
+  await page.goto('/index.html#/templates/contracts');
+  const section = page.locator('#contracts-example'), title = titles.contracts;
+  const preview = page.frameLocator(`iframe[title="${title} 미리보기"]`), name = preview.getByRole('textbox', {name: /계약 이름/});
+  await section.getByText('320px', {exact: true}).click();
+  await button(preview, '새 계약').click();
+  await name.fill('검토용 계약');
+  await button(section, `${title} 소스 보기`).click();
+  const code = section.getByRole('region', {name: new RegExp(`^${title} src/`)});
+  await expect(code).toContainText('export function App');
+  // Tab goes through the source and past it without entering the screen behind.
+  const select = section.getByRole('combobox', {name: new RegExp(`^${title} 파일`)});
+  await select.focus();
+  for (let count = 0; count < 8; count += 1) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement.tagName)).not.toBe('IFRAME');
+    expect(await page.evaluate(() => !!document.activeElement.closest('.template-running'))).toBe(false);
+  }
+  await button(section, `${title} 미리보기`).click();
+  await expect(name).toBeVisible();
+  await expect(name).toHaveValue('검토용 계약');
+  await expect(preview.getByRole('heading', {level: 2, name: '기본 정보', exact: true})).toBeVisible();
+  await expect(section.getByRole('group', {name: `${title} 미리보기 너비`}).getByRole('button', {name: '320px'})).toHaveAttribute('aria-pressed', 'true');
+  await name.fill('검토용 계약 2차');
+  await expect(name).toHaveValue('검토용 계약 2차');
+});
+
+test('two compared themes each keep their own input while the source is read', both, async ({page}) => {
+  await page.goto('/index.html#/templates/contracts');
+  const section = page.locator('#contracts-example'), title = titles.contracts;
+  await section.getByRole('switch', {name: '두 테마 나란히 비교'}).check();
+  const names = ['기본 테마', '편집한 테마'].map(theme => page.frameLocator(`iframe[title="${title} ${theme} 미리보기"]`));
+  for (const [index, frame] of names.entries()) {
+    await expect(frame.getByRole('heading', {level: 1})).toBeVisible();
+    await button(frame, '새 계약').click();
+    await frame.getByRole('textbox', {name: /계약 이름/}).fill(`계약 ${index + 1}`);
+  }
+  await button(section, `${title} 소스 보기`).click();
+  await expect(section.getByRole('region', {name: new RegExp(`^${title} src/`)})).toBeVisible();
+  // 소스 닫기 also returns to the preview that was open.
+  await button(section, `${title} 소스 닫기`).click();
+  for (const [index, frame] of names.entries()) await expect(frame.getByRole('textbox', {name: /계약 이름/})).toHaveValue(`계약 ${index + 1}`);
+});
+
+test('a main task opens its component document and the file that builds it', interactive, async ({page}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {value: {writeText: async text => { window.copied = text; }}});
+  });
+  await page.goto('/index.html#/templates/orders');
+  const section = page.locator('#orders-example'), title = titles.orders;
+  const task = name => section.getByRole('listitem').filter({hasText: name}).filter({has: page.getByRole('button', {name: /소스 열기/})});
+  await expect(task('주문 목록과 출고').getByRole('link', {name: 'DataGrid 문서'})).toHaveAttribute('href', '#/components/data-grid');
+  const preview = page.frameLocator(`iframe[title="${title} 미리보기"]`);
+  await expect(preview.getByRole('heading', {level: 1, name: '주문 관리'})).toBeVisible();
+  await button(preview.getByRole('navigation', {name: '주요 메뉴'}), '재고').click();
+  const select = section.getByRole('combobox', {name: new RegExp(`^${title} 파일`)});
+  for (const [name, file, text] of [['주문 목록과 출고', 'Orders.tsx', 'export function Orders'], ['재고 확인과 입고', 'Stock.tsx', 'export function Stock'], ['재고 확인과 입고', 'api.ts', 'createOrdersApi']]) {
+    const link = button(section, `${file} 소스 열기, ${name}`);
+    await link.press('Enter');
+    await expect(select).toBeFocused();
+    const source = section.getByRole('region', {name: `${title} src/orders/${file}`});
+    await expect(source).toContainText(text);
+    await button(section, '코드 복사').press('Enter');
+    expect(await page.evaluate(() => window.copied)).toBe(await source.locator('code').textContent());
+    await button(section, `${title} 미리보기로 돌아가기`).press('Enter');
+    await expect(link).toBeFocused();
+    await expect(preview.getByRole('heading', {level: 1, name: '재고 관리'})).toBeVisible();
+  }
+  await auditState(page, {include: ['.template-works']});
+  await noOverflow(page);
 });
 
 test('the document is found by a screen name and an unknown template lists the known ones', async ({page}) => {

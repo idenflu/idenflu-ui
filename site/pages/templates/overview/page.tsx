@@ -1,14 +1,14 @@
 import * as React from "react";
-import { Alert, Button, ButtonLink, Card, CardDescription, CardTitle, CodeBlock, Grid, Link, Segmented } from "@idenflu/idf-ui-react";
+import { Alert, Button, ButtonLink, CodeBlock, Link, Segmented } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { documentHref } from "../../../document-routes";
-import { templates } from "../../../templates/catalog";
 import { setTemplateTheme, useTemplateTheme, type TemplateTheme } from "../../../templates/choice";
 import { themeOptions } from "../../../templates/preview";
 import { ThemeSummary } from "../../../theme-editor/labels";
 import { sameSettings } from "../../../theme-editor/library";
 import { createThemeOutput, defaultThemeSettings } from "../../../theme-editor/settings";
 import { useThemeEditor } from "../../../theme-editor/store";
+import { TemplateList } from "./template-list";
 
 const install = `npm login --scope=@idenflu --registry=https://npm.pkg.github.com --auth-type=legacy
 npm install
@@ -63,15 +63,8 @@ export function TemplatesPage({ section }: { section?: string }) {
         <ThemeChoice section={section} />
       </Section>
       <Section id="templates-list" title="템플릿 목록" numbered={false} className="patterns-group"
-        description="템플릿을 열면 화면을 미리 보거나 새 탭에서 실행하고, 소스를 확인해 내려받을 수 있습니다.">
-        <Grid container columns={{ xs: 1, md: 2 }} gap="space-04">
-          {templates.map(({ id, title, description }) => (
-            <Card key={id} className="pattern-card">
-              <CardTitle as="h3"><a href={documentHref(`templates/${id}`)}>{title}</a></CardTitle>
-              <CardDescription>{description}</CardDescription>
-            </Card>
-          ))}
-        </Grid>
+        description="업무나 동작으로 찾거나 분류를 골라 화면 구성과 대표 컴포넌트를 비교합니다. 템플릿을 열면 실행해 보고 소스를 내려받을 수 있습니다.">
+        <TemplateList />
       </Section>
       <Section id="templates-run" title="내려받은 프로젝트 실행" numbered={false}
         description="Node.js 22.12 이상이 필요합니다. 압축을 푼 폴더에서 아래 명령을 실행하세요. GitHub Packages에 이미 로그인한 컴퓨터에서는 첫 줄을 건너뜁니다.">

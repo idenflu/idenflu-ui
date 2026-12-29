@@ -2,10 +2,8 @@ import * as React from "react";
 import {
   Alert, Box, Button, Caption, ConfirmDialog, DateRangePicker, Drawer, DrawerActions, DrawerContent, DrawerTitle, NumberField, Select, TextArea, TextField,
 } from "@idenflu/idf-ui-react";
-import {
-  changedPatch, editableFields, ownerName, planOptions, planPeople, planPhases, planStatuses, planValues, settlePatch, unfinishedBefore,
-  type PlanField, type PlanStatus, type PlanTask, type PlanUser, type PlanValues,
-} from "./plan";
+import { planPeople, planPhases, planStatuses, type PlanField, type PlanStatus, type PlanTask, type PlanUser } from "./data";
+import { changedPatch, editableFields, ownerName, planOptions, planValues, settlePatch, unfinishedBefore, type PlanValues } from "./rules";
 
 export const emptyPlanValues: PlanValues = { title: "", phase: "plan", status: "todo", owner: null, start: null, end: null, progress: 0, note: "" };
 

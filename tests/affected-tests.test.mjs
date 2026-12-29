@@ -57,6 +57,14 @@ test('routine checks add the flow of one template, and shared template files kee
   assert.equal(plan('affected', own).scope, 'full');
 });
 
+test('project template changes cover both the app and the project planning pattern', () => {
+  const {site} = direct(changed('site/templates/projects/rules.ts')).files;
+  assert.ok(site.includes('site/projects-template.spec.cjs'));
+  for (const spec of Object.keys(specs).filter(file => file.startsWith('site/project-planning'))) {
+    assert.ok(site.includes(spec), spec);
+  }
+});
+
 test('routine checks of a template document add its flow and the checks the documents share', () => {
   const flow = 'site/approvals-template.spec.cjs';
   const shared = ['site/business-flows.spec.cjs', 'site/templates-theme.spec.cjs', 'site/templates.spec.cjs'];

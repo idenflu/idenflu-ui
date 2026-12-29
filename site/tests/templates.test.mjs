@@ -6,7 +6,7 @@ import {test} from 'node:test';
 import {promisify} from 'node:util';
 import {crc32} from 'node:zlib';
 import {packageRequire, siteRoot} from '../scripts/runtime.mjs';
-import {createTemplateMetadata, createTemplateProjects, readTemplates} from '../scripts/template-projects.mjs';
+import {createTemplateMetadata, createTemplateProjects, minimumPackageVersion, readTemplates} from '../scripts/template-projects.mjs';
 
 const ts=packageRequire('typescript');
 const {build}=packageRequire('esbuild');
@@ -19,7 +19,7 @@ const {createZip}=await import(`data:text/javascript;base64,${Buffer.from(zipMod
 
 test('every template has a folder, a standalone screen, a download and a document of its own',async()=>{
   const ids=templates.map(item=>item.id);
-  assert.equal(new Set(ids).size,17);
+  assert.equal(new Set(ids).size,ids.length);
   const folders=(await readdir(join(siteRoot,'templates'),{withFileTypes:true})).filter(item=>item.isDirectory()&&item.name!=='shared').map(item=>item.name);
   assert.deepEqual(folders.sort(),[...ids].sort());
   const routes=JSON.parse(await readFile(join(siteRoot,'routes.json'),'utf8')), documents=routes.filter(item=>item.group==='Templates');
@@ -38,6 +38,39 @@ test('every template has a folder, a standalone screen, a download and a documen
   }
   for(const {id,pattern} of templates) if(pattern) assert.ok(routes.some(item=>item.route===pattern),`${id} → ${pattern}`);
   assert.deepEqual(Object.keys(await createTemplateMetadata()).sort(),ids.flatMap(id=>[`template-${id}.json`,`template-styles-${id}.json`]).sort());
+});
+
+test('each task links to its downloaded files and the documents of the components it uses',async()=>{
+  const source=await readFile(join(siteRoot,'templates/guide.ts'),'utf8');
+  const {outputText}=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}});
+  const {templateGuides,templateCategories,componentDocuments}=await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
+  const routes=JSON.parse(await readFile(join(siteRoot,'routes.json'),'utf8'));
+  const components=new Set(routes.filter(item=>item.route.startsWith('components/')).map(item=>item.route));
+  assert.deepEqual(Object.keys(templateGuides).sort(),templates.map(item=>item.id).sort());
+  for(const {id} of templates) {
+    const {works,category}=templateGuides[id];
+    assert.ok(templateCategories[category],id);
+    assert.ok(works.length>0,id);
+    for(const work of works) {
+      const label=`${id} / ${work.name}`;
+      assert.ok(work.files[0]?.endsWith('.tsx'),label);
+      const used=new Set();
+      for(const name of work.files) {
+        const file=projects[id][`src/${id}/${name}`];
+        assert.ok(file,`${label} → ${name}`);
+        const module=ts.createSourceFile(name,file,ts.ScriptTarget.Latest);
+        for(const node of module.statements) {
+          if(!ts.isImportDeclaration(node)||node.moduleSpecifier.text!=='@idenflu/idf-ui-react') continue;
+          const bindings=node.importClause?.namedBindings;
+          if(bindings&&ts.isNamedImports(bindings)) for(const item of bindings.elements) used.add((item.propertyName??item.name).text);
+        }
+      }
+      for(const component of work.components) {
+        assert.ok(components.has(componentDocuments[component]),`${label} → ${component} document`);
+        assert.ok(used.has(component),`${label} → ${component} import`);
+      }
+    }
+  }
 });
 
 test('a download contains the source the preview runs and nothing from the documentation',async()=>{
@@ -63,7 +96,9 @@ test('a download contains the source the preview runs and nothing from the docum
     if(kept) assert.ok(files['README.md'].includes(kept),id);
     // The registry address only; a token never goes into a download.
     assert.equal(files['.npmrc'],'@idenflu:registry=https://npm.pkg.github.com\n');
-    assert.deepEqual(Object.keys(JSON.parse(files['package.json']).dependencies).sort(),['@idenflu/idf-ui-react','react','react-dom']);
+    const {dependencies}=JSON.parse(files['package.json']);
+    assert.deepEqual(Object.keys(dependencies).sort(),['@idenflu/idf-ui-react','react','react-dom']);
+    assert.equal(dependencies['@idenflu/idf-ui-react'],`^${minimumPackageVersion}`,id);
   }
 });
 

@@ -1,6 +1,7 @@
 import * as React from "react";
-import { settlePatch, placeTask, type PlanPatch, type PlanPlace, type PlanTask } from "./plan";
-import type { PlanApi, PlanDamage, PlanSaveResult } from "./plan-server";
+import { type PlanPatch, type PlanPlace, type PlanTask } from "./data";
+import { settlePatch, placeTask } from "./rules";
+import type { PlanApi, PlanDamage, PlanSaveResult } from "./api";
 
 /**
  * 저장 요청 한 번입니다. base는 편집을 시작할 때 화면에 있던 작업이고, 그 버전으로 충돌을 찾습니다. 저장할 때의
@@ -31,27 +32,28 @@ export function usePlan(api: PlanApi, onRemoteChange: (tasks: PlanTask[]) => voi
     tasks.current = next;
     setState((current) => ({ ...current, tasks: next, failed: false }));
   };
-  const fetchPlan = React.useCallback(async (quiet: boolean): Promise<void> => {
+  const fetchPlan = React.useCallback(async (quiet: boolean, signal?: AbortSignal): Promise<void> => {
     const issued = saves.current;
     try {
-      const loaded = await api.load();
-      if (!mounted.current) return;
+      const loaded = await api.load(signal);
+      if (!mounted.current || signal?.aborted) return;
       // 조회하는 사이 저장이 끝났으면 이 응답은 저장 전의 값일 수 있어 다시 조회합니다.
-      if (issued !== saves.current) return fetchPlan(quiet);
+      if (issued !== saves.current) return fetchPlan(quiet, signal);
       const before = new Map(tasks.current?.map((task) => [task.id, task.version]));
       tasks.current = loaded.tasks;
-      setState({ ...loaded, failed: false });
+      setState({ tasks: loaded.tasks, failed: false, notice: loaded.notice ?? "", damaged: loaded.damaged ?? null });
       if (quiet) remote.current(loaded.tasks.filter(({ id, version }) => before.get(id) !== version));
     } catch {
       // 뒤에서 하는 조회가 실패해도 보던 자료를 지우지 않습니다. 저장할 때 버전으로 다시 확인합니다.
-      if (mounted.current && !quiet) setState((current) => ({ ...current, failed: true }));
+      if (mounted.current && !quiet && !signal?.aborted) setState((current) => ({ ...current, failed: true }));
     }
   }, [api]);
   React.useEffect(() => {
     mounted.current = true;
-    void fetchPlan(false);
-    const stop = api.subscribe(() => void fetchPlan(true));
-    return () => { mounted.current = false; stop(); };
+    const controller = new AbortController();
+    void fetchPlan(false, controller.signal);
+    const stop = api.subscribe?.(() => void fetchPlan(true));
+    return () => { mounted.current = false; controller.abort(); stop?.(); };
   }, [api, fetchPlan, reload]);
 
   // 같은 작업을 이어서 바꾸면 앞의 저장이 끝난 뒤 보냅니다. 내 저장으로 오른 버전은 충돌이 아닙니다.
@@ -92,7 +94,7 @@ export function usePlan(api: PlanApi, onRemoteChange: (tasks: PlanTask[]) => voi
     savingIds: React.useMemo(() => new Set(pending.map(({ base }) => base.id)), [pending]),
     latest: (id: string) => tasks.current?.find((task) => task.id === id) ?? null,
     retry: () => { setState((current) => ({ ...current, failed: false })); setReload((value) => value + 1); },
-    repair: async (mode: "keep" | "reset") => { await api.repair(mode); await fetchPlan(false); },
+    repair: async (mode: "keep" | "reset") => { await api.repair?.(mode); await fetchPlan(false); },
     edit, create,
   };
 }

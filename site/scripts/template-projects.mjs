@@ -9,7 +9,7 @@ const root = join(siteRoot, 'templates');
  * The oldest published package every template runs on. Templates use only what this version
  * exports, so a download installs from the registry while the docs follow newer source.
  */
-export const minimumPackageVersion = '0.24.0';
+export const minimumPackageVersion = '0.26.0';
 
 const manifest = id => JSON.stringify({
   name: `idenflu-template-${id}`,

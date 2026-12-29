@@ -1,0 +1,125 @@
+.cms-list,
+.cms-runs {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ids-border);
+  list-style: none;
+}
+
+:is(.cms-list, .cms-runs) > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-04);
+  padding: var(--ids-space-04) var(--ids-space-02);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+:is(.cms-list, .cms-runs) > li > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cms-clock {
+  padding: var(--ids-space-05);
+  border: 1px dashed var(--ids-border-strong);
+}
+
+:is(.cms-list, .cms-runs) > li > :last-child {
+  flex: none;
+}
+
+.cms-state {
+  margin: var(--ids-space-02) 0 0;
+  color: var(--ids-text-secondary);
+}
+
+.cms-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: var(--ids-space-08) var(--ids-space-10);
+}
+
+.cms-layout form[hidden] {
+  display: none;
+}
+
+.cms-side {
+  gap: var(--ids-space-08);
+}
+
+.cms-category {
+  max-width: 240px;
+}
+
+/* 독자가 읽기 편한 너비로 보여 줍니다. */
+.cms-reader {
+  display: grid;
+  grid-template-columns: minmax(0, 720px);
+  gap: var(--ids-space-03);
+  min-width: 0;
+  padding: var(--ids-space-06);
+  border: 1px solid var(--ids-border);
+  overflow-wrap: anywhere;
+}
+
+.cms-body {
+  margin-top: var(--ids-space-03);
+  overflow-x: auto;
+}
+
+.cms-body > :first-child {
+  margin-top: 0;
+}
+
+.cms-body :is(h2, h3, h4) {
+  margin: var(--ids-space-06) 0 var(--ids-space-02);
+}
+
+.cms-body p {
+  margin: 0 0 var(--ids-space-03);
+}
+
+.cms-body figure {
+  margin: var(--ids-space-05) 0;
+}
+
+.cms-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.cms-body table {
+  border-collapse: collapse;
+}
+
+.cms-body :is(th, td) {
+  padding: var(--ids-space-02) var(--ids-space-03);
+  border: 1px solid var(--ids-border);
+  text-align: start;
+}
+
+.cms-body blockquote {
+  margin-inline: 0;
+  padding-inline-start: var(--ids-space-04);
+  border-inline-start: 2px solid var(--ids-border-strong);
+}
+
+.cms-body a {
+  color: var(--ids-text-accent);
+}
+
+@media (max-width: 960px) {
+  .cms-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .cms-reader,
+  .cms-clock {
+    padding: var(--ids-space-04);
+  }
+}

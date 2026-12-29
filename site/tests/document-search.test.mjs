@@ -163,6 +163,14 @@ test('a business flow is listed once, as its template document', () => {
     support: ['고객 상담 관리', '상담 이력', '이관'], reservations: ['시설 예약 관리', '회의실 예약', '중복 방지'],
     surveys: ['설문 제작 및 결과 분석', '설문조사', '조건부 질문'], quotes: ['견적서 작성', '부가세', '인쇄'],
     inspections: ['품질 검사 관리', '체크리스트', '시정 조치'], attendance: ['근태 관리', '출퇴근', '교대근무', '휴가'],
+    settlement: ['매출 정산·대사', '매출 정산', '차액 조정'],
+    budget: ['예산 편성·집행', '예산 관리', '집행액'],
+    cms: ['콘텐츠 관리', 'CMS', '예약 게시'],
+    sales: ['영업 파이프라인', 'CRM', '예상 매출'],
+    audit: ['감사 로그', '감사 기록', '변경 내역'],
+    projects: ['프로젝트 관리', '프로젝트 템플릿', '작업 보드'],
+    assets: ['자산 관리', '자산 대여', '자산 번호'],
+    settings: ['시스템 환경설정', '시스템 설정', '기본값 복원'],
   })) {
     for (const query of queries) {
       assert.ok(found(query).includes(`templates/${id}`), query);
@@ -195,6 +203,14 @@ test('every name of a template opens its document with Enter', () => {
     quotes: ['견적서 작성', '견적서', '견적 관리'],
     inspections: ['품질 검사 관리', '품질 검사', '검사 관리'],
     attendance: ['근태 관리', '출퇴근 관리', '교대근무표'],
+    settlement: ['매출 정산·대사', '매출 정산', '입금 대사'],
+    budget: ['예산 편성·집행', '예산 관리', '부서 예산'],
+    cms: ['콘텐츠 관리', 'CMS', '공지 관리'],
+    sales: ['영업 파이프라인', 'CRM', '영업 관리'],
+    audit: ['감사 로그', '감사 기록', '활동 로그'],
+    projects: ['프로젝트 관리', '프로젝트 템플릿', '작업 보드'],
+    assets: ['자산 관리', '자산 대여', '자산 실사'],
+    settings: ['시스템 환경설정', '시스템 설정', '운영 설정'],
   })) for (const name of names) {
     assert.equal(documentSearchTarget(searchDocuments(menu, name), name)?.route, `templates/${id}`, name);
     // A template is a document now, so no section of the overview takes its name.

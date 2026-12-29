@@ -118,7 +118,7 @@ test('a failed save returns the task alone and the same change can be sent again
   await situation(page, '다음 응답', '조회 실패');
   await situation(page, '다시 조회');
   const failed = example(page).getByRole('alert').filter({hasText: '불러오지 못했습니다'});
-  await button(failed, '다시 시도').click();
+  await button(failed, '다시 조회').click();
   await expect(row(page, '주문 API 변경')).toContainText('2027년 1월 10일');
   await situation(page, '빈 프로젝트로 바꾸기');
   await expect(example(page)).toContainText('등록된 작업이 없습니다');

@@ -1,0 +1,77 @@
+.aud-screens {
+  position: relative;
+}
+
+.aud-list,
+.aud-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-06);
+}
+
+/* 상세를 보는 동안 자리와 포커스에서 빼되, 결과 표가 카드로 바뀌지 않도록 너비는 유지합니다. */
+.aud-list[data-covered] {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.aud-conditions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  align-items: start;
+  gap: var(--ids-space-04);
+}
+
+.aud-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: var(--ids-space-08);
+}
+
+.aud-main,
+.aud-related {
+  gap: var(--ids-space-08);
+}
+
+.aud-compare {
+  flex: 0 1 260px;
+}
+
+.aud-records {
+  margin: var(--ids-space-03) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--ids-border);
+  list-style: none;
+}
+
+.aud-records > li {
+  display: grid;
+  justify-items: start;
+  gap: var(--ids-space-01);
+  padding: var(--ids-space-03);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+.aud-records > li[aria-current="true"] {
+  background: var(--ids-surface-selected);
+}
+
+.aud-records > li[aria-current="true"] .app-sub {
+  color: inherit;
+}
+
+@media (max-width: 1000px) {
+  .aud-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .aud-compare {
+    flex-basis: 100%;
+  }
+}

@@ -3,7 +3,8 @@ import {
   Alert, Box, Button, Caption, Dialog, DialogActions, DialogContent, DialogTitle, Heading, Radio, RadioGroup,
   Table, TableBody, TableCell, TableContainer, TableHeader, TableHeaderCell, TableRow,
 } from "@idenflu/idf-ui-react";
-import { pickFields, planItems, sameItem, type PlanItem, type PlanPatch, type PlanTask, type PlanValues } from "./plan";
+import { type PlanPatch, type PlanTask } from "./data";
+import { pickFields, planItems, sameItem, type PlanItem, type PlanValues } from "./rules";
 
 export type PlanConflictChoice = "mine" | "latest";
 export type PlanConflict = {

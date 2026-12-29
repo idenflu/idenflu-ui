@@ -57,6 +57,7 @@ export function ProjectPlanningPage() {
     >
       <ul>
         <li>언제 끝나는지와 선후 관계는 간트 차트, 어디에 쌓였는지는 보드, 여러 값을 정렬하거나 한 칸씩 빠르게 고칠 때는 목록을 사용합니다. 함께 맞춰야 하는 시작일과 종료일은 상세와 간트 차트에서 바꿉니다. 한 가지 질문만 있다면 <a href={documentHref("components/gantt-chart")}>GanttChart</a>, <a href={documentHref("components/kanban-board")}>KanbanBoard</a>, <a href={documentHref("components/data-grid")}>DataGrid</a> 중 하나만 둡니다.</li>
+        <li>업무가 일정 관리 하나라면 <a href={documentHref("templates/projects")}>프로젝트 관리</a> 템플릿을 프로젝트째 내려받아 시작합니다. 이미 있는 앱의 한 화면으로 넣거나 저장 위치, 충돌과 변경 이력의 규칙을 살펴볼 때는 이 문서를 봅니다. 두 곳은 같은 화면 소스를 사용합니다.</li>
         <li>작업은 한 배열에만 두고 보기마다 필요한 모양으로 바꿔 전달합니다. 보기에 사본을 두면 편집한 뒤 값이 달라집니다.</li>
         <li>컴포넌트가 돌려준 전체 목록을 그대로 저장하지 않습니다. 바뀐 작업의 ID와 항목만 보내야 그사이 다른 편집자가 바꾼 작업이 되돌아가지 않습니다.</li>
         <li>선택한 작업, 조건과 배율은 보기를 바꿔도 유지합니다. 선택한 작업이 조건에 맞지 않으면 그 사실을 알립니다.</li>
@@ -115,7 +116,7 @@ export function ProjectPlanningPage() {
         ["상세나 목록의 저장 실패", "입력한 값이 그대로 있습니다.", "같은 자리에서 다시 저장합니다."],
         ["다른 편집자가 먼저 저장", "편집 시작 값, 내 변경과 최신 값을 비교합니다.", "저장할 값을 고르거나 ‘나중에 결정’을 누릅니다."],
         ["실수로 옮기거나 바꿈", "저장한 내용과 ‘실행 취소’를 함께 보여 줍니다.", "‘실행 취소’를 누르거나 나중에 변경 이력에서 복구합니다."],
-        ["조회 실패", "작업 영역에 실패를 알립니다.", "‘다시 시도’를 누릅니다."],
+        ["조회 실패", "작업 영역에 실패를 알립니다.", "‘다시 조회’를 누릅니다."],
         ["등록된 작업이 없음과 조건에 맞는 작업이 없음", "두 상태를 다른 문구로 구분합니다.", "작업을 추가하거나 조건을 초기화합니다."],
         ["저장된 보기 설정이 손상되거나 저장이 막힘", "기본 보기로 열거나 이 화면에서만 설정을 유지합니다.", "작업은 그대로 사용할 수 있습니다."],
         ["저장된 작업 데이터가 손상됨", "읽을 수 있는 작업만 보여 주고 원래 데이터는 그대로 둡니다.", "읽은 작업으로 계속할지 처음 데이터로 초기화할지 고릅니다."],
@@ -129,8 +130,8 @@ export function ProjectPlanningPage() {
     >
       <ol>
         <li>전체 코드를 src/ProjectPlanning.tsx에 저장하고 <code>{"<ProjectPlanningDemo />"}</code>를 표시합니다. 모의 데이터로 바로 동작합니다.</li>
-        <li>createPlanServer 대신 PlanApi의 load, save, create, history와 subscribe를 실제 API로 구현합니다. 버전 비교와 저장은 서버에서 한 번의 갱신으로 처리하고, 충돌은 오류 대신 <code>{'{ type: "conflict", latest }'}</code>로 반환합니다. repair는 저장소 손상을 다루는 예제용이므로 damaged를 항상 null로 반환하면 쓰이지 않습니다.</li>
-        <li>api와 로그인한 사용자를 <code>{"<ProjectPlanning key={user.id} api={api} user={user} />"}</code>로 전달합니다. api는 렌더링할 때마다 새로 만들지 않습니다.</li>
+        <li>createPlanServer 대신 PlanApi의 load, save, create, history와 subscribe를 실제 API로 구현합니다. 버전 비교와 저장은 서버에서 한 번의 갱신으로 처리하고, 충돌은 오류 대신 <code>{'{ type: "conflict", latest }'}</code>로 반환합니다. 버전 비교, 권한 확인과 이력 기록 순서는 createPlanOffice를 참고합니다. subscribe와 repair는 필요할 때만 구현합니다. repair는 저장된 데이터의 손상을 다루는 예제용이므로 load에서 damaged를 반환하지 않으면 쓰이지 않습니다.</li>
+        <li>api, 로그인한 사용자와 보기 설정의 저장 위치를 <code>{"<ProjectPlanning key={user.id} api={api} user={user} storage={browserStorage} />"}</code>로 전달합니다. api와 storage는 렌더링할 때마다 새로 만들지 않습니다. 여러 기기에서 같은 보기를 쓰려면 storage를 서버로 연결합니다.</li>
         <li>PlanTask의 항목을 바꾸면 planItems도 함께 바꿉니다. 충돌 비교, 변경 이력과 복구가 이 목록을 사용합니다.</li>
         <li>예제 날짜에 맞춘 planToday는 지우고 실제 오늘을 사용합니다.</li>
       </ol>

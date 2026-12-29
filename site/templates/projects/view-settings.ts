@@ -1,8 +1,9 @@
-// How one person looks at the plan. It is stored apart from the tasks: clearing it never changes the
+// How one person looks at the plan. It is kept apart from the tasks: clearing it never changes the
 // work, and a broken value never stops the screen from opening.
 import * as React from "react";
 import type { DataGridSort, GanttChartScale } from "@idenflu/idf-ui-react";
-import { defaultFilters, planPeople, planPhases, type PlanFilters } from "./plan";
+import { planPeople, planPhases, type PlanFilters } from "./data";
+import { defaultFilters } from "./rules";
 
 export type PlanView = "gantt" | "board" | "list";
 export type PlanViewSettings = {
@@ -19,7 +20,6 @@ export const planListColumns = ["title", "phase", "status", "progress", "owner",
 export const defaultViewSettings: PlanViewSettings = {
   view: "gantt", scale: "fit", nameWidth: null, collapsed: [], hidden: ["note"], widths: {}, sort: [], filters: defaultFilters,
 };
-export const planViewKey = (userId: string) => `project-planning:view:v1:${encodeURIComponent(userId)}`;
 
 const between = (value: unknown, min: number, max: number): value is number => typeof value === "number" && value >= min && value <= max;
 const oneOf = <T extends string>(value: unknown, list: readonly T[], fallback: T): T => (list.includes(value as T) ? (value as T) : fallback);
@@ -56,11 +56,27 @@ export function parseViewSettings(text: string | null): { settings: PlanViewSett
   }
 }
 
-/** 사용자마다 이 브라우저에 저장합니다. 여러 기기에서 같은 보기를 쓰려면 저장 위치를 서버로 바꿉니다. */
-export function usePlanViewSettings(userId: string) {
+/** 보기 설정을 두는 곳입니다. 사용자마다 글 하나로 보관합니다. 쓸 수 없으면 오류를 던집니다. */
+export type PlanViewStorage = {
+  read: (userId: string) => string | null;
+  write: (userId: string, text: string) => void;
+  clear: (userId: string) => void;
+};
+/** 화면을 여는 동안만 기억합니다. 새로고침한 뒤에도 남기려면 브라우저 저장소나 서버에 연결합니다. */
+export function createMemoryStorage(): PlanViewStorage {
+  const texts = new Map<string, string>();
+  return {
+    read: (userId) => texts.get(userId) ?? null,
+    write: (userId, text) => { texts.set(userId, text); },
+    clear: (userId) => { texts.delete(userId); },
+  };
+}
+
+/** 사용자마다 따로 저장합니다. */
+export function usePlanViewSettings(userId: string, storage: PlanViewStorage) {
   const [initial] = React.useState(() => {
     try {
-      return { ...parseViewSettings(window.localStorage.getItem(planViewKey(userId))), blocked: false };
+      return { ...parseViewSettings(storage.read(userId)), blocked: false };
     } catch {
       return { settings: defaultViewSettings, broken: false, blocked: true };
     }
@@ -68,9 +84,9 @@ export function usePlanViewSettings(userId: string) {
   const [settings, setSettings] = React.useState(initial.settings);
   const [notice, setNotice] = React.useState<"" | "broken" | "blocked">(initial.blocked ? "blocked" : initial.broken ? "broken" : "");
   const latest = React.useRef(settings);
-  const store = (work: (storage: Storage) => void) => {
+  const store = (work: () => void) => {
     try {
-      work(window.localStorage);
+      work();
       setNotice("");
     } catch {
       setNotice("blocked");
@@ -79,12 +95,12 @@ export function usePlanViewSettings(userId: string) {
   const update = (change: Partial<PlanViewSettings>) => {
     latest.current = { ...latest.current, ...change };
     setSettings(latest.current);
-    store((storage) => storage.setItem(planViewKey(userId), JSON.stringify(latest.current)));
+    store(() => storage.write(userId, JSON.stringify(latest.current)));
   };
   const reset = () => {
     latest.current = defaultViewSettings;
     setSettings(defaultViewSettings);
-    store((storage) => storage.removeItem(planViewKey(userId)));
+    store(() => storage.clear(userId));
   };
   return { settings, update, reset, notice };
 }

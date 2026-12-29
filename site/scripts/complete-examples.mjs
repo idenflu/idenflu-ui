@@ -1,3 +1,4 @@
+import {existsSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {packageRequire,siteRoot} from './runtime.mjs';
@@ -151,6 +152,9 @@ const printer=ts.createPrinter({newLine:ts.NewLineKind.LineFeed});
 const printDeclaration = ({node,source}) =>
   printer.printNode(ts.EmitHint.Unspecified,node,source).replace(/^export\s+(?:default\s+)?/,'');
 
+// An example may show a template screen, whose shared logic is kept in .ts files.
+const localModule = (file,from) => ['.tsx','.ts'].map(type=>resolve(dirname(file),`${from}${type}`)).find(path=>existsSync(path))??resolve(dirname(file),`${from}.tsx`);
+
 // Gathers the declarations and package imports that the collected names depend on.
 function createCollector(load) {
   const nodes=[],seen=new Set(),imports=new Map(),names=new Map();
@@ -161,7 +165,7 @@ function createCollector(load) {
     if(imported) {
       if(imported.from.startsWith('.') && imported.from!=='../src') {
         if(imported.kind!=='named') throw new Error(`복사 예제에서 지원하지 않는 가져오기: ${name}`);
-        await collect(resolve(dirname(file),`${imported.from}.tsx`),imported.name);
+        await collect(localModule(file,imported.from),imported.name);
       } else {
         const from=imported.from==='../src'?'@idenflu/idf-ui-react':imported.from;
         if(!imports.has(from)) imports.set(from,new Map());
@@ -207,7 +211,7 @@ export async function inlineSharedModules(file, load=createLoader()) {
     const unsupported=new Error(`복사 예제에서 지원하지 않는 가져오기: ${node.getText()}`);
     if(node.importClause?.name || !bindings || !ts.isNamedImports(bindings)) throw unsupported;
     for(const item of bindings.elements) {
-      const module=await load(resolve(dirname(file),`${node.moduleSpecifier.text}.tsx`));
+      const module=await load(localModule(file,node.moduleSpecifier.text));
       if(item.propertyName || !module.declarations.has(item.name.text)) throw unsupported;
       await shared.collect(file,item.name.text);
     }

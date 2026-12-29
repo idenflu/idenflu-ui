@@ -1,0 +1,14 @@
+/* 예제에서만 쓰는 조건입니다. 업무 화면과 구분하도록 아래에 둡니다. */
+.prj-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ids-space-03);
+  padding-top: var(--ids-space-04);
+  border-top: 1px solid var(--ids-border);
+}
+
+.prj-user {
+  flex: 0 1 260px;
+  min-width: 0;
+}

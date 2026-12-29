@@ -4,9 +4,10 @@ import { test } from 'node:test';
 import { packageRequire, siteRoot } from '../scripts/runtime.mjs';
 
 const { build } = packageRequire('esbuild');
-const files = ['plan', 'plan-server', 'plan-view-settings', 'use-plan', 'conflict-dialog', 'export/output-file', 'export/output-drawing'];
+// 화면과 업무 규칙은 템플릿에 있고, 패턴 폴더에는 문서용 서버만 있습니다.
+const files = [...['data', 'rules', 'api', 'view-settings', 'use-plan', 'ConflictDialog', 'output-file', 'output-drawing'].map(name => `templates/projects/${name}`), 'pages/patterns/project-planning/plan-server'];
 const bundle = await build({
-  stdin: { contents: files.map(name => `export * from './${name}';`).join('\n'), resolveDir: join(siteRoot, 'pages/patterns/project-planning'), loader: 'ts' },
+  stdin: { contents: files.map(name => `export * from './${name}';`).join('\n'), resolveDir: siteRoot, loader: 'ts' },
   bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic', external: ['react', 'react/jsx-runtime', '@idenflu/idf-ui-react'],
 });
 // 순수 함수만 부르므로 화면 컴포넌트는 불러오지 않습니다.
@@ -160,6 +161,23 @@ test('damaged work stays as it is until the user chooses how to go on', () => wi
   await api.repair('reset');
   assert.equal((await api.load()).tasks.length, tasks.length);
 }));
+
+test('the downloadable project keeps the same rules in memory and adds a rival only once', async () => {
+  const project = plan.createProjectsApi(false), api = project.as(manager);
+  project.contestNext();
+  const first = await api.save({ id: 'PLN-04', patch: { note: '내 메모' }, version: 1, via: '상세' });
+  assert.equal(first.type, 'conflict');
+  assert.equal(first.latest.version, 2);
+  assert.equal((await api.save({ id: 'PLN-04', patch: { note: '내 메모' }, version: 2, via: '상세' })).type, 'saved');
+  assert.equal((await project.as(viewer).save({ id: 'PLN-04', patch: { note: '열람자' }, version: 3, via: '상세' })).type, 'rejected');
+  const refused = await api.save({ id: 'PLN-09', patch: { status: 'done' }, version: 1, via: '보드' });
+  assert.match(refused.reason, /주문 화면 개발, 알림 발송 연동/);
+  assert.equal((await api.load()).tasks.find(({ id }) => id === 'PLN-09').status, 'todo');
+  assert.deepEqual((await api.history()).map(({ by }) => by), ['김민수', '박지훈']);
+  // Each start is a new project. Nothing of the last one is left, and the shared samples stay as they were.
+  assert.deepEqual((await plan.createProjectsApi(false).as(manager).load()).tasks, tasks);
+  assert.deepEqual((await plan.createProjectsApi(true).as(manager).load()).tasks, []);
+});
 
 const theme = {
   family: 'Pretendard, sans-serif', measure: plan.estimateText, heading: { title: '일정 <1차> & "확정"', notes: ['작업 2건'] },
