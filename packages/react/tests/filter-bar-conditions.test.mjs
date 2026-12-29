@@ -160,6 +160,13 @@ test('actionLayout changes only the place of the actions', async () => {
     }
     assert.equal(outside[0], outside[1], 'auto is the default');
     assert.equal(new Set(outside).size, 3);
+    for (const actionLayout of ['auto', 'bottom', 'stretch']) {
+      const actions = h(Button, { type:'submit' }, '검색');
+      await f.render(h(FilterBar, { label:'검색', actionLayout, actions }, h(TextField, { label:'이름' })));
+      const area = f.node.querySelector('.idsFilterBar-actions');
+      assert.equal(area.children.length, 1);
+      assert.equal(area.firstElementChild.type, 'submit');
+    }
     await f.render(h(FilterBar, { label:'검색', actionLayout:'stretch' }, h(TextField, { label:'이름' })));
     assert.equal(f.node.querySelector('form').children.length, 1, 'no empty row without actions');
   } finally { await f.dispose(); }
