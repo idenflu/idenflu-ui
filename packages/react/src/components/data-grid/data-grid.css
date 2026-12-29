@@ -864,7 +864,7 @@
     min-width: 0;
   }
 
-  /* Preserve the usable width of calendars and custom fields before wrapping actions. */
+  /* Grid actions float outside the cell. Only a standalone editor needs room to wrap. */
   :where(&) > .idsDataGrid-editorField {
     flex: 1 1 136px;
     min-width: 0;
@@ -876,6 +876,10 @@
 
   :where(&[data-editor="select"]) > .idsDataGrid-editorField {
     flex-basis: 96px;
+  }
+
+  &:where([data-editor="number"]:has(> [data-overlay="true"])) {
+    container-type: inline-size;
   }
 
   /* Takes focus from a search or filter whose text must not continue in the draft. The move
@@ -897,6 +901,26 @@
   display: flex;
   align-items: center;
   gap: var(--ids-space-01);
+
+  &:where([data-overlay="true"]) {
+    position: fixed;
+    inset: auto;
+    z-index: var(--ids-z-popover);
+    margin: 0;
+    width: max-content;
+    padding: var(--ids-space-01);
+    overflow: visible;
+    border: 1px solid var(--ids-border);
+    border-radius: var(--ids-control-radius);
+    background: var(--ids-surface-raised);
+    color: var(--ids-text);
+    box-shadow: var(--ids-shadow-popup);
+  }
+
+  &:where([data-offscreen="true"]),
+  :where(.idsDataGrid-editor:has([aria-expanded="true"])) > &:where([data-overlay="true"]) {
+    visibility: hidden;
+  }
 }
 
 .idsDataGrid-editorButton {
@@ -908,6 +932,11 @@
   @media (pointer: coarse) {
     min-width: 36px;
     min-height: 36px;
+
+    :where(.idsDataGrid-editorControls[data-overlay="true"]) > & {
+      min-width: 40px;
+      min-height: 40px;
+    }
   }
 }
 

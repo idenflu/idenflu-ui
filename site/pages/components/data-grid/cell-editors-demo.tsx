@@ -10,7 +10,9 @@ export function DataGridCellEditorsDemo() {
       <OrderGrid />
     </DeferredExample>
     <dl className="detail-list">
-      <div><dt>편집 시작</dt><dd>값을 두 번 클릭하거나 연필 버튼을 누르세요. 연필 버튼에 포커스를 두고 F2를 눌러도 열립니다. 수량은 증감 버튼을 숨긴 NumberField에서 오른쪽 정렬로 편집합니다.</dd></div>
+      <div><dt>편집 시작</dt><dd>값을 두 번 클릭하거나 연필 버튼을 누르세요. 연필 버튼에 포커스를 두고 F2를 눌러도 열립니다.</dd></div>
+      <div><dt>수량 조절</dt><dd>NumberField에 직접 입력하거나 위아래 방향키로 값을 바꿉니다. 셀 너비가 충분하면 증감 버튼도 표시합니다.</dd></div>
+      <div><dt>편집 도구</dt><dd>저장·취소 버튼은 입력칸 아래에 띄우고, 아래쪽이 좁으면 위에 표시합니다. 목록이나 달력을 열면 잠시 숨깁니다.</dd></div>
       <div><dt>연속 편집</dt><dd>이 예제는 editOnTab을 켰습니다. 입력에서 Tab을 누르면 저장한 뒤 다음 편집 가능한 셀로, Shift+Tab은 이전 셀로 이동합니다. 오류가 나면 같은 셀에서 고칩니다.</dd></div>
       <div><dt>저장과 취소</dt><dd>고르거나 입력한 값은 초안입니다. 저장 버튼이나 Enter로 한 번 전달하고, 취소 버튼이나 Escape로 버립니다. 목록에서는 값을 바꾼 뒤 Enter를 누르면 저장하고, 바꾸기 전에는 목록을 엽니다.</dd></div>
       <div><dt>열린 목록과 달력</dt><dd>방향키와 Enter, Escape는 열린 목록이나 달력을 먼저 조작합니다. 닫으면 셀의 입력으로 돌아와 이어서 저장하거나 취소할 수 있습니다.</dd></div>

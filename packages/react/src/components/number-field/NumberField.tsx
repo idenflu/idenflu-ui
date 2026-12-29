@@ -702,12 +702,14 @@ export const NumberFieldControl = React.forwardRef<HTMLInputElement, NumberField
             {!hideStepper && (
               <div
                 className="idsNumberField-stepper"
+                data-cell-editor={cellEditor || undefined}
                 onContextMenu={press.preventTouchMenu}
               >
                 <button
                   type="button"
                   className="idsNumberField-step"
                   aria-label={text.increase(typeof label === "string" ? label : text.value)}
+                  tabIndex={cellEditor ? -1 : undefined}
                   aria-controls={inputId}
                   disabled={
                     disabled ||
@@ -724,6 +726,7 @@ export const NumberFieldControl = React.forwardRef<HTMLInputElement, NumberField
                   type="button"
                   className="idsNumberField-step"
                   aria-label={text.decrease(typeof label === "string" ? label : text.value)}
+                  tabIndex={cellEditor ? -1 : undefined}
                   aria-controls={inputId}
                   disabled={
                     disabled ||

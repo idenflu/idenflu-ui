@@ -132,8 +132,10 @@ test('cell editors keep a 3:1 boundary on selected rows, with and without hover'
     await page.keyboard.press('Tab');
     await expect(grid.getByRole('button', {name:`${header} 저장`, exact:true})).toBeFocused();
     expectBoundary(color['surface-selected'], await sample(input), `${theme} selected row, ${header}, save focused`);
+    await row.locator('td').first().hover();
+    expectBoundary(color['surface-selected-hover'], await sample(input), `${theme} selected row, ${header}, row hovered`);
     await grid.getByRole('button', {name:`${header} 취소`, exact:true}).hover();
-    expectBoundary(color['surface-selected-hover'], await sample(input), `${theme} selected row, ${header}, cancel hovered`);
+    expectBoundary(color['surface-selected'], await sample(input), `${theme} selected row, ${header}, cancel hovered`);
     await expect(row).toHaveAttribute('data-selected', 'true');
     await page.keyboard.press('Escape');
     await expect(input).toHaveCount(0);
