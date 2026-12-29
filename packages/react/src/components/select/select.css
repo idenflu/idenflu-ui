@@ -30,11 +30,11 @@
   &[data-readonly="true"]:where(:not(:has(> .idsSelect-native:disabled))) {
     & > :where(.idsSelect-trigger, .idsSelect-inlineControl) {
       cursor: default;
-      background: var(--_ids-readonly-bg, var(--ids-surface-readonly));
+      background: var(--ids-surface-readonly);
     }
 
     /* 읽기 전용 값은 본문처럼 읽게 하고, 빈 값의 안내 문구만 비활성 색을 쓴다. */
-    & :where(.idsSelect-trigger, .idsSelect-searchInput, .idsSelect-inlineTrigger) {
+    & :where(.idsSelect-trigger, .idsSelect-searchInput, .idsSelect-searchValue, .idsSelect-inlineTrigger) {
       color: var(--ids-text-readonly);
     }
 
@@ -236,34 +236,21 @@
  * 입력 영역만 채우고 팝업의 검색창과 목록은 기본 스타일을 유지한다.
  * :where로 낮춘 테두리는 기본 규칙보다 뒤에서, 오류 규칙보다 약하게 적용한다.
  */
-:where(.idsSelect-fill) > :is(.idsSelect-trigger, .idsSelect-inlineControl) {
+:where(.idsSelect-fill:not([data-readonly="true"])) > :is(.idsSelect-trigger, .idsSelect-inlineControl) {
   --_ids-select-border: transparent;
   /* 필드와 같이 편집할 수 있는 채움에만 아래쪽 선을 그린다. */
   border-bottom-color: var(--ids-field-border, var(--_ids-boundary-context, var(--ids-border-field, var(--_ids-field-border-on-surface))));
 }
 
-:where(.idsSelect-fill[data-readonly="true"])
-  > :is(.idsSelect-trigger, .idsSelect-inlineControl) {
-  --_ids-select-border: var(--ids-border-subtle);
-  border-bottom-color: var(--_ids-select-border);
-}
-
 .idsSelect-fill {
-  /* 필드와 같이 읽기 전용은 채우지 않고 가는 윤곽만 남긴다. */
-  --_ids-readonly-bg: transparent;
-
   :where(&) > :is(.idsSelect-trigger, .idsSelect-searchControl, .idsSelect-inlineControl) {
-    background: var(--ids-field-fill-bg, var(--ids-surface));
+    background: var(--ids-field-fill-bg, var(--_ids-field-fill-context, var(--ids-surface)));
   }
 
   /* The search group draws the shared field border; hover, focus and error rules still win. */
   :where(&) > .idsSelect-searchControl {
     --_ids-control-group-border: transparent;
     --_ids-control-group-line: var(--ids-field-border, var(--_ids-boundary-context, var(--ids-border-field, var(--_ids-field-border-on-surface))));
-
-    &:where(:has(> .idsField-input[readonly])) {
-      border-color: var(--ids-border-subtle);
-    }
   }
 
   :where(&) > .idsSelect-trigger:disabled,

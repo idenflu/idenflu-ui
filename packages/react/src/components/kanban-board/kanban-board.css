@@ -641,6 +641,10 @@
   /* A card that cannot change shows the name alone, without the frame of a read-only field. */
   &:where([aria-readonly="true"]:not(:focus-visible)) {
     border-color: transparent;
+  }
+
+  /* Matches the strength of the read-only background in Select. */
+  &[aria-readonly="true"] {
     background: transparent;
   }
 }

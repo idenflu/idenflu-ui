@@ -28,7 +28,7 @@
 
 ## #64 · 읽기 전용 입력의 값 변경 버튼
 
-> 2026-12-24에 읽기 전용 표현을 바꿨습니다. 값(`--text-readonly`)은 본문색으로, 단위와 아이콘은 `--text-secondary`로 표시합니다. 기본형은 `--surface-readonly` 배경에 `--border` 테두리를, 채움형은 채우지 않고 `--border-subtle` 테두리만 사용해 편집 가능한 필드와 구분합니다. 아래 색 설명은 검토 당시의 기록입니다.
+> 현재 기본형과 채움형의 읽기 전용 필드는 모두 `--ids-surface-readonly` 배경과 `--ids-border` 테두리를 씁니다. 값은 본문색(`--ids-text-readonly`), 단위와 아이콘은 `--ids-text-secondary`로 표시합니다. 아래 색 설명은 검토 당시의 기록입니다.
 
 ### 현재 구현
 

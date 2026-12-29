@@ -80,6 +80,8 @@
   --_ids-field-border: var(--ids-color-neutral-450);
   --_ids-field-border-on-surface: var(--ids-color-neutral-500);
   --_ids-field-border-hover: var(--ids-color-neutral-600);
+  /* A light area inside a dark Card drops the fill that Card gives its fields. */
+  --_ids-field-fill-context: initial;
 }
 
 /*
@@ -98,6 +100,7 @@
   --_ids-field-border: var(--ids-color-neutral-550);
   --_ids-field-border-on-surface: var(--ids-color-neutral-550);
   --_ids-field-border-hover: var(--ids-color-neutral-400);
+  --_ids-field-fill-context: var(--ids-surface-raised);
 }
 
 /* Public component roots own the package font and box model without document
