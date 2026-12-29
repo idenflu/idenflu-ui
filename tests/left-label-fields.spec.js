@@ -41,6 +41,7 @@ const measure = page => page.evaluate(() => Object.fromEntries([...document.quer
   text.selectNodeContents(label);
   return [node.dataset.case, {
     label: box(label), text: box(text),
+    labelColumn: label.tagName === 'LEGEND' ? box(label).width : parseFloat(getComputedStyle(field).gridTemplateColumns),
     control: box(field.querySelector('.idsField-body > .idsControl, .idsSelect-root, textarea, .idsSelectionGroup-items')),
     messages: [...field.querySelectorAll('.idsField-helper')].map(box), height: Math.round(outer.height),
   }];
@@ -55,8 +56,9 @@ for (const dir of ['ltr', 'rtl']) {
     for (const name of names) {
       const at = state => result[`${name}:${state}`], field = state => result[`TextField:${state}`];
       for (const state of ['plain', 'messages', 'long', 'sm', 'lg']) {
-        expect.soft([at(state).label.start, at(state).label.width, at(state).text.top], `${name} ${state} label`)
+        expect.soft([at(state).label.start, at(state).labelColumn, at(state).text.top], `${name} ${state} label`)
           .toEqual([0, 120, field(state).text.top]);
+        expect.soft(at(state).label.width, `${name} ${state} fits column`).toBeLessThanOrEqual(120);
         expect.soft([at(state).control.start, at(state).control.width, at(state).control.top], `${name} ${state} control`).toEqual([136, 424, 0]);
         // Help and error follow the control, even when the label needs more lines than both.
         const gaps = at(state).messages.map((message, index, all) => [message.start, message.top - (index ? all[index - 1] : at(state).control).bottom]);
@@ -77,8 +79,9 @@ test('--ids-field-label-width sets one label column and narrow screens put label
   await page.locator('form').evaluate(node => node.style.setProperty('--ids-field-label-width', '200px'));
   let result = await measure(page);
   for (const name of names) {
-    const { label, control } = result[`${name}:messages`];
-    expect.soft([label.width, control.start, control.width], name).toEqual([200, 216, 344]);
+    const { label, labelColumn, control } = result[`${name}:messages`];
+    expect.soft([labelColumn, control.start, control.width], name).toEqual([200, 216, 344]);
+    expect.soft(label.width, name).toBeLessThanOrEqual(labelColumn);
   }
   await page.setViewportSize({ width: 600, height: 800 });
   result = await measure(page);

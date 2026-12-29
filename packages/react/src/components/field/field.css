@@ -6,6 +6,12 @@
   font-weight: var(--ids-font-weight-medium);
 }
 
+/* Keep the label's hit area within its content without shrinking the grid column. */
+:where(:not(.idsField-labelHidden)) > .idsField-label:where(:not(legend)) {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+
 .idsField-body {
   min-width: 0;
 }

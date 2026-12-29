@@ -60,7 +60,9 @@ function measure(page) {
       const helper = label.parentElement.querySelector('.idsField-helper:not([hidden])');
       const mark = label.querySelector('.idsField-required');
       return {
-        gap:next.top - box.bottom, inlineGap:next.left - box.right,
+        gap:next.top - box.bottom, labelWidth:box.width,
+        columnGap:getComputedStyle(label.parentElement).columnGap,
+        controlStart:next.left - label.parentElement.getBoundingClientRect().left,
         labelTop:box.top, labelHeight:box.height, labelBottom:box.bottom, controlTop:next.top, controlBottom:next.bottom,
         marginBottom:style.marginBottom, fontSize:style.fontSize, lineHeight:style.lineHeight, position:style.position,
         controlHeight:next.height,
@@ -101,7 +103,27 @@ test('a top label sits one spacing step above its control in every field', {tag:
   // A hidden label takes no room, so the control starts at the top of the field.
   const hidden = cases.hidden.items[0];
   expect(hidden.position).toBe('absolute');
+  expect(hidden.labelWidth).toBe(1);
   expect(hidden.controlTop).toBeCloseTo(hidden.rootTop, 1);
+});
+
+test('only the label text and required mark activate a field', {tag:['@mobile']}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  for (const name of ['text', 'required', 'select', 'multi', 'date', 'horizontal']) {
+    const field = page.locator(`[data-case="${name}"]`);
+    const label = field.locator('label.idsField-label');
+    const bounds = await label.evaluate(node => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const box = node.getBoundingClientRect();
+      return {width:box.width, text:range.getBoundingClientRect().width, height:box.height};
+    });
+    expect(Math.abs(bounds.width - bounds.text), name).toBeLessThan(1);
+    await field.click({position:{x:bounds.width + 8, y:bounds.height / 2}});
+    expect(await label.evaluate(node => document.activeElement === node.control), name).toBe(false);
+    await (name === 'required' ? label.locator('.idsField-required') : label).click();
+    expect(await label.evaluate(node => document.activeElement === node.control), name).toBe(true);
+  }
 });
 
 test('fields in a row or a column keep their alignment and the gap between fields', {tag:['@theme', '@mobile']}, async ({page}, testInfo) => {
@@ -127,7 +149,9 @@ test('the gap follows the spacing unit and a side label keeps its own layout', a
   const horizontal = (await measure(page)).horizontal.items[0];
   // Side label above 600px: no bottom margin, the 16px column gap and a label centered on the control row.
   expect(horizontal.marginBottom).toBe('0px');
-  expect(horizontal.inlineGap).toBeCloseTo(16, 1);
+  expect(horizontal.columnGap).toBe('16px');
+  expect(horizontal.controlStart).toBeCloseTo(136, 1);
+  expect(horizontal.labelWidth).toBeLessThan(120);
   expect(horizontal.controlTop).toBeCloseTo(horizontal.rootTop, 1);
   expect(horizontal.labelBottom).toBeLessThanOrEqual(horizontal.controlBottom);
 

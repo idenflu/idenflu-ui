@@ -51,7 +51,8 @@ for (const size of [undefined, 'sm', 'lg']) {
     const { TextField: expected, ...others } = await measure(page);
     expect(expected.control.start).toBe(136);
     for (const [name, field] of Object.entries(others)) {
-      expect(field.label, name).toMatchObject({ start: 0, width: expected.label.width, top: expected.label.top });
+      expect(field.label, name).toMatchObject({ start: 0, top: expected.label.top });
+      expect(field.label.width, name).toBeLessThanOrEqual(120);
       expect(field.control, name).toMatchObject({ start: 136, width: expected.control.width, top: 0 });
       expect(field.messages.map(({ start, width }) => ({ start, width })), name).toEqual(expected.messages.map(({ start, width }) => ({ start, width })));
       expect(field.messages[0].top, name).toBeGreaterThanOrEqual(field.control.bottom);
