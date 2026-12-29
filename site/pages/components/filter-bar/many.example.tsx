@@ -51,7 +51,7 @@ export function ManyFieldsExample() {
           onSubmit={() => setApplied({ ...fields, name: fields.name.trim(), owner: fields.owner.trim() })}
           filters={applied ? summary(applied) : []} filtersLabel="적용된 조건"
           actions={<>
-            <Button variant="outline" onClick={() => {
+            <Button variant="outline" color="secondary" onClick={() => {
               setFields(initial);
               setApplied(null);
             }}>초기화</Button>

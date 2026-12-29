@@ -343,6 +343,12 @@ const projectQueryDateTime = new Intl.DateTimeFormat("ko-KR", {
 /** Conditions of a project query. The keyword keeps its original case for display. */
 type ProjectCriteria = { keyword: string; team: string; statuses: string[] };
 const statusFilterId = "status:";
+const emptyCriteria: ProjectCriteria = { keyword: "", team: "all", statuses: [] };
+const sameCriteria = (a: ProjectCriteria, b: ProjectCriteria) =>
+  a.keyword === b.keyword &&
+  a.team === b.team &&
+  a.statuses.length === b.statuses.length &&
+  a.statuses.every((status) => b.statuses.includes(status));
 
 // Below this width the name and status share the first screen; other columns are reached by scrolling.
 const compactListWidth = 560;
@@ -387,16 +393,14 @@ export function ProjectsPage({
   const [team, setTeam] = React.useState("all");
   const [selectedStatuses, setSelectedStatuses] = React.useState<string[]>([]);
   // The conditions of the last successful query; null until the next search after a reset.
-  const [filters, setFilters] = React.useState<ProjectCriteria | null>({
-    keyword: "",
-    team: "all",
-    statuses: [],
-  });
+  const [filters, setFilters] = React.useState<ProjectCriteria | null>(emptyCriteria);
   const [columnFilters, setColumnFilters] = React.useState<DataGridFilters>({});
   const [selected, setSelected] = React.useState<string[]>([]);
   const [scrollResetKey, setScrollResetKey] = React.useState(0);
   const [lastQueriedAt, setLastQueriedAt] = React.useState(() => new Date());
-  const [loading, setLoading] = React.useState(false);
+  // The conditions being queried; null when no query is running.
+  const [pending, setPending] = React.useState<ProjectCriteria | null>(null);
+  const loading = pending !== null;
   const queryTimer = React.useRef<number | null>(null);
   React.useEffect(
     () => () => {
@@ -404,40 +408,47 @@ export function ProjectsPage({
     },
     []
   );
-  // One query at a time. The results and their applied conditions change only when it succeeds.
+  const cancelQuery = () => {
+    if (queryTimer.current !== null) window.clearTimeout(queryTimer.current);
+    queryTimer.current = null;
+    setPending(null);
+  };
+  // A new query replaces the running one. The results and their applied conditions change
+  // only when it succeeds.
   const queryProjects = (nextFilters: ProjectCriteria) => {
-    if (queryTimer.current !== null) return false;
-    setLoading(true);
+    cancelQuery();
+    setPending(nextFilters);
     setSelected([]);
     queryTimer.current = window.setTimeout(() => {
-      queryTimer.current = null;
+      cancelQuery();
       setFilters(nextFilters);
       setScrollResetKey((current) => current + 1);
       setLastQueriedAt(new Date());
-      setLoading(false);
     }, 1000 + Math.floor(Math.random() * 2001));
-    return true;
   };
+  const fields: ProjectCriteria = { keyword: keyword.trim(), team, statuses: selectedStatuses };
   const searchProjects = () => {
-    queryProjects({
-      keyword: keyword.trim(),
-      team,
-      statuses: [...selectedStatuses],
-    });
+    if (!pending) queryProjects(fields);
   };
+  // While a query runs, only fields changed after it started are unapplied.
+  const edited = !sameCriteria(fields, pending ?? filters ?? emptyCriteria);
   // Removing an applied condition queries the other applied conditions again, not the
-  // fields being edited. A field follows only while it still shows the removed value.
+  // fields being edited. It continues from the running query, so removals in a row add up.
+  // A field follows only while it still shows the removed value.
   const removeAppliedFilter = (filter: FilterBarFilter) => {
     if (!filters) return;
     const status = filter.id.startsWith(statusFilterId)
       ? filter.id.slice(statusFilterId.length)
       : null;
-    const queried = queryProjects({
-      keyword: filter.id === "keyword" ? "" : filters.keyword,
-      team: filter.id === "team" ? "all" : filters.team,
-      statuses: filters.statuses.filter((item) => item !== status),
-    });
-    if (!queried) return;
+    const latest = pending ?? filters;
+    const removes = (key: "keyword" | "team") =>
+      filter.id === key && latest[key] === filters[key];
+    const next = {
+      keyword: removes("keyword") ? "" : latest.keyword,
+      team: removes("team") ? "all" : latest.team,
+      statuses: latest.statuses.filter((item) => item !== status),
+    };
+    if (!sameCriteria(next, latest)) queryProjects(next);
     if (filter.id === "keyword" && keyword.trim() === filters.keyword)
       setKeyword("");
     if (filter.id === "team" && team === filters.team) setTeam("all");
@@ -447,11 +458,7 @@ export function ProjectsPage({
       );
   };
   const resetProjects = () => {
-    if (queryTimer.current !== null) {
-      window.clearTimeout(queryTimer.current);
-      queryTimer.current = null;
-    }
-    setLoading(false);
+    cancelQuery();
     setKeyword("");
     setTeam("all");
     setSelectedStatuses([]);
@@ -630,11 +637,7 @@ export function ProjectsPage({
               <RotateIcon />
               초기화
             </Button>
-            <Button
-              type="submit"
-              disabled={loading}
-              aria-busy={loading || undefined}
-            >
+            <Button type="submit" loading={loading}>
               <SearchIcon />
               검색
             </Button>
@@ -653,6 +656,7 @@ export function ProjectsPage({
           autoComplete="off"
         />
         <Select
+          className="layout-project-team-filter"
           label="담당 팀"
           classNames={{ trigger: "layout-project-team-trigger", popup: "layout-project-filter-popup" }}
           value={team}
@@ -673,6 +677,10 @@ export function ProjectsPage({
           popupStrategy="fixed"
         />
       </FilterBar>
+      {/* The region stays mounted, so its fixed sentence is announced once per change. */}
+      <p className="component-helper layout-filter-pending" role="status">
+        {edited && "변경한 조건이 아직 적용되지 않았습니다."}
+      </p>
       <DataGrid
         ref={gridRef}
         fillHeight
