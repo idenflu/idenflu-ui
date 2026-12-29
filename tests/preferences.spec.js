@@ -22,7 +22,11 @@ async function openApp(page, route = 'components/text-fields', prefix = '') {
 async function openSettings(page) {
   const opener = page.getByRole('button', {name:'화면 조정',exact:true});
   await opener.click();
-  await expect(page.locator('#site-settings-dialog')).toBeVisible();
+  const dialog = page.locator('#site-settings-dialog');
+  await expect(dialog).toBeVisible();
+  // Sizes are read once the panel has slid in and the page has made room for it.
+  await page.evaluate(() => Promise.all(['#site-settings-dialog', 'body']
+    .flatMap(selector => document.querySelector(selector).getAnimations()).map(animation => animation.finished)));
   return opener;
 }
 
