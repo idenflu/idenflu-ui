@@ -102,7 +102,11 @@ test('Korean group names find whole groups, including every form pattern', () =>
 
 test('existing English, alias and exact-title searches keep their results and Enter targets', () => {
   assert.deepEqual(found('프리픽스'), ['components/text-fields']);
-  assert.deepEqual(found('천 단위'), ['components/number-fields']);
+  assert.deepEqual(found('천 단위'), ['components/number-fields', 'components/data-grid']);
+  assert.equal(documentSearchTarget(searchDocuments(menu, '천 단위'), '천 단위').route, 'components/number-fields');
+  for (const query of ['numberOptions', 'valueFormatter', 'valueParser', 'valueSetter']) {
+    assert.deepEqual(found(query), ['components/data-grid'], query);
+  }
   for (const [query, route] of [['구분선', 'components/divider'], ['스피너', 'components/spinner'], ['스켈레톤', 'components/skeleton'], ['다이얼로그', 'components/dialog']]) {
     assert.deepEqual(found(query), [route], query);
   }

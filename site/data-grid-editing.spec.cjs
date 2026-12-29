@@ -103,6 +103,8 @@ test('the nested budget is applied after a retry and without a server', { tag: '
   await expect(editor('예산').getByRole('alert')).toBeVisible();
   await expect(editor('예산').getByRole('spinbutton')).toHaveValue('2,000,000');
   await grid.getByRole('checkbox', { name: '서버 연결 끊기' }).uncheck();
+  // The toolbar can be in view while the edited cell and its floating actions are offscreen.
+  await editor('예산').scrollIntoViewIfNeeded();
   await button('예산 저장').click();
   await expect(row).toContainText('2,000,000원');
   await grid.getByRole('checkbox', { name: '서버에 저장' }).uncheck();
