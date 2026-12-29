@@ -2,20 +2,26 @@ import * as React from 'react';
 import { useClientLayoutEffect } from '../../shared/use-client-layout-effect';
 import { useFocusAfterReset } from '../../shared/use-focus-after-reset';
 
-/** Measures the grid for column widths and cards, and scrolls back when the app asks to. */
+/** At this width the toolbar offers several export formats in one menu. The styles of narrow screens start here too. */
+const compactWidth = 600;
+
+/** Measures the grid for column widths, cards and the export menu, and scrolls back when the app asks to. */
 export function useDataGridViewport(
   rootRef: React.RefObject<HTMLDivElement | null>, scrollRef: React.RefObject<HTMLDivElement | null>,
   cardBreakpoint?: number, scrollResetKey?: string | number,
 ) {
   const [viewportWidth, setViewportWidth] = React.useState<number>();
   const [narrow, setNarrow] = React.useState(false);
+  const [compact, setCompact] = React.useState(false);
   const measureViewport = React.useCallback(() => {
     const width = scrollRef.current?.clientWidth;
     if (width && width > 0) setViewportWidth(width);
     // The whole grid is compared: a scrollbar that only one of the layouts needs changes the
     // viewport width and would switch between them forever.
     const gridWidth = rootRef.current?.offsetWidth;
-    if (gridWidth) setNarrow(cardBreakpoint !== undefined && gridWidth < cardBreakpoint);
+    if (!gridWidth) return;
+    setNarrow(cardBreakpoint !== undefined && gridWidth < cardBreakpoint);
+    setCompact(gridWidth <= compactWidth);
   }, [cardBreakpoint, rootRef, scrollRef]);
   // Also measure React commits: a previously hidden tab can be revealed at a
   // different width before ResizeObserver delivers its next notification.
@@ -41,7 +47,7 @@ export function useDataGridViewport(
     element.scrollTop = 0;
     element.scrollLeft = 0;
   }, [scrollResetKey, scrollRef]);
-  return [viewportWidth, narrow] as const;
+  return [viewportWidth, narrow, compact] as const;
 }
 
 /**
@@ -67,7 +73,7 @@ export function useDataGridFocusedRow(
     onBlurCapture: (event: React.FocusEvent<HTMLElement>) => {
       if (!event.relatedTarget || !event.currentTarget.contains(event.relatedTarget as Node)) setFocusedRowId(null);
     },
-  }] as const;
+  }, React.useCallback(() => setFocusedRowId(null), [])] as const;
 }
 
 /**

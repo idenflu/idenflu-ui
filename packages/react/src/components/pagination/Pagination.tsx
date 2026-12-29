@@ -2,7 +2,7 @@ import { cva } from "class-variance-authority";
 import * as React from "react";
 import { Button } from "../button/Button";
 import { useLocale } from "../locale/LocaleProvider";
-import { MoreHorizontalIcon } from "../../icons";
+import { KeyboardArrowDownIcon, MoreHorizontalIcon } from "../../icons";
 import { Popover } from "../popover/Popover";
 import { TextField } from "../text-field/TextField";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
@@ -12,7 +12,10 @@ export interface PaginationProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "onChange"> {
   /** 현재 페이지 번호이며 1부터 시작합니다. onPageChange에서 앱이 갱신합니다. */
   page: number;
-  /** 전체 페이지 수입니다. 1보다 작으면 한 페이지로 표시합니다. */
+  /**
+   * 전체 페이지 수입니다. 1보다 작으면 한 페이지로 표시합니다. 번호가 한 줄에 들어가지 않으면
+   * ‘현재 / 전체’ 버튼으로 줄이고, 버튼을 누르면 페이지 번호를 입력해 이동합니다.
+   */
   pageCount: number;
   /**
    * 버튼이나 바로 이동 입력으로 고른 페이지 번호를 전달합니다. 입력한 번호가 1부터 pageCount
@@ -69,6 +72,13 @@ function pageItems(current: number, count: number): Array<number | Gap> {
   ];
 }
 
+const rootClasses = cva("idsPagination-root", {
+  variants: { compact: { true: "idsPagination-compact", false: null } },
+});
+
+/** Widths in layout pixels, so a scaled ancestor does not change the comparison. */
+const px = (value: string) => parseFloat(value) || 0;
+
 interface FocusRequest {
   /** Element expected to hold focus while the parent applies the change. */
   origin: HTMLElement;
@@ -108,12 +118,28 @@ export const Pagination = React.forwardRef<
     Math.max(1, Number.isFinite(page) ? Math.floor(page) : 1)
   );
   const items = pageItems(current, count);
-  const [jump, setJump] = React.useState<Gap["side"] | null>(null);
+  const [jump, setJump] = React.useState<Gap["side"] | "all" | null>(null);
   const [draft, setDraft] = React.useState("");
   const [invalid, setInvalid] = React.useState(false);
   // A shorter page count can take away the gap whose field is open.
-  if (jump && !items.some((item) => typeof item !== "number" && item.side === jump))
-    setJump(null);
+  // Changing between the full and compact rows keeps an open field and its draft.
+  const [compactRow, setCompactRow] = React.useState(false);
+  // With one or two pages the numbers take no more room than the compact control.
+  const compact = compactRow && count > 2;
+  if (jump) {
+    const gaps = items.filter((item): item is Gap => typeof item !== "number");
+    const side = compact
+      ? "all"
+      : (gaps.find((item) => item.side === jump) ??
+          (jump === "all" ? gaps[gaps.length - 1] : undefined))?.side ?? null;
+    if (side !== jump) setJump(side);
+  }
+  const root = React.useRef<HTMLElement>(null);
+  React.useImperativeHandle(ref, () => root.current!, []);
+  const previousButton = React.useRef<HTMLButtonElement>(null);
+  const nextButton = React.useRef<HTMLButtonElement>(null);
+  const spacer = React.useRef<HTMLSpanElement>(null);
+  const measure = React.useRef<HTMLSpanElement>(null);
   const errorId = `${React.useId()}-jump-error`;
   const currentPage = React.useRef<HTMLButtonElement>(null);
   const jumpTrigger = React.useRef<HTMLButtonElement>(null);
@@ -169,6 +195,102 @@ export const Pagination = React.forwardRef<
     track(form, current);
   }, [jump]);
 
+  // Width of the full row when it last returned from the compact one, and the width that
+  // turned out too narrow. Without them a scrollbar that comes and goes with the row
+  // height could switch the rows back and forth.
+  const expandedAt = React.useRef<number | null>(null);
+  const tooNarrow = React.useRef<{ width: number; full: number } | null>(null);
+  const changeRow = (next: boolean) => {
+    const active = root.current?.ownerDocument.activeElement as HTMLElement | null | undefined;
+    // Previous and next stay mounted. A focused number or trigger is replaced, so the
+    // current page takes its focus. An open field is moved by the effect above.
+    if (
+      active &&
+      root.current?.contains(active) &&
+      active !== previousButton.current &&
+      active !== nextButton.current &&
+      !jumpForm.current?.contains(active)
+    )
+      track(active, null);
+    setCompactRow(next);
+  };
+  /** Shortens a wrapped row. Returning to the full row waits for a resize (`expand`). */
+  const fit = (expand: boolean) => {
+    const nav = root.current;
+    const first = previousButton.current;
+    const last = nextButton.current;
+    if (!nav || !first || !last) return;
+    if (!compact) {
+      // A hidden row has no height to compare.
+      if (
+        count <= 2 ||
+        !first.offsetHeight ||
+        last.offsetTop < first.offsetTop + first.offsetHeight
+      ) {
+        // Clear a successful attempt immediately. Another resize can shrink the parent
+        // before the next observer callback without invalidating the width that fit.
+        expandedAt.current = null;
+        return;
+      }
+      if (expandedAt.current != null)
+        tooNarrow.current = { width: expandedAt.current, full: 0 };
+      expandedAt.current = null;
+      changeRow(true);
+      return;
+    }
+    const row = spacer.current;
+    const full = measure.current?.offsetWidth;
+    const status = currentPage.current;
+    if (!row || !full || !status) return;
+    // Allow for rounding of the three button widths when the nav sizes to its contents.
+    const style = nav.ownerDocument.defaultView!.getComputedStyle(nav);
+    const used = first.offsetWidth + last.offsetWidth + status.offsetWidth + 3 * px(style.columnGap);
+    row.style.width = `${Math.max(0, full + 3 - used)}px`;
+    // A content-sized nav gets its final width only after the spacer takes its place.
+    if (!expand) return;
+    const available = nav.clientWidth - px(style.paddingLeft) - px(style.paddingRight);
+    const blocked = tooNarrow.current;
+    if (blocked && !blocked.full) blocked.full = full;
+    // New contents or a really narrower nav make the earlier attempt say nothing.
+    if (
+      blocked &&
+      (Math.abs(blocked.full - full) > 1 || available < blocked.width - 1)
+    )
+      tooNarrow.current = null;
+    if (available < full + 1) return;
+    if (tooNarrow.current && available <= tooNarrow.current.width + 1) return;
+    expandedAt.current = available;
+    changeRow(false);
+  };
+  const latestFit = React.useRef(fit);
+  latestFit.current = fit;
+  // The server and the first client render use the full row, so hydration matches.
+  useClientLayoutEffect(() => {
+    latestFit.current(false);
+  });
+  useClientLayoutEffect(() => {
+    const nav = root.current;
+    const view = nav?.ownerDocument.defaultView;
+    if (!nav || !view) return;
+    let frame = 0;
+    const update = () => {
+      // Resizing inside the observer callback would report an undelivered notification.
+      view.cancelAnimationFrame(frame);
+      frame = view.requestAnimationFrame(() => latestFit.current(true));
+    };
+    const Observer = (view as Window & { ResizeObserver?: typeof ResizeObserver }).ResizeObserver;
+    const observer = Observer ? new Observer(update) : null;
+    observer?.observe(nav);
+    // Fonts and labels can change the width of the full row while it is not shown.
+    if (measure.current) observer?.observe(measure.current);
+    if (!observer) view.addEventListener("resize", update);
+    return () => {
+      view.cancelAnimationFrame(frame);
+      observer?.disconnect();
+      view.removeEventListener("resize", update);
+    };
+  }, [compact]);
+
   const go = (event: React.MouseEvent<HTMLButtonElement>, target: number) => {
     const button = event.currentTarget;
     // A press that leaves focus elsewhere, as pointer presses do in Safari, is not tracked.
@@ -193,7 +315,12 @@ export const Pagination = React.forwardRef<
     if (target !== current) onPageChange(target);
   };
 
-  const gap = ({ side, from, to }: Gap) => {
+  const jumpPopover = (
+    side: Gap["side"] | "all",
+    trigger: React.ReactElement<
+      React.ButtonHTMLAttributes<HTMLButtonElement> & React.RefAttributes<HTMLButtonElement>
+    >
+  ) => {
     const open = jump === side;
     return (
       <Popover
@@ -208,17 +335,7 @@ export const Pagination = React.forwardRef<
             setInvalid(false);
           }
         }}
-        trigger={
-          <button
-            ref={open ? jumpTrigger : undefined}
-            className="idsPagination-button idsPagination-gap idsControl"
-            data-size={size}
-            type="button"
-            aria-label={text.jumpRange(from, to)}
-          >
-            <MoreHorizontalIcon />
-          </button>
-        }
+        trigger={trigger}
       >
         {open && (
           <div ref={jumpForm}>
@@ -258,15 +375,34 @@ export const Pagination = React.forwardRef<
       </Popover>
     );
   };
+  const gap = ({ side, from, to }: Gap) =>
+    jumpPopover(
+      side,
+      <button
+        ref={jump === side ? jumpTrigger : undefined}
+        className="idsPagination-button idsPagination-gap idsControl"
+        data-size={size}
+        type="button"
+        aria-label={text.jumpRange(from, to)}
+      >
+        <MoreHorizontalIcon />
+      </button>
+    );
+  // The compact control is both the current page and the trigger of the jump field.
+  const setCompactTrigger = React.useCallback((element: HTMLButtonElement | null) => {
+    currentPage.current = element;
+    jumpTrigger.current = element;
+  }, []);
 
   return (
     <nav
       {...props}
-      ref={ref}
+      ref={root}
       aria-label={ariaLabel}
-      className={cva("idsPagination-root")({ className })}
+      className={rootClasses({ compact, className })}
     >
       <button
+        ref={previousButton}
         className="idsPagination-button idsControl"
         data-size={size}
         type="button"
@@ -275,7 +411,20 @@ export const Pagination = React.forwardRef<
       >
         {previousLabel}
       </button>
-      {items.map((item) =>
+      {compact ? jumpPopover(
+        "all",
+        <button
+          ref={setCompactTrigger}
+          className="idsPagination-button idsPagination-status idsControl"
+          data-size={size}
+          type="button"
+          aria-current="page"
+          aria-label={`${current} / ${count}, ${text.jump}`}
+        >
+          {current} / {count}
+          <KeyboardArrowDownIcon />
+        </button>
+      ) : items.map((item) =>
         typeof item === "number" ? (
           <button
             key={item}
@@ -294,6 +443,7 @@ export const Pagination = React.forwardRef<
         )
       )}
       <button
+        ref={nextButton}
         className="idsPagination-button idsControl"
         data-size={size}
         type="button"
@@ -302,6 +452,25 @@ export const Pagination = React.forwardRef<
       >
         {nextLabel}
       </button>
+      {compact && (
+        <span ref={spacer} className="idsPagination-spacer" aria-hidden="true">
+          <span ref={measure} className="idsPagination-measure">
+            {[previousLabel, ...items, nextLabel].map((item, index) => (
+              <span
+                key={index}
+                className={
+                  item === current
+                    ? "idsPagination-button idsPagination-measureCurrent idsControl"
+                    : "idsPagination-button idsControl"
+                }
+                data-size={size}
+              >
+                {typeof item === "object" ? <MoreHorizontalIcon /> : item}
+              </span>
+            ))}
+          </span>
+        </span>
+      )}
     </nav>
   );
 });

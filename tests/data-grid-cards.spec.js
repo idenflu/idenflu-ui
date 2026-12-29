@@ -136,6 +136,107 @@ test('a cell keeps its draft when the grid widens during editing', async ({ page
   await expect(page.locator('tbody tr').first().getByRole('button', { name: '설비 1 시간 편집' })).toBeFocused();
 });
 
+/** Resolves once the other layout is in the document, so a focus check never reads the old one. */
+const showTable = async page => {
+  await width(page, 900);
+  await expect(page.getByRole('table')).toHaveCount(1);
+};
+const showCards = async page => {
+  await width(page, 360);
+  await expect(page.getByRole('table')).toHaveCount(0);
+};
+
+test('focus stays on the same action of the same row across the table and the cards', { tag: '@mobile' }, async ({ page }) => {
+  const errors = await mountPackage(page, source, { strict: true });
+  const controls = [
+    page.getByRole('button', { name: '설비 1 열기', exact: true }),
+    page.getByRole('button', { name: '설비 3 시간 편집', exact: true }),
+    page.getByRole('checkbox', { name: '설비 2 선택', exact: true }),
+    page.getByRole('checkbox', { name: '현재 페이지 전체 선택', exact: true }),
+  ];
+  for (const control of controls) {
+    await control.focus();
+    await showTable(page);
+    await expect(control).toBeFocused();
+    await showCards(page);
+    await expect(control).toBeFocused();
+  }
+  expect(errors).toEqual([]);
+});
+
+test('an action without a counterpart passes focus to the closest one', async ({ page }) => {
+  await page.addInitScript(() => { window.startWidth = 900; });
+  await mountPackage(page, source);
+  const sortField = page.getByRole('combobox', { name: '정렬 기준' });
+  const header = name => page.getByRole('columnheader', { name }).locator('.idsDataGrid-sort');
+
+  // A header sorts its own column, and the cards sort with one field.
+  await header('시간').press('Enter');
+  await showCards(page);
+  await expect(sortField).toBeFocused();
+  await page.getByRole('button', { name: '내림차순으로 바꾸기' }).focus();
+  await showTable(page);
+  await expect(header('시간')).toBeFocused();
+
+  // Only the table cuts the text, so only there it is a Tab stop.
+  const row = page.locator('tbody tr').first(), name = await row.locator('td').nth(2).textContent();
+  await row.locator('.idsDataGrid-truncatedValue').focus();
+  await showCards(page);
+  await expect(page.getByRole('checkbox', { name: `${name} 선택`, exact: true })).toBeFocused();
+});
+
+test('a column filter keeps focus, and its closed input passes focus to the filter button', async ({ page }) => {
+  await page.addInitScript(() => { window.startWidth = 900; });
+  await mountPackage(page, source);
+  const input = page.getByRole('textbox', { name: '설비 필터' }), button = page.getByRole('button', { name: '컬럼 필터', exact: true });
+  await input.fill('설비');
+  await showCards(page);
+  await expect(button).toBeFocused();
+  await button.press('Enter');
+  await input.focus();
+  await input.evaluate(element => element.setSelectionRange(1, 1));
+  await showTable(page);
+  await expect(input).toBeFocused();
+  await page.keyboard.type(' ');
+  await expect(input).toHaveValue('설 비');
+
+  await input.fill('설비');
+  await showCards(page);
+  await expect(input).toBeFocused();
+  await button.click();
+  await page.getByRole('button', { name: '설비 필터 해제: 설비' }).focus();
+  await showTable(page);
+  await expect(input).toBeFocused();
+});
+
+test('focus outside the grid stays where it is when the layout changes', async ({ page }) => {
+  await mountPackage(page, source);
+  const active = () => page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
+  await showTable(page);
+  expect(await active()).toBe('BODY');
+  await page.evaluate(() => {
+    const input = Object.assign(document.createElement('input'), { id: 'outside' });
+    document.body.append(input);
+    input.focus();
+  });
+  for (const show of [showCards, showTable]) {
+    await show(page);
+    expect(await active()).toBe('outside');
+  }
+});
+
+test('a focused row far down a virtual grid keeps its action in the other layout', async ({ page }) => {
+  await page.addInitScript(() => { window.rowCount = 2000; window.gridProps = { virtualized: true, maxHeight: 500 }; });
+  await mountPackage(page, source);
+  await page.locator('.idsDataGrid-scroll').evaluate(element => { element.scrollTop = element.scrollHeight; });
+  const action = page.getByRole('button', { name: '설비 2000 열기', exact: true });
+  await action.focus();
+  await showTable(page);
+  await expect(action).toBeFocused();
+  await showCards(page);
+  await expect(action).toBeFocused();
+});
+
 test('loading, empty and error states replace the cards', async ({ page }) => {
   await page.addInitScript(() => { window.gridProps = { rows: [], emptyMessage: '등록한 점검이 없습니다.' }; });
   await mountPackage(page, source);

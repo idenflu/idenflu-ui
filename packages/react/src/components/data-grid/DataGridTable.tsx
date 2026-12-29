@@ -2,8 +2,10 @@ import type * as React from 'react';
 import { ArrowDownIcon, ArrowUpIcon } from '../../icons';
 import { DateRangePicker } from '../date-picker/DatePicker';
 import type { DataGridMessages } from '../locale/messages';
+import { NumberField } from '../number-field/NumberField';
 import { MultiSelect, Select } from '../select/Select';
 import { Table, TableCell, TableHeader, TableHeaderCell, TableRow } from '../table/Table';
+import { filterNumberProps } from './data-grid-cell-value';
 import type { DataGridColumnLayout } from './data-grid-column-layout';
 import type { DataGridColumnMove } from './data-grid-column-move';
 import type { DataGridColumn, DataGridFilters, DataGridSort } from './data-grid-types';
@@ -72,7 +74,7 @@ export function renderDataGridTable<T>(
       </TableRow>
       {renderFilter && <TableRow id={`${id}-filters`} className="idsControl idsDataGrid-filterRow" data-size={toolbarSize} aria-rowindex={virtual ? 2 : undefined}>
         {selectAll && <TableCell className="idsDataGrid-selectCell" />}
-        {columns.map(column => <TableCell key={column.id} className={cellClass(column)} style={layout.cellStyle(column)}>{renderFilter(column)}</TableCell>)}
+        {columns.map(column => <TableCell key={column.id} data-grid-column-id={column.id} className={cellClass(column)} style={layout.cellStyle(column)}>{renderFilter(column)}</TableCell>)}
       </TableRow>}
     </TableHeader>
     {body}
@@ -90,11 +92,21 @@ export function renderDataGridFilter<T>(
   if (column.filter === 'text') return <input className="idsField-input" aria-label={text.filter(column.header)} placeholder={text.filterContains} value={typeof filter === 'string' ? filter : ''} onChange={event => onChange(event.target.value, true)} />;
   if (column.filter === 'select') return <Select classNames={{trigger:"idsDataGrid-filterTrigger"}} hideLabel size={size} label={text.filter(column.header)} placeholder={text.filterAll} popupStrategy="fixed" value={typeof filter === 'string' && filter ? `option:${filter}` : 'all'} onValueChange={value => onChange(value === 'all' ? '' : value.slice(7))} options={[{value:'all',label:text.filterAll}, ...(column.filterOptions || []).map(option => ({...option,value:`option:${option.value}`}))]} />;
   if (column.filter === 'multi-select') return <MultiSelect key={refusalCount} classNames={{trigger:"idsDataGrid-filterTrigger"}} hideLabel size={size} searchable maxVisibleLabels={1} label={text.filter(column.header)} placeholder={text.filterAll} popupStrategy="fixed" value={Array.isArray(filter) ? filter.map(value => `option:${value}`) : []} onValueChange={values => onChange(values.map(value => value.slice(7)))} options={(column.filterOptions || []).map(option => ({...option,value:`option:${option.value}`}))} />;
-  if (column.filter === 'number') return <div className="idsDataGrid-numberFilter">
-    <input className="idsField-input" type="number" step="any" aria-label={text.filterMin(column.header)} placeholder={text.minPlaceholder} value={range?.min ?? ''} onChange={event => onChange({...range, min:event.target.value}, true)} />
-    <span aria-hidden="true">–</span>
-    <input className="idsField-input" type="number" step="any" aria-label={text.filterMax(column.header)} placeholder={text.maxPlaceholder} value={range?.max ?? ''} onChange={event => onChange({...range, max:event.target.value}, true)} />
-  </div>;
+  if (column.filter === 'number') {
+    const bound = (key: 'min' | 'max') => (
+      <NumberField
+        hideLabel hideStepper changeOnInput size={size}
+        {...filterNumberProps(column)}
+        label={key === 'min' ? text.filterMin(column.header) : text.filterMax(column.header)}
+        placeholder={key === 'min' ? text.minPlaceholder : text.maxPlaceholder}
+        value={range?.[key] || null}
+        onValueChange={value => onChange({...range, [key]:value ?? ''}, true)}
+      />
+    );
+    return <div className="idsDataGrid-numberFilter">
+      {bound('min')}<span aria-hidden="true">–</span>{bound('max')}
+    </div>;
+  }
   if (column.filter === 'date') return <DateRangePicker key={refusalCount} hideLabel size={size} label={text.filter(column.header)} startLabel={text.filterFrom(column.header)} endLabel={text.filterTo(column.header)} value={[range?.min || null, range?.max || null]} onValueChange={([min, max]) => onChange({...(min && {min}), ...(max && {max})})} />;
   return null;
 }

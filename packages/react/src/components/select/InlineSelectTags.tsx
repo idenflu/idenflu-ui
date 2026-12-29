@@ -40,6 +40,9 @@ export function InlineSelectTags({label, placeholder, options, customValues, siz
   const [fitted, setFitted] = React.useState(() => Math.min(options.length, limit));
   const visibleCount = disabled ? options.length : Math.min(fitted, options.length, limit);
   const hiddenCount = options.length - visibleCount;
+  // Too narrow for one removable tag: the first name stays without its remove button.
+  const [narrow, setNarrow] = React.useState(false);
+  const compact = narrow && !disabled && !readOnly && visibleCount === 1;
   const valuesChange = React.useRef(onValuesOpenChange);
   valuesChange.current = onValuesOpenChange;
 
@@ -56,12 +59,12 @@ export function InlineSelectTags({label, placeholder, options, customValues, siz
       if (!active) return;
       const style = win.getComputedStyle(element);
       const available = element.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
-      if (available <= 0) { setFitted(previous => { const next = Math.min(options.length, limit); return previous === next ? previous : next; }); return; }
+      if (available <= 0) { setFitted(Math.min(options.length, limit)); setNarrow(false); return; }
       const gap = parseFloat(style.columnGap) || 0;
       const widths = [...metrics.querySelectorAll<HTMLElement>('[data-tag-metric]')].map(node => node.getBoundingClientRect().width);
       const moreWidth = metrics.querySelector<HTMLElement>('[data-more-metric]')?.getBoundingClientRect().width || 0;
       const allWidth = widths.reduce((sum, width) => sum + width, 0) + Math.max(0, widths.length - 1) * gap;
-      let count = 0, used = 0;
+      let count = 0, used = 0, nameOnly = false;
       if (widths.length <= limit && allWidth <= available) count = widths.length;
       else {
         const budget = available - moreWidth - gap;
@@ -71,14 +74,19 @@ export function InlineSelectTags({label, placeholder, options, customValues, siz
           used = next;
           count++;
         }
-        // Keep one recognizable label when it can be truncated beside the count.
-        if (!count && limit > 0 && widths.length && budget >= Math.min(widths[0], 56)) count = 1;
+        if (!count && limit > 0 && widths.length) {
+          // The list removes an editable value too, unless the option is unavailable.
+          nameOnly = !readOnly && !options[0].disabled;
+          // Otherwise keep one recognizable label when it can be truncated beside the count.
+          if (nameOnly || budget >= Math.min(widths[0], 56)) count = 1;
+        }
       }
       const focused = element.ownerDocument.activeElement as HTMLElement | null;
       const index = focused?.getAttribute('data-selected-tag-index');
-      if (element.contains(focused) && ((index != null && Number(index) >= count) || (focused?.matches('button.idsSelect-more') && count === options.length))) focusControl.current();
+      if (element.contains(focused) && ((index != null && (nameOnly || Number(index) >= count)) || (focused?.matches('button.idsSelect-more') && count === options.length))) focusControl.current();
       element.style.setProperty('--_ids-select-more-width', `${moreWidth}px`);
-      setFitted(previous => previous === count ? previous : count);
+      setFitted(count);
+      setNarrow(nameOnly);
     };
     update();
     const Observer = (win as Window & {ResizeObserver?: typeof ResizeObserver}).ResizeObserver;
@@ -88,7 +96,7 @@ export function InlineSelectTags({label, placeholder, options, customValues, siz
     win.addEventListener('resize', update);
     void element.ownerDocument.fonts?.ready.then(update);
     return () => { active = false; observer?.disconnect(); win.removeEventListener('resize', update); };
-  }, [options, customValues, limit, disabled, text]);
+  }, [options, customValues, limit, disabled, readOnly, text]);
 
   const renderTag = (option: SelectOption, position: number, measuring = false) => {
     const index = measuring ? undefined : position;
@@ -102,8 +110,8 @@ export function InlineSelectTags({label, placeholder, options, customValues, siz
       </span>
     );
 
-    return readOnly ? (
-      <Chip className={className} size={size}>{content}</Chip>
+    return readOnly || (compact && !measuring) ? (
+      <Chip className={className} size={readOnly ? size : size ?? "md"}>{content}</Chip>
     ) : (
       <Chip
         className={className}
@@ -161,7 +169,7 @@ export function InlineSelectTags({label, placeholder, options, customValues, siz
   };
 
   return (
-    <div ref={host} className="idsSelect-tags" data-ids-inline-tags="true" data-overflow={hiddenCount ? true : undefined} role="group" aria-label={text.selectedGroup(label)}>
+    <div ref={host} className="idsSelect-tags" data-ids-inline-tags="true" data-overflow={hiddenCount ? true : undefined} data-compact={compact || undefined} role="group" aria-label={text.selectedGroup(label)}>
       {options.length ? (
         options.slice(0, visibleCount).map((option, index) => (
           <React.Fragment key={option.value}>{renderTag(option, index)}</React.Fragment>

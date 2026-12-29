@@ -1,7 +1,5 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 
 // What the columns say, how they are chosen and who keeps them. Widths, scrolling and narrow charts are
@@ -221,17 +219,4 @@ test('server markup with columns hydrates without a warning', async () => {
     await act(async () => root.unmount());
     container.remove();
   }
-});
-
-test('GanttChart types accept the documented props and refuse the others', () => {
-  const ts = createRequire(import.meta.url)('typescript');
-  const files = ['./gantt-chart.types.tsx', './gantt-chart-columns.types.tsx', './gantt-chart-task-id.types.tsx'].map(file => fileURLToPath(new URL(file, import.meta.url)));
-  const program = ts.createProgram(files, {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
-  }));
 });

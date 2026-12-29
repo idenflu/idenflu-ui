@@ -42,8 +42,10 @@ test('a status is chosen by its label and saved once by its value', { tag: '@mob
   // An open list takes the arrows, Enter and Escape before the cell does.
   await page.keyboard.press('Enter');
   await expect(list).toHaveAttribute('aria-expanded', 'true');
+  await expect(save(page,'상태')).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(list).toHaveAttribute('aria-expanded', 'false');
+  await expect(save(page,'상태')).toBeVisible();
   await expect(list).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
@@ -117,8 +119,10 @@ test('a date is typed or picked, and an unreadable one stays to be fixed', { tag
   await editor(page, '납기일').getByRole('button', { name: '달력 열기' }).click();
   const calendar = page.getByRole('dialog');
   await expect(calendar).toBeVisible();
+  await expect(save(page,'납기일')).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(calendar).toHaveCount(0);
+  await expect(save(page,'납기일')).toBeVisible();
   await expect(input).toHaveValue('2026-12-03');
   await editor(page, '납기일').getByRole('button', { name: '달력 열기' }).click();
   await page.keyboard.press('ArrowRight');

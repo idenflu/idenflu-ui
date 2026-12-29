@@ -49,7 +49,7 @@ export function GanttChartPage() {
         <ul>
           <li>이미 일어난 일을 순서대로 읽을 때는 <Link href="#/components/timeline">Timeline</Link>, 정해진 단계의 현재 위치를 보여 줄 때는 <Link href="#/components/stepper">Stepper</Link>를 사용합니다.</li>
           <li>기간을 비교할 필요 없이 정렬하고 필터링하거나 값을 고칠 때는 <Link href="#/components/data-grid">DataGrid</Link>를 사용합니다.</li>
-          <li>하루 단위의 일정만 표시합니다. 시간 단위 일정은 <Link href="#/patterns/calendar">일정 관리</Link>를 참고하세요.</li>
+          <li>하루 단위의 일정만 표시합니다. 시간 단위 일정은 <Link href="#/templates/calendar">일정 관리</Link>를 참고하세요.</li>
           <li>작업의 날짜를 바꿔도 후속 작업의 날짜는 따라 바뀌지 않습니다. 충돌을 표시할 뿐이므로 함께 옮겨야 하면 앱에서 계산해 새 tasks를 전달하세요.</li>
           <li>작업을 추가하고 삭제하는 버튼, 작업을 잇는 버튼과 내보내기 버튼은 각각 onTaskListChange, onDependenciesChange, exportable을 지정할 때만 나옵니다. 순서와 단계를 바꾸는 손잡이는 onTaskListChange와 reorderable을 함께 지정해야 나옵니다. 필요한 것만 켜세요.</li>
           <li>같은 작업을 간트 차트, 칸반 보드와 표로 전환하고 PNG, SVG, CSV로 저장하는 화면은 <Link href="#/patterns/project-planning">프로젝트 일정 관리</Link>를 참고하세요.</li>
@@ -60,11 +60,11 @@ export function GanttChartPage() {
         id="gantt-chart-columns"
         numbered={false}
         title="작업 정보 열"
-        description="작업 ID, 담당자, 시작일, 종료일, 기간, 진행률을 열로 나눠 비교합니다. ‘열 설정’에서 필요한 열과 작업 ID 형식을 고르고, 작업 ID를 눌러 복사해 보세요. 차트가 좁으면 작업 ID는 작업 이름 위에, 나머지는 아래에 표시하며, 넓은 화면에서는 ‘넓게 보기’로 모든 열을 비교할 수 있습니다."
+        description="작업 ID, 담당자, 시작일, 종료일, 기간, 진행률을 열로 나눠 비교합니다. 처음에는 작업 ID, 담당자, 종료일만 표시해 일정 막대를 넓게 보여 줍니다. ‘열 설정’에서 나머지 열을 켜고 작업 ID 형식을 고르고, 작업 ID를 눌러 복사해 보세요. 차트가 좁으면 작업 ID는 작업 이름 위에, 나머지는 아래에 표시하며, 넓은 화면에서는 열을 모두 켠 뒤 ‘넓게 보기’로 비교할 수 있습니다."
       >
         <ExpandableExample label="도서관 홈페이지 개편 일정"><RenewalSchedule /></ExpandableExample>
         <ul>
-          <li>defaultColumns에 처음 표시할 열을 원하는 순서로 전달하면 사용자가 ‘열 설정’에서 켜고 끌 수 있습니다. 작업 이름은 항상 표시합니다.</li>
+          <li>defaultColumns에 처음 표시할 열을 원하는 순서로 전달하면 사용자가 ‘열 설정’에서 나머지 열까지 켜고 끌 수 있습니다. 작업 이름은 항상 표시합니다. 열이 많으면 일정 막대가 좁아지므로 자주 비교하는 열만 처음에 표시하세요.</li>
           <li>작업 ID 열은 기본으로 표시하지 않습니다. 열 목록에 id를 넣으면 순서와 관계없이 작업 이름 앞에 고정합니다.</li>
           <li>작업 ID는 계층 번호(1, 1.1), 자동 순번(1, 2, 3)과 실제 ID(tasks의 id) 가운데 하나로 표시합니다. 번호는 전체 작업의 순서로 정하므로 상위 작업을 접거나 스크롤해도 바뀌지 않습니다. 작업을 추가하거나 삭제하거나 순서를 바꾸면 다시 매깁니다.</li>
           <li>taskIdMode를 생략하면 계층 번호로 시작하고 사용자가 ‘열 설정’에서 형식을 바꿀 수 있습니다. taskIdMode를 지정하면 그 형식으로 고정합니다. 어느 형식이든 작업의 실제 id는 바뀌지 않습니다.</li>

@@ -32,7 +32,7 @@ PR의 **Design system quality → verify**에서 누락된 이름과 항목을 �
 - 변경 PR에서는 영향받는 전체 브라우저 시나리오를 로컬에서 확인합니다. 릴리스 검토에서는 전체 Chromium, Firefox·WebKit 호환 검사, React 두 버전의 설치 검사와 실기기·스크린리더 검토를 진행합니다. 정기 실행은 없습니다. Linux 이미지 비교와 [버전 간 호환성 보고](release-compatibility.md)는 별도 작업입니다.
 - **수동 확인 대기**는 자동 통과와 별개입니다. [접근성 검토 기록](../qa/accessibility.md)에 실제 읽기 순서·상태 안내·오류 복구 결과와 환경을 남깁니다.
 
-일반 CI와 같은 결과를 확인하려면 `npm run build` 후 아래 명령을 실행합니다. 핵심 Node 검사 결과는 하나의 `unit.json`으로 모읍니다.
+일반 CI의 품질 보고서를 만들려면 `npm run build` 후 아래 명령을 실행합니다. 핵심 Node 검사 결과는 하나의 `unit.json`으로 모읍니다. 아래 예시는 수동 실행처럼 릴리스와 API 검사기 자체 테스트도 포함합니다.
 
 ```sh
 out=$(mktemp -d)
@@ -179,11 +179,15 @@ npm run test:visual
 
 같은 브랜치나 PR에 새 검사가 시작되면 이전 실행을 취소합니다. `verify`와 실행 대상으로 선정된 `visual`이 성공해야 합니다. `main`에서 성공하면 [Pages를 배포](deployment.md#github-pages-배포)합니다. 패키지를 게시할 때는 게시 원본 커밋의 품질 검사 결과를 확인합니다.
 
-- `verify`는 정적 검사와 React 타입 검사 후 패키지와 문서 사이트를 한 번 빌드하고 사이트 타입을 검사합니다.
-- `npm run test:core`는 루트 검사 중 배포본을 두 번 만드는 검사를 제외하고, React 단위 검사 전체와 문서의 API 표·복사 예제·검색·토큰 사용처 검사를 함께 실행합니다. API 표 검사가 `check:api`와 같은 함수를 호출합니다.
+- `verify`는 정적 검사와 React 타입 검사 후 패키지와 문서 사이트를 한 번 빌드하고 사이트 타입을 검사합니다. 같은 빌드에서 핵심 Node 검사와 Chromium 스모크 검사를 병렬로 실행합니다. 한쪽이 실패해도 두 결과를 모두 수집하고 작업을 실패로 표시합니다.
+- [핵심 Node 검사](../../scripts/core-tests.mjs)는 React 단위 검사 전체와 문서의 API 표·복사 예제·검색·토큰 사용처를 항상 확인합니다. API 표 검사는 `check:api`와 같은 함수를 호출합니다. 배포본을 두 번 만드는 루트 검사는 수동 전체 검사에 둡니다.
+- 공개 타입 표본은 [public-types.test.mjs](../../packages/react/tests/public-types.test.mjs)에서 컴파일러 설정별로 묶습니다. `packages/react/tests/`의 새 `*.types.tsx`는 기본으로 ES2020과 DOM 환경에서 검사합니다. 다른 환경이 필요한 표본은 해당 묶음에 등록합니다.
+- 릴리스 도구와 API 검사기의 자체 테스트는 관련 코드나 검사 파일이 바뀌었을 때 각각 실행합니다. 공통 의존성·검사 선택 코드·품질 워크플로 변경, 수동 실행, 기준 커밋을 읽을 수 없는 경우에는 두 묶음을 모두 실행합니다.
+- PR은 대상 브랜치의 기준 커밋과 병합 결과를, `main` 푸시는 직전 푸시의 끝과 현재 커밋을 비교합니다. 로컬에서는 `npm run test:core -- --base=origin/dev`처럼 비교할 기준을 지정합니다. 커밋하지 않은 수정은 파일 선택에 반영되지 않으므로 이때는 기준을 생략합니다.
 - `check:quality --ci`는 공개 컴포넌트의 필수 검사 결과가 빠지면 실패합니다. `component-quality` 아티팩트에서 `component-quality.json`을 확인합니다.
 - Chromium에서 배포본의 문서 검색, Select 조작, 테마 전환·복원, 320px 메뉴와 가로 넘침을 검사합니다. 공개 스타일의 Button, TextField·NumberField, Select, DropdownMenu, Dialog·Drawer, DataGrid, Popover도 확인합니다.
 - [핵심 검사 설정](../../playwright.smoke.config.cjs)은 `@smoke`를 데스크톱에서, `@smokeMobile`을 320px에서 실행합니다. 실패 시 브라우저 보고서와 추적 파일을 7일간 보관합니다.
+- [컨트롤 높이 검사](../../tests/package-style-contracts.spec.js)는 두 테마, 세 밀도, 세 크기에서 Button, TextField, Select와 태그형 MultiSelect의 전체 표시·축약·읽기 전용 높이를 확인합니다. [측정 예제](../../tests/fixtures/control-heights.cjs)는 일관성 스킬과 공유합니다. 한 줄 높이는 밀도별 기본값 32·36·40px에서 작은 크기는 4px 빼고 큰 크기는 4px 더합니다.
 - `visual` 작업은 `mcr.microsoft.com/playwright:v1.64.1-noble` 컨테이너에서 패키지를 빌드하고 `npm run test:visual`을 `baselines/linux/`와 비교합니다. 실패하면 실제·기준·차이 이미지와 보고서를 `visual-diff` 아티팩트로 7일간 보관합니다.
 - `main` 푸시와 수동 실행은 항상 시각 비교를 합니다. PR은 패키지 소스·에셋·빌드, 사이트, 시각 표본, 의존성 또는 관련 CI 설정이 바뀌었을 때 실행합니다. 비교 기준을 읽지 못하면 시각 비교를 유지합니다.
 

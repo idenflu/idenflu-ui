@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Checkbox, CodeBlock, DataGrid, Select, type DataGridColumn, type DataGridExportFormat, type DataGridToolbarItem } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
+import { DeferredExample } from '../../../components/DeferredExample';
 import { DataGridExtensionsDemo } from './extensions-demo';
 import {ProjectStatusChip} from '../../../status-definitions';
 
@@ -51,16 +52,18 @@ export function DataGridToolbarDemos() {
       <Checkbox label="CSV 버튼 표시" checked={showCsv} onChange={event=>setShowCsv(event.target.checked)} />
       <Checkbox label="Excel 버튼 표시" checked={showExcel} onChange={event=>setShowExcel(event.target.checked)} />
     </div>
-    <DataGrid label="상단 도구 모음 데이터그리드" rows={initialRows} columns={columns}
-      getRowId={row=>row.id} getRowLabel={row=>row.name} searchable={showSearch} searchLabel="상단 도구 예제 검색"
-      showColumnFilterToggle={useFilterToggle}
-      selectable selectedRowIds={selected} onSelectedRowIdsChange={setSelected}
-      density={density} onDensityChange={setDensity} showDensityToggle={showDensity}
-      toolbarSize={toolbarSize} toolbarOrder={toolbarOrders[toolbarOrder]}
-      showColumnVisibility={showColumns} exportable={exportFormats.length > 0} exportFormats={exportFormats} exportFileName="toolbar-projects.csv"
-      pagination={false} maxHeight={320} />
+    <DeferredExample height={340}>
+      <DataGrid label="상단 도구 모음 데이터그리드" rows={initialRows} columns={columns}
+        getRowId={row=>row.id} getRowLabel={row=>row.name} searchable={showSearch} searchLabel="상단 도구 예제 검색"
+        showColumnFilterToggle={useFilterToggle}
+        selectable selectedRowIds={selected} onSelectedRowIdsChange={setSelected}
+        density={density} onDensityChange={setDensity} showDensityToggle={showDensity}
+        toolbarSize={toolbarSize} toolbarOrder={toolbarOrders[toolbarOrder]}
+        showColumnVisibility={showColumns} exportable={exportFormats.length > 0} exportFormats={exportFormats} exportFileName="toolbar-projects.csv"
+        pagination={false} maxHeight={320} />
+    </DeferredExample>
     <p className="component-helper">현재 밀도: {density === 'compact' ? 'Compact' : 'Default'}</p>
-    <p className="site-caption">이 예제는 DataGrid 내장 도구만 표시합니다. 검색어를 입력하면 검색 초기화, 컬럼 필터에 값을 입력하면 필터 초기화, 행을 선택하면 선택 CSV·선택 Excel·선택 해제가 나타납니다. CSV·Excel 표시 옵션은 전체와 선택 행 버튼에 함께 적용합니다. 컬럼 필터 토글을 사용하지 않으면 필터 행을 항상 표시합니다. 업무 버튼 추가는 다음 상단 도구 확장 예제를 확인하세요.</p>
+    <p className="site-caption">이 예제는 DataGrid 내장 도구만 표시합니다. 검색어를 입력하면 검색 초기화, 컬럼 필터에 값을 입력하면 필터 초기화, 행을 선택하면 선택한 행 내보내기와 선택 해제가 나타납니다. 그리드 너비가 600px 이하이면 ‘내보내기’ 메뉴 하나에서 전체 결과나 선택한 행의 파일 형식을 고릅니다. CSV·Excel 표시 옵션은 전체와 선택 행 버튼에 함께 적용합니다. 컬럼 필터 토글을 사용하지 않으면 필터 행을 항상 표시합니다. 업무 버튼 추가는 다음 상단 도구 확장 예제를 확인하세요.</p>
     <CodeBlock language="tsx" aria-label="상단 기능 버튼 구성 코드" copy code={`const [density, setDensity] = useState<"default" | "compact">("compact");
 
 <DataGrid

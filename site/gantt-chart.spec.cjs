@@ -149,19 +149,31 @@ test('the baseline is hidden in the playground until it is turned on, and its ex
 });
 
 const columnNames = ['담당자', '시작일', '종료일', '기간', '진행률'];
+/** The columns that the documented example starts with, beside the task IDs. */
+const firstColumns = ['담당자', '종료일'];
 const taskColumns = grid => grid.getByRole('columnheader').filter({ hasText: new RegExp(`^(${columnNames.join('|')})$`) });
+
+/** Turns on the columns that the example leaves out, and keeps the settings open. */
+async function showEveryColumn(page, demo, grid) {
+  await expect(taskColumns(grid)).toHaveText(firstColumns);
+  await demo.getByRole('button', { name: /열 설정/ }).click();
+  const popup = page.getByRole('dialog', { name: '열 설정' });
+  for (const name of ['작업 ID', ...columnNames]) await expect(popup.getByRole('checkbox', { name, exact: true })).toBeChecked({ checked: ['작업 ID', ...firstColumns].includes(name) });
+  for (const name of columnNames.filter(column => !firstColumns.includes(column))) await popup.getByRole('checkbox', { name, exact: true }).press('Space');
+  // Each one returns to its usual place, not to the end.
+  await expect(taskColumns(grid)).toHaveText(columnNames);
+}
 
 test('the task columns are chosen in the chart and fold into the names when it is narrow', { tag: '@theme' }, async ({ page }, testInfo) => {
   await page.goto(route);
   const name = '도서관 홈페이지 개편 일정', demo = page.locator('#gantt-chart-columns'), grid = chart(page, name);
   await demo.getByRole('button', { name: `${name} 넓게 보기`, exact: true }).click();
-  await expect(taskColumns(grid)).toHaveText(columnNames);
+  await showEveryColumn(page, demo, grid);
   const research = row(grid, '이용자 인터뷰');
   for (const text of ['김서윤', '100%']) await expect(research).toContainText(text);
   // October 4 to 8, both included.
   await expect(research.getByText(/^5일?$/)).toBeVisible();
   await testInfo.attach('columns', { body: await demo.screenshot(), contentType: 'image/png' });
-  await demo.getByRole('button', { name: /열 설정/ }).click();
   const choice = page.getByRole('menuitemcheckbox', { name: '시작일', exact: true }).or(page.getByRole('checkbox', { name: '시작일', exact: true }));
   await expect(choice).toBeChecked();
   await choice.press('Space');
@@ -182,7 +194,8 @@ test('task IDs stand before the names, change their format, are copied and find 
   await page.goto(route);
   const demo = page.locator('#gantt-chart-columns'), grid = chart(page, '도서관 홈페이지 개편 일정');
   const number = (name, value) => row(grid, name).getByText(value, { exact: true });
-  await expect(taskColumns(grid)).toHaveText(columnNames);
+  await showEveryColumn(page, demo, grid);
+  await page.keyboard.press('Escape');
   for (const [name, value] of [['기획과 준비', '1'], ['이용자 인터뷰', '1.1'], ['개편 범위 확정', '1.2'], ['화면 디자인', '2.1'], ['이용자 안내', '3']]) await expect(number(name, value)).toBeVisible();
   // A closed parent does not renumber the tasks after it.
   await demo.getByRole('button', { name: '모두 접기' }).click();

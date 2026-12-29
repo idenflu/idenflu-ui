@@ -1,0 +1,4 @@
+interface:
+  display_name: "화면 변경 비교"
+  short_description: "동일한 조건에서 이전 화면과 변경 화면의 차이를 검증합니다"
+  default_prompt: "$ds-visual-regression 표 음영 변경 전후를 비교하고 의도하지 않은 차이가 있는지 확인해줘."

@@ -869,6 +869,10 @@
       }
     },
     "FilterBar": {
+      "actionLayout": {
+        "type": "FilterBarActionLayout | undefined",
+        "optional": true
+      },
       "actions": {
         "type": "React.ReactNode",
         "optional": true
@@ -889,6 +893,22 @@
         "type": "string | undefined",
         "optional": true
       },
+      "defaultDetailsOpen": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "details": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "detailsLabel": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "detailsOpen": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "filters": {
         "type": "readonly FilterBarFilter[] | undefined",
         "optional": true
@@ -907,6 +927,10 @@
       },
       "onBlur": {
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onDetailsOpenChange": {
+        "type": "((open: boolean) => void) | undefined",
         "optional": true
       },
       "onFilterRemove": {
@@ -931,6 +955,10 @@
       }
     },
     "FilterBarFilter": {
+      "group": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "id": {
         "type": "string",
         "optional": false
@@ -961,6 +989,10 @@
         "type": "\"false\" | \"grammar\" | \"spelling\" | \"true\" | boolean | undefined",
         "optional": true
       },
+      "changeOnInput": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "className": {
         "type": "string | undefined",
         "optional": true
@@ -970,7 +1002,7 @@
         "optional": true
       },
       "decimals": {
-        "type": "number | undefined",
+        "type": "\"any\" | number | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -994,6 +1026,10 @@
         "optional": true
       },
       "hideLabel": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "hideStepper": {
         "type": "boolean | undefined",
         "optional": true
       },
@@ -1035,6 +1071,10 @@
       },
       "onValueChange": {
         "type": "((value: null | string) => void) | undefined",
+        "optional": true
+      },
+      "placeholder": {
+        "type": "string | undefined",
         "optional": true
       },
       "prefix": {
@@ -1787,6 +1827,10 @@
         "type": "\"compact\" | \"default\" | undefined",
         "optional": true
       },
+      "editOnTab": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "emptyMessage": {
         "type": "React.ReactNode",
         "optional": true
@@ -2081,6 +2125,10 @@
         "type": "\"date\" | \"multi-select\" | \"number\" | \"select\" | \"text\" | undefined",
         "optional": true
       },
+      "filterGrouping": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "filterOptions": {
         "type": "readonly { value: string; label: string; }[] | undefined",
         "optional": true
@@ -2103,6 +2151,10 @@
       },
       "minWidth": {
         "type": "number | undefined",
+        "optional": true
+      },
+      "numberOptions": {
+        "type": "DataGridNumberOptions | undefined",
         "optional": true
       },
       "pinned": {
@@ -2133,8 +2185,50 @@
         "type": "((value: string, row: T) => string | undefined) | undefined",
         "optional": true
       },
+      "valueFormatter": {
+        "type": "((value: number | string, row: T) => string) | undefined",
+        "optional": true
+      },
+      "valueParser": {
+        "type": "((value: string, row: T) => string) | undefined",
+        "optional": true
+      },
+      "valueSetter": {
+        "type": "((row: T, value: string) => T) | undefined",
+        "optional": true
+      },
       "width": {
         "type": "number | string | undefined",
+        "optional": true
+      }
+    },
+    "DataGridNumberOptions": {
+      "decimals": {
+        "type": "\"any\" | number | undefined",
+        "optional": true
+      },
+      "grouping": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "max": {
+        "type": "number | string | undefined",
+        "optional": true
+      },
+      "min": {
+        "type": "number | string | undefined",
+        "optional": true
+      },
+      "prefix": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "step": {
+        "type": "number | string | undefined",
+        "optional": true
+      },
+      "suffix": {
+        "type": "string | undefined",
         "optional": true
       }
     },
@@ -6596,7 +6690,7 @@
         "type": "\"default\" | \"fill\" | undefined",
         "optional": true,
         "source": "package",
-        "description": "default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다.",
+        "description": "default는 테두리로, fill은 채운 배경과 얇은 하단선으로 입력 영역을 구분합니다. fill에 마우스를 올리면 전체 테두리를, 포커스하면 포커스 링을 표시합니다.",
         "defaultValue": "'default'"
       }
     },
@@ -6738,7 +6832,7 @@
         "type": "\"default\" | \"fill\" | undefined",
         "optional": true,
         "source": "package",
-        "description": "default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다.",
+        "description": "default는 테두리로, fill은 채운 배경과 얇은 하단선으로 입력 영역을 구분합니다. fill에 마우스를 올리면 전체 테두리를, 포커스하면 포커스 링을 표시합니다.",
         "defaultValue": "'default'"
       }
     },

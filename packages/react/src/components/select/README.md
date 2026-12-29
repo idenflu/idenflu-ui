@@ -25,6 +25,7 @@
 | `use-select-query.ts` | 검색어, 조합 입력, `onQueryChange` 중복 제거 | 상태 | 없음 |
 | `use-selected-options.ts` | 서버 선택의 라벨과 사용 가능 여부 보존 | 상태 | 없음 |
 | `use-select-dom.ts` | 지우기 뒤 포커스, 입력 문구 선택, 팝업 위치, 활성 옵션 스크롤, 전체 값 팝업 닫기 | 효과 | 있음 |
+| `InlineSelectTags.tsx` | 태그와 `+N개` 표시. 좁으면 제거 버튼과 개수 테두리를 먼저 빼고, 그래도 모자랄 때만 이름을 줄임 | 상태, 효과 | 있음 |
 | `Select.tsx` | 공개 타입과 컴포넌트, 상태 조합, 키보드 조작, 화면 구성 | 전부 | 있음 |
 
 의존 방향은 `Select.tsx` → 훅 → `select-model.ts`입니다. 모델과 훅은 `Select.tsx`에서 타입만 가져옵니다.

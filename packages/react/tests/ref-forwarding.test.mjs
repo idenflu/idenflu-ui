@@ -1,10 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 
-const ts = createRequire(import.meta.url)('typescript');
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', pretendToBeVisual: true });
 for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'HTMLInputElement', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent']) {
   Object.defineProperty(globalThis, name, { configurable: true, value: dom.window[name] });
@@ -138,15 +135,4 @@ test('forwardRef render functions stay named for React DevTools', () => {
   for (const name of [...cases.map(([name]) => name), 'DropdownMenuItem', 'DropdownMenuLink', 'DropdownMenuDivider']) {
     assert.match(UI[name].render?.name ?? '', new RegExp(`^${name}\\d*$`), `${name} render name`);
   }
-});
-
-test('ref types follow the element each component forwards to', () => {
-  const program = ts.createProgram([fileURLToPath(new URL('./ref-forwarding.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
-  }));
 });

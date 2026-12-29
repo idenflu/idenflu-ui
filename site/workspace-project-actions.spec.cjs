@@ -2,8 +2,7 @@ const {test,expect}=require('@playwright/test');
 const { expectIcon } = require('./tests/icon-shapes.cjs');
 
 // #80: the four project lists put searching first. Search keeps the Primary fill, new project uses the
-// Primary soft tint, reset a neutral outline, and the DataGrid toggles keep their #20 look (neutral
-// outline off, Primary fill on).
+// Primary soft tint, reset a neutral outline, and the DataGrid toggles use the common pressed tint and accent edge.
 const sample='/index.html?layout=sidebar';
 const lists=['전체 프로젝트','진행 중 프로젝트','검토 요청','완료된 프로젝트'];
 const panel=page=>page.locator('.layout-workspace-panel:not([hidden])');
@@ -115,7 +114,7 @@ test('new project states stay apart from the active grid toggles in light, dark 
         const probe=document.createElement('span');
         document.body.append(probe);
         const resolve=token=>{probe.style.color=`var(${token})`;return getComputedStyle(probe).color;};
-        const values={text:resolve('--ids-text')};
+        const values={text:resolve('--ids-text'), selected:resolve('--ids-surface-selected'), edge:resolve('--ids-border-accent')};
         probe.remove();
         return values;
       });
@@ -128,12 +127,17 @@ test('new project states stay apart from the active grid toggles in light, dark 
       expect(neutral.background,label).toBe('rgba(0, 0, 0, 0)');
       expect(neutral.color,label).toBe(tokens.text);
       expect(neutral.shadow,label).not.toBe('none');
-      // Search and the pressed toggles share the Primary fill; idle tools keep a neutral outline.
+      // Only Search has a solid primary fill. The accent edge distinguishes pressed tools.
       const fill=await look(submit);
       expect(fill.background,label).not.toBe(rest.background);
       for(const toggle of [filterToggle,densityToggle]){
         await expect(toggle).toHaveAttribute('aria-pressed','true');
-        expect((await look(toggle)).background,label).toBe(fill.background);
+        await settle(toggle);
+        const active=await look(toggle);
+        expect(active.background,label).toBe(tokens.selected);
+        expect(active.background,label).not.toBe(fill.background);
+        expect(active.shadow,label).toContain(tokens.edge);
+        expect(contrast(tokens.edge,active.background),label).toBeGreaterThanOrEqual(3);
       }
       expect((await look(idleTool)).shadow,label).not.toBe('none');
 
@@ -201,7 +205,7 @@ test('project names lead their id and progress, and the filter edge stays subtle
 });
 
 test('narrow project toolbars keep the tools on one line and hold the table still on selection',async({page})=>{
-  const names=['새 프로젝트','컬럼 필터','촘촘한 행 간격','CSV 내보내기','Excel 내보내기'];
+  const names=['새 프로젝트','컬럼 필터','촘촘한 행 간격','내보내기'];
   const hintText='행을 선택하면 수정하거나 삭제할 수 있습니다.';
   for(const width of [390,430,464]){
     await page.setViewportSize({width,height:844});
@@ -233,6 +237,17 @@ test('narrow project toolbars keep the tools on one line and hold the table stil
     const after=await place();
     expect(Math.abs(after.row-before.row),`${width}px first row stays in place`).toBeLessThanOrEqual(1);
     after.tools.forEach((middle,index)=>expect(Math.abs(middle-before.tools[index]),`${width}px ${names[index]}`).toBeLessThanOrEqual(1));
+    // Both scopes have counts and formats under a single button.
+    const trigger=tools[3];
+    await expect(grid.getByRole('button',{name:/내보내기/})).toHaveCount(1);
+    await trigger.click();
+    const menu=grid.getByRole('menu',{name:'내보내기',exact:true});
+    for(const name of ['검색 결과 전체 120건','선택한 행 1건']){
+      await expect(menu.getByRole('group',{name,exact:true}).getByRole('menuitem')).toHaveText(['CSV','Excel']);
+    }
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
     // They also come first in the keyboard order, before the tools below them.
     const clear=selection.getByRole('button',{name:'선택 해제',exact:true});
     await clear.focus();
@@ -253,6 +268,9 @@ test('narrow project toolbars keep the tools on one line and hold the table stil
     const grid=panel(page).getByRole('group',{name:'전체 프로젝트 목록',exact:true});
     await expect(grid.locator('tbody tr[data-grid-row-id]').first()).toBeVisible();
     await expect(grid.getByText(hintText,{exact:true})).toBeHidden();
+    // The grid leaves the menu for separate buttons once it is wider than 600px.
+    for(const [name,count] of [['내보내기',width>600?0:1],['CSV 내보내기',width>600?1:0],['Excel 내보내기',width>600?1:0]])
+      await expect(grid.getByRole('button',{name,exact:true}),`${width}px ${name}`).toHaveCount(count);
     const create=await grid.getByRole('button',{name:'새 프로젝트',exact:true}).boundingBox();
     const bar=await grid.locator('.layout-project-tools').boundingBox();
     expect(bar.height-create.height,`${width}px one line`).toBeLessThanOrEqual(1);

@@ -28,6 +28,11 @@ description: 디자인 시스템의 GitHub 이슈를 검토하고 유형·우선
 3. `gh api --method POST repos/{owner}/{repo}/issues --input -`로 새 이슈를 등록하면서 Labels·Type·Priority·Effort를 한 번에 지정한다. `issue_field_values[].field_id`에는 조직 필드 ID를, `issue_field_values[].value`에는 선택지 이름을 쓴다. 본문에 적은 값이나 프로젝트 보드의 동명 필드로 대신하지 않는다.
 4. 등록 직후 `gh api repos/{owner}/{repo}/issues/{number}`로 이슈를 다시 읽어 `labels[].name`, `type.name`, `issue_field_values[].issue_field_name`에 대응하는 `single_select_option.name`과 `status.name`을 대조한다. 신규 기본 상태는 `Backlog`다. 누락된 속성은 같은 이슈에서 보완하고 다시 확인한다. 권한 등으로 누락되면 해당 링크·항목·목표값·이유를 보고한다.
 
+## 완료 조건 대조
+
+- 최신 이슈의 완료 조건마다 관련 변경 위치, 확인한 커밋, 실행한 검사와 결과를 연결한다. 근거가 없는 항목은 미확인으로 남긴다. 열린 PR이나 병합만으로 배포·접근성·호환성 조건을 충족했다고 판단하지 않는다.
+- 검토 대상과 실제 검사 SHA를 대조한다. 배포가 조건이면 `ds-release`에서 확인한 배포 대상과 실행 링크를 남긴다. 일부만 충족하면 남은 조건과 영향을 정리한다. 상태나 댓글은 요청받은 경우에만 갱신한다.
+
 ## 갱신과 종료
 
 - 기존 이슈의 일부 필드만 보완할 때는 `POST /repos/{owner}/{repo}/issues/{number}/issue-field-values`에 해당 항목만 보낸다. 빈 배열은 보내지 않는다.

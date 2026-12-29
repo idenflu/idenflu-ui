@@ -69,7 +69,7 @@ function tokens(page) {
     const probe = document.createElement('span');
     document.body.append(probe);
     const color = value => { probe.style.color = value; return getComputedStyle(probe).color; };
-    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', '_field-border', '_field-border-hover', 'focus', 'border-danger', 'border-subtle', 'text-disabled']
+    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', '_field-border', '_field-border-on-surface', '_field-border-hover', 'focus', 'border-danger', 'border-subtle', 'text-muted', 'text-disabled']
       .map(name => [name, color(`var(--${name.startsWith('_') ? '_ids-' + name.slice(1) : 'ids-' + name})`)]));
     probe.remove();
     return result;
@@ -81,13 +81,13 @@ function paint(element) {
     const style = getComputedStyle(node), after = getComputedStyle(node, '::after');
     const box = node.getBoundingClientRect();
     return {
-      background:style.backgroundColor, border:style.borderTopColor, borderWidth:style.borderTopWidth,
+      background:style.backgroundColor, border:style.borderTopColor, line:style.borderBottomColor, borderWidth:style.borderTopWidth,
       afterShadow:after.content === 'none' ? 'none' : after.boxShadow,
       width:box.width, height:box.height,
     };
   });
 }
-const surface = state => [state.background, state.border, state.borderWidth, state.afterShadow];
+const surface = state => [state.background, state.border, state.line, state.borderWidth, state.afterShadow];
 const offset = element => element.evaluate(node => {
   const own = node.getBoundingClientRect(), root = node.closest('[data-case]').getBoundingClientRect();
   const style = getComputedStyle(node);
@@ -170,7 +170,7 @@ test('picker fill matches the fill field on hover and focus, with one ring aroun
     for (const state of ['기본', '값']) {
       const name = `${kind.name} ${state}`;
       const actual = await interaction(page, inputs(page, kind, state, 'fill'));
-      expect(surface(actual.resting), `${name} resting`).toEqual([color.surface, transparent, '1px', 'none']);
+      expect(surface(actual.resting), `${name} resting`).toEqual([color.surface, transparent, color['_field-border-on-surface'], '1px', 'none']);
       expect([actual.hovered.background, actual.hovered.border], `${name} hover keeps the background`).toEqual([color.surface, color['_field-border-hover']]);
       for (const [index, focused] of actual.focused.entries()) {
         expect([focused.background, focused.afterShadow], `${name} input ${index + 1} focus`).toEqual([color['surface-raised'], focusRing]);
@@ -219,7 +219,7 @@ test('the picker popup button keeps its own focus ring without a second ring on 
       const state = await paint(box);
       expect(state.afterShadow, `${kind.name} ${variant} group has no second ring`).toBe('none');
       if (variant === 'fill') {
-        expect([state.background, state.border], `${kind.name} fill keeps its resting surface`).toEqual([color.surface, transparent]);
+        expect([state.background, state.border, state.line], `${kind.name} fill keeps its resting surface`).toEqual([color.surface, transparent, color['_field-border-on-surface']]);
       }
       await trigger.blur();
     }
@@ -251,7 +251,7 @@ test('disabled and read-only picker fills follow the fill field and ignore hover
       expect(await field.evaluate(node => getComputedStyle(node).color), `${kind.name} disabled text`).toBe(disabledText);
       expect(await field.evaluate(node => getComputedStyle(node, '::placeholder').color), `${kind.name} disabled placeholder`).toBe(disabledPlaceholder);
     }
-    expect(disabledPlaceholder).toBe(color['text-disabled']);
+    expect(disabledPlaceholder).toBe(color['text-muted']);
     const icons = await disabledBox.locator('svg.idsIcon-root').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).stroke));
     expect(icons.length).toBeGreaterThan(0);
     for (const icon of icons) expect(icon, `${kind.name} disabled icon`).toBe(color['text-disabled']);
@@ -259,7 +259,7 @@ test('disabled and read-only picker fills follow the fill field and ignore hover
     const readOnly = inputs(page, kind, '읽기 전용', 'fill');
     await expect(group(readOnly[0]).locator('.idsField-action')).toBeDisabled();
     const state = await interaction(page, readOnly);
-    expect(surface(state.resting), `${kind.name} read-only is outlined, not filled`).toEqual([transparent, color['border-subtle'], '1px', 'none']);
+    expect(surface(state.resting), `${kind.name} read-only is outlined, not filled`).toEqual([transparent, color['border-subtle'], color['border-subtle'], '1px', 'none']);
     expect(surface(state.resting), `${kind.name} read-only matches the fill field`).toEqual(surface(readOnlyState.resting));
     expect(state.hovered.border, `${kind.name} read-only ignores hover`).toBe(color['border-subtle']);
     for (const [index, focused] of state.focused.entries()) {

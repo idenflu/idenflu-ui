@@ -35,7 +35,7 @@ export function SelectAPIReference() {return <>
       ['checkbox','Select·SearchSelect는 false, MultiSelect는 true','true이면 모든 옵션 앞에 체크박스를 표시합니다. false이면 선택한 옵션 앞에만 체크 아이콘을 표시합니다.'],
       ['popupStrategy','최상위 레이어','기본 및 fixed는 화면 경계를 기준으로 팝업을 배치합니다. absolute를 지정하면 필드 기준으로 배치합니다. Popover API를 사용할 수 없으면 화면 기준 고정 배치를 사용합니다. 옵션 목록은 트리거보다 좁아지지 않고 최대 320px까지 넓어집니다. 화면 가로 경계를 넘으면 popupStrategy와 관계없이 화면 안으로 보정하고, 폭이 부족하면 어절 단위로 줄바꿈합니다.'],
       ['listNote','undefined','목록 아래에 고정해 표시하는 짧은 안내입니다. 목록과 함께 스크롤하지 않고, 긴 문구는 목록 폭 안에서 줄바꿈합니다. 목록이 열려 있는 동안 트리거나 검색창의 설명으로 연결하고, 안내가 바뀌면 스크린 리더에 알립니다. 결과가 없을 때도 표시하며 searchStatus가 loading·error이면 숨깁니다. null·false·빈 문자열이면 표시하지 않습니다. 키보드로 들어갈 수 없으므로 버튼이나 링크를 넣지 마세요.'],
-      ['variant',"'default'",'입력 영역의 스타일입니다. default는 기존 테두리, fill은 채운 배경과 투명한 테두리입니다. Select·MultiSelect는 트리거, SearchSelect는 아이콘과 펼침 화살표를 포함한 검색 입력, 태그형 MultiSelect는 태그와 지우기·열기 버튼을 감싼 영역에 적용합니다. 옵션 목록·팝업 검색창 스타일과 포커스 이동·키보드 조작은 같습니다.'],
+      ['variant',"'default'",'입력 영역의 스타일입니다. default는 기존 테두리, fill은 채운 배경과 얇은 하단선입니다. 읽기 전용은 채우지 않고 옅은 테두리로, 비활성은 하단선 없이 표시합니다. Select·MultiSelect는 트리거, SearchSelect는 아이콘과 펼침 화살표를 포함한 검색 입력, 태그형 MultiSelect는 태그와 지우기·열기 버튼을 감싼 영역에 적용합니다. 옵션 목록·팝업 검색창 스타일과 포커스 이동·키보드 조작은 같습니다.'],
       ['className','undefined','라벨·선택 영역·문구를 감싼 바깥 요소에 추가합니다. 다른 필드와 같은 위치입니다.'],
       ['classNames','undefined','label은 라벨, trigger는 보이는 입력 상자(트리거 버튼, SearchSelect 검색 그룹, 태그형 입력 상자), popup은 옵션 목록 팝업(읽기 전용 태그의 전체 값 팝업 포함), option은 각 옵션, helperText·error는 아래 문구에 클래스를 추가합니다. 기본 클래스는 유지합니다.'],
       ['aria-describedby / aria-invalid','undefined','aria-describedby의 외부 ID와 컴포넌트의 도움말·오류 ID를 함께 연결합니다. error·내부 필수 오류·비활성 선택값 안내가 있으면 aria-invalid가 true입니다. 외부 aria-invalid만 지정할 때는 오류 문구도 별도로 연결하세요.'],
@@ -58,7 +58,7 @@ export function SelectAPIReference() {return <>
       ['showSelectAll','false','searchable과 함께 지정하면 검색창 아래에 ‘검색 결과 N개 선택’ 버튼을 표시합니다. N은 현재 옵션 중 검색어와 일치하는 선택 가능 항목 수입니다. 일부만 선택했다면 나머지를 추가하고, 모두 선택했다면 이 항목만 해제합니다. 검색 결과 밖의 선택값·검색어·목록은 유지합니다. 검색어가 비어 있으면 현재 제공된 모든 선택 가능 옵션이 대상이며, 비활성 옵션과 아직 불러오지 않은 데이터는 포함하지 않습니다. searchMode="server"에서는 현재 받은 결과 중 선택 가능한 항목이 대상이고 searchStatus가 loading·error이면 0개로 비활성화됩니다. 대상이 없으면 비활성화됩니다.'],
       ['presentation',"'default'",'기본은 선택 라벨 한 줄, inline은 제거 가능한 태그입니다. 표시 개수 옵션은 아래 축약 API를 참고하세요.'],
       ['maxVisibleLabels','undefined','기본형에서 표시할 라벨 수를 제한하는 양의 정수입니다. 생략하면 모든 라벨을 표시하며, 접근 가능한 이름에는 항상 전체 선택값을 유지합니다. 자세한 축약 규칙은 아래 표를 확인하세요.'],
-      ['maxVisibleTags',"'responsive'",'태그형에서 표시할 태그 수를 제한합니다. 0은 개수만, responsive는 입력 너비에 맞춰 표시합니다.'],
+      ['maxVisibleTags',"'responsive'",'태그형에서 표시할 태그 수를 제한합니다. 0은 개수만, responsive는 입력 너비에 맞춰 표시합니다. 폭이 좁으면 첫 선택값의 이름과 나머지 개수를 우선 표시합니다. 제거 버튼이 숨겨진 값은 목록에서 선택을 해제합니다.'],
     ]} />
   </Section>
   <Section id="select-options" title="옵션 · SelectOption" description="표시 문구와 제출값을 분리합니다. 같은 value를 여러 옵션에 사용하지 마세요."><ReferenceTable label="SelectOption" contracts="SelectOption" rows={[

@@ -37,7 +37,9 @@ test('custom footer follows search, filters and selection including hidden selec
 
 test('last query timestamp changes on successful refresh and stays fixed during loading or local interaction',async({page})=>{
   await page.clock.install({time:new Date('2026-11-04T00:00:00Z')});
-  await page.goto(route);
+  // Open this example before freezing idle work and its refresh timer.
+  await page.goto(route + '?section=data-grid-footer-demo-title');
+  await expect(gridFor(page)).toBeVisible();
   await page.clock.pauseAt(new Date('2026-11-04T00:05:00Z'));
   const grid=gridFor(page),footer=grid.locator('.idsDataGrid-footer');
   const time=footer.locator('time'),initial=await time.getAttribute('datetime');

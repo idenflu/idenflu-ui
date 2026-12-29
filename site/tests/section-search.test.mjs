@@ -174,6 +174,10 @@ test('each FilterBar workflow can be found by its heading', () => {
     ['width', '필드 너비 조정'],
     ['surface', '테두리와 배경으로 외곽 지정'],
     ['many', '필드가 많은 조회'],
+    ['grid', '필드마다 다른 너비로 배치'],
+    ['action-layout', '조회 버튼 배치'],
+    ['details', '상세 조건 접기'],
+    ['groups', '같은 항목의 조건 묶기'],
     ['failure', '조회 실패와 다시 시도'],
     ['summary', '적용 조건 요약만 표시'],
   ]) {
@@ -357,6 +361,20 @@ test('each example of the joined form documents is found by its title and first 
     assert.equal(contents[1].title, '사용 기준', route);
     assert.ok(contents.every(item => !/코드/.test(item.title)), route);
   }
+});
+
+test('usage, recovery and testing sections are found only in the template documents they moved to', () => {
+  for (const id of ['approvals', 'jobs', 'excel-import', 'notifications', 'advanced-search', 'calendar',
+    'support', 'reservations', 'surveys', 'quotes', 'inspections', 'attendance']) {
+    for (const part of ['usage', 'recovery', 'testing']) {
+      const section = `${id}-${part}`;
+      assert.deepEqual(index.filter(item => item.section === section).map(item => item.route), [`templates/${id}`], section);
+    }
+  }
+  // The overview keeps the theme and the two guides; the screens are no longer sections of it.
+  const overview = index.filter(item => item.route === 'templates').map(item => item.section);
+  for (const section of ['templates-theme', 'templates-run', 'templates-adapt']) assert.ok(overview.includes(section), section);
+  assert.ok(overview.every(section => !section.startsWith('template-')), overview.join(', '));
 });
 
 test('two words may sit in different fields of a section or in the title of its document', () => {

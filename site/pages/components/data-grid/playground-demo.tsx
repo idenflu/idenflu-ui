@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Box, DataGrid, type DataGridColumn } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
+import { DeferredExample } from "../../../components/DeferredExample";
 import {
   PropsPlayground,
   type PlaygroundControl,
@@ -129,16 +130,18 @@ export function DataGridPlaygroundDemos() {
       title="DataGrid 조합 편집기"
       description="열 정렬 허용은 모든 열의 sortable을, 페이지 나누기는 pagination을 바꿉니다. 열 구분선과 좌우 외곽선은 showColumnDividers와 showSideBorders입니다. 정렬을 켜면 열 제목을 눌러 순서를 바꾸고, 페이지 나누기를 끄면 모든 행을 표 안에서 스크롤합니다. 코드 직접 수정을 누르면 행이나 열을 바꿔 볼 수 있습니다."
     >
-      <PropsPlayground
-        label="DataGrid"
-        minPreviewWidth={224}
-        controls={dataGridPlaygroundControls}
-        defaults={dataGridPlaygroundDefaults}
-        code={dataGridPlaygroundCode}
-        editable
-      >
-        {(values) => <DataGridPlaygroundExample values={values} />}
-      </PropsPlayground>
+      <DeferredExample height={760}>
+        <PropsPlayground
+          label="DataGrid"
+          minPreviewWidth={224}
+          controls={dataGridPlaygroundControls}
+          defaults={dataGridPlaygroundDefaults}
+          code={dataGridPlaygroundCode}
+          editable
+        >
+          {(values) => <DataGridPlaygroundExample values={values} />}
+        </PropsPlayground>
+      </DeferredExample>
     </Section>
   );
 }

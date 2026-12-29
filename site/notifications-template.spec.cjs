@@ -82,9 +82,13 @@ test('an approval shows in its notification, and reading all can be undone', bot
   await expect(button(page, name)).toBeFocused();
   await expect(row(page, name)).toContainText('처리 완료');
 
+  await page.clock.install();
   await button(page, '4건 모두 읽음').click();
   await expect(heading(page, 2, '알림 10건 · 읽지 않음 0건')).toBeFocused();
   await expect(button(navigation(page), '알림')).toBeVisible();
+  // Undo is the only way to restore this set at once, so the toast outlives the default 5 seconds.
+  await expect(button(page, '실행 취소')).toBeVisible();
+  await page.clock.runFor(60000);
   await button(page, '실행 취소').click();
   await expect(heading(page, 2, '알림 10건 · 읽지 않음 4건')).toBeVisible();
 });

@@ -40,7 +40,8 @@ function Office({ api, route, moved, go, onUnreadChange }: {
     try {
       desk.replace(await api.mark(ids, read));
       if (read && ids.length > 1) toast.show({
-        id: "mark", severity: "success", message: `알림 ${ids.length}건을 읽음으로 표시했습니다.`,
+        // 어떤 알림이 읽지 않음이었는지 한 번에 되돌릴 방법이 여기뿐이라 닫을 때까지 유지합니다.
+        id: "mark", severity: "success", duration: null, message: `알림 ${ids.length}건을 읽음으로 표시했습니다.`,
         action: <Button size="sm" variant="outline" color="secondary" onClick={() => { toast.dismiss("mark"); void mark(ids, false); }}>실행 취소</Button>,
       });
       else toast.dismiss("mark");

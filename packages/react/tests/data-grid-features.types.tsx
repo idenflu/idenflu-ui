@@ -1,5 +1,5 @@
 import * as React from "react";
-import { DataGrid, normalizeDataGridView, pinDataGridColumns, type DataGridCellSaveResult, type DataGridColumn, type DataGridEditorProps, type DataGridServerRequest, type DataGridViewSettings } from "../dist/index.js";
+import { DataGrid, normalizeDataGridView, pinDataGridColumns, type DataGridCellSaveResult, type DataGridColumn, type DataGridEditorProps, type DataGridNumberOptions, type DataGridServerRequest, type DataGridViewSettings } from "../dist/index.js";
 
 interface Order { id: string; status: string; due: string }
 const rows: Order[] = [];
@@ -17,6 +17,24 @@ const color: DataGridColumn<Order> = { ...columns[0], editor: "color" };
 const view: DataGridViewSettings = normalizeDataGridView(JSON.parse("{}"), columns, { hiddenColumnIds: ["due"] });
 const request: DataGridServerRequest = { query: "", filters: {}, sortModel: [], page: 1, pageSize: 10 };
 const save = async (): Promise<DataGridCellSaveResult | void> => ({ error: "거절" });
+
+interface Contract { id: string; project: { budget: number | null } }
+const won: DataGridNumberOptions = { grouping: true, decimals: 0, suffix: "원", min: 0, max: "9007199254740993", step: 1000 };
+const contractColumns: DataGridColumn<Contract>[] = [
+  { id: "id", header: "번호", accessor: row => row.id, editable: true },
+  { id: "budget", header: "예산", accessor: row => row.project.budget, editor: "number", numberOptions: won,
+    valueFormatter: value => `${value}원`, valueParser: value => value.trim(),
+    valueSetter: (row, value) => ({ ...row, project: { ...row.project, budget: value ? Number(value) : null } }) },
+];
+// @ts-expect-error The setter returns a whole row.
+const partial: DataGridColumn<Contract> = { ...contractColumns[1], valueSetter: (_row, value) => ({ project: { budget: Number(value) } }) };
+// @ts-expect-error The parser returns the text to save.
+const numeric: DataGridColumn<Contract> = { ...contractColumns[1], valueParser: value => Number(value) };
+
+export const contracts = <DataGrid label="계약" rows={[] as Contract[]} columns={contractColumns} getRowId={row => row.id}
+  onCellEdit={({ row, nextRow }) => { const next: Contract = nextRow ?? row; void next; }}
+  onCellSave={async ({ nextRow }) => { const next: Contract | undefined = nextRow; void next; }} />;
+export const refusedValues = [partial, numeric];
 
 export const grids = <>
   <DataGrid label="앱에서 제어" rows={rows} columns={pinDataGridColumns(columns, view.pinnedColumns)} getRowId={row => row.id}

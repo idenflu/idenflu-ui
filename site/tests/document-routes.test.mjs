@@ -76,6 +76,28 @@ test('every former address leads to a section its document renders', async () =>
   for (const former of Object.keys(movedDocuments)) assert.ok(!routes.has(former), `${former} is not a document any more`);
 });
 
+test('business flow patterns and former template sections lead to the template documents', () => {
+  for (const id of ['approvals', 'jobs', 'excel-import', 'notifications', 'advanced-search', 'calendar',
+    'support', 'reservations', 'surveys', 'quotes', 'inspections', 'attendance']) {
+    const path = `patterns/${id}`, route = `templates/${id}`;
+    // The address changed and the sections kept their IDs; without one the document opens at its top.
+    assert.deepEqual(movedAddress(path, path), {route}, path);
+    for (const section of [`${id}-recovery`, `${id}-recovery-title`]) {
+      assert.deepEqual(movedAddress(path, path, section), {route, section:`${id}-recovery`}, `${path} ${section}`);
+    }
+    for (const section of [`template-${id}`, `template-${id}-title`]) {
+      assert.deepEqual(movedAddress('templates', 'templates', section), {route, section:`${id}-example`}, section);
+    }
+  }
+  for (const id of ['dashboard', 'members', 'orders', 'permissions', 'contracts']) {
+    assert.deepEqual(movedAddress('templates', 'templates', `template-${id}`), {route:`templates/${id}`, section:`${id}-example`}, id);
+  }
+  // The patterns that stayed and the sections of the overview keep their addresses.
+  for (const [path, section] of [['patterns/dashboard'], ['patterns/permissions'], ['patterns/project-planning'], ['templates'], ['templates', 'templates-theme-title']]) {
+    assert.equal(movedAddress(path, path, section), undefined, `${path} ${section}`);
+  }
+});
+
 test('form documents open the example that replaced them, with or without a shared section', () => {
   for (const [path, section, route, target] of [
     ['patterns/form/profile', undefined, 'patterns/form/basic', 'form-profile'],

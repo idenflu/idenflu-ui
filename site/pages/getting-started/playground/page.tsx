@@ -206,6 +206,7 @@ export function PlaygroundPage({ section }: { section?: string }) {
   }), [settings, theme]);
   const heading = React.useMemo(() => ({
     title: editor.name,
+    Description: EditorDescription,
     actions: (
       <ButtonLink className="playground-document" variant="outline" color="secondary" size="sm" href={documentHref(editor.route)}>
         {editor.name} 문서 보기
@@ -242,5 +243,19 @@ export function PlaygroundPage({ section }: { section?: string }) {
         </SectionHeadingContext.Provider>
       </div>
     </div>
+  );
+}
+
+function EditorDescription({ text }: { text: string }) {
+  const [open, setOpen] = React.useState(false);
+  const id = React.useId();
+  return (
+    <>
+      <Button className="section-description-toggle" variant="ghost" color="secondary" size="sm"
+        aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}>
+        {open ? "설명 접기" : "설명 보기"}
+      </Button>
+      <p id={id} className="idenflu-ui-section-description" data-folded={open ? undefined : ""}>{text}</p>
+    </>
   );
 }

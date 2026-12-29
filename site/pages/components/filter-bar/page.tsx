@@ -56,7 +56,7 @@ function NarrowFilterDemo() {
         }
         actions={
           <>
-            <Button variant="outline" onClick={() => setFilters(sampleFilters)}>
+            <Button variant="outline" color="secondary" onClick={() => setFilters(sampleFilters)}>
               예시 조건 복원
             </Button>
             <Button type="submit">검색</Button>
@@ -118,16 +118,20 @@ export function FilterBarPage() {
             조회 버튼으로 결과를 가져오는 화면은 편집 중인 필드 값과 마지막으로
             조회한 조건을 따로 둡니다. filters에는 조회에 성공한 조건만
             전달하고, 조회 중에는 제출 버튼을 비활성화하거나 loading으로
-            표시해 중복 조회를 막습니다.
+            표시해 중복 조회를 막습니다. 편집한 조건이 조회 결과와 다르면
+            아직 적용되지 않았다고 안내합니다. 조회 중에는 요청한 조건과 비교해
+            그사이 바뀐 값이 있을 때만 안내합니다.
           </li>
           <li>
             값을 바꿀 때마다 결과가 바뀌는 화면은 onSubmit을 생략하고 필드
-            값을 그대로 filters로 전달합니다. 검색 버튼은 두지 않습니다.
+            값을 그대로 filters로 전달합니다. 검색 버튼과 미적용 안내는 생략합니다.
           </li>
           <li>
             조건 해제 뒤 다시 조회할지, 필드 값도 함께 지울지는 화면이
             정합니다. 첫 예제는 해제한 조건을 뺀 적용 조건으로 다시 조회하고,
             필드가 해제한 값을 그대로 보이고 있을 때만 필드도 비웁니다.
+            여러 조건을 연달아 해제하면 직전 요청에서 해당 조건을 하나씩 빼고
+            마지막 요청의 결과만 반영합니다.
           </li>
           <li>
             초기화의 기본값과 조회 여부도 화면이 정합니다. 첫 예제는 기본
@@ -141,12 +145,19 @@ export function FilterBarPage() {
             있도록 actions에 조건 설정 버튼을 둡니다.
           </li>
           <li>
-            필드가 많아 줄마다 시작 위치와 너비를 맞춰야 하면 필드를{" "}
+            간단한 검색은 필드를 FilterBar에 바로 넣어 자동 줄바꿈을 사용합니다.
+            짧은 상태와 긴 기간처럼 필드마다 너비가 다르거나 줄마다 시작 위치를 맞춰야 하면 필드를{" "}
             <a href="#/components/grid?section=grid-container-columns-title">
               Grid 컨테이너
             </a>
             로 묶습니다. 필드 영역에 Grid 컨테이너가 하나만 있으면 한 줄을 모두
-            사용합니다. FilterBar는 조회·초기화 버튼을 아래 줄 끝에 배치합니다. 필드가 적으면 Grid 없이 기본 자동 줄바꿈을 사용합니다.
+            사용하고 조회·초기화 버튼은 다음 줄에 놓입니다.
+          </li>
+          <li>
+            자주 쓰지 않는 조건은 details에 전달해 접어 둡니다. 접힌 조건도
+            조회에 포함되므로 filters에 표시해 사용자가 확인하고 해제할 수 있게
+            합니다. onSubmit에서 앱이 직접 검증한 오류가 상세 조건에 있으면
+            detailsOpen으로 영역을 엽니다.
           </li>
           <li>
             표의 열 필터는 DataGrid의 filters로 관리하고, 화면 전체의 검색

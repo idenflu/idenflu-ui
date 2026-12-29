@@ -45,11 +45,11 @@ function Source({ id, title }: Pick<Template, "id" | "title">) {
 }
 
 /**
- * Runs, opens, shows and downloads one template. The Templates document and the pattern of the same
- * work share it. Nothing of the template is loaded until the reader asks for it.
+ * Runs, opens, shows and downloads one template in its document. The preview starts open; the source
+ * is loaded only when the reader asks for it.
  */
 export function TemplateActions({ id, title, tasks }: Pick<Template, "id" | "title" | "tasks">) {
-  const [shown, setShown] = React.useState<"preview" | "source" | null>(null);
+  const [shown, setShown] = React.useState<"preview" | "source" | null>("preview");
   const theme = useTemplateTheme();
   const settings = useChosenSettings();
   const [status, setStatus] = React.useState<"idle" | "pending" | "failed">("idle");

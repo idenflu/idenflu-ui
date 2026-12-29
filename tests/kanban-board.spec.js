@@ -239,6 +239,33 @@ test('a finger moves a card by its handle to the next column and scrolls by the 
   await expect.poll(() => order(page)).toEqual(['t2 t3', 't1 d1', '']);
 });
 
+test('a column with room left stays neutral, and the warning starts when it is full', { tag: '@theme' }, async ({ page }) => {
+  await mountPackage(page, app(), { width: '960px' });
+  await page.evaluate(() => { document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; });
+  const column = page.getByRole('group', { name: /^진행 중/ });
+  const status = column.locator('.idsKanbanBoard-limitStatus'), fill = column.locator('.idsKanbanBoard-meterFill');
+  /** The color that a token has in the current theme. */
+  const token = name => page.evaluate(value => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.color = `var(${value})`;
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  }, name);
+  const fillTo = count => page.evaluate(total => window.setCards(Array.from({ length: total }, (_, index) => ({ id: `c${index}`, title: `작업 ${index}`, columnId: 'doing' }))), count);
+  for (const [count, state, words, text, bar] of [
+    [1, 'near', '1장 더 가능', '--ids-text-secondary', '--ids-text-muted'],
+    [2, 'full', '가득 참', '--ids-warning', '--ids-warning'],
+    [3, 'exceeded', '1장 초과', '--ids-text-danger', '--ids-danger'],
+  ]) {
+    await fillTo(count);
+    await expect(column).toHaveAttribute('data-limit', state);
+    await expect(status).toHaveText(words);
+    await expect(status).toHaveCSS('color', await token(text));
+    await expect(fill).toHaveCSS('background-color', await token(bar));
+  }
+});
+
 test('columns scroll inside a limited height and long text stays inside its card', { tag: ['@mobile', '@theme'] }, async ({ page }) => {
   await mountPackage(page, app('className="limited"').replace("'송장 재출력'", "'송장 재출력 요청과 출고 보류 상품의 재고 위치를 다시 확인하고 담당자에게 알림', 'ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZ'"), { css: '.limited { height: 420px; }' });
   const list = page.locator('.idsKanbanBoard-list').first();

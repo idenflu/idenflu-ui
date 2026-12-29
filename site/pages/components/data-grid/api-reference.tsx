@@ -97,6 +97,7 @@ const displayProps: readonly PropertyRow[] = [
   ['showSideBorders','false','툴바부터 하단까지 그리드의 왼쪽과 오른쪽 가장자리에 외곽선을 표시합니다. 가로로 스크롤해도 양 끝에 남고, 값을 바꿔도 열 너비는 같습니다. 위아래 경계와 행 구분선은 이 값과 관계없이 표시합니다.'],
   ['showColumnFilterToggle','false','true이고 filter가 설정된 열이 있으면 툴바에 컬럼 필터 토글을 표시합니다. 토글은 초기에는 꺼져 있으며, 켜면 필터 행과 현재 필터 값을 적용합니다. 끄면 필터 행을 숨기고 조건을 적용하지 않으며 onFiltersChange({})로 초기화를 요청합니다. 비제어 필터는 비워지고, 제어 필터는 부모가 유지한 값이 있다면 다시 켤 때 적용됩니다. false이면 토글 없이 기존처럼 필터 행과 필터 조건을 항상 적용합니다.'],
   ['showColumnVisibility','true','열이 둘 이상이면 표시 열 메뉴를 제공합니다. 마지막으로 보이는 열은 숨길 수 없고, 메뉴의 ‘기본 열 복원’으로 처음 열 구성에 돌아갑니다.'],
+  ['editOnTab','false','입력에서 Tab 또는 Shift+Tab을 누르면 저장 후 현재 페이지의 다음 또는 이전 편집 가능한 셀로 이동합니다. 저장에 실패하면 초안을 유지합니다. 꺼져 있거나 이동할 셀이 없으면 기본 포커스 순서를 따릅니다.'],
   ['reorderable','false','열 제목을 끌거나 이동 버튼에서 Space와 방향키로 열을 옮깁니다. 고정 열은 같은 쪽의 고정 열 사이에서만 옮깁니다. 카드에도 같은 순서를 적용하지만 카드에서는 변경할 수 없습니다.'],
   ['columnOrder','undefined','숨긴 열을 포함한 열 ID의 순서입니다. 배열이 비면 columns 순서입니다. 지금 없는 열은 건너뛰고 새 열은 columns에서 바로 앞에 있는 열 뒤에 넣습니다.'],
   ['defaultColumnOrder','[]','처음 사용할 열 ID 순서입니다. 기본 열 복원은 처음 전달한 이 순서로 돌아갑니다. columnOrder를 함께 지정하면 복원할 때만 사용합니다.'],
@@ -122,7 +123,7 @@ const displayProps: readonly PropertyRow[] = [
 const exportProps: readonly PropertyRow[] = [
   ['exportable','false','exportFormats에 지정한 형식의 전체 내보내기 버튼을 표시합니다. 선택이 있으면 같은 형식의 선택 행 내보내기도 표시합니다. 현재 페이지나 렌더링된 가상 행만 내보내는 기능이 아닙니다. 저장할 열이 모두 파일에서 제외되면 버튼을 비활성화합니다.'],
   ['exportColumns',"'visible'",'visible은 보이는 열만, all은 표시 열 메뉴나 hiddenColumnIds로 숨긴 열까지 저장합니다. 전체와 선택한 행, CSV와 Excel에 같은 규칙을 적용하고 열 순서는 화면과 같습니다. 열의 exportable이 false이면 두 값 모두 제외합니다.'],
-  ['exportFormats',"['csv']",'csv와 xlsx 중 제공할 형식을 지정합니다. 두 형식을 지정하면 CSV와 Excel 버튼을 함께 표시하며, Excel 버튼에는 microsoft-excel 아이콘을 사용합니다. exportable이 true여야 표시됩니다.'],
+  ['exportFormats',"['csv']",'csv와 xlsx 중 제공할 형식을 지정합니다. 두 형식을 지정하면 그리드 너비가 600px 이하일 때 메뉴에서 CSV와 Excel을 고르고, 더 넓을 때는 각 형식의 버튼을 누릅니다. Excel에는 microsoft-excel 아이콘을 사용합니다. exportable이 true여야 표시됩니다.'],
   ['exportFileName',"'data-grid.csv'",'저장 시 제안할 파일명입니다. CSV·XLSX에 맞게 확장자를 바꾸며 선택 행은 -selected.csv 또는 -selected.xlsx를 붙입니다. 최종 파일명과 저장 위치는 저장 대화상자 또는 브라우저 설정을 따릅니다.'],
 ];
 
@@ -134,8 +135,10 @@ const columnProps: readonly PropertyRow[] = [
   ['sortAccessor','undefined','정렬할 때 accessor 대신 비교할 값을 반환합니다. 처리 단계나 우선순위처럼 표시하는 글자와 순서가 다른 열에 순번을 반환합니다. 화면·검색·필터·편집·CSV·XLSX는 바꾸지 않습니다. 비교 방법과 null·undefined·빈 문자열·NaN을 마지막에 두는 규칙은 accessor와 같으며, accessor에 값이 있어도 sortAccessor가 빈 값이면 마지막에 표시합니다.'],
   ['exportAccessor','undefined','CSV·XLSX에만 저장할 값을 반환합니다. 코드값을 이름으로 내보낼 때 사용하며 화면·검색·정렬·필터·편집은 바꾸지 않습니다. 생략하면 accessor 값을 저장하고, null·undefined를 반환하면 빈 셀로 저장합니다.'],
   ['exportable','true','false이면 열이 보이더라도 CSV·XLSX에서 제외합니다. 동작 버튼만 있는 열에 사용합니다. 내보내기 버튼은 DataGrid의 exportable로 표시합니다.'],
+  ['numberOptions','undefined','숫자의 쉼표, 소수 자릿수, 단위, 입력 범위와 증감 폭입니다. 셀, number 편집기와 number 필터에 함께 적용합니다. cell이나 valueFormatter가 있으면 셀 표시는 그 결과를 사용합니다.'],
+  ['valueFormatter','undefined','원시 값을 셀에 표시할 문자열로 바꿉니다. cell 다음, numberOptions보다 먼저 적용합니다. null·undefined·빈 문자열에는 호출하지 않습니다. valueParser와 함께 지정하면 text·number·직접 만든 편집기도 이 문자열로 시작합니다.'],
   ['conditionalFormat','undefined','행별로 tone(success·warning·danger·info)과 label을 반환하면 값에 상태 색·아이콘·문구를 덧붙입니다. null이나 undefined면 원래 값을 표시합니다. 편집과 정렬·필터·내보내기에는 적용하지 않습니다.'],
-  ['cell','undefined','화면에 표시할 셀만 바꿉니다. 생략하면 accessor의 값을 표시하고 null·undefined는 대시로 표시합니다.'],
+  ['cell','undefined','화면에 표시할 셀만 바꿉니다. 생략하면 valueFormatter, numberOptions, accessor 순서로 표시할 값을 정하고 null·undefined는 대시로 표시합니다.'],
   ['sortable','true','false이면 정렬 버튼을 표시하지 않고 이 열의 정렬 모델도 적용하지 않습니다.'],
   ['align',"'start'",'헤더와 셀의 텍스트 정렬입니다. 금액·수량에는 end를 사용합니다.'],
   ['width','160px','숫자, 숫자 문자열, px, %를 지원합니다. 비율은 선택 열 52px을 제외한 뷰포트 폭 기준입니다. auto·fr·calc() 등은 160px로 대체하고 min/max 범위를 적용합니다. 뷰포트 폭을 측정하기 전에는 % 너비도 160px로 표시합니다.'],
@@ -146,12 +149,15 @@ const columnProps: readonly PropertyRow[] = [
   ['truncate','false','셀 내용을 한 줄로 표시하고 넘치는 부분을 말줄임합니다. 잘린 셀에 포인터를 올리거나 Tab으로 이동하면 전체 내용을 셀 위에 표시하고 Escape로 닫습니다. 셀에 링크나 편집 버튼이 있으면 그 요소에 포커스할 때 표시하므로 Tab 정지가 늘지 않습니다. 열 제목은 말줄임하지 않습니다. cell에서는 글자나 인라인 요소를 반환하세요.'],
   ['card',"'field'",'cardBreakpoint로 행을 카드로 표시할 때 열을 놓을 자리입니다. title은 카드 제목, aside는 제목 오른쪽, field는 열 제목과 값, action은 카드 아래의 동작이고 hidden은 카드에서만 숨깁니다. title을 지정한 열이 없으면 자리를 정하지 않은 첫 열이 제목이 됩니다. 표시 열에서 숨긴 열은 카드에도 표시하지 않습니다.'],
   ['pinned','undefined','start는 시작 쪽, end는 끝 쪽에 열을 고정합니다. 오른쪽에서 왼쪽으로 읽는 화면은 방향이 반대입니다. 선택 열은 시작 쪽에 둡니다. 다른 열을 표시할 공간이 없거나 화면이 600px 이하이면 양쪽 고정을 함께 풀고, 공간이 생기면 다시 고정합니다.'],
-  ['filter','undefined','text는 대소문자와 띄어쓰기를 구분하지 않는 부분 일치, number는 최소·최대 포함 범위, date는 시작일과 종료일을 포함한 기간, select는 문자열 완전 일치입니다. date는 값의 앞부분에 적힌 연월일만 비교하고 시간대를 바꾸지 않으며, 비었거나 날짜가 아닌 값은 기간을 지정하면 제외합니다. multi-select는 문자열 배열 중 하나와 일치하면 통과(OR)하며 다른 열·전체 검색과는 AND로 결합합니다. 빈 배열은 전체 조회입니다. select·multi-select 목록과 date의 달력은 스크롤 영역에 잘리지 않습니다.'],
+  ['filter','undefined','text는 대소문자와 띄어쓰기를 구분하지 않는 부분 일치, number는 NumberField 두 개로 입력하는 최소·최대 포함 범위, date는 시작일과 종료일을 포함한 기간, select는 문자열 완전 일치입니다. date는 값의 앞부분에 적힌 연월일만 비교하고 시간대를 바꾸지 않으며, 비었거나 날짜가 아닌 값은 기간을 지정하면 제외합니다. multi-select는 문자열 배열 중 하나와 일치하면 통과(OR)하며 다른 열·전체 검색과는 AND로 결합합니다. 빈 배열은 전체 조회입니다. select·multi-select 목록과 date의 달력은 스크롤 영역에 잘리지 않습니다.'],
+  ['filterGrouping','numberOptions.grouping','number 필터의 최소·최대 입력에 천 단위 쉼표를 표시합니다. 지정하면 numberOptions.grouping보다 우선합니다. 숫자를 입력하면 바로 적용하며 filters와 서버 요청에는 쉼표 없는 문자열이 전달됩니다.'],
   ['filterOptions','[]','select·multi-select 공통 선택지입니다. value는 accessor 결과를 문자열로 바꾼 값과 비교합니다. select는 빈 문자열이 전체 조회이며 multi-select는 빈 배열 또는 키 생략이 전체 조회입니다. multi-select의 빈 문자열 선택지는 미지정(null·undefined·빈 문자열) 값과 일치합니다.'],
   ['editable','false','true이면 편집 버튼을 표시합니다. 함수로 행마다 허용 여부를 정할 수 있습니다. onCellEdit 또는 onCellSave가 필요합니다.'],
   ['editor',"'text'",'text, number, select, date 중 하나나 (editor, row) => ReactNode 함수를 전달합니다. 날짜는 YYYY-MM-DD, 선택은 항목의 value, 숫자도 문자열로 전달합니다.'],
   ['editorOptions','filterOptions','select에서 고를 항목 목록입니다. 행을 받는 함수로 선택지를 다르게 구성할 수도 있습니다.'],
-  ['validate','undefined','저장 직전에 검사합니다. 오류 문자열을 반환하면 저장하지 않고 입력에 오류를 표시합니다. undefined 또는 빈 문자열이면 통과합니다.'],
+  ['valueParser','undefined','바뀐 입력을 저장할 문자열로 변환합니다. number에서는 쉼표와 단위를 뺀 숫자를 받습니다. 빈 값과 바꾸지 않은 값에는 호출하지 않습니다. Error를 던지면 저장하지 않고 message를 표시합니다.'],
+  ['validate','undefined','valueParser로 변환한 값을 저장 직전에 검사합니다. 오류 문자열을 반환하면 저장하지 않고 입력에 오류를 표시합니다. undefined 또는 빈 문자열이면 통과합니다.'],
+  ['valueSetter','undefined','검사를 통과한 값을 반영한 새 행을 만들어 nextRow로 전달합니다. 받은 행을 직접 바꾸지 마세요. 바꾸지 않은 값에는 호출하지 않으며, Error를 던지면 저장하지 않고 message를 표시합니다. rows는 앱에서 갱신합니다.'],
 ];
 
 const events: readonly EventRow[] = [
@@ -166,7 +172,7 @@ const events: readonly EventRow[] = [
   ["onHiddenColumnIdsChange", '표시 열 메뉴에서 열을 숨기거나 표시할 때, ‘기본 열 복원’으로 구성이 바뀔 때 숨긴 열 ID 전체를 전달합니다.', 'hiddenColumnIds를 갱신하거나 받은 목록을 저장합니다. 지금 없는 열의 ID도 목록에 남아 있습니다.'],
   ["onColumnWidthsChange", '너비 끌기를 마칠 때, 방향키·Home·End로 한 번 조절할 때, Enter·더블클릭으로 원래 너비를 복구할 때 한 번씩 호출합니다. 끄는 동안과 너비가 그대로일 때는 호출하지 않습니다.', 'columnWidths를 갱신하거나 받은 객체를 저장합니다. 앞쪽 flex·% 열의 현재 너비도 포함하므로 그대로 다시 전달하면 같은 배치가 됩니다.'],
   ["onColumnOrderChange", '열을 옮기거나 기본 순서로 복원할 때 호출합니다.', '숨긴 열까지 포함한 ID 순서를 반영합니다. 기본 순서로 복원하면 처음의 defaultColumnOrder를 받습니다.'],
-  ["onCellEdit", '입력 검사와 validate를 통과한 값을 동기 방식으로 확정합니다.', 'rowId와 columnId로 rows를 갱신합니다. value는 문자열이므로 숫자가 필요하면 변환하세요. onCellSave가 있으면 이 콜백은 호출하지 않습니다.'],
+  ["onCellEdit", '입력 검사와 validate를 통과한 값을 동기 방식으로 확정합니다.', 'rowId와 columnId로 rows를 갱신합니다. value는 문자열이므로 숫자가 필요하면 변환하세요. valueSetter가 있는 열은 nextRow로 행을 교체할 수 있습니다. valueParser나 valueSetter가 있는 열은 값이 바뀌었을 때만 호출합니다. onCellSave가 있으면 이 콜백은 호출하지 않습니다.'],
   ["onCellSave", '바뀐 값을 비동기로 저장합니다. 기다리는 동안 같은 셀을 중복으로 저장하지 않습니다.', '성공하면 rows에 확정값을 반영한 뒤 Promise를 완료합니다. { error: 사유 }를 반환하거나 Promise를 거절하면 초안을 유지하고 다시 저장할 수 있습니다.'],
   ["onFocus", '포커스가 밖에서 그리드 안으로 들어올 때 한 번 호출합니다. 안에서 이동하거나 셀 편집을 열고 닫을 때는 호출하지 않습니다.', '그리드에 들어왔을 때 필요한 안내나 데이터를 준비합니다.'],
   ["onBlur", '포커스가 툴바·표·하단과 팝업을 모두 벗어날 때 한 번 호출합니다.', '사용자가 그리드를 방문했는지 기록합니다. 저장은 onCellEdit 또는 onCellSave에서 처리하세요.'],
@@ -395,14 +401,14 @@ export function DataGridReference() {
       <p className="site-grid-reference-notes">컴포넌트는 렌더 함수 밖에 선언해 입력 포커스를 유지하세요. 기본 도구는 한 번씩 그대로 배치하면 이름·이벤트·ref·상태와 classNames.search, selection, toolbarActions가 유지됩니다. 툴바 바깥과 도구 묶음에는 toolbar와 tools, 하단에는 footer가 그대로 적용됩니다.</p>
       <p className="site-grid-reference-notes">결과 건수와 빈 상태는 그리드가 한 번만 알립니다. 교체한 UI에 별도 라이브 영역을 추가하지 마세요. 직접 만든 버튼의 이름·키보드 조작·비활성 표시는 앱이 지정합니다. 제어 모드에서는 변경 콜백의 값을 앱 상태에 반영하세요.</p>
     </Section>
-    <Section id="data-grid-toolbar" title="상단 도구 모음" className="site-grid-reference" description="toolbarSize로 상단 도구와 컬럼 필터의 공통 크기를, toolbarOrder로 도구의 배치와 Tab 순서를 설정합니다. 내장 도구는 표시 속성으로 설정하고, 업무 버튼은 toolbarActions 또는 selectionActions로 추가합니다. 아이콘 버튼으로 표시하는 내장 도구는 접근 가능한 이름과 툴팁을 제공합니다. 제목과 데이터가 먼저 보이도록 내장 도구는 중립색 외곽선으로 표시하고, 켜진 컬럼 필터와 밀도 토글만 Primary로 채워 눌린 상태를 구분합니다.">
+    <Section id="data-grid-toolbar" title="상단 도구 모음" className="site-grid-reference" description="toolbarSize로 상단 도구와 컬럼 필터의 공통 크기를, toolbarOrder로 도구의 배치와 Tab 순서를 설정합니다. 내장 도구는 표시 속성으로 설정하고, 업무 버튼은 toolbarActions 또는 selectionActions로 추가합니다. 아이콘 버튼으로 표시하는 내장 도구는 접근 가능한 이름과 툴팁을 제공합니다. 제목과 데이터가 먼저 보이도록 내장 도구는 중립색 외곽선으로 표시하고, 켜진 컬럼 필터와 밀도 토글은 다른 눌림 버튼처럼 연한 강조 배경과 테두리로 구분합니다.">
       <DetailTable title="내장 도구의 역할" rows={[
         ['컬럼 필터 토글', 'showColumnFilterToggle=true이고 필터 가능한 열이 있으면 표시합니다. 초기에는 꺼져 있으며 켜면 열별 필터 행을 표시하고 조건을 적용합니다. 끄면 필터 행을 숨기고 조건을 적용하지 않으며 onFiltersChange({})로 초기화를 요청합니다.'],
         ['밀도 전환', '기본 행 간격과 compact를 전환합니다. 로딩·오류 상태에서는 비활성화합니다.'],
         ['표시 열', '열이 둘 이상일 때 표시 열 메뉴를 제공합니다. 최소 한 개의 열은 유지하며, 숨긴 열은 exportColumns가 all일 때만 CSV·XLSX에 저장하고 exportable이 false인 열은 항상 제외합니다. ‘기본 열 복원’은 defaultHiddenColumnIds와 defaultColumnOrder에 맞춰 열 표시와 순서를 되돌리고 검색·필터·정렬·선택·페이지와 조절한 열 너비는 유지합니다. 복원으로 숨긴 열의 필터는 숨긴 열 필터에 표시합니다.'],
         ['검색', '전체 rows에서 accessor 값을 검색합니다. 검색어를 제어하려면 query와 onQueryChange를 함께 연결합니다.'],
-        ['CSV·Excel 내보내기', 'exportFormats에 지정한 형식별 버튼을 표시합니다. 화면의 열 순서로 저장합니다. 서버 조회 시 현재 페이지, 그 밖에는 페이지나 가상화 여부에 관계없이 검색·필터·정렬 결과 전체가 대상입니다. 로딩·오류·결과 없음·저장 중에는 비활성화합니다.'],
-        ['선택 도구', 'selectable이며 선택 가능한 행을 선택하면 selection 묶음을 표시합니다. 선택 해제와 exportable일 때의 형식별 선택 행 내보내기가 포함됩니다. CSV·Excel 모두 검색 결과 밖의 선택도 포함합니다. selectionActions로 직접 구현한 선택 작업을 추가할 수 있습니다. 600px 이하 화면에서는 선택 전에도 내장 선택 도구의 공간을 확보해 툴바 높이를 유지하며, selectionActions는 내용에 따라 줄바꿈합니다.'],
+        ['CSV·Excel 내보내기', '그리드 너비가 600px 이하이면 ‘내보내기’ 메뉴 하나로 묶고 대상 범위와 건수 아래에 형식을 표시합니다. 행을 선택하면 같은 메뉴에 선택한 행이 추가됩니다. 형식이 하나이고 선택한 행이 없으면 버튼으로 표시합니다. slots.toolbar로 배치를 바꾸면 tools.export와 tools.selection이 각각의 내보내기를 유지합니다. 화면의 열 순서로 저장합니다. 서버 조회 시 현재 페이지, 그 밖에는 페이지나 가상화 여부에 관계없이 검색·필터·정렬 결과 전체가 대상입니다. 로딩·오류·결과 없음·저장 중에는 비활성화합니다.'],
+        ['선택 도구', 'selectable이며 선택 가능한 행을 선택하면 selection 묶음을 표시합니다. 선택 해제와 exportable일 때의 형식별 선택 행 내보내기가 포함됩니다. 그리드 너비가 600px 이하인 기본 도구 모음에서는 선택 행 내보내기를 export 위치의 메뉴에 표시합니다. CSV·Excel 모두 검색 결과 밖의 선택도 포함합니다. selectionActions로 직접 구현한 선택 작업을 추가할 수 있습니다. 600px 이하 화면에서는 선택 전에도 내장 선택 도구의 공간을 확보해 툴바 높이를 유지하며, selectionActions는 내용에 따라 줄바꿈합니다.'],
         ['필터 초기화', '적용 중인 열별 필터 값이 있을 때 resetFilters 위치에 표시합니다. 클릭하면 필터를 비우고 onFiltersChange({})를 호출합니다.'],
       ]} />
       <PropertyTable title="상단 도구의 표시와 제어" contracts="DataGrid<T>" rows={[
@@ -415,7 +421,7 @@ export function DataGridReference() {
         ['showColumnVisibility','true','표시 열 메뉴를 숨기려면 false로 지정합니다. 메뉴의 ‘기본 열 복원’도 함께 숨겨집니다.'],
         ['defaultHiddenColumnIds','[]','최초에 숨길 열 ID이자 ‘기본 열 복원’의 기준입니다. 사용자가 바꾼 구성을 저장하려면 hiddenColumnIds와 onHiddenColumnIdsChange를 연결합니다.'],
         ['searchable / searchLabel',"true / LocaleProvider의 dataGrid.search",'검색 입력의 표시 여부와 접근 가능한 이름을 지정합니다. searchable=false이면 전체 검색도 적용하지 않습니다.'],
-        ['exportable / exportFormats',"false / ['csv']","전체·선택 내보내기를 켜고 csv·xlsx 형식을 지정합니다. exportFormats={['csv', 'xlsx']}이면 두 형식의 버튼을 표시합니다."],
+        ['exportable / exportFormats',"false / ['csv']","전체·선택 내보내기를 켜고 csv·xlsx 형식을 지정합니다. exportFormats={['csv', 'xlsx']}이면 두 형식을 제공합니다. 그리드 너비가 600px 이하이면 내보낼 범위별로 메뉴 하나를 표시합니다."],
         ['exportFileName',"'data-grid.csv'",'형식에 맞는 제안 파일명을 지정합니다. 선택 행 파일명에는 -selected.csv 또는 -selected.xlsx를 붙입니다.'],
         ['toolbarActions','undefined','직접 구현한 상시 작업의 UI를 전달하는 확장 슬롯입니다. 기본 위치는 내장 도구 뒤이며 toolbarOrder의 actions로 묶음 전체를 이동합니다. 묶음 안의 버튼 순서는 전달한 JSX로 정합니다.'],
         ['selectionActions','undefined','직접 구현한 선택 작업의 UI를 전달하는 확장 슬롯입니다. selectable이며 유효한 선택이 있을 때 표시하고 toolbarOrder의 selection으로 선택 내보내기·해제와 함께 이동합니다. 부모에서 선택 상태를 연결합니다.'],
@@ -451,6 +457,15 @@ export function DataGridReference() {
         ['pinDataGridColumns(columns, pinnedColumns)','원본을 그대로 두고 각 열에 보기의 고정 방향을 반영한 배열을 반환합니다.'],
         ['isSameDataGridView(a, b)','두 보기의 열 배치와 밀도를 비교합니다. 열을 숨긴 순서와 너비를 바꾼 순서는 무시합니다.'],
       ]} />
+      <PropertyTable title="DataGridNumberOptions" contracts="DataGridNumberOptions" rows={[
+        ['grouping','false','셀, 편집기와 필터에 천 단위 쉼표를 표시합니다. 저장값과 필터 값에는 쉼표가 없습니다.'],
+        ['decimals',"'any'",'소수 자릿수의 상한입니다. 0~6 또는 any를 지정합니다. 셀은 반올림해 표시하고 편집기는 넘긴 입력을 오류로 안내합니다. 필터 입력은 제한하지 않습니다.'],
+        ['prefix','undefined','숫자 앞에 표시할 단위입니다.'],
+        ['suffix','undefined','숫자 뒤에 표시할 단위입니다. valueParser가 있는 열의 필터에는 prefix와 suffix를 표시하지 않습니다.'],
+        ['min','undefined','편집기에 입력할 수 있는 최솟값입니다. valueParser로 변환하기 전의 입력을 검사합니다. 필터에는 적용하지 않습니다.'],
+        ['max','undefined','편집기에 입력할 수 있는 최댓값입니다. 적용 기준은 min과 같습니다.'],
+        ['step','1','증감 버튼과 방향키로 바꾸는 폭입니다. decimals로 나타낼 수 있는 양수여야 합니다. valueParser가 있는 열의 필터에는 적용하지 않습니다.'],
+      ]} />
       <PropertyTable title="DataGridEditorOption" contracts="DataGridEditorOption" rows={[
         ['value','필수','저장할 문자열입니다. 빈 문자열은 값을 지우는 항목입니다.'],
         ['label','필수','목록에 표시할 이름입니다.'],
@@ -474,6 +489,7 @@ type DataGridFilters = Record<string, string | string[] | { min?: string; max?: 
 type DataGridExportFormat = 'csv' | 'xlsx';
 type DataGridCellEdit<T> = {
   row: T; rowId: string; columnId: string; value: string;
+  nextRow?: T; // valueSetter를 지정한 열에서만 전달합니다.
 };
 
 // text/select는 문자열, multi-select는 배열, number는 min/max 문자열입니다.

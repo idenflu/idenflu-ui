@@ -212,7 +212,9 @@ test('number editor accepts decimal drafts and optional blanks', async () => {
   try {
     await f.render(h(DataGridCellEditor,{value:'1.25',type:'number',label:'예산',onCommit:value=>commits.push(value),onCancel(){}}));
     const input=f.node.querySelector('input');
-    assert.equal(input.step,'any');
+    assert.equal(input.getAttribute('role'),'spinbutton');
+    assert.equal(input.inputMode,'decimal');
+    assert.equal(f.node.querySelector('.idsNumberField-stepper'),null);
     await key(input,'Enter'); assert.deepEqual(commits,['1.25']);
     await inputValue(input,''); await key(input,'Enter'); assert.deepEqual(commits,['1.25','']);
   } finally { await f.dispose(); }

@@ -41,9 +41,9 @@ test('unknown routes and sections fail with the document name', () => {
   const documents = text => [{ file: 'README.md', text }];
   const base = 'https://idenflu.github.io/idenflu-ui/#/';
   assert.doesNotThrow(() => checkSiteLinks(documents(`${base}components/badge?section=badge-api-title ${base}components/badge?section=badge-api`), routes, sections));
-  // The templates take their section IDs from data; routes.json lists them.
-  assert.doesNotThrow(() => checkSiteLinks(documents(`${base}templates?section=template-orders`), routes, sections));
-  assert.throws(() => checkSiteLinks(documents(`${base}templates?section=template-order`), routes, sections), /templates 문서에 없는 섹션/);
+  // Sections named as examples in routes.json are accepted although the page map does not list them.
+  assert.doesNotThrow(() => checkSiteLinks(documents(`${base}patterns/form/basic?section=form-profile`), routes, sections));
+  assert.throws(() => checkSiteLinks(documents(`${base}patterns/form/basic?section=form-profil`), routes, sections), /patterns\/form\/basic 문서에 없는 섹션/);
   assert.throws(() => checkSiteLinks(documents(`${base}components/badges`), routes, sections), /README\.md: 문서 사이트에 없는 경로/);
   assert.throws(() => checkSiteLinks(documents(`${base}components/badge?section=badge-props-title`), routes, sections), /components\/badge 문서에 없는 섹션/);
 });

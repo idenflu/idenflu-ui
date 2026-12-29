@@ -56,6 +56,43 @@
   color: var(--ids-text);
 }
 
+/*
+ * 번호가 한 줄에 들어가지 않으면 이전, 현재/전체, 다음만 표시한다. 전체 번호의 너비를 가진
+ * 빈칸은 높이 0으로 다음 줄에 놓여, 내용에 맞춰 줄어드는 탐색도 공간이 생기면 다시 넓어진다.
+ */
+.idsPagination-compact {
+  row-gap: 0;
+}
+
+.idsPagination-status {
+  gap: var(--ids-space-01);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.idsPagination-spacer {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 0;
+  column-gap: inherit;
+  overflow: hidden;
+}
+
+.idsPagination-measure {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: flex;
+  width: max-content;
+  column-gap: inherit;
+  visibility: hidden;
+}
+
+.idsPagination-measureCurrent {
+  font-weight: var(--ids-font-weight-semibold);
+}
+
 .idsPagination-jumpRow {
   display: flex;
   align-items: flex-end;

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { CodeBlock, DataGrid, Select, type DataGridColumn, type DataGridFilters } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
+import { DeferredExample } from '../../../components/DeferredExample';
 import {ProjectStatusChip} from '../../../status-definitions';
 
 type Task = {id:string; name:string; team:string; status:string; hours:number};
@@ -32,11 +33,13 @@ export function DataGridMultiFilterDemo() {
         onValueChange={value=>setSize(value==='md'||value==='lg'?value:'sm')}
         options={[{value:'sm',label:'SM (기본)'},{value:'md',label:'MD'},{value:'lg',label:'LG'}]} />
     </div>
-    <DataGrid label="복수 선택 필터 데이터그리드" rows={rows} columns={columns}
-      getRowId={row=>row.id} getRowLabel={row=>row.name} selectable
-      filters={filters} onFiltersChange={setFilters} toolbarSize={size}
-      searchLabel="복수 필터 전체 검색" defaultDensity="compact" pagination={false}
-      exportable exportFileName="multi-filter-projects.csv" maxHeight={360} />
+    <DeferredExample height={440}>
+      <DataGrid label="복수 선택 필터 데이터그리드" rows={rows} columns={columns}
+        getRowId={row=>row.id} getRowLabel={row=>row.name} selectable
+        filters={filters} onFiltersChange={setFilters} toolbarSize={size}
+        searchLabel="복수 필터 전체 검색" defaultDensity="compact" pagination={false}
+        exportable exportFileName="multi-filter-projects.csv" maxHeight={360} />
+    </DeferredExample>
     <p className="site-caption">담당 팀에서 프로덕트 디자인·개발을, 상태에서 진행 중·검토 중을 선택해보세요. 목록 안에서 검색해도 선택값은 유지됩니다. 여러 값은 첫 항목과 나머지 개수로 요약하며, 필터 초기화로 모든 조건을 해제합니다.</p>
     <div className="site-grid-reference-group">
       <h3>연결된 필터 값</h3>

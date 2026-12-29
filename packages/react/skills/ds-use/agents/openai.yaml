@@ -1,4 +1,4 @@
 interface:
   display_name: "디자인 시스템으로 화면 구현"
-  short_description: "앱에 설치된 디자인 시스템의 공개 API로 화면을 구성합니다"
+  short_description: "앱에 설치된 버전의 공개 컴포넌트와 테마, 밀도로 화면을 구성합니다"
   default_prompt: "$ds-use 이 앱에 설치된 디자인 시스템으로 검색과 목록이 있는 멤버 관리 화면을 만들어줘."

@@ -33,7 +33,7 @@ export function PreferenceColors() {
       <ReferenceTable
         label="입력 경계와 선택 표시"
         rows={[
-          ["--ids-border-field", "CSS 변수", "라이트 #939393 · 다크 #797979", "일반 입력과 secondary 외곽선 버튼의 기본 경계입니다. --ids-field-border와 --ids-button-border가 우선하며 DataGrid 필터 행과 셀 편집기는 자체 경계를 유지합니다."],
+          ["--ids-border-field", "CSS 변수", "라이트 #939393(채움형 하단선 #888888) · 다크 #797979", "일반 입력과 secondary 외곽선 버튼의 기본 경계, 편집할 수 있는 채움형 입력의 하단선입니다. --ids-field-border와 --ids-button-border가 우선하며 DataGrid 필터 행과 셀 편집기는 자체 경계를 유지합니다."],
           ["--ids-border-field-hover", "CSS 변수", "라이트 #6B6B6B · 다크 #9F9F9F", "입력에 포인터를 올렸을 때의 기본 경계입니다. --ids-field-border-hover가 우선합니다."],
           ["--ids-field-error-text", "CSS 변수", "--ids-text-danger", "입력 아래 오류 문구의 글자색입니다."],
           ["--ids-selection-checked-mark", "CSS 변수", "--ids-text-on-color", "Checkbox의 체크와 부분 선택 표시와 켜진 Switch의 손잡이 색입니다."],

@@ -161,7 +161,7 @@ function TemplateNotFound({ requested }: { requested: string }) {
           ))}
         </ul>
         <div className="site-not-found-links">
-          <ButtonLink variant="outline" href="./index.html#/templates">Templates 문서</ButtonLink>
+          <ButtonLink variant="outline" href="./index.html#/templates">템플릿 개요</ButtonLink>
         </div>
       </section>
     </main>

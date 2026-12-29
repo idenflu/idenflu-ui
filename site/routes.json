@@ -14,123 +14,6 @@
     "searchTerms": "설치 시작하기 패키지 npm 레지스트리 GitHub Packages npmrc 인증 로그인 스타일 불러오기 테마 설정 data-theme color-scheme LocaleProvider ToastProvider Next.js JSON 캔버스 차트 tokens.json canvas chart install installation setup registry react 업데이트 버전 전환 마이그레이션 변경 이력 migration changelog mono-react"
   },
   {
-    "route": "templates",
-    "title": "Templates",
-    "group": "Getting started",
-    "aliases": [
-      "템플릿",
-      "화면 템플릿",
-      "업무 화면 템플릿"
-    ],
-    "examples": [
-      {
-        "section": "template-dashboard",
-        "title": "관리자 대시보드",
-        "aliases": ["대시보드 템플릿"]
-      },
-      {
-        "section": "template-members",
-        "title": "회원·조직 관리",
-        "aliases": ["회원 관리", "조직 관리", "구성원 관리"]
-      },
-      {
-        "section": "template-orders",
-        "title": "주문·재고 관리",
-        "aliases": ["주문 관리", "재고 관리"]
-      },
-      {
-        "section": "template-permissions",
-        "title": "역할과 권한 설정",
-        "aliases": ["역할 관리", "권한 템플릿"]
-      },
-      {
-        "section": "template-contracts",
-        "title": "복합 등록과 수정",
-        "aliases": ["계약 등록", "단계별 등록"]
-      },
-      {
-        "section": "template-approvals",
-        "title": "전자결재",
-        "aliases": ["결재 템플릿", "기안서"]
-      },
-      {
-        "section": "template-jobs",
-        "title": "대량 작업 관리",
-        "aliases": ["작업 관리 템플릿", "백그라운드 작업"]
-      },
-      {
-        "section": "template-excel-import",
-        "title": "엑셀 일괄 등록",
-        "aliases": ["엑셀 등록", "엑셀 업로드"]
-      },
-      {
-        "section": "template-notifications",
-        "title": "알림 센터",
-        "aliases": ["알림 관리", "알림함"]
-      },
-      {
-        "section": "template-advanced-search",
-        "title": "고급 검색",
-        "aliases": ["조건 검색", "검색 조건 저장"]
-      },
-      {
-        "section": "template-calendar",
-        "title": "일정 관리",
-        "aliases": ["일정 템플릿", "업무 캘린더"]
-      },
-      {
-        "section": "template-support",
-        "title": "고객 상담 관리",
-        "aliases": [
-          "상담 관리",
-          "고객 상담"
-        ]
-      },
-      {
-        "section": "template-reservations",
-        "title": "시설 예약 관리",
-        "aliases": [
-          "시설 예약",
-          "회의실 예약"
-        ]
-      },
-      {
-        "section": "template-surveys",
-        "title": "설문 제작 및 결과 분석",
-        "aliases": [
-          "설문조사",
-          "설문 관리"
-        ]
-      },
-      {
-        "section": "template-quotes",
-        "title": "견적서 작성",
-        "aliases": [
-          "견적서",
-          "견적 관리"
-        ]
-      },
-      {
-        "section": "template-inspections",
-        "title": "품질 검사 관리",
-        "aliases": [
-          "품질 검사",
-          "검사 관리"
-        ]
-      },
-      {
-        "section": "template-attendance",
-        "title": "근태 관리",
-        "aliases": [
-          "출퇴근 관리",
-          "교대근무표"
-        ]
-      }
-    ],
-    "description": "바로 실행해 볼 수 있는 업무 화면 17종을 확인하고 전체 프로젝트를 내려받습니다.",
-    "searchTerms": "업무 화면 관리자 어드민 예제 앱 소스 내려받기 다운로드 스타터 시작 프로젝트 admin dashboard template starter boilerplate download zip"
-  },
-  {
     "route": "customization",
     "title": "Customization",
     "group": "Getting started",
@@ -447,7 +330,7 @@
     "title": "DataGrid",
     "group": "Components / 데이터 표시",
     "description": "데이터를 검색·필터·정렬하고 열을 조정하거나 셀을 편집합니다.",
-    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 조건부 서식 조건부서식 conditionalFormat 검색 필터 날짜 기간 필터 정렬 행 선택 컬럼 열 고정 기본 열 복원 표시 열 페이지 바로 이동 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화 DataGridCellEditor 서버 페이지 페이징 열 순서 끝 고정 보기 저장 날짜 편집 비동기 저장 외부 조회 조건 빈 결과 재시도"
+    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 조건부 서식 조건부서식 conditionalFormat 검색 필터 날짜 기간 필터 정렬 행 선택 컬럼 열 고정 기본 열 복원 표시 열 페이지 바로 이동 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화 DataGridCellEditor 서버 페이지 페이징 열 순서 끝 고정 보기 저장 날짜 편집 비동기 저장 숫자 형식 천 단위 금액 단위 진행률 저장값 변환 numberOptions valueFormatter valueParser valueSetter 외부 조회 조건 빈 결과 재시도"
   },
   {
     "route": "components/description-list",
@@ -792,48 +675,6 @@
     "searchTerms": "사용자 권한 관리 접근 제한 권한 없음 역할 읽기 전용 role permissions"
   },
   {
-    "route": "patterns/approvals",
-    "title": "전자결재",
-    "group": "Patterns / 업무 흐름",
-    "description": "기안을 올려 승인하거나 사유와 함께 반려하고, 고쳐서 다시 올립니다.",
-    "searchTerms": "결재함 결재선 상신 기안 승인 반려 사유 재상신 회수 의견 처리 이력 approval workflow approve reject resubmit"
-  },
-  {
-    "route": "patterns/jobs",
-    "title": "대량 작업 관리",
-    "group": "Patterns / 업무 흐름",
-    "description": "오래 걸리는 작업을 맡겨 두고 진행률을 확인하며, 취소하거나 실패한 항목만 다시 처리합니다.",
-    "searchTerms": "대량 처리 백그라운드 작업 진행률 대기열 취소 부분 실패 재시도 오래 걸리는 작업 batch background job queue progress cancel retry"
-  },
-  {
-    "route": "patterns/excel-import",
-    "title": "엑셀 일괄 등록",
-    "group": "Patterns / 업무 흐름",
-    "description": "엑셀 파일의 열을 연결하고 잘못된 행을 고친 뒤 한 번에 등록합니다.",
-    "searchTerms": "엑셀 가져오기 엑셀 업로드 열 매핑 열 연결 검증 오류 행 수정 대량 등록 서식 excel xlsx import upload mapping validation"
-  },
-  {
-    "route": "patterns/notifications",
-    "title": "알림 센터",
-    "group": "Patterns / 업무 흐름",
-    "description": "받은 알림을 유형별로 모아 읽음으로 표시하고 관련 업무로 이동합니다.",
-    "searchTerms": "알림함 알림 목록 알림 관리 읽음 읽지 않음 모두 읽음 유형별 필터 관련 업무 이동 notification center inbox unread"
-  },
-  {
-    "route": "patterns/advanced-search",
-    "title": "고급 검색",
-    "group": "Patterns / 업무 흐름",
-    "description": "여러 조건을 AND나 OR로 연결해 찾고, 자주 쓰는 조건을 저장합니다.",
-    "searchTerms": "상세 조건 조합 AND OR 조건 저장 즐겨찾기 저장한 검색 query builder advanced search filter saved favorite"
-  },
-  {
-    "route": "patterns/calendar",
-    "title": "일정 관리",
-    "group": "Patterns / 업무 흐름",
-    "description": "월간·주간·일간으로 일정을 보고 등록하거나 다른 날짜로 옮깁니다.",
-    "searchTerms": "캘린더 업무 캘린더 달력 월간 주간 일간 일정 등록 일정 이동 시간 겹침 calendar schedule month week day event move"
-  },
-  {
     "route": "patterns/project-planning",
     "title": "프로젝트 일정 관리",
     "group": "Patterns / 업무 흐름",
@@ -841,44 +682,202 @@
     "searchTerms": "프로젝트 보드 작업 계획 보기 전환 작업 이력 변경 이력 동시 편집 충돌 일정 내보내기 project planning"
   },
   {
-    "route": "patterns/support",
+    "route": "templates",
+    "title": "템플릿 개요",
+    "group": "Templates",
+    "aliases": [
+      "Templates",
+      "템플릿",
+      "화면 템플릿",
+      "업무 화면 템플릿"
+    ],
+    "description": "바로 실행해 볼 수 있는 업무 화면 17종을 고르고, 적용할 테마와 내려받은 프로젝트의 실행 방법을 확인합니다.",
+    "searchTerms": "업무 화면 관리자 어드민 예제 앱 소스 내려받기 다운로드 스타터 시작 프로젝트 admin dashboard template starter boilerplate download zip"
+  },
+  {
+    "route": "templates/dashboard",
+    "title": "관리자 대시보드",
+    "group": "Templates",
+    "aliases": [
+      "대시보드 템플릿"
+    ],
+    "description": "여러 매장의 매출을 기간별로 비교하고, 매장에서 올린 요청을 승인하거나 반려합니다.",
+    "searchTerms": "어드민 관리 화면 매장 매출 실적 지표 추이 승인 요청 반려 admin dashboard sales store approval"
+  },
+  {
+    "route": "templates/members",
+    "title": "회원·조직 관리",
+    "group": "Templates",
+    "aliases": [
+      "회원 관리",
+      "조직 관리",
+      "구성원 관리"
+    ],
+    "description": "조직을 골라 구성원을 찾고, 초대·정보 수정·조직 이동과 이용 중지를 처리합니다.",
+    "searchTerms": "사용자 회원 구성원 초대 조직도 하위 조직 조직 이동 이용 중지 member user organization invite"
+  },
+  {
+    "route": "templates/orders",
+    "title": "주문·재고 관리",
+    "group": "Templates",
+    "aliases": [
+      "주문 관리",
+      "재고 관리"
+    ],
+    "description": "주문을 출고하면 재고가 줄고, 재고가 모자란 주문은 이유와 함께 남습니다.",
+    "searchTerms": "출고 입고 재고 부족 재고 조정 주문 취소 입출고 이력 order inventory stock shipment"
+  },
+  {
+    "route": "templates/permissions",
+    "title": "역할과 권한 설정",
+    "group": "Templates",
+    "aliases": [
+      "역할 관리",
+      "권한 템플릿"
+    ],
+    "description": "역할마다 메뉴별 권한을 정하고, 저장하기 전에 바뀌는 권한과 영향받는 구성원을 확인합니다.",
+    "searchTerms": "역할 복제 메뉴별 권한 권한 저장 변경 이력 영향받는 구성원 role permission access"
+  },
+  {
+    "route": "templates/contracts",
+    "title": "복합 등록과 수정",
+    "group": "Templates",
+    "aliases": [
+      "계약 등록",
+      "단계별 등록"
+    ],
+    "description": "계약의 기본 정보, 품목, 첨부를 단계별로 입력하고 초안을 저장해 이어서 작성합니다.",
+    "searchTerms": "계약 품목 첨부 초안 임시 저장 오류 요약 세액 합계 contract wizard draft"
+  },
+  {
+    "route": "templates/approvals",
+    "title": "전자결재",
+    "group": "Templates",
+    "aliases": [
+      "결재 템플릿",
+      "기안서"
+    ],
+    "description": "기안을 올려 승인하거나 사유와 함께 반려하고, 고쳐서 다시 올립니다.",
+    "searchTerms": "결재함 결재선 상신 기안 승인 반려 사유 재상신 회수 의견 처리 이력 approval workflow approve reject resubmit"
+  },
+  {
+    "route": "templates/jobs",
+    "title": "대량 작업 관리",
+    "group": "Templates",
+    "aliases": [
+      "작업 관리 템플릿",
+      "백그라운드 작업"
+    ],
+    "description": "오래 걸리는 작업을 맡겨 두고 진행률을 확인하며, 취소하거나 실패한 항목만 다시 처리합니다.",
+    "searchTerms": "대량 처리 백그라운드 작업 진행률 대기열 취소 부분 실패 재시도 오래 걸리는 작업 batch background job queue progress cancel retry"
+  },
+  {
+    "route": "templates/excel-import",
+    "title": "엑셀 일괄 등록",
+    "group": "Templates",
+    "aliases": [
+      "엑셀 등록",
+      "엑셀 업로드"
+    ],
+    "description": "엑셀 파일의 열을 연결하고 잘못된 행을 고친 뒤 한 번에 등록합니다.",
+    "searchTerms": "엑셀 가져오기 엑셀 업로드 열 매핑 열 연결 검증 오류 행 수정 대량 등록 서식 excel xlsx import upload mapping validation"
+  },
+  {
+    "route": "templates/notifications",
+    "title": "알림 센터",
+    "group": "Templates",
+    "aliases": [
+      "알림 관리",
+      "알림함"
+    ],
+    "description": "받은 알림을 유형별로 모아 읽음으로 표시하고 관련 업무로 이동합니다.",
+    "searchTerms": "알림함 알림 목록 알림 관리 읽음 읽지 않음 모두 읽음 유형별 필터 관련 업무 이동 notification center inbox unread"
+  },
+  {
+    "route": "templates/advanced-search",
+    "title": "고급 검색",
+    "group": "Templates",
+    "aliases": [
+      "조건 검색",
+      "검색 조건 저장"
+    ],
+    "description": "여러 조건을 AND나 OR로 연결해 찾고, 자주 쓰는 조건을 저장합니다.",
+    "searchTerms": "상세 조건 조합 AND OR 조건 저장 즐겨찾기 저장한 검색 query builder advanced search filter saved favorite"
+  },
+  {
+    "route": "templates/calendar",
+    "title": "일정 관리",
+    "group": "Templates",
+    "aliases": [
+      "일정 템플릿",
+      "업무 캘린더"
+    ],
+    "description": "월간·주간·일간으로 일정을 보고 등록하거나 다른 날짜로 옮깁니다.",
+    "searchTerms": "캘린더 업무 캘린더 달력 월간 주간 일간 일정 등록 일정 이동 시간 겹침 calendar schedule month week day event move"
+  },
+  {
+    "route": "templates/support",
     "title": "고객 상담 관리",
-    "group": "Patterns / 업무 흐름",
+    "group": "Templates",
+    "aliases": [
+      "상담 관리",
+      "고객 상담"
+    ],
     "description": "고객 정보와 지난 상담을 보며 답변하고, 사유를 남겨 다른 담당자에게 넘깁니다.",
     "searchTerms": "고객센터 문의 응대 상담 이력 고객 정보 담당자 이관 배정 내부 메모 답변 customer support ticket helpdesk inbox transfer handoff"
   },
   {
-    "route": "patterns/reservations",
+    "route": "templates/reservations",
     "title": "시설 예약 관리",
-    "group": "Patterns / 업무 흐름",
+    "group": "Templates",
+    "aliases": [
+      "시설 예약",
+      "회의실 예약"
+    ],
     "description": "공간별 빈 시간을 비교해 예약하고 같은 시간의 중복 예약을 막습니다.",
     "searchTerms": "회의실 예약 공간 예약 자원 예약 시간표 시간대 빈 시간 중복 방지 수용 인원 예약 취소 facility room booking reservation timeline conflict"
   },
   {
-    "route": "patterns/surveys",
+    "route": "templates/surveys",
     "title": "설문 제작 및 결과 분석",
-    "group": "Patterns / 업무 흐름",
+    "group": "Templates",
+    "aliases": [
+      "설문조사",
+      "설문 관리"
+    ],
     "description": "문항과 조건부 질문을 구성하고 받은 응답을 문항별 통계로 확인합니다.",
     "searchTerms": "설문조사 설문지 문항 편집 질문 추가 선택지 조건부 질문 분기 응답 통계 만족도 조사 결과 집계 survey questionnaire builder conditional branching response analytics"
   },
   {
-    "route": "patterns/quotes",
+    "route": "templates/quotes",
     "title": "견적서 작성",
-    "group": "Patterns / 업무 흐름",
+    "group": "Templates",
+    "aliases": [
+      "견적서",
+      "견적 관리"
+    ],
     "description": "품목별 할인과 세금을 계산해 견적서를 저장하고 인쇄합니다.",
     "searchTerms": "견적 품목 추가 수량 단가 할인율 공급가액 부가세 세금 계산 합계 인쇄 PDF quote quotation estimate line items discount tax vat print"
   },
   {
-    "route": "patterns/inspections",
+    "route": "templates/inspections",
     "title": "품질 검사 관리",
-    "group": "Patterns / 업무 흐름",
+    "group": "Templates",
+    "aliases": [
+      "품질 검사",
+      "검사 관리"
+    ],
     "description": "체크리스트로 검사하고 불량 사진과 시정 조치를 남겨 완료까지 확인합니다.",
     "searchTerms": "품질 관리 점검 체크리스트 적합 부적합 불량 사진 첨부 시정 조치 재검사 기한 quality inspection checklist defect photo corrective action qc"
   },
   {
-    "route": "patterns/attendance",
+    "route": "templates/attendance",
     "title": "근태 관리",
-    "group": "Patterns / 업무 흐름",
+    "group": "Templates",
+    "aliases": [
+      "출퇴근 관리",
+      "교대근무표"
+    ],
     "description": "출퇴근을 기록하고 교대근무와 휴가를 직원별로 집계합니다.",
     "searchTerms": "출근 퇴근 출퇴근 기록 근무 시간 지각 교대 근무 근무표 휴가 연차 집계 정정 attendance time clock shift schedule leave vacation timesheet"
   }

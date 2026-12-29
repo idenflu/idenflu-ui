@@ -69,7 +69,7 @@ test('the current page and the whole search result are selected separately from 
   await grid.getByRole('checkbox',{name:'검토 요청 1 선택',exact:true}).press('Space');
   await expect(ids).toContainText('선택 ID 20개');
   await expect(scope).toHaveCount(0);
-  await grid.getByRole('button',{name:'2페이지',exact:true}).click();
+  await grid.getByRole('navigation').getByRole('button',{name:'다음',exact:true}).click();
   await expect(scope).toContainText('검색 결과 21건 중 20건 선택됨');
   await scope.getByRole('button',{name:'검색 결과 전체 21건 선택',exact:true}).click();
   await scope.getByRole('button',{name:'검색 결과 선택 해제',exact:true}).press('Enter');

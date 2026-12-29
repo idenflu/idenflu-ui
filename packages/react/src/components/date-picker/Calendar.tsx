@@ -135,6 +135,8 @@ export function Calendar({
     pageStart = Math.floor(listYear / 12) * 12;
 
   const focus = React.useRef<"grid" | View | null>(null);
+  /** Direction an arrow just moved in, until the new cells are in the grid. */
+  const slide = React.useRef<-1 | 1 | null>(null);
   const gridRef = React.useRef<HTMLDivElement>(null),
     yearRef = React.useRef<HTMLButtonElement>(null),
     monthRef = React.useRef<HTMLButtonElement>(null);
@@ -149,6 +151,19 @@ export function Calendar({
         ?.focus();
     else if (next) (next === "year" ? yearRef : monthRef).current?.focus();
   });
+
+  useClientLayoutEffect(() => {
+    const direction = slide.current,
+      grid = gridRef.current;
+    slide.current = null;
+    if (!grid) return;
+    // Set outside React: the cells stay mounted and keep focus, and the reflow
+    // between the two changes restarts a slide that is still running.
+    grid.removeAttribute("data-slide");
+    if (!direction) return;
+    void grid.offsetWidth;
+    grid.setAttribute("data-slide", direction < 0 ? "previous" : "next");
+  }, [target, browse?.view]);
   /** Changes the view and moves focus after the next render. */
   const show = (next: Browse | null, focusTo: typeof focus.current) => {
     setBrowse(next);
@@ -180,6 +195,7 @@ export function Calendar({
   const canMove = (direction: -1 | 1) =>
     selectable(start + direction * span, start + direction * span + span - 1);
   const move = (direction: -1 | 1) => {
+    slide.current = direction;
     if (!browse) onCursorChange(moveMonth(cursor, direction));
     else show({ ...browse, target: clamp(target + direction * span) }, "grid");
   };

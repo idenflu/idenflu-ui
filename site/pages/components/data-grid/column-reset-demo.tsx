@@ -1,5 +1,6 @@
 import { CodeBlock, DataGrid, type DataGridColumn } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
+import { DeferredExample } from '../../../components/DeferredExample';
 
 type WorkRequest = {id:string; title:string; team:string; owner:string; status:string; budget:number; due:string};
 const teams = ['프로덕트 디자인','플랫폼 개발','서비스 기획'];
@@ -25,9 +26,11 @@ const defaultHiddenColumnIds = ['budget','due'];
 
 export function DataGridColumnResetDemo() {
   return <Section id="data-grid-column-reset" numbered={false} title="표시 열을 처음 구성으로 복원" description="표시 열에서 열을 숨기거나 예산·마감일을 표시한 뒤 ‘기본 열 복원’을 누르세요. 처음 숨긴 예산과 마감일은 다시 숨기고 나머지 열은 표시합니다.">
-    <DataGrid label="요청 데이터그리드" rows={rows} columns={columns} getRowId={row=>row.id} getRowLabel={row=>row.title}
-      selectable searchLabel="요청 검색" defaultPageSize={5} pageSizeOptions={[5,10]}
-      defaultHiddenColumnIds={defaultHiddenColumnIds} />
+    <DeferredExample height={420}>
+      <DataGrid label="요청 데이터그리드" rows={rows} columns={columns} getRowId={row=>row.id} getRowLabel={row=>row.title}
+        selectable searchLabel="요청 검색" defaultPageSize={5} pageSizeOptions={[5,10]}
+        defaultHiddenColumnIds={defaultHiddenColumnIds} />
+    </DeferredExample>
     <dl className="detail-list">
       <div><dt>복원 기준</dt><dd>처음 렌더링할 때 전달한 defaultHiddenColumnIds를 현재 열 목록에 적용합니다. 숨긴 열이 없었다면 모든 열을 표시하고, 지금 없는 열 ID는 무시합니다. 모든 열을 숨기도록 설정했어도 첫 열 하나는 표시합니다.</dd></div>
       <div><dt>유지하는 상태</dt><dd>검색어·필터·정렬·행 선택·현재 페이지와 직접 조절한 열 너비는 그대로 둡니다. 예산에 필터를 입력한 뒤 복원하면 예산 열은 숨겨지고 조건은 ‘숨긴 열 필터’에 표시됩니다.</dd></div>

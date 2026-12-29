@@ -227,7 +227,8 @@
   }
 }
 
-/* A column with a limit: how many cards it has, and the words for a full one. */
+/* A column with a limit: how many cards it has, and the words for one with little room.
+   Room that is left needs no warning, so the color starts once the column is full. */
 .idsKanbanBoard-limit {
   display: flex;
   flex-wrap: wrap;
@@ -237,11 +238,12 @@
 }
 
 .idsKanbanBoard-limitStatus {
-  color: var(--ids-warning);
+  color: var(--ids-text-secondary);
   font-size: var(--ids-font-size-caption);
   line-height: var(--ids-line-height-caption);
 
   &:where([data-limit="full"], [data-limit="exceeded"]) {
+    color: var(--ids-warning);
     font-weight: var(--ids-font-weight-semibold);
   }
 
@@ -266,7 +268,7 @@
   background: var(--ids-text-muted);
   transition: inline-size var(--ids-motion-normal) var(--ids-motion-easing-out);
 
-  :where([data-limit="near"], [data-limit="full"]) > & {
+  :where([data-limit="full"]) > & {
     background: var(--ids-warning);
   }
 
@@ -625,6 +627,11 @@
 
   @media (pointer: coarse) {
     min-height: var(--ids-space-09);
+  }
+
+  /* 카드 안의 담당자는 배경 없이 표시하므로 채움형의 하단선도 그리지 않는다. */
+  &:where(:not(:hover)) {
+    border-bottom-color: transparent;
   }
 
   &:where(:hover:enabled) {

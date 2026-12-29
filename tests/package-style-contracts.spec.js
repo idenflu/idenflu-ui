@@ -1,11 +1,29 @@
 const { test, expect } = require('@playwright/test');
 const { addPackageStyles } = require('./package-styles.cjs');
+const { measureControls } = require('./fixtures/control-heights.cjs');
 const { React, C, h, renderToStaticMarkup, renderCases } = require('./fixtures/package-style-cases.cjs');
 const { CheckCircleIcon, CheckIcon, InfoIcon, ListIcon, SettingsIcon, WarningIcon, XCircleIcon, XIcon } = require('../packages/react/dist/icons/index.cjs');
 const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { resolve } = require('node:path');
 
 const addPublicStyles = page => page.addStyleTag({url:'/packages/react/dist/styles.css'});
+
+test('single-line controls align across themes, densities and sizes', {tag: '@smoke'}, async ({page}) => {
+  await page.setViewportSize({width: 1600, height: 900});
+  const base = {compact: 32, default: 36, comfortable: 40};
+  const offset = {sm: -4, md: 0, lg: 4};
+  for (const theme of ['light', 'dark']) {
+    await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
+    const rows = await measureControls(page, theme);
+    for (const row of rows) {
+      const expected = base[row.density] + offset[row.size];
+      expect.soft(row, [theme, row.density, row.size].join(' / ')).toMatchObject({
+        button: expected, field: expected, select: expected, full: expected,
+        short: expected, readOnly: expected, delta: 0,
+      });
+    }
+  }
+});
 
 const luminance = color => {
   const values = color.match(/[\d.]+/g).slice(0, 3).map(value => {
@@ -2857,9 +2875,14 @@ test('DataGrid uses independent control sizes and semantic slots with only publi
   await expect(toolbar.locator('.idsField-group')).toHaveCSS('height','40px');
   const filterRow = root.locator('.idsDataGrid-filterRow');
   await expect(filterRow).toHaveAttribute('data-size','lg');
-  for (const item of await filterRow.locator('input.idsField-input, button[role=combobox]').all()) {
+  const filters = filterRow.locator('input.idsField-input:not([role=spinbutton]), .idsDataGrid-numberFilter .idsField-group, button[role=combobox]');
+  await expect(filters).toHaveCount(4);
+  for (const item of await filters.all()) {
     await expect(item).toHaveCSS('height','40px');
   }
+  const bounds = filterRow.getByRole('spinbutton');
+  await expect(bounds).toHaveCount(2);
+  for (const input of await bounds.all()) await expect(input).toHaveCSS('height','38px');
   await expect(root.locator('.idsDataGrid-pageSize .idsSelect-trigger')).toHaveCSS('height','36px');
   await expect(root.locator('thead th').first()).toHaveCSS('height','40px');
   const selected = root.locator('tbody tr[data-selected="true"] > td').first();

@@ -145,3 +145,23 @@ test('managed toasts close after their duration, pause while hovered or focused 
   await page.clock.runFor(60000);
   await expect(toasts).toHaveCount(1);
 });
+
+test('an undo that exists only in the toast stays past the default duration',async({page})=>{
+  await page.clock.install();
+  await page.goto(route);
+  const {section,autoClose,archive,toasts}=parts(page);
+  await expect(autoClose).toBeChecked();
+
+  await archive.click();
+  await page.mouse.move(0,0);
+  await archive.focus();
+  await expect(toasts).toHaveCount(1);
+  await page.clock.fastForward(60000);
+  await expect(toasts).toHaveCount(1);
+  await toasts.getByRole('button',{name:'실행 취소',exact:true}).click();
+  await expect(section.getByRole('status',{name:'보관 상태',exact:true})).toHaveText('보고서 초안 · 목록에 표시 중');
+  await expect(toasts).toHaveCount(0);
+
+  await expect(section.getByRole('region',{name:'여러 알림 관리 예제 코드',exact:true}))
+    .toContainText(/message: '보고서 초안을 보관했습니다\.',\s*duration: null,/);
+});

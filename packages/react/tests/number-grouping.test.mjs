@@ -95,3 +95,14 @@ test('commas in min, max and step are still a configuration error', async () => 
   for (const props of [{ min: '1,000' }, { max: '1,000' }, { step: '1,000' }])
     await assert.rejects(async () => { await act(async () => root.render(h(NumberField, { key: JSON.stringify(props), label: '금액', ...props }))); }, RangeError);
 });
+
+test('live values keep decimal precision, respect bounds and do not publish twice on blur', async () => {
+  const props = { grouping: true, changeOnInput: true, decimals: 'any', min: '-2.5', max: '1200.5' };
+  assert.deepEqual(await leave(props, '1,200.00000010'), accepted('1,200.00000010', '1200.0000001'));
+  assert.deepEqual(await leave({ ...props, defaultValue: '123' }, ''), accepted('', null));
+  for (const text of ['-2.50000001', '1200.50000001', 'abc']) {
+    const result = await leave(props, text);
+    assert.equal(result.valid, false);
+    assert.deepEqual(result.changes, []);
+  }
+});

@@ -120,7 +120,7 @@ const [amountValid, setAmountValid] = React.useState(true);
 
 검색·정렬·페이지 이동을 서버에서 처리한다면 `server`에 전체 건수와 조회 조건, 변경 콜백을 묶어서 넘깁니다. `rows`에는 현재 페이지의 행만 전달합니다. 검색어를 바꾸면 새 검색어와 첫 페이지를 한 번에 요청합니다. 이전 요청이 늦게 끝났을 때 결과가 바뀌지 않도록 앱에서 최신 응답만 적용하세요. [서버 조회 예제](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-server)에서 확인할 수 있습니다.
 
-편집 가능한 열은 `editable`을 지정하고 `editor`로 텍스트·숫자·목록·날짜 또는 직접 만든 입력기를 선택합니다. 목록의 표시 이름과 저장할 값은 `editorOptions`로 연결합니다. 동기 편집에는 `onCellEdit`, 서버 저장에는 `onCellSave`를 씁니다. 둘 다 주면 `onCellSave`만 호출합니다. 성공하면 앱에서 해당 셀의 확정값을 `rows`에 반영한 뒤 Promise를 완료하세요. 실패하면 초안을 유지하고, 수정하거나 다시 저장할 수 있습니다. [저장 실패와 재시도 예제](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-async-edit)에서 확인하세요.
+편집 가능한 열은 `editable`을 지정하고 `editor`로 텍스트·숫자·목록·날짜 또는 직접 만든 입력기를 선택합니다. 목록의 표시 이름과 저장할 값은 `editorOptions`로 연결합니다. 숫자의 쉼표·단위·입력 범위는 `numberOptions`로 정하고, 화면과 저장값의 단위가 다르면 `valueFormatter`와 `valueParser`를 함께 지정합니다. `valueSetter`를 지정하면 편집값을 반영한 새 행을 `nextRow`로 받습니다. 동기 편집에는 `onCellEdit`, 서버 저장에는 `onCellSave`를 씁니다. 둘 다 주면 `onCellSave`만 호출합니다. 성공하면 앱에서 해당 셀의 확정값을 `rows`에 반영한 뒤 Promise를 완료하세요. 실패하면 초안을 유지하고, 수정하거나 다시 저장할 수 있습니다. [저장 실패와 재시도 예제](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-async-edit)에서 확인하세요.
 
 `FilterBar`에서 조건을 적용한 후 결과만 넘길 때는 `DataGrid`의 `externalConditions`에 적용 여부와 초기화 함수를 전달합니다. `active`는 마지막으로 조회한 조건을 기준으로 정합니다. 조회 중과 실패 시 남아 있는 건수는 이전 결과로 표시하며, 재시도 후에는 사용자가 이미 옮긴 포커스를 유지합니다.
 

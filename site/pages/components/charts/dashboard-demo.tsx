@@ -13,6 +13,7 @@ const percentOrNone = (value: number | null) => (value === null ? "계산 안 �
 
 function Metrics({ report }: { report: MonthReport }) {
   const { totals, previousTotals: before } = report;
+  const period = `최근 ${report.recent.length}주`;
   const items = [
     { key: "received", label: "접수", value: count(totals.received), change: compare(totals.received, before?.received ?? null, "건") },
     { key: "completed", label: "처리 완료", value: count(totals.completed), change: compare(totals.completed, before?.completed ?? null, "건") },
@@ -28,15 +29,18 @@ function Metrics({ report }: { report: MonthReport }) {
           <span className="chart-metric-change">
             전월 대비 {item.change.text}{item.change.judged && <> · <b data-judged={item.change.judged}>{item.change.judged}</b></>}
           </span>
-          {/* Counts fill from zero, so the height keeps their ratio. A rate stays close to 100%, so only its line is drawn. */}
-          <Sparkline
-            className="chart-metric-trend"
-            label={`${item.label} 최근 8주 추이`}
-            data={report.recent.map((week) => week[item.key])}
-            area={item.key !== "rate"}
-            height={40}
-            formatValue={item.key === "rate" ? percentOrNone : count}
-          />
+          <div className="chart-metric-history">
+            <span aria-hidden="true">{period}</span>
+            {/* Counts fill from zero, so the height keeps their ratio. A rate stays close to 100%, so only its line is drawn. */}
+            <Sparkline
+              className="chart-metric-trend"
+              label={`${item.label} ${period} 추이`}
+              data={report.recent.map((week) => week[item.key])}
+              area={item.key !== "rate"}
+              height={40}
+              formatValue={item.key === "rate" ? percentOrNone : count}
+            />
+          </div>
         </li>
       ))}
     </ul>

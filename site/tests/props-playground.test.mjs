@@ -84,7 +84,8 @@ const combinations={
   DateRangePicker:[{rangeLayout:'stacked',variant:'fill'}],
   DataGrid:[{sortable:false},{pagination:false}],
   NumberField:[{decimals:'2',grouping:true,unit:true,range:true},{variant:'fill',size:'sm',error:true},{readOnly:true,alignment:'start'}],
-  FilterBar:[{apply:'live'},{apply:'live',clear:true,fixed:true},{result:'error',clear:true},{filters:false}],
+  FilterBar:[{apply:'live'},{apply:'live',clear:true,fixed:true},{result:'error',clear:true},{filters:false},
+    {layout:'grid',actionLayout:'bottom',group:true},{layout:'grid',details:true,actionLayout:'stretch'},{details:true,group:true}],
   Tabs:[{count:'8',closable:true,disabledTab:true},{orientation:'vertical',size:'lg',closable:true},{menuItems:true,showScrollButtons:false}],
   TreeGrid:[{data:'lazy',selectionMode:'single'},{data:'empty',sortable:true},{selectionMode:'multiple',size:'sm',showColumnDividers:true}],
   BarChart:[

@@ -12,6 +12,10 @@ const orders = [
   {label:'컬럼 필터 먼저',idle:['컬럼 필터',search,...builtins.slice(1)],selected:['컬럼 필터',search,...selection,...builtins.slice(1)]},
   {label:'내보내기 먼저',idle:[...exportButtons,search,...builtins.slice(0,3)],selected:[...exportButtons,search,...selection,...builtins.slice(0,3)]},
 ];
+// In a narrow default toolbar both scopes share the export position.
+const exportMenu = '내보내기';
+const narrowNames = names => [...new Set(names.filter(name => !selection.slice(0,2).includes(name))
+  .map(name => exportButtons.includes(name) ? exportMenu : name))];
 const toolbarControls = tools => tools.getByRole('searchbox').or(tools.getByRole('button'));
 const controlFor = (tools,name) => tools.getByRole(name === search ? 'searchbox' : 'button', {name,exact:true});
 
@@ -30,7 +34,26 @@ async function expectOrder(page, tools, names, {keyboard = false} = {}) {
   }
 }
 
-async function expectControlSize(tools, size) {
+async function expectMenuFormats(page, tools, selected, formats = ['CSV','Excel']) {
+  const name = exportMenu;
+  const trigger = controlFor(tools,name);
+  await expect(trigger).toHaveAttribute('aria-haspopup','menu');
+  await trigger.click();
+  const menu = tools.getByRole('menu', {name,exact:true});
+  const scopes = selected ? ['검색 결과 전체 3건','선택한 행 1건'] : ['검색 결과 전체 3건'];
+  await expect(menu.getByRole('group')).toHaveCount(scopes.length);
+  for (const scope of scopes) {
+    await expect(menu.getByRole('group', {name:scope,exact:true}).getByRole('menuitem')).toHaveText(formats);
+  }
+  const box = await menu.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(trigger).toBeFocused();
+}
+
+async function expectControlSize(tools, size, minimum = 6) {
   await expect(tools).toHaveAttribute('data-size',size);
   const expected = await tools.evaluate((element, value) => {
     const probe = element.ownerDocument.createElement('span');
@@ -45,7 +68,7 @@ async function expectControlSize(tools, size) {
     const bounds = (control.closest('.idsField-group') || control).getBoundingClientRect();
     return {name:control.getAttribute('aria-label') || (control.labels?.[0]?.textContent || control.textContent).trim(),height:bounds.height,width:bounds.width,iconOnly:control.classList.contains('idsButton-icon')};
   }));
-  expect(controls.length).toBeGreaterThanOrEqual(6);
+  expect(controls.length).toBeGreaterThanOrEqual(minimum);
   for (const control of controls) {
     expect(control.height,`${control.name} ${size} height`).toBeCloseTo(expected,0);
     if (control.iconOnly) expect(control.width,`${control.name} stays square`).toBeCloseTo(control.height,0);
@@ -58,16 +81,16 @@ async function expectNoOverflow(page, tools) {
   expect(await tools.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
 }
 
-test('toolbar sizes apply to built-in controls independently of row density',{tag:'@mobile'}, async ({page}) => {
+test('toolbar sizes apply to built-in controls independently of row density',{tag:'@mobile'}, async ({page,isMobile}) => {
   await page.goto(route);
   const example = exampleFor(page), grid = gridFor(page), tools = grid.locator('.idsDataGrid-tools');
   const row = grid.locator('tbody tr[data-grid-row-id]').first();
   await expect(grid).toHaveAttribute('data-density','compact');
   await expect(grid.locator('table')).toHaveAttribute('data-density','sm');
   const rowHeight = await row.evaluate(element => element.getBoundingClientRect().height);
-  const small = await expectControlSize(tools,'sm');
+  const small = await expectControlSize(tools,'sm',isMobile ? 5 : 6);
   await row.getByRole('checkbox').check();
-  await expect(grid.getByRole('button', {name:'선택한 행 내보내기',exact:true})).toBeVisible();
+  await expect(grid.getByRole('button', {name:isMobile ? exportMenu : '선택한 행 내보내기',exact:true})).toBeVisible();
   await expectControlSize(tools,'sm');
   const heights = [small];
   for (const [size,label] of [['md','MD'],['lg','LG']]) {
@@ -112,13 +135,13 @@ test('a reordered toolbar keeps Tab order while selection groups appear and disa
   await expectOrder(page,tools,order.idle);
 });
 
-test('hidden built-in controls stay absent after reordering and large tools fit narrow layouts',{tag:'@mobile'}, async ({page}) => {
+test('hidden built-in controls stay absent after reordering and large tools fit narrow layouts',{tag:'@mobile'}, async ({page,isMobile}) => {
   await page.goto(route);
   const example = exampleFor(page), grid = gridFor(page), tools = grid.locator('.idsDataGrid-tools');
   await choose(example,'상단 도구 크기','LG');
   await grid.locator('tbody tr[data-grid-row-id]').first().getByRole('checkbox').check();
   const visibilitySettings = ['검색 입력 표시','컬럼 필터 토글 사용','행 밀도 버튼 표시','표시 열 버튼 표시','CSV 버튼 표시','Excel 버튼 표시'];
-  const hiddenControls = [search,...builtins,...selection.slice(0,-1)];
+  const hiddenControls = [search,...builtins,exportMenu,...selection.slice(0,-1)];
   for (const name of visibilitySettings) {
     await example.getByRole('checkbox', {name,exact:true}).uncheck();
   }
@@ -133,8 +156,36 @@ test('hidden built-in controls stay absent after reordering and large tools fit 
   for (const name of visibilitySettings) {
     await example.getByRole('checkbox', {name,exact:true}).check();
   }
-  await expectOrder(page,tools,orders[2].selected);
+  await expectOrder(page,tools,isMobile ? narrowNames(orders[2].selected) : orders[2].selected,{keyboard:isMobile});
   await expectControlSize(tools,'lg');
+  await expectNoOverflow(page,tools);
+});
+
+test('a narrow toolbar groups formats and scopes only when there is a choice',{tag:'@mobile-only'}, async ({page}) => {
+  await page.goto(route);
+  const example = exampleFor(page), grid = gridFor(page), tools = grid.locator('.idsDataGrid-tools');
+  const setFormats = async (csv, excel) => {
+    await example.getByRole('checkbox', {name:'CSV 버튼 표시',exact:true}).setChecked(csv);
+    await example.getByRole('checkbox', {name:'Excel 버튼 표시',exact:true}).setChecked(excel);
+  };
+  await expectOrder(page,tools,narrowNames(orders[0].idle));
+  await expectMenuFormats(page,tools,false);
+  const checkbox = grid.locator('tbody tr[data-grid-row-id]').first().getByRole('checkbox');
+  await checkbox.check();
+  await expectOrder(page,tools,narrowNames(orders[0].selected));
+  await expectMenuFormats(page,tools,true);
+  for (const format of ['CSV','Excel']) {
+    await setFormats(format === 'CSV', format === 'Excel');
+    await expectOrder(page,tools,narrowNames(orders[0].selected));
+    await expectMenuFormats(page,tools,true,[format]);
+    await checkbox.uncheck();
+    await expectOrder(page,tools,[search,...builtins.slice(0,3),format + ' 내보내기']);
+    await expect(tools.locator('[aria-haspopup="menu"]')).toHaveCount(0);
+    await expectNoOverflow(page,tools);
+    await checkbox.check();
+  }
+  await setFormats(true,true);
+  await expectOrder(page,tools,narrowNames(orders[0].selected));
   await expectNoOverflow(page,tools);
 });
 
@@ -266,7 +317,7 @@ test('toolbar configuration keeps stable control widths and complete single-line
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
-test('toolbar controls keep their size and selection does not shift wrapped tool rows',{tag:'@mobile'}, async ({page}) => {
+test('toolbar controls keep their size and selection does not shift wrapped tool rows',{tag:'@mobile'}, async ({page,isMobile}) => {
   await page.goto('/index.html#/components/data-grid');
   const example = page.locator('#data-grid-toolbar-demo');
   const grid = example.getByRole('group', {name:'상단 도구 모음 데이터그리드',exact:true});
@@ -321,7 +372,8 @@ test('toolbar controls keep their size and selection does not shift wrapped tool
       await expect(activeControls).toHaveCount(0);
     }
     for (const label of visibilityLabels) await example.getByRole('checkbox', {name:label,exact:true}).check();
-    await expect(activeControls).toHaveCount(visibilityLabels.length);
+    // CSV and Excel share one menu button in the narrow grid.
+    await expect(activeControls).toHaveCount(visibilityLabels.length - (isMobile ? 1 : 0));
     const populated = await measureTools();
     expect(populated.minHeight).toBeCloseTo(expectedHeight,1);
     expect(populated.height).toBeGreaterThanOrEqual(expectedHeight);

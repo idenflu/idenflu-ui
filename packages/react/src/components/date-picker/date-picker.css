@@ -151,6 +151,34 @@
   width: calc(var(--_ids-control-height) * 7);
   max-width: 100%;
 }
+
+.idsDatePicker-grid {
+  /* 옆에서 들어오는 날짜가 팝업에 가로 스크롤을 만들지 않게 자릅니다. */
+  overflow-x: clip;
+
+  /* 화살표로 넘긴 새 날짜나 연도·월 목록만 움직입니다. 이전 내용은 남기지 않습니다. */
+  @media (prefers-reduced-motion: no-preference) {
+    &:where([data-slide]) > :where([role="row"]) {
+      animation: ids-motion-date-picker-slide var(--ids-motion-fast) var(--ids-motion-easing-out);
+    }
+
+    &:where([data-slide="previous"]) {
+      --_ids-date-picker-slide-from: -24px;
+    }
+
+    &:where([data-slide="next"]) {
+      --_ids-date-picker-slide-from: 24px;
+    }
+  }
+}
+
+@keyframes ids-motion-date-picker-slide {
+  from {
+    opacity: 0;
+    translate: var(--_ids-date-picker-slide-from) 0;
+  }
+}
+
 .idsDatePicker-title {
   display: flex;
   flex: 1 1 auto;

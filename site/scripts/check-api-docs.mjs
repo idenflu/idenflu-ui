@@ -86,6 +86,7 @@ const contracts = {
   DateTimeRangePicker: 'ComponentProps<typeof UI.DateTimeRangePicker>',
   'DataGrid<T>': 'UI.DataGridProps<T>',
   'DataGridColumn<T>': 'UI.DataGridColumn<T>',
+  DataGridNumberOptions: 'UI.DataGridNumberOptions',
   DataGridEditorOption: 'UI.DataGridEditorOption',
   DataGridEditorProps: 'UI.DataGridEditorProps',
   DataGridCellSaveResult: 'UI.DataGridCellSaveResult',

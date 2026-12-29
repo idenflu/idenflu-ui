@@ -406,6 +406,25 @@
   }
 }
 
+/* The menu grows to its longest scope instead of wrapping it at the width of the button. */
+.idsDataGrid-exportPopup {
+  width: max-content;
+}
+
+.idsDataGrid-exportScope + :where(.idsDataGrid-exportScope) {
+  margin-block-start: var(--ids-space-01);
+  border-block-start: 1px solid var(--ids-border);
+}
+
+.idsDataGrid-exportScopeName {
+  padding: var(--ids-space-02) var(--ids-space-03) var(--ids-space-01);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ids-font-weight-medium);
+  line-height: var(--ids-line-height-caption);
+}
+
 /* Tells the actions on selected rows apart from the same icons for every row. */
 .idsDataGrid-selectionLabel {
   color: var(--ids-text-secondary);
@@ -482,6 +501,7 @@
    * These follow the Table rules: hover or keyboard focus on an unselected row uses the
    * hover tone, and hover on a selected row uses the selected hover tone.
    */
+  & :where(.idsDataGrid-table tbody tr:not([data-selected="true"]):has(.idsDataGrid-editor) > td),
   & :where(.idsDataGrid-table tbody tr:not([data-selected="true"], .idsDataGrid-virtualSpacer)):has(:focus-visible)
     > :where(td:not(.idsDataGrid-stateCell)),
   &:where(:not([data-scrolling="true"]))
@@ -692,13 +712,9 @@
 .idsDataGrid-endPinned {
   --_ids-data-grid-pinned-end-width: 0px;
 
-  /* The shade is as wide as --ids-space-04 and stands before the pinned columns. */
+  /* Table positions the shade and reserves space for keyboard focus. */
   @media (min-width: 600.02px) {
-    scroll-padding-inline-end: calc(var(--_ids-data-grid-pinned-end-width) + var(--ids-space-04) + var(--_ids-focus-width));
-
-    &::after {
-      inset-inline-start: calc(100% - var(--_ids-data-grid-pinned-end-width) - var(--ids-space-04));
-    }
+    --_ids-pinned-end-inset: var(--_ids-data-grid-pinned-end-width);
 
     :where(&) .idsDataGrid-table {
       :where(&) [data-pinned="end"] {
@@ -745,31 +761,24 @@
 .idsDataGrid-filterRow {
   :where(&) .idsField-input {
     box-sizing: border-box;
-    height: var(--_ids-control-height);
     padding-inline: var(--ids-space-02);
   }
 }
 
 .idsDataGrid-numberFilter {
   display: flex;
-  align-items: center;
+  align-items: start;
   gap: var(--ids-space-01);
   min-width: 0;
 
-  & > :where(input) {
+  & > :where(div) {
+    flex: 1 1 0;
     min-width: 0;
-
-    &::-webkit-inner-spin-button {
-      appearance: none;
-    }
-
-    &:where([type="number"]) {
-      appearance: textfield;
-    }
   }
 
   & > :where(span) {
     flex: none;
+    line-height: var(--_ids-control-height);
     color: var(--ids-text-muted);
   }
 }
@@ -840,22 +849,37 @@
 .idsDataGrid-editor {
   --_ids-boundary-context: var(--ids-color-neutral-550);
 
+  /* Keep absolutely positioned field labels inside the horizontally scrolled cell. */
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  align-items: start;
+  align-items: center;
   gap: var(--ids-space-01);
   min-width: 0;
+  text-align: start;
 
   :where(&) > .idsField-input {
-    flex: 1 1 96px;
+    flex: 1 1 88px;
     box-sizing: border-box;
     min-width: 0;
   }
 
-  /* A date with its calendar button is wider than a word. The buttons move below when needed. */
+  /* Grid actions float outside the cell. Only a standalone editor needs room to wrap. */
   :where(&) > .idsDataGrid-editorField {
     flex: 1 1 136px;
     min-width: 0;
+  }
+
+  :where(&[data-editor="number"]) > .idsDataGrid-editorField {
+    flex-basis: 64px;
+  }
+
+  :where(&[data-editor="select"]) > .idsDataGrid-editorField {
+    flex-basis: 96px;
+  }
+
+  &:where([data-editor="number"]:has(> [data-overlay="true"])) {
+    container-type: inline-size;
   }
 
   /* Takes focus from a search or filter whose text must not continue in the draft. The move
@@ -877,13 +901,43 @@
   display: flex;
   align-items: center;
   gap: var(--ids-space-01);
+
+  &:where([data-overlay="true"]) {
+    position: fixed;
+    inset: auto;
+    z-index: var(--ids-z-popover);
+    margin: 0;
+    width: max-content;
+    padding: var(--ids-space-01);
+    overflow: visible;
+    border: 1px solid var(--ids-border);
+    border-radius: var(--ids-control-radius);
+    background: var(--ids-surface-raised);
+    color: var(--ids-text);
+    box-shadow: var(--ids-shadow-popup);
+  }
+
+  &:where([data-offscreen="true"]),
+  :where(.idsDataGrid-editor:has([aria-expanded="true"])) > &:where([data-overlay="true"]) {
+    visibility: hidden;
+  }
 }
 
 .idsDataGrid-editorButton {
-  width: 28px;
+  width: var(--_ids-control-height);
   height: var(--_ids-control-height);
   min-height: 0;
   padding: 6px;
+
+  @media (pointer: coarse) {
+    min-width: 36px;
+    min-height: 36px;
+
+    :where(.idsDataGrid-editorControls[data-overlay="true"]) > & {
+      min-width: 40px;
+      min-height: 40px;
+    }
+  }
 }
 
 .idsDataGrid-editorError,
@@ -1000,6 +1054,7 @@
     }
   }
 
+  &:where(:has(.idsDataGrid-editor)),
   &:has(:focus-visible) {
     background: var(--ids-surface-hover);
   }

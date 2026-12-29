@@ -216,8 +216,8 @@ interface SelectShared<Option extends SelectOption = SelectOption>
    */
   listNote?: React.ReactNode;
   /**
-   * 입력 영역의 스타일입니다. fill은 채운 배경을 사용하고 테두리는 호버와 포커스에서만
-   * 표시합니다. 목록과 팝업 검색창의 스타일은 바꾸지 않습니다.
+   * 입력 영역의 스타일입니다. fill은 채운 배경과 얇은 하단선을 사용하고 전체 테두리는
+   * 호버에서 표시합니다. 목록과 팝업 검색창의 스타일은 바꾸지 않습니다.
    * @defaultValue 'default'
    */
   variant?: "default" | "fill";
@@ -368,7 +368,8 @@ export interface MultiSelectProps<Option extends SelectOption = SelectOption>
   maxVisibleLabels?: number;
   /**
    * presentation="inline"에서 표시할 태그 수입니다. responsive는 입력 너비에 맞추고,
-   * 0은 개수만 표시합니다.
+   * 0은 개수만 표시합니다. 태그 하나도 들어가지 않는 폭에서는 첫 이름을 제거 버튼 없이 표시하며,
+   * 목록에서 선택을 해제할 수 있습니다.
    * @defaultValue 'responsive'
    */
   maxVisibleTags?: number | "responsive";
@@ -1200,7 +1201,10 @@ const SelectCore = ({
               if (
                 disabled ||
                 readOnly ||
-                (event.target as Element).closest("button, .idsSelect-tag")
+                // A tag without its remove button opens the list, where the value can be removed.
+                (event.target as Element).closest(
+                  "button, .idsSelect-tags:not([data-compact]) .idsSelect-tag"
+                )
               )
                 return;
               openInlineMenu();

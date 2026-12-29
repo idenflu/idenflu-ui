@@ -2,7 +2,25 @@
 :root { --site-settings-width:440px; }
 @media (min-width:1200px) {
   :root[data-site-settings-open] body { padding-inline-end:var(--site-settings-width); }
-  :root[data-site-settings-open] .layout-floating-settings { right:calc(var(--site-settings-width) + var(--ids-space-06) + var(--ids-scroll-lock-right, 0px)); }
+  :root[data-site-settings-open] .layout-floating-settings { margin-right:var(--site-settings-width); }
+}
+/*
+ * The panel crosses its whole width, and from 1200px the page gives up exactly the part it
+ * covers, so both share one duration and easing. In browsers that cannot keep a closing panel
+ * on screen the page changes its width at once instead of leaving a gap where the panel was.
+ */
+@supports (transition-behavior:allow-discrete) {
+  @media (prefers-reduced-motion:no-preference) {
+    :root { --site-settings-leave:calc(var(--ids-motion-normal) * .75); }
+    #site-settings-dialog { opacity:1; translate:100% 0; transition:translate var(--site-settings-leave) var(--ids-motion-easing-out), display var(--site-settings-leave) allow-discrete; }
+    #site-settings-dialog[open] { translate:none; transition:translate var(--ids-motion-normal) var(--ids-motion-easing-out); }
+    @starting-style { #site-settings-dialog[open] { translate:100% 0; } }
+  }
+  @media (prefers-reduced-motion:no-preference) and (min-width:1200px) {
+    body { transition:padding-inline-end var(--site-settings-leave) var(--ids-motion-easing-out); }
+    .layout-floating-settings { transition:margin-right var(--site-settings-leave) var(--ids-motion-easing-out); }
+    :root[data-site-settings-open] :is(body,.layout-floating-settings) { transition-duration:var(--ids-motion-normal); }
+  }
 }
 #site-settings-dialog {
   --ids-font-size-base: 14px;

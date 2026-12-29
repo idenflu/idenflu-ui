@@ -48,6 +48,40 @@ test('Popover settings trigger keeps its icon on the label color in each theme a
   expect(code).toContain('export function DisplaySettingsExample()');
 });
 
+test('Popover settings are committed by Apply and discarded by every other way of closing', async ({ page }) => {
+  await open(page, 'components/popover');
+  const trigger = page.getByRole('button', {name:'표시 설정', exact:true});
+  const panel = page.getByRole('dialog', {name:'표시 설정'});
+  const description = panel.getByRole('checkbox', {name:'설명', exact:true});
+  const result = page.locator('section').filter({has:trigger}).locator('p.component-helper[role=status]');
+  const closers = {
+    cancel:() => panel.getByRole('button', {name:'취소', exact:true}).click(),
+    escape:() => page.keyboard.press('Escape'),
+    outside:() => page.mouse.click(page.viewportSize().width - 2, page.viewportSize().height - 2),
+    trigger:() => trigger.click(),
+  };
+  for (const [name, close] of Object.entries(closers)) {
+    await trigger.click();
+    await description.uncheck();
+    await close();
+    await expect(panel, name).toBeHidden();
+    await expect(result, name).toHaveText('설명과 상태 표시 중');
+    await trigger.click();
+    await expect(description, name).toBeChecked();
+    await page.keyboard.press('Escape');
+  }
+
+  // Apply works from the keyboard, keeps the value and returns focus to the trigger.
+  await trigger.click();
+  await description.uncheck();
+  await panel.getByRole('button', {name:'적용', exact:true}).press('Enter');
+  await expect(panel).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(result).toHaveText('상태 표시 중');
+  await trigger.click();
+  await expect(description).not.toBeChecked();
+});
+
 test('shared docs site icon labels keep the secondary icon color', async ({ page }) => {
   await open(page, 'components/card');
   const title = page.locator('.site-icon-label').filter({hasText:'컴포넌트'}).first();

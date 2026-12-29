@@ -3,11 +3,11 @@ const {openDocumentSearch} = require('./document-search.helper.cjs');
 
 test('calendar search keeps its destination and project planning opens the shared workspace', {tag: ['@mobile']}, async ({page}) => {
   await page.goto('/index.html#/overview');
-  for (const [query, route] of [['일정 관리', 'calendar'], ['프로젝트 일정 관리', 'project-planning']]) {
+  for (const [query, route] of [['일정 관리', 'templates/calendar'], ['프로젝트 일정 관리', 'patterns/project-planning']]) {
     const {input} = await openDocumentSearch(page);
     await input.fill(query);
     await input.press('Enter');
-    await expect(page).toHaveURL(url => url.hash === '#/patterns/' + route);
+    await expect(page).toHaveURL(url => url.hash === '#/' + route);
     await expect(page.locator('#doc-title')).toContainText(query);
   }
 });

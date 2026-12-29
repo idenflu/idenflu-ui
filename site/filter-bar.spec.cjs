@@ -124,6 +124,12 @@ test('the submitted search keeps the status field one line high and its × apart
     // Desktop ends at 1280px (about 764px of content), where the actions sit under the inputs.
     const layout = isMobile ? {oneRow:false, actions:'below'} : {oneRow:true, actions:'below'};
     await page.evaluate(() => document.fonts.ready);
+    const expectAllColors = async () => {
+      const team = form.locator('.idsSelect-valueText').filter({hasText:'전체 팀'});
+      const statusText = form.getByText('전체 상태', {exact:true});
+      await expect(statusText).toHaveCSS('color', await team.evaluate(node => getComputedStyle(node).color));
+    };
+    await expectAllColors();
     await expect(clear).toHaveCount(0);
     if (isMobile) await expectSubmitLayout(form, 'mobile', layout);
     else {
@@ -155,7 +161,8 @@ test('the submitted search keeps the status field one line high and its × apart
     await expect(status).toBeFocused();
     await expect(status).toHaveAccessibleName('상태: 전체 상태');
     await expect(applied).toHaveCount(4);
-    await expect(note).toHaveText('조회 1회 · 결과 6건 · 편집한 조건은 아직 적용하지 않았습니다.');
+    await expect(note).toHaveText('조회 1회 · 결과 6건 · 변경한 조건이 아직 적용되지 않았습니다.');
+    await expectAllColors();
     await expectSubmitLayout(form, 'cleared statuses', layout);
     // The × of an applied condition queries again without it.
     await form.getByRole('button', {name:'상태 필터 해제: 완료', exact:true}).click();
@@ -194,6 +201,119 @@ test('the search button keeps its width while loading, so the reset button stays
     expect(await boxes()).toEqual(before);
     await expect(reset).toBeEnabled();
   });
+
+// #304 #306: conditions removed while a query runs add up, and the note follows the edited fields.
+test('conditions removed one after another leave only the last request and keep the edited keyword',
+  {tag:'@mobile'}, async ({page, isMobile}) => {
+    await page.clock.install({time:new Date('2026-11-04T00:00:00Z')});
+    await page.reload();
+    const demo = page.locator('#filter-bar-submit');
+    const form = demo.getByRole('search', {name:'프로젝트 검색', exact:true});
+    const note = demo.locator('p[role="status"]');
+    const keyword = form.getByRole('searchbox', {name:'프로젝트명', exact:true});
+    const status = form.getByRole('combobox', {name:/^상태:/});
+    const applied = form.getByRole('group', {name:'적용된 조건', exact:true}).getByRole('listitem');
+    const removeButton = name => form.getByRole('button', {name, exact:true});
+    await expect(note).toHaveText('조회 0회 · 결과 6건');
+    await page.clock.pauseAt(new Date('2026-11-04T00:05:00Z'));
+    for (const press of [target => isMobile ? target.tap() : target.click(), target => target.press('Enter')]) {
+      await keyword.fill('PRJ-00');
+      await form.getByRole('combobox', {name:/^담당 팀/}).click();
+      await page.getByRole('option', {name:'프로덕트 디자인', exact:true}).click();
+      await status.click();
+      await page.getByRole('option', {name:'진행 중', exact:true}).click();
+      await status.press('Escape');
+      await form.getByRole('button', {name:'검색', exact:true}).click();
+      await expect(note).toContainText('조회 중…');
+      await expect(note).not.toContainText('변경한 조건');
+      await page.clock.runFor(600);
+      await expect(applied).toHaveCount(3);
+      await expect(note).toContainText('결과 1건');
+      await keyword.fill('PRJ-003');
+      await expect(note).toContainText('변경한 조건이 아직 적용되지 않았습니다.');
+
+      await press(removeButton('검색어 필터 해제: PRJ-00'));
+      await page.clock.runFor(300);
+      await press(removeButton('담당 팀 필터 해제: 프로덕트 디자인'));
+      // The first request would have answered by now.
+      await page.clock.runFor(400);
+      await expect(applied).toHaveCount(3);
+      await page.clock.runFor(200);
+      await expect(applied).toHaveCount(1);
+      await expect(note).toContainText('결과 2건 · 변경한 조건이 아직 적용되지 않았습니다.');
+      await expect(keyword).toHaveValue('PRJ-003');
+      await expect(removeButton('상태 필터 해제: 진행 중')).toBeFocused();
+      await press(removeButton('상태 필터 해제: 진행 중'));
+      await page.clock.runFor(600);
+      await expect(applied).toHaveCount(0);
+      await expect(keyword).toBeFocused();
+      await keyword.fill(' ');
+      await expect(note).not.toContainText('변경한 조건');
+      await expect(note).toContainText('결과 6건');
+    }
+  });
+
+// #307: the search leads, and reset stays an outlined secondary action before it.
+test('reset looks the same in both submitted searches and never submits', {tag:['@mobile','@theme']}, async ({page}) => {
+  for (const [name, submitName] of [['프로젝트 검색', '검색'], ['프로젝트 상세 조회', '조회']]) {
+    const form = page.getByRole('search', {name, exact:true});
+    const buttons = form.locator('.project-filter-actions button');
+    await expect(buttons).toHaveText(['초기화', submitName]);
+    const style = await buttons.evaluateAll(nodes => nodes.map(node => {
+      const probe = document.createElement('i');
+      node.append(probe);
+      const token = name => { probe.style.color = `var(${name})`; return getComputedStyle(probe).color; };
+      const {color, backgroundColor, height} = getComputedStyle(node);
+      const result = {type:node.type, color, backgroundColor, height, text:token('--ids-text'), secondary:token('--ids-text-secondary')};
+      probe.remove();
+      return result;
+    }));
+    expect(style.map(item => item.type)).toEqual(['button', 'submit']);
+    expect([style[0].text, style[0].secondary]).toContain(style[0].color);
+    expect(style[1].backgroundColor).not.toBe(style[0].backgroundColor);
+    expect(style[0].height).toBe(style[1].height);
+  }
+  const demo = page.locator('#filter-bar-submit');
+  await demo.getByRole('button', {name:'초기화', exact:true}).click();
+  await expect(demo.locator('p[role="status"]')).toHaveText('조회 0회 · 결과 6건');
+});
+
+// #303: a narrow field shows the first selected name before the count.
+test('a narrow status field shows the first name and the remaining count', {tag:'@mobile'}, async ({page, isMobile}) => {
+  const form = page.locator('#filter-bar-submit').getByRole('search', {name:'프로젝트 검색', exact:true});
+  const status = form.getByRole('combobox', {name:/^상태:/});
+  const control = status.locator('..');
+  const tags = form.getByRole('group', {name:'상태 선택 항목', exact:true}).locator(':scope > .idsSelect-tag');
+  const more = form.getByRole('button', {name:/^상태 선택 항목 .*더 보기$/});
+  await page.evaluate(() => document.fonts.ready);
+  await status.click();
+  for (const name of ['진행 중', '완료']) await page.getByRole('option', {name, exact:true}).click();
+  await status.press('Escape');
+  const height = await control.evaluate(node => node.getBoundingClientRect().height);
+  const setWidth = width => control.evaluate((node, value) => { node.style.width = value; }, width);
+  for (const width of ['170px', '']) {
+    await setWidth(width);
+    await expect(tags.first()).toContainText('진행 중');
+    if (width) {
+      await expect(tags).toHaveCount(1);
+      await expect(more).toHaveText('+1개');
+      await expect(tags.getByRole('button')).toHaveCount(0);
+    }
+    await expect(status).toHaveAccessibleName('상태: 진행 중, 완료');
+    await expect(status).toBeFocused();
+    near(await control.evaluate(node => node.getBoundingClientRect().height), height, `${width || 'full'} height`);
+  }
+  // The name opens the list, which removes a value that has no × of its own.
+  await setWidth('170px');
+  await expect(tags.getByRole('button')).toHaveCount(0);
+  if (isMobile) await tags.tap();
+  else await tags.click();
+  await page.getByRole('option', {name:'진행 중', exact:true}).click();
+  await expect(tags).toHaveText(['완료']);
+  await expect(more).toHaveCount(0);
+  await form.getByRole('button', {name:'상태 모두 지우기', exact:true}).click();
+  await expect(tags).toHaveCount(0);
+});
 
 test('many fields share one grid whose columns follow the bar width', {tag:['@mobile','@theme']},
   async ({page, isMobile}) => {

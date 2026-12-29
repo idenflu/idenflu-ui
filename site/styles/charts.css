@@ -56,7 +56,20 @@
     font-weight: var(--ids-font-weight-semibold);
     line-height: 1.3;
   }
-  & .chart-metric-trend { margin-block-start: var(--ids-space-02); }
+}
+.chart-metric-history {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--ids-space-03);
+  margin-block-start: var(--ids-space-02);
+
+  & > span:first-child {
+    color: var(--ids-text-secondary);
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+    white-space: nowrap;
+  }
 }
 .chart-metric-label { color: var(--ids-text-secondary); }
 .chart-metric-change {

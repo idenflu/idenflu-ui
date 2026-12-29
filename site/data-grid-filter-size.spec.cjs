@@ -17,8 +17,20 @@ async function expectFilterSize(grid, size, count) {
   expect(expected).toBeGreaterThan(0);
   const controls = filterControls(row);
   await expect(controls).toHaveCount(count);
-  const heights = await controls.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().height));
-  for (const height of heights) expect(height).toBeCloseTo(expected,0);
+  // NumberField draws its border on the group. The input must fit between its borders.
+  const sizes = await controls.evaluateAll(elements => elements.map(element => {
+    const group = element.closest('.idsField-group');
+    const outer = (group ?? element).getBoundingClientRect();
+    const inner = element.getBoundingClientRect();
+    return {height:outer.height, top:inner.top - outer.top, bottom:outer.bottom - inner.bottom, grouped:!!group};
+  }));
+  for (const {height, top, bottom, grouped} of sizes) {
+    expect(height).toBeCloseTo(expected,0);
+    if (grouped) {
+      expect(top).toBeCloseTo(1,0);
+      expect(bottom).toBeCloseTo(1,0);
+    }
+  }
   expect(await grid.locator('.idsDataGrid-search .idsField-group').evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(expected,0);
 }
 
@@ -149,4 +161,18 @@ test('virtual-grid text, select and number filters share small sizing without di
   await expect.poll(() => grid.locator('thead tr').evaluateAll((rows,initial) => Math.max(...rows.map((row,index) => Math.abs(row.firstElementChild.getBoundingClientRect().top - initial[index]))),headerPositions)).toBeLessThan(1);
   await expectFilterSize(grid,'sm',9);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test('both budget fields fit the largest grouped project amount', {tag:'@mobile'}, async ({page}) => {
+  await page.goto(route);
+  const grid = page.getByRole('group', {name:'프로젝트 데이터그리드',exact:true});
+  for (const name of ['예산 최솟값', '예산 최댓값']) {
+    const input = grid.getByRole('spinbutton', {name, exact:true});
+    await input.fill('21000000');
+    await input.blur();
+    await expect(input).toHaveValue('21,000,000');
+    expect(await input.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  await expect(grid.locator('tbody tr')).toHaveCount(1);
+  await expect(grid.locator('tbody')).toContainText('21,000,000원');
 });

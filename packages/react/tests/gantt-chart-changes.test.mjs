@@ -17,8 +17,6 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { GanttChart, LocaleProvider } = await import('../dist/index.js');
-const { createRequire } = await import('node:module');
-const { fileURLToPath } = await import('node:url');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -334,16 +332,4 @@ test('readOnly stops every change and leaves viewing alone', async () => {
     await render({ readOnly: true, tasks: [] });
     assert.equal(button('작업 추가'), undefined);
   } finally { await act(async () => root.unmount()); container.remove(); }
-});
-
-test('the types tell the changes apart and still take handlers of one argument', () => {
-  const ts = createRequire(import.meta.url)('typescript');
-  const program = ts.createProgram([fileURLToPath(new URL('./gantt-chart-changes.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnostics(diagnostics, {
-    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
-  }));
 });

@@ -1,21 +1,26 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { PopupPlacementDemos } from "../../../convenience-api-demos";
 import * as React from "react";
-import { Button, Checkbox, Popover } from "@idenflu/idf-ui-react";
+import { Box, Button, Checkbox, Popover } from "@idenflu/idf-ui-react";
 import { SettingsIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
 
 export function PopoverDemos() {
   const [open, setOpen] = React.useState(false),
-    [description, setDescription] = React.useState(true),
-    [status, setStatus] = React.useState(true),
-    [message, setMessage] = React.useState("설명과 상태 표시 중");
+    [applied, setApplied] = React.useState({ description: true, status: true }),
+    [draft, setDraft] = React.useState(applied);
+  // 열 때마다 적용한 값에서 시작하므로, 적용하지 않고 닫은 선택은 남지 않습니다.
+  const changeOpen = (next: boolean) => {
+    if (next) setDraft(applied);
+    setOpen(next);
+  };
+  const labels = [applied.description && "설명", applied.status && "상태"].filter(Boolean);
   return (
     <>
       <Section
         title="설정 팝오버"
-        description="현재 화면에서 간단한 설정을 바꾸고 적용 결과를 확인합니다."
+        description="현재 화면에서 간단한 설정을 바꿉니다. 적용을 눌러야 반영되며, 취소하거나 Escape, 바깥 누르기, 트리거로 닫으면 바꾸기 전 설정이 유지됩니다."
       >
         <div className="site-row">
           <Popover
@@ -27,7 +32,7 @@ export function PopoverDemos() {
             }
             label="표시 설정"
             open={open}
-            onOpenChange={setOpen}
+            onOpenChange={changeOpen}
           >
             <div className="site-popover-body">
               <div className="site-popover-heading">
@@ -37,36 +42,33 @@ export function PopoverDemos() {
               <div className="site-popover-options">
                 <Checkbox
                   label="설명"
-                  checked={description}
-                  onChange={(event) => setDescription(event.target.checked)}
+                  checked={draft.description}
+                  onChange={(event) => setDraft({ ...draft, description: event.target.checked })}
                 />
                 <Checkbox
                   label="상태"
-                  checked={status}
-                  onChange={(event) => setStatus(event.target.checked)}
+                  checked={draft.status}
+                  onChange={(event) => setDraft({ ...draft, status: event.target.checked })}
                 />
               </div>
-              <Button
-                onClick={() => {
-                  const labels = [
-                    description && "설명",
-                    status && "상태",
-                  ].filter(Boolean);
-                  setMessage(
-                    labels.length
-                      ? `${labels.join("과 ")} 표시 중`
-                      : "표시할 추가 정보가 없습니다."
-                  );
-                  setOpen(false);
-                }}
-              >
-                적용
-              </Button>
+              <Box display="flex" flexWrap="wrap" gap={8}>
+                <Button
+                  onClick={() => {
+                    setApplied(draft);
+                    setOpen(false);
+                  }}
+                >
+                  적용
+                </Button>
+                <Button variant="ghost" color="secondary" onClick={() => setOpen(false)}>
+                  취소
+                </Button>
+              </Box>
             </div>
           </Popover>
         </div>
         <p role="status" className="component-helper">
-          {message}
+          {labels.length ? `${labels.join("과 ")} 표시 중` : "표시할 추가 정보가 없습니다."}
         </p>
         <ExampleSource id="doc-components-popover-section-4" code={usage} />
       </Section>
@@ -96,13 +98,17 @@ import '@idenflu/idf-ui-react/styles.css';
 
 export function DisplaySettingsExample() {
   const [open, setOpen] = useState(false);
-  const [description, setDescription] = useState(true);
-  const [status, setStatus] = useState(true);
-  const [message, setMessage] = useState('설명과 상태 표시 중');
+  const [applied, setApplied] = useState({ description: true, status: true });
+  const [draft, setDraft] = useState(applied);
+  const labels = [applied.description && '설명', applied.status && '상태'].filter(Boolean);
 
+  // 열 때마다 적용한 값에서 시작하므로, 적용하지 않고 닫은 선택은 남지 않습니다.
+  const changeOpen = (next: boolean) => {
+    if (next) setDraft(applied);
+    setOpen(next);
+  };
   const apply = () => {
-    const labels = [description && '설명', status && '상태'].filter(Boolean);
-    setMessage(labels.length ? \`\${labels.join('과 ')} 표시 중\` : '표시할 추가 정보가 없습니다.');
+    setApplied(draft);
     setOpen(false);
   };
 
@@ -117,17 +123,20 @@ export function DisplaySettingsExample() {
         }
         label="표시 설정"
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={changeOpen}
       >
         <Box display="grid" gap={12} justifyItems="start">
-          <Checkbox label="설명" checked={description}
-                    onChange={(event) => setDescription(event.target.checked)} />
-          <Checkbox label="상태" checked={status}
-                    onChange={(event) => setStatus(event.target.checked)} />
-          <Button onClick={apply}>적용</Button>
+          <Checkbox label="설명" checked={draft.description}
+                    onChange={(event) => setDraft({ ...draft, description: event.target.checked })} />
+          <Checkbox label="상태" checked={draft.status}
+                    onChange={(event) => setDraft({ ...draft, status: event.target.checked })} />
+          <Box display="flex" flexWrap="wrap" gap={8}>
+            <Button onClick={apply}>적용</Button>
+            <Button variant="ghost" color="secondary" onClick={() => setOpen(false)}>취소</Button>
+          </Box>
         </Box>
       </Popover>
-      <p role="status">{message}</p>
+      <p role="status">{labels.length ? \`\${labels.join('과 ')} 표시 중\` : '표시할 추가 정보가 없습니다.'}</p>
     </>
   );
 }`;

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile, readdir} from 'node:fs/promises';
 import test from 'node:test';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
@@ -14,6 +14,16 @@ test('documents of one menu group are listed together', () => {
   for (const names of [routes.map(item => item.group), routes.map(item => parent(item.group))]) {
     assert.deepEqual(runs(names), [...new Set(names)]);
   }
+});
+
+test('the menu runs from Getting started to Templates, which lists its overview and documents without subgroups', () => {
+  assert.deepEqual([...new Set(routes.map(item => parent(item.group)))], ['Getting started', 'Foundations', 'Components', 'Patterns', 'Templates']);
+  assert.deepEqual(documents('Getting started').map(item => item.route), ['overview', 'installation', 'customization', 'playground', 'theme-editor']);
+  assert.deepEqual(groups.filter(group => parent(group) === 'Templates'), ['Templates']);
+  const [overview, ...templates] = documents('Templates').map(item => item.route);
+  assert.equal(overview, 'templates');
+  assert.equal(templates.length, 17);
+  assert.ok(templates.every(route => /^templates\/[a-z-]+$/.test(route)), templates.join(', '));
 });
 
 test('every component belongs to one of the six purposes, in alphabetical order', () => {
@@ -87,10 +97,25 @@ test('the pattern menu keeps the list and its end-to-end example together', () =
     ['상세·편집', ['project-detail', 'master-detail']],
     ['입력·저장', ['form/basic', 'form/project', 'save-form', 'files']],
     ['접근 제어', ['permissions']],
-    ['업무 흐름', ['approvals', 'jobs', 'excel-import', 'notifications', 'advanced-search', 'calendar', 'project-planning',
-      'support', 'reservations', 'surveys', 'quotes', 'inspections', 'attendance']],
+    // The other business flows are documents of their templates.
+    ['업무 흐름', ['project-planning']],
   ]);
   const title = route => routes.find(item => item.route === route)?.title;
   assert.equal(title('patterns/form/basic'), '기본 입력과 수정');
   assert.equal(title('patterns/form/project'), '입력 검증과 오류 처리');
+});
+
+// The old addresses still open, but a page that links to one sends the reader through a redirect.
+test('pages link to template documents rather than the addresses they replaced', async () => {
+  const former = /(?:#\/|documentHref\(\s*["'`])(?:patterns\/(?:approvals|jobs|excel-import|notifications|advanced-search|calendar|support|reservations|surveys|quotes|inspections|attendance)(?![\w-])|templates(?:\?section=|["'`]\s*,\s*["'`])template-)/;
+  const found = [];
+  for (const folder of ['pages', 'components', 'templates']) {
+    const directory = new URL(`../${folder}/`, import.meta.url);
+    for (const file of await readdir(directory, {recursive: true})) {
+      if (!/\.tsx?$/.test(file)) continue;
+      const match = (await readFile(new URL(file, directory), 'utf8')).match(former);
+      if (match) found.push(`${folder}/${file}: ${match[0]}`);
+    }
+  }
+  assert.deepEqual(found, []);
 });

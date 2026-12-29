@@ -81,6 +81,56 @@ test('former form documents open their example, and a shared code address opens 
   }
 });
 
+// The business flows moved from Patterns into the document of their template.
+const flows = {
+  approvals: '전자결재', jobs: '대량 작업 관리', 'excel-import': '엑셀 일괄 등록', notifications: '알림 센터',
+  'advanced-search': '고급 검색', calendar: '일정 관리', support: '고객 상담 관리', reservations: '시설 예약 관리',
+  surveys: '설문 제작 및 결과 분석', quotes: '견적서 작성', inspections: '품질 검사 관리', attendance: '근태 관리',
+};
+const templates = ['dashboard', 'members', 'orders', 'permissions', 'contracts', ...Object.keys(flows)];
+
+test('former business flow addresses open their template document and keep a shared section', {tag:['@mobile']}, async ({page}) => {
+  for (const [id, title] of Object.entries(flows)) {
+    await page.goto(`${base}patterns/${id}`);
+    await expect(page).toHaveURL(`${base}templates/${id}`);
+    await expect(page.locator('#doc-title')).toHaveText(title);
+    await page.goto(`${base}patterns/${id}?section=${id}-recovery-title`);
+    await expect(page).toHaveURL(`${base}templates/${id}?section=${id}-recovery-title`);
+    await expect(page.locator(`#${id}-recovery-title`)).toBeFocused();
+    await page.goto(`${base}patterns/${id}?section=${id}-testing`);
+    await expect(page).toHaveURL(new RegExp(`#/templates/${id}\\?section=${id}-testing(-title)?$`));
+    await expect(page.locator(`#${id}-testing-title`)).toBeFocused();
+  }
+});
+
+test('former template sections of the overview open the example of that template', {tag:['@mobile']}, async ({page}) => {
+  // One form at a time, so every address leads to another document and moves focus again.
+  for (const suffix of ['', '-title']) {
+    for (const id of templates) {
+      await page.goto(`${base}templates?section=template-${id}${suffix}`);
+      await expect(page).toHaveURL(new RegExp(`#/templates/${id}\\?section=${id}-example(-title)?$`));
+      await expect(page.locator(`#${id}-example-title`)).toBeFocused();
+    }
+  }
+});
+
+test('a replaced flow address survives a reload and leaves no extra history entry', async ({page}) => {
+  await page.goto(base + 'patterns/dashboard');
+  await expect(page.locator('#doc-title')).toHaveText('대시보드');
+  await page.evaluate(() => { location.hash = '#/templates?section=template-jobs'; });
+  const jobs = /#\/templates\/jobs\?section=jobs-example(-title)?$/;
+  await expect(page).toHaveURL(jobs);
+  await page.reload();
+  await expect(page).toHaveURL(jobs);
+  await expect(page.locator('#jobs-example-title')).toBeFocused();
+  await page.evaluate(() => { location.hash = '#/patterns/calendar'; });
+  await expect(page).toHaveURL(base + 'templates/calendar');
+  await page.goBack();
+  await expect(page).toHaveURL(jobs);
+  await page.goBack();
+  await expect(page).toHaveURL(base + 'patterns/dashboard');
+});
+
 test('an example address survives a reload and the back button', async ({page}) => {
   await page.goto(base + 'patterns/dashboard');
   await expect(page.locator('#doc-title')).toHaveText('대시보드');

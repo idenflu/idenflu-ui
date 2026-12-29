@@ -163,11 +163,17 @@
 .layout-page-content:has(> .layout-project-grid) > .layout-filter-panel.layout-filter-panel--borderless { border-color:transparent; border-inline-width:0; padding-inline:0; }
 .layout-filter-panel .layout-filter-fields > * { flex:0 1 180px; }
 .layout-filter-panel .layout-filter-fields > .layout-project-keyword { flex-basis:280px; }
+/* Empty until a condition is edited, so it takes no room on the first screen. */
+.layout-filter-pending { margin:0; }
+.layout-filter-pending:not(:empty) { margin-bottom:var(--ids-space-03); }
 .layout-project-status-trigger { --ids-text-muted:var(--ids-text); }
 @media (min-width:601px) { .layout-filter-panel .layout-filter-fields > .layout-project-status-filter { flex-basis:240px; } }
 @media (max-width:600px) {
   .layout-filter-panel .layout-filter-fields > * { flex:1 1 40%; }
   .layout-filter-panel .layout-filter-fields > .layout-project-keyword { flex-basis:100%; }
+  /* The status field shows a name and a count beside its clear button, so it takes more of the shared line. */
+  .layout-filter-panel .layout-filter-fields > .layout-project-team-filter { flex:2 1 30%; }
+  .layout-filter-panel .layout-filter-fields > .layout-project-status-filter { flex:3 1 50%; }
   .layout-filter-panel .layout-filter-actions { flex-basis:100%; }
   .layout-filter-panel .layout-filter-actions > * { flex:1 1 0; }
 }

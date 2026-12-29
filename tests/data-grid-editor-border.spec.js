@@ -64,7 +64,8 @@ function tokens(page, names) {
 // The editor boundary and the first opaque background behind it, after transitions end.
 const sample = input => input.evaluate(async element => {
   await Promise.all(element.closest('tr').getAnimations({subtree:true}).filter(animation => animation instanceof CSSTransition).map(animation => animation.finished));
-  const style = getComputedStyle(element);
+  // NumberField draws the border on the group around its input.
+  const style = getComputedStyle(element.closest('.idsField-group') || element);
   let node = element.closest('td'), background = 'rgba(0, 0, 0, 0)';
   while (node && (background = getComputedStyle(node).backgroundColor) === 'rgba(0, 0, 0, 0)') node = node.parentElement;
   return {border:style.borderTopColor, shadow:style.boxShadow, background};
@@ -131,8 +132,10 @@ test('cell editors keep a 3:1 boundary on selected rows, with and without hover'
     await page.keyboard.press('Tab');
     await expect(grid.getByRole('button', {name:`${header} 저장`, exact:true})).toBeFocused();
     expectBoundary(color['surface-selected'], await sample(input), `${theme} selected row, ${header}, save focused`);
+    await row.locator('td').first().hover();
+    expectBoundary(color['surface-selected-hover'], await sample(input), `${theme} selected row, ${header}, row hovered`);
     await grid.getByRole('button', {name:`${header} 취소`, exact:true}).hover();
-    expectBoundary(color['surface-selected-hover'], await sample(input), `${theme} selected row, ${header}, cancel hovered`);
+    expectBoundary(color['surface-selected'], await sample(input), `${theme} selected row, ${header}, cancel hovered`);
     await expect(row).toHaveAttribute('data-selected', 'true');
     await page.keyboard.press('Escape');
     await expect(input).toHaveCount(0);

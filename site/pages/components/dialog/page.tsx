@@ -194,7 +194,7 @@ export function DialogDemos() {
             <DialogTitle id="site-info-dialog-title">
               공유 범위 안내
             </DialogTitle>
-            <IconButton label="안내 닫기" onClick={() => setDialog(null)}>
+            <IconButton data-dialog-close="true" label="안내 닫기" onClick={() => setDialog(null)}>
               <XIcon />
             </IconButton>
           </header>
@@ -265,7 +265,7 @@ export function DialogDemos() {
                 함께 시작할 프로젝트의 이름을 정해주세요.
               </p>
             </div>
-            <IconButton
+            <IconButton data-dialog-close="true"
               label="새 프로젝트 닫기"
               onClick={() => setDialog(null)}
             >
@@ -339,6 +339,7 @@ export function DialogDemos() {
       >
         <ul>
           <li>목록이나 화면의 맥락을 유지하면서 상세 정보를 보거나 긴 설정을 편집할 때는 <a className="foundation-token-link" href="#/components/drawer">Drawer</a>를 사용합니다.</li>
+          <li><code>header</code>의 닫기 버튼(<code>IconButton</code> 또는 ghost 아이콘 <code>Button</code>)에는 <code>data-dialog-close="true"</code>를 지정합니다. 지정한 버튼만 중립 보조색으로 표시하고 제목 첫 줄 가운데에 맞추며, 다른 버튼은 바뀌지 않습니다.</li>
           <li>버튼 옆에서 간단한 설정을 바꾸고 다른 화면 조작도 계속할 수 있어야 한다면 비모달 <a className="foundation-token-link" href="#/components/popover">Popover</a>를 사용합니다.</li>
           <li>처리할 항목을 실행 전에 확인하는 창은 <a className="foundation-token-link" href="#/patterns/bulk-actions">일괄 처리</a>에서, 저장하지 않은 변경을 확인하는 창은 <a className="foundation-token-link" href="#/patterns/save-form">등록과 저장</a>에서 확인합니다.</li>
           <li>작업 결과처럼 응답이 필요 없는 안내는 흐름을 막지 않는 Toast로 알립니다.</li>
@@ -445,7 +446,7 @@ export function DialogDemos() {
                 프로젝트의 기본 정보와 공유 범위를 확인합니다.
               </p>
             </div>
-            <IconButton
+            <IconButton data-dialog-close="true"
               type="button"
               label="프로젝트 상세 닫기"
               onClick={() => setDialog(null)}
@@ -502,7 +503,7 @@ export function DialogDemos() {
                 본문을 스크롤해 항목별 안내를 확인하세요.
               </p>
             </div>
-            <IconButton
+            <IconButton data-dialog-close="true"
               type="button"
               label="운영 안내 닫기"
               onClick={() => setDialog(null)}
@@ -603,7 +604,7 @@ export function DialogExample() {
             aria-labelledby={titleId} aria-describedby={descriptionId}>
       <header>
         <DialogTitle id={titleId}>공유 범위 안내</DialogTitle>
-        <IconButton label="안내 닫기" onClick={() => setOpen(false)}>
+        <IconButton data-dialog-close="true" label="안내 닫기" onClick={() => setOpen(false)}>
           <XIcon />
         </IconButton>
       </header>
@@ -718,7 +719,7 @@ export function DividedDialogExample() {
           <DialogTitle id={titleId}>프로젝트 상세</DialogTitle>
           <p id={descriptionId}>프로젝트의 기본 정보와 공유 범위를 확인합니다.</p>
         </div>
-        <IconButton label="프로젝트 상세 닫기" onClick={() => setOpen(false)}>
+        <IconButton data-dialog-close="true" label="프로젝트 상세 닫기" onClick={() => setOpen(false)}>
           <XIcon />
         </IconButton>
       </header>

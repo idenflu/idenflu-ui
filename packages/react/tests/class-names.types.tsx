@@ -99,7 +99,7 @@ const tree: TreeClassNames = {
 <Tree label="메뉴" items={[]} classNames={tree} />;
 const segmented: SegmentedClassNames = { item: 'item' };
 <Segmented label="팀" options={options} classNames={segmented} />;
-const bar: FilterBarClassNames = { fields: 'fields', actions: 'actions' };
+const bar: FilterBarClassNames = { fields: 'fields', details: 'details', actions: 'actions' };
 <FilterBar label="검색" classNames={bar} />;
 const palette: CommandPaletteClassNames = { option: 'option', description: 'description' };
 <CommandPalette label="명령" items={[]} onSelect={() => {}} classNames={palette} />;

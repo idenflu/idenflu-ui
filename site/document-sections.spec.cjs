@@ -5,7 +5,7 @@ test('Button API is reachable from the table of contents and shows public prop t
   await page.goto(base + 'components/buttons');
   if (isMobile) await page.locator('.docs-toc > summary').click();
   const contents = page.getByRole('navigation', {name:'이 페이지 목차'});
-  await expect(contents.getByRole('link')).toHaveText(['기본 사용법', '사용 기준', '조합 편집기', '외형과 색상', '상태', '켜고 끄는 버튼', '크기와 너비', '아이콘 조합', '링크 버튼', 'Button API', '스타일']);
+  await expect(contents.getByRole('link')).toHaveText(['기본 사용법', '사용 기준', '조합 편집기', '외형과 색상', '상태', '글자 버튼', '켜고 끄는 버튼', '크기와 너비', '아이콘 조합', '링크 버튼', 'Button API', '스타일']);
   await contents.getByRole('link', {name:'Button API',exact:true}).click();
   await expect(page).toHaveURL(/components\/buttons\?section=button-api-title$/);
   const api = page.locator('#button-api');

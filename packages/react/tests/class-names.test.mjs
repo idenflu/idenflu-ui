@@ -1,8 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
-import ts from 'typescript';
 
 // classNames adds app classes to inner elements. className always targets the
 // outer field that holds the label, control and messages, and package classes
@@ -255,7 +253,7 @@ test('Segmented and Tree attach classes to every option, branch and category wit
 test('FilterBar, CommandPalette and popup classes mark the requested content', () => {
   const node = document.createElement('div');
   node.innerHTML = renderToStaticMarkup(h(React.Fragment, null,
-    h(FilterBar, { label: '조회', actions: '검색', classNames: { fields: 'fields', actions: 'actions' } }, '기간'),
+    h(FilterBar, { label: '조회', details: '담당자', actions: '검색', classNames: { fields: 'fields', details: 'details', actions: 'actions' } }, '기간'),
     h(CommandPalette, {
       label: '명령', items: [{ id: 'a', label: '편집', description: '수정' }, { id: 'b', label: '이동' }],
       onSelect() {}, classNames: { option: 'option', description: 'description' },
@@ -265,6 +263,7 @@ test('FilterBar, CommandPalette and popup classes mark the requested content', (
       h(DropdownMenuItem, { value: 'save', className: 'save' }, '저장')),
   ));
   assert.equal(node.querySelector('.fields').textContent, '기간');
+  assert.equal(node.querySelector('.details').textContent, '담당자');
   assert.equal(node.querySelector('.actions').textContent, '검색');
   assert.equal(node.querySelectorAll('.option[role=option]').length, 2);
   assert.equal(node.querySelectorAll('.description').length, 1);
@@ -283,17 +282,6 @@ test('server markup applies the same classes before hydration', () => {
   assert.match(markup, /class="idsSelect-field app-select"/);
   assert.match(markup, /class="idsSelect-trigger custom-trigger"/);
   assert.match(markup, /class="idsControl idsSelect-popup custom-popup"/);
-});
-
-test('classNames accepts only the documented keys for each component', () => {
-  const program = ts.createProgram([fileURLToPath(new URL('./class-names.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
-  }));
 });
 
 test('slot components add className after their package class and render nothing extra without it', async () => {

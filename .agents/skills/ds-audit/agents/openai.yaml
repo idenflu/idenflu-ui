@@ -1,4 +1,4 @@
 interface:
   display_name: "디자인 시스템 구현 검수"
-  short_description: "동작과 접근성을 검증하고 패키지와 문서에서 화면이 깨지는 원인을 찾습니다"
+  short_description: "패키지와 문서, 템플릿 미리보기의 동작과 접근성을 검증합니다"
   default_prompt: "$ds-audit Dialog 닫기 버튼이 좁은 화면에서 잘리는 문제를 패키지와 문서에서 재현하고 원인을 찾아줘."

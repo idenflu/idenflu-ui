@@ -26,7 +26,7 @@ const writtenDay = (value: CellValue) => {
   return date ? dateKey(date) : '';
 };
 /** Mirrors the row filter: only criteria that narrow the result are summarized. */
-export function dataGridFilterText<T>(column: DataGridColumn<T>, value: FilterValue | undefined, text: Required<DataGridMessages>) {
+export function dataGridFilterText<T>(column: DataGridColumn<T>, value: FilterValue | undefined, text: Required<DataGridMessages>, formatNumber = (bound: string) => bound) {
   if (!column.filter || !value || !hasDataGridFilter(value)) return '';
   const label = (option: string) => column.filterOptions?.find(item => item.value === option)?.label ?? option;
   if (column.filter === 'multi-select') return Array.isArray(value) ? value.map(label).join(', ') : '';
@@ -37,7 +37,7 @@ export function dataGridFilterText<T>(column: DataGridColumn<T>, value: FilterVa
     return from && to ? `${from}–${to}` : from ? text.dateFrom(from) : to && text.dateTo(to);
   }
   if (column.filter !== 'number') return '';
-  const min = value.min?.trim(), max = value.max?.trim();
+  const [min, max] = [value.min, value.max].map(bound => bound?.trim() && formatNumber(bound.trim()));
   return min && max ? `${min}–${max}` : min ? text.atLeast(min) : text.atMost(max ?? '');
 }
 

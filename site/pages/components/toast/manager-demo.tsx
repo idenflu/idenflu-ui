@@ -63,6 +63,7 @@ function ToastActions() {
             toast.show({
               id: "archive",
               message: "보고서 초안을 보관했습니다.",
+              duration: null,
               action: (
                 <Button
                   variant="ghost"
@@ -133,7 +134,7 @@ function ToastActions() {
         }}>
           저장
         </Button>
-        {/* 같은 id는 기존 알림을 갱신합니다. 오류는 닫을 때까지 유지합니다. */}
+        {/* 같은 id는 기존 알림을 갱신합니다. 다시 시도가 알림에만 있으므로 닫을 때까지 유지합니다. */}
         <Button variant="outline" onClick={() => toast.show({
           id: 'upload',
           message: '파일을 업로드하지 못했습니다.',
@@ -152,11 +153,13 @@ function ToastActions() {
         })}>
           업로드
         </Button>
+        {/* 실행 취소가 유일한 복구 수단이므로 자동으로 닫지 않습니다. */}
         <Button variant="outline" onClick={() => {
           setArchived(true);
           toast.show({
             id: 'archive',
             message: '보고서 초안을 보관했습니다.',
+            duration: null,
             action: (
               <Button variant="ghost" onClick={() => {
                 setArchived(false);

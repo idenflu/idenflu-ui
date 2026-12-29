@@ -63,11 +63,14 @@ for (const name of ['Button', 'DataGrid']) {
 test('edits run in the preview, and 되돌리기 returns to the chosen props', views, async ({page, context}) => {
   const playground = await start(page, context);
   const {root, preview, code, editor, editButton, discard, problem} = playground;
-  await playground.choose('variant', 'outline');
+  const variant = root.getByRole('combobox', {name: /^variant:/});
+  await variant.press('Enter');
+  await page.getByRole('option', {name: 'outline', exact: true}).click();
+  await expect(variant).toHaveAccessibleName('variant: outline');
   const address = page.url(), source = await code.textContent();
   await editButton.click();
   await expect(preview.getByRole('button', {name: '저장', exact: true})).not.toHaveCSS('box-shadow', 'none');
-  for (const control of [playground.option('variant', 'soft'), root.getByRole('switch', {name: 'disabled'}),
+  for (const control of [variant, root.getByRole('switch', {name: 'disabled'}),
     root.getByRole('button', {name: '기본값으로 되돌리기'}), root.getByRole('button', {name: '링크 복사'})]) await expect(control).toBeDisabled();
 
   await write(page, editor, component(`  return <>
@@ -86,7 +89,7 @@ test('edits run in the preview, and 되돌리기 returns to the chosen props', v
   await discard.click();
   await expect(editButton).toBeFocused();
   await expect(editor).toHaveCount(0);
-  await expect(playground.option('variant', 'outline')).toHaveAttribute('aria-pressed', 'true');
+  await expect(variant).toHaveAccessibleName('variant: outline');
   await expect(preview.getByRole('button', {name: '저장', exact: true})).not.toHaveCSS('box-shadow', 'none');
   expect(await code.textContent()).toBe(source);
   const link = await playground.link();

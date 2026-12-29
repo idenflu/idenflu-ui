@@ -82,8 +82,8 @@ export interface TimePickerProps extends PickerField {
    */
   secondStep?: number;
   /**
-   * 입력 영역의 스타일입니다. fill은 입력과 시간 버튼을 채운 배경 하나로 표시하고
-   * 테두리는 마우스를 올리거나 포커스할 때 드러냅니다. 선택 패널의 스타일은 같습니다.
+   * 입력 영역의 스타일입니다. fill은 입력과 시간 버튼을 채운 배경과 얇은 하단선
+   * 하나로 묶습니다. 마우스를 올리면 전체 테두리를, 입력에 포커스하면 포커스 링을 표시합니다. 선택 패널의 스타일은 같습니다.
    * @defaultValue 'default'
    */
   variant?: "default" | "fill";

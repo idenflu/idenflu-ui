@@ -57,6 +57,18 @@ test('routine checks add the flow of one template, and shared template files kee
   assert.equal(plan('affected', own).scope, 'full');
 });
 
+test('routine checks of a template document add its flow and the checks the documents share', () => {
+  const flow = 'site/approvals-template.spec.cjs';
+  const shared = ['site/business-flows.spec.cjs', 'site/templates-theme.spec.cjs', 'site/templates.spec.cjs'];
+  const known = { ...specs, [flow]: '' };
+  const plan = path => selectAffected({ mode: 'direct', changes: changed(path), specs: known, sources });
+  assert.deepEqual(plan('site/pages/templates/approvals/page.tsx').files.site.toSorted(), [flow, ...shared].toSorted());
+  // The overview and the example every document renders have no flow of their own.
+  for (const path of ['site/pages/templates/overview/page.tsx', 'site/pages/templates/template-example.tsx']) {
+    assert.deepEqual(plan(path).files.site.toSorted(), shared, path);
+  }
+});
+
 test('manual full checks ignore an empty diff and do not depend on a base', () => {
   for (const changes of [[], undefined]) {
     const plan = selectAffected({ mode: 'full', changes, specs, sources });
@@ -250,17 +262,16 @@ test('quality builds once, runs the core evidence and smoke checks and leaves wi
   assert.match(workflow, /push:\s+branches: \[main\]/);
   assert.match(workflow, /pull_request:\s+branches: \[main, dev\]/);
   assert.equal(verify.match(/run: npm run build\b/g)?.length, 1);
-  assert.match(verify, /run: npm run build[\s\S]+run: npm run test:core[\s\S]+run: npm run test:smoke/);
+  assert.match(verify, /run: npm run build[\s\S]+npm run test:core[\s\S]+npm run test:smoke/);
+  assert.match(verify, /BASE: .*github\.event\.pull_request\.base\.sha \|\| github\.event\.before/);
+  assert.match(verify, /npm run test:core -- --base="\$BASE" &\s+core=\$!/);
+  assert.match(verify, /npm run test:smoke -- --reporter=list,html,json &\s+smoke=\$!/);
+  assert.match(verify, /wait "\$core" \|\| result=1\s+wait "\$smoke" \|\| result=1\s+exit "\$result"/);
   assert.match(verify, /check:quality -- --dir [\s\S]+--ci/);
   assert.match(workflow, /npm run test:visual/);
   assert.doesNotMatch(workflow, /affected-tests\.mjs|release-compat\.mjs|npm run test:site\b|full-checks\.yml/);
   const { scripts } = JSON.parse(await readFile(resolve('package.json'), 'utf8'));
-  assert.match(scripts['test:core'], /packages\/react\/tests\/\*\.test\.mjs/);
-  assert.doesNotMatch(scripts['test:core'], /tooling\.test\.mjs|site\/tests\/\*/);
-  for (const name of (await readdir('tests')).filter(name => name.endsWith('.test.mjs') && name !== 'tooling.test.mjs')) {
-    const match = name.startsWith('release') ? 'release*.test.mjs' : name;
-    assert.ok(scripts['test:core'].split(' ').includes('tests/' + match), name);
-  }
+  assert.equal(scripts['test:core'], 'node scripts/core-tests.mjs');
   for (const prefixes of Object.values(mappings)) {
     for (const prefix of prefixes) {
       assert.ok(Object.keys(specs).some(file => file.split('/')[1].startsWith(prefix)), prefix);

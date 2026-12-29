@@ -8,6 +8,10 @@ import { SurfaceExample } from "./surface.example";
 import { ManyFieldsExample } from "./many.example";
 import { FailureExample } from "./failure.example";
 import { SummaryExample } from "./summary.example";
+import { GridExample } from "./grid.example";
+import { ActionsExample } from "./actions.example";
+import { GroupsExample } from "./groups.example";
+import { DetailsExample } from "./details.example";
 
 export function ProjectFilterDemos() {
   return (
@@ -50,6 +54,52 @@ export function ProjectFilterDemos() {
         </PreviewWidth>
         <CodeBlock language="tsx" copy maxHeight={320}
           aria-label="필드가 많은 조회 코드" code={sources["filter-bar/many"]} />
+      </Section>
+      <Section
+        id="filter-bar-grid"
+        numbered={false}
+        title="필드마다 다른 너비로 배치"
+        description="12열 Grid에서 필드마다 차지할 열 수를 정합니다. Grid 너비가 40rem 미만이면 한 줄에 한 필드, 그 이상이면 6·3·3열과 다음 줄 12열, 60rem 이상이면 한 줄에 4·2·2·4열로 놓입니다. 조절 막대로 너비를 바꿔도 입력값과 Tab 순서는 유지됩니다."
+      >
+        <PreviewWidth label="필드마다 다른 너비로 배치 예제 너비">
+          <GridExample />
+        </PreviewWidth>
+        <CodeBlock language="tsx" copy maxHeight={320}
+          aria-label="필드마다 다른 너비로 배치 코드" code={sources["filter-bar/grid"]} />
+      </Section>
+      <Section
+        id="filter-bar-action-layout"
+        numbered={false}
+        title="조회 버튼 배치"
+        description="auto는 공간이 있으면 마지막 필드 옆에, bottom은 필드 아래 줄 끝에 버튼을 놓습니다. stretch는 필드 아래 한 줄을 버튼 수만큼 같은 너비로 나눕니다. 조절 막대로 너비를 줄여도 두 버튼은 같은 줄에 있습니다."
+      >
+        <PreviewWidth label="조회 버튼 배치 예제 너비">
+          <ActionsExample />
+        </PreviewWidth>
+        <CodeBlock language="tsx" copy maxHeight={320}
+          aria-label="조회 버튼 배치 코드" code={sources["filter-bar/actions"]} />
+      </Section>
+      <Section
+        id="filter-bar-details"
+        numbered={false}
+        title="상세 조건 접기"
+        description="상세 필터를 눌러 담당자 이메일과 시작 기간을 펼칩니다. 값을 입력하고 접은 뒤 조회해도 조건에 포함됩니다. 이메일을 ‘minsu’까지만 입력하고 접은 뒤 조회하면 상세 조건이 열리고 오류가 있는 필드로 이동합니다."
+      >
+        <PreviewWidth label="상세 조건 접기 예제 너비">
+          <DetailsExample />
+        </PreviewWidth>
+        <CodeBlock language="tsx" copy maxHeight={320}
+          aria-label="상세 조건 접기 코드" code={sources["filter-bar/details"]} />
+      </Section>
+      <Section
+        id="filter-bar-groups"
+        numbered={false}
+        title="같은 항목의 조건 묶기"
+        description="같은 group을 지정한 조건은 이름을 한 번만 표시하고 값마다 해제할 수 있습니다. 스위치를 꺼 기존 표시와 비교하세요. ‘입력 초기화’는 편집 중인 필드만 비우고, ‘적용 조건 모두 해제’는 결과에 적용된 조건을 지웁니다. 고정한 조회 범위는 남습니다."
+      >
+        <GroupsExample />
+        <CodeBlock language="tsx" copy maxHeight={320}
+          aria-label="같은 항목의 조건 묶기 코드" code={sources["filter-bar/groups"]} />
       </Section>
       <Section
         id="filter-bar-failure"

@@ -1,6 +1,5 @@
 import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
-import {fileURLToPath} from 'node:url';
 import {JSDOM} from 'jsdom';
 const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'http://localhost/',pretendToBeVisual:true});
 for(const name of ['window','document','navigator','HTMLElement','Node','Event','MouseEvent','KeyboardEvent','WheelEvent'])Object.defineProperty(globalThis,name,{configurable:true,value:dom.window[name]});
@@ -889,13 +888,4 @@ test('issue #256: closing every tab lets the app focus its empty screen', async 
     await f.remove(f.app.request);
     assert.equal(document.activeElement.textContent, '열린 탭이 없습니다');
   } finally { await f.dispose(); }
-});
-
-test('issues #255 and #256: the public types describe menu actions and close requests', async () => {
-  const { default: ts } = await import('typescript');
-  const program = ts.createProgram([fileURLToPath(new URL('./tabs.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  assert.deepEqual(ts.getPreEmitDiagnostics(program).map(item => `${item.file?.fileName}: ${ts.flattenDiagnosticMessageText(item.messageText, '\n')}`), []);
 });

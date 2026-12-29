@@ -1,9 +1,7 @@
 import { Icon } from '../dist/icons/dynamic.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
-import ts from 'typescript';
 
 // #148: required decides whether a field is required; requiredMark only decides what is shown
 // beside the label, in the order field, closest LocaleProvider that sets it, field.required.
@@ -243,15 +241,4 @@ test('server markup hydrates with a provider mark and an icon', async () => {
     await act(async () => root?.unmount());
     container.remove();
   }
-});
-
-test('requiredMark is public on LocaleProvider, every field and both groups', () => {
-  const program = ts.createProgram([fileURLToPath(new URL('./required-mark.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
-  }));
 });

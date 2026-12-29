@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
-import { Button, Dialog, IconButton, Segmented, Select, Slider, TextField, type CodeBlockHighlight } from '@idenflu/idf-ui-react';
+import { Button, Drawer, IconButton, Segmented, Select, Slider, TextField, type CodeBlockHighlight } from '@idenflu/idf-ui-react';
 import { SettingsIcon, XIcon, MoonIcon, SunIcon } from '@idenflu/idf-ui-react/icons';
 import type { ScreenDensity } from '@idenflu/idf-ui-react/theme';
 import { CodeHighlightSelect } from './components/CodeHighlightSelect';
@@ -141,7 +141,7 @@ export function SiteSettings({ tooltipPlacement }: { tooltipPlacement?: 'bottom'
   const fields: [PreferenceKey, string][] = [['fontSize','글자 크기'],['lineHeight','행간'],['spacing','여백'],['controlHeight','컨트롤 높이'],['radius','모서리']];
   return <>
     <IconButton tooltip tooltipPlacement={tooltipPlacement} ref={trigger} type="button" className="site-settings-open" label="화면 조정" aria-haspopup="dialog" aria-expanded={open} aria-controls="site-settings-dialog" onClick={() => open ? close() : setOpen(true)}><SettingsIcon /></IconButton>
-    {createPortal(<Dialog id="site-settings-dialog" open={open} modal={false} onOpenChange={next => next ? setOpen(true) : close()} aria-labelledby="react-settings-title" aria-describedby="react-settings-description">
+    {createPortal(<Drawer id="site-settings-dialog" open={open} modal={false} onOpenChange={next => next ? setOpen(true) : close()} aria-labelledby="react-settings-title" aria-describedby="react-settings-description">
       <header className="site-preferences-header"><div><h2 id="react-settings-title">화면 조정</h2><p id="react-settings-description">변경사항은 이 브라우저에 자동 저장됩니다.</p></div><IconButton type="button" id="site-preferences-close" label="화면 조정 닫기" onClick={close}><XIcon /></IconButton></header>
       <div className="site-preferences-body" ref={body}>
         <section aria-labelledby="site-font-title">
@@ -196,7 +196,7 @@ export function SiteSettings({ tooltipPlacement }: { tooltipPlacement?: 'bottom'
         <Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(window.IdenfluPreferences.cssText()); setMessage('CSS를 복사했습니다.'); } catch { setMessage('CSS를 복사하지 못했습니다.'); } }}>CSS 복사</Button>
         <Button onClick={close}>닫기</Button>
       </div><p id="site-preferences-status" role="status" aria-live="polite">{message}</p></footer>
-    </Dialog>, document.body)}
+    </Drawer>, document.body)}
     {componentContrast.samples}
   </>;
 }

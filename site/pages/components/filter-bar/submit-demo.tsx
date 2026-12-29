@@ -53,7 +53,8 @@ export function SubmitFilterDemo() {
   const [team, setTeam] = React.useState(defaultCriteria.team);
   const [statuses, setStatuses] = React.useState<string[]>(defaultCriteria.statuses);
   const [applied, setApplied] = React.useState<ProjectCriteria>(defaultCriteria);
-  const [loading, setLoading] = React.useState(false);
+  // The conditions being queried; null when no query is running.
+  const [pending, setPending] = React.useState<ProjectCriteria | null>(null);
   const [queries, setQueries] = React.useState(0);
   const timer = React.useRef<number | null>(null);
   React.useEffect(
@@ -63,43 +64,47 @@ export function SubmitFilterDemo() {
     []
   );
 
-  // One query at a time. The summary changes only when the query succeeds.
+  const cancel = () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = null;
+    setPending(null);
+  };
+  // A new query replaces the running one. The summary changes only when the query succeeds.
   const query = (next: ProjectCriteria) => {
-    if (timer.current !== null) return false;
-    setLoading(true);
+    cancel();
+    setPending(next);
     setQueries((count) => count + 1);
     timer.current = window.setTimeout(() => {
-      timer.current = null;
+      cancel();
       setApplied(next);
-      setLoading(false);
     }, 600);
-    return true;
   };
+  const fields = { keyword: keyword.trim(), team, statuses };
   const search = () => {
-    query({ keyword: keyword.trim(), team, statuses });
+    if (!pending) query(fields);
   };
   // Removing a condition queries the other applied conditions, not the fields being edited.
+  // It continues from the running query, so removals in a row add up.
   const remove = (filter: FilterBarFilter) => {
     const status = filter.id.startsWith(statusPrefix)
       ? filter.id.slice(statusPrefix.length)
       : null;
+    const latest = pending ?? applied;
+    const removes = (key: "keyword" | "team") =>
+      filter.id === key && latest[key] === applied[key];
     const next = {
-      keyword: filter.id === "keyword" ? "" : applied.keyword,
-      team: filter.id === "team" ? "all" : applied.team,
-      statuses: applied.statuses.filter((value) => value !== status),
+      keyword: removes("keyword") ? "" : latest.keyword,
+      team: removes("team") ? "all" : latest.team,
+      statuses: latest.statuses.filter((value) => value !== status),
     };
-    if (!query(next)) return;
+    if (!sameCriteria(next, latest)) query(next);
     if (filter.id === "keyword" && keyword.trim() === applied.keyword) setKeyword("");
     if (filter.id === "team" && team === applied.team) setTeam("all");
     if (status) setStatuses((current) => current.filter((value) => value !== status));
   };
   // The screen decides the defaults. Results that already use them are not queried again.
   const reset = () => {
-    if (timer.current !== null) {
-      window.clearTimeout(timer.current);
-      timer.current = null;
-      setLoading(false);
-    }
+    cancel();
     setKeyword(defaultCriteria.keyword);
     setTeam(defaultCriteria.team);
     setStatuses(defaultCriteria.statuses);
@@ -107,13 +112,15 @@ export function SubmitFilterDemo() {
   };
 
   const rows = filterProjects(applied);
-  const edited = !sameCriteria({ keyword: keyword.trim(), team, statuses }, applied);
+  // While a query runs, only fields changed after it started are unapplied.
+  const edited = !sameCriteria(fields, pending ?? applied);
   return (
     <Section
       id="filter-bar-submit"
       title="조회한 조건 표시"
-      description="조건을 편집한 뒤 Enter나 검색으로 적용합니다. 결과와 적용된 조건은 조회가 끝난 뒤에만 바뀝니다. 상태 필드에서 ×를 누르면 선택만 지우고, 적용된 조건의 ×를 누르면 해당 조건을 빼고 다시 조회합니다."
+      description="조건을 편집한 뒤 Enter나 검색으로 적용합니다. 결과와 적용된 조건은 조회가 끝난 뒤에만 바뀝니다. 상태 필드에서 ×를 누르면 선택만 지우고, 적용된 조건의 ×를 누르면 해당 조건을 빼고 다시 조회합니다. ×를 잇달아 누르면 앞선 해제까지 모아 마지막 조건만 조회합니다. 편집한 값이 조회한 조건과 다르면 아직 적용되지 않았다고 안내합니다. 입력 즉시 결과가 바뀌는 화면에는 이 안내가 필요하지 않습니다."
     >
+      <style>{".project-filter-status { --ids-text-muted: var(--ids-text); }"}</style>
       <FilterBar
         classNames={{ fields: "project-filter-fields", actions: "project-filter-actions" }}
         label="프로젝트 검색"
@@ -123,11 +130,11 @@ export function SubmitFilterDemo() {
         onFilterRemove={remove}
         actions={
           <>
-            <Button variant="outline" onClick={reset}>
+            <Button variant="outline" color="secondary" onClick={reset}>
               <RotateIcon />
               초기화
             </Button>
-            <Button type="submit" loading={loading}>
+            <Button type="submit" loading={pending !== null}>
               <SearchIcon />
               검색
             </Button>
@@ -155,11 +162,8 @@ export function SubmitFilterDemo() {
         />
       </FilterBar>
       <p className="component-helper" role="status">
-        {loading
-          ? `조회 중… · 조회 ${queries}회`
-          : `조회 ${queries}회 · 결과 ${rows.length}건${
-              edited ? " · 편집한 조건은 아직 적용하지 않았습니다." : ""
-            }`}
+        {pending ? "조회 중… · " : ""}조회 {queries}회{pending ? "" : ` · 결과 ${rows.length}건`}
+        {edited && " · 변경한 조건이 아직 적용되지 않았습니다."}
       </p>
       <ProjectResults rows={rows} label="조회한 프로젝트" />
       <CodeBlock
@@ -223,50 +227,61 @@ const statuses = [{ value: 'active', label: '진행 중' }, { value: 'review', l
                   { value: 'done', label: '완료' }];
 const label = (options: { value: string; label: string }[], value: string) =>
   options.find(option => option.value === value)?.label ?? value;
-const same = (a: Criteria, b: Criteria) => JSON.stringify(a) === JSON.stringify(b);
+const same = (a: Criteria, b: Criteria) => a.keyword === b.keyword && a.team === b.team &&
+  a.statuses.length === b.statuses.length && a.statuses.every(value => b.statuses.includes(value));
 
-export function ProjectSearch({ fetchProjects }: { fetchProjects: (criteria: Criteria) => Promise<void> }) {
+// fetchProjects updates the results. Pass the signal to fetch so that a replaced request never does.
+export function ProjectSearch({ fetchProjects }: {
+  fetchProjects: (criteria: Criteria, signal: AbortSignal) => Promise<void>;
+}) {
   // Fields hold the conditions being edited; applied holds the last successful query.
   const [keyword, setKeyword] = useState(defaults.keyword);
   const [team, setTeam] = useState(defaults.team);
   const [selected, setSelected] = useState<string[]>(defaults.statuses);
   const [applied, setApplied] = useState<Criteria>(defaults);
-  const [loading, setLoading] = useState(false);
-  const request = useRef(0), pending = useRef(false);
-  useEffect(() => () => { request.current++; }, []);
+  // The conditions being queried; null when no query is running.
+  const [pending, setPending] = useState<Criteria | null>(null);
+  const [failed, setFailed] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
 
-  // One query at a time; the summary changes only when it succeeds.
+  // A new query replaces the running one; the summary changes only when it succeeds.
   const query = (next: Criteria) => {
-    if (pending.current) return false;
-    const id = ++request.current;
-    pending.current = true;
-    setLoading(true);
-    fetchProjects(next)
-      .then(() => { if (id === request.current) setApplied(next); })
-      .finally(() => {
-        if (id !== request.current) return;
-        pending.current = false;
-        setLoading(false);
-      });
-    return true;
+    request.current?.abort();
+    const { signal } = request.current = new AbortController();
+    setPending(next);
+    setFailed(false);
+    const finish = (succeeded: boolean) => {
+      if (signal.aborted) return;
+      if (succeeded) setApplied(next);
+      setFailed(!succeeded);
+      setPending(null);
+    };
+    fetchProjects(next, signal).then(() => finish(true), () => finish(false));
   };
+  const fields: Criteria = { keyword: keyword.trim(), team, statuses: selected };
+  // While a query runs, only fields changed after it started are unapplied.
+  const edited = !same(fields, pending ?? applied);
+  // Continues from the running query, so removals in a row add up.
   const remove = (filter: FilterBarFilter) => {
     const status = filter.id.startsWith('status:') ? filter.id.slice(7) : null;
-    const queried = query({
-      keyword: filter.id === 'keyword' ? '' : applied.keyword,
-      team: filter.id === 'team' ? 'all' : applied.team,
-      statuses: applied.statuses.filter(value => value !== status),
-    });
-    if (!queried) return;
+    const latest = pending ?? applied;
+    const removes = (key: 'keyword' | 'team') => filter.id === key && latest[key] === applied[key];
+    const next = {
+      keyword: removes('keyword') ? '' : latest.keyword,
+      team: removes('team') ? 'all' : latest.team,
+      statuses: latest.statuses.filter(value => value !== status),
+    };
+    if (!same(next, latest)) query(next);
     if (filter.id === 'keyword' && keyword.trim() === applied.keyword) setKeyword('');
     if (filter.id === 'team' && team === applied.team) setTeam('all');
     if (status) setSelected(current => current.filter(value => value !== status));
   };
   // Defaults come from the screen; results that already use them are not queried again.
   const reset = () => {
-    request.current++;
-    pending.current = false;
-    setLoading(false);
+    request.current?.abort();
+    setPending(null);
+    setFailed(false);
     setKeyword(defaults.keyword);
     setTeam(defaults.team);
     setSelected(defaults.statuses);
@@ -279,20 +294,27 @@ export function ProjectSearch({ fetchProjects }: { fetchProjects: (criteria: Cri
   ];
 
   return (
-    <FilterBar label="프로젝트 검색"
-               classNames={{ fields: "project-filter-fields", actions: "project-filter-actions" }}
-               onSubmit={() => query({ keyword: keyword.trim(), team, statuses: selected })}
-               filters={filters} filtersLabel="적용된 조건" onFilterRemove={remove}
-               actions={<>
-                 <Button variant="outline" onClick={reset}><RotateIcon />초기화</Button>
-                 <Button type="submit" loading={loading}><SearchIcon />검색</Button>
-               </>}>
-      <TextField label="프로젝트명" type="search" value={keyword}
-                 onChange={event => setKeyword(event.target.value)} />
-      <Select label="담당 팀" value={team} onValueChange={setTeam} options={teams} />
-      <MultiSelect classNames={{ trigger: "project-filter-status" }} label="상태" value={selected} onValueChange={setSelected}
-                   options={statuses} placeholder="전체 상태"
-                   presentation="inline" clearable={selected.length > 0} />
-    </FilterBar>
+    <>
+      <style>{".project-filter-status { --ids-text-muted: var(--ids-text); }"}</style>
+      <FilterBar label="프로젝트 검색"
+                 classNames={{ fields: "project-filter-fields", actions: "project-filter-actions" }}
+                 onSubmit={() => { if (!pending) query(fields); }}
+                 filters={filters} filtersLabel="적용된 조건" onFilterRemove={remove}
+                 actions={<>
+                   <Button variant="outline" color="secondary" onClick={reset}><RotateIcon />초기화</Button>
+                   <Button type="submit" loading={pending !== null}><SearchIcon />검색</Button>
+                 </>}>
+        <TextField label="프로젝트명" type="search" value={keyword}
+                   onChange={event => setKeyword(event.target.value)} />
+        <Select label="담당 팀" value={team} onValueChange={setTeam} options={teams} />
+        <MultiSelect classNames={{ trigger: "project-filter-status" }} label="상태" value={selected} onValueChange={setSelected}
+                     options={statuses} placeholder="전체 상태"
+                     presentation="inline" clearable={selected.length > 0} />
+      </FilterBar>
+      <p role="status">
+        {pending ? '조회 중… ' : failed ? '조회하지 못했습니다. 마지막 결과를 유지합니다. ' : ''}
+        {edited && '변경한 조건이 아직 적용되지 않았습니다.'}
+      </p>
+    </>
   );
 }`;

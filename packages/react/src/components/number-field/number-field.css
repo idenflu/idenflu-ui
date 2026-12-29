@@ -108,3 +108,18 @@
     padding-inline-end: var(--ids-space-02);
   }
 }
+
+/* Keep a usable typing area after a column is resized. Arrow keys still step the value. */
+@container (width < 88px) {
+  .idsNumberField-stepper:where([data-cell-editor="true"]) {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  @container (width < 124px) {
+    .idsNumberField-stepper:where([data-cell-editor="true"]) {
+      display: none;
+    }
+  }
+}

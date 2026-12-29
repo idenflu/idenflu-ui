@@ -13,7 +13,7 @@ type DocumentView = React.ComponentType<{ route: string; section?: string }>;
 const modules = {
   "foundations/tokens": async () => (await import("./pages/foundations/tokens/page")).DesignTokensDemos,
   playground: async () => (await import("./pages/getting-started/playground/page")).PlaygroundPage,
-  templates: async () => (await import("./pages/getting-started/templates/page")).TemplatesPage,
+  templates: async () => (await import("./pages/templates/overview/page")).TemplatesPage,
   "theme-editor": async () => (await import("./pages/getting-started/theme-editor/page")).ThemeEditorPage,
   examples: async () => (await import("./document-content")).default,
 };

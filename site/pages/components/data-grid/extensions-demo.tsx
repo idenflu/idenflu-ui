@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Button, CodeBlock, DataGrid, IconButton, type DataGridColumn } from '@idenflu/idf-ui-react';
 import { RotateIcon, PlusIcon, CheckIcon } from '@idenflu/idf-ui-react/icons';
 import { Section } from '../../../components/Section';
+import { DeferredExample } from '../../../components/DeferredExample';
 import {ProjectStatusChip} from '../../../status-definitions';
 
 type Project = {id:string; name:string; owner:string; status:'진행 중'|'검토 중'|'준비 중'|'완료'};
@@ -75,7 +76,9 @@ export function DataGridExtensionsDemo() {
       <div><dt>상태와 이벤트 연결</dt><dd>조회·등록·일괄 변경과 오류 처리는 앱이 담당합니다. 실제 API 호출 결과를 rows에 반영하고, 조회·저장 중에는 각 추가 버튼에 disabled를 지정하세요. DataGrid의 loading이 사용자 정의 버튼을 자동으로 비활성화하지는 않습니다.</dd></div>
       <div><dt><code>columns[].cell</code> · 표시 확장</dt><dd>상태 열은 읽기 전용 Chip으로 렌더링합니다. 검색·정렬·내보내기에 쓰는 원시 값은 accessor가 반환하고, cell은 화면에 보일 UI만 구성합니다.</dd></div>
     </dl>
-    <ToolbarExtensionGrid />
+    <DeferredExample height={320}>
+      <ToolbarExtensionGrid />
+    </DeferredExample>
     <p className="site-caption">프로젝트를 추가하고 행을 선택해 완료 처리해보세요. 초기화 버튼은 샘플 데이터와 검색·선택을 복원합니다. 실제 서버 요청이나 저장은 수행하지 않습니다.</p>
     <div className="site-grid-reference-group">
       <h3>확장 슬롯과 상태 연결 예제</h3>

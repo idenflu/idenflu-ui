@@ -132,9 +132,10 @@ test('only true table rows receive the selected state and motion names are names
   assert.doesNotMatch(css, /\[data-selected\]/);
   assert.match(css, /\[data-selected="true"\]/);
   const names = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map(match => match[1]);
-  assert.equal(new Set(names).size, 10);
+  assert.equal(new Set(names).size, 11);
+  assert.ok(names.includes('ids-motion-date-picker-slide'));
   for (const name of names) {
-    assert.match(name, /^ids-motion-(spinner|skeleton|progress)-/);
+    assert.match(name, /^ids-motion-(?:(?:spinner|skeleton|progress)-|date-picker-slide$)/);
     assert.ok(css.includes('animation: ' + name) || css.includes('animation-name: ' + name));
   }
 });

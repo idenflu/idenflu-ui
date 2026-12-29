@@ -13,7 +13,7 @@ const fixture = buildSync({
           h(TableCell,{key:n},h('button',null,'항목 '+n)))))));
     }
     const columns = ['이름','분류','시작일','만료일'].map((header,i)=>({
-      id:'column-'+i,header,width:180,minWidth:100,accessor:row=>header,pinned:i===0?'start':undefined,
+      id:'column-'+i,header,width:180,minWidth:100,accessor:row=>header,pinned:i===0?'start':i===3?'end':undefined,
     }));
     createRoot(document.querySelector('main')).render(h('div',null,
       table(),table(110,true),h(TableContainer,{label:'컨테이너'},table(undefined,true)),
@@ -53,16 +53,21 @@ test('table and grid shades follow actual overflow, direction, resize and forced
       await expect.poll(()=>edges(view)).toEqual([false,true]);
       const end=await shade(view,'::after');
       expect(end.paint).toContain('linear-gradient');
+      expect(end.width).toBe(32);
       expect(end.events).toBe('none');
       expect(end.duration).toBe('0s');
       const width=await view.evaluate(el=>el.clientWidth);
       const frame=await frameWidth(view);
       expect(frame).toBe(await view.evaluate(el=>el.querySelector('.idsTable-sideBorders')) ? 1 : 0);
-      expect(end.left+end.width).toBeCloseTo(width-frame,0);
+      const pinnedEnd=await view.locator('tbody [data-pinned="end"]').evaluateAll(cells=>
+        cells[0] && getComputedStyle(cells[0]).position==='sticky' ? cells[0].getBoundingClientRect().width : 0);
+      expect(end.left+end.width).toBeCloseTo(width-Math.max(pinnedEnd,frame),0);
+      expect(await view.evaluate(el=>parseFloat(getComputedStyle(el).scrollPaddingInlineEnd))).toBe(pinnedEnd+end.width+2);
       await shift(view,direction*100);
       await expect.poll(()=>edges(view)).toEqual([true,true]);
       const start=await shade(view,'::before');
       expect(start.paint).toContain('linear-gradient');
+      expect(start.width).toBe(end.width);
       const sticky=await view.locator('tbody .idsDataGrid-pinned').first().evaluateAll(cells=>
         cells[0] && getComputedStyle(cells[0]).position==='sticky' ? cells[0].getBoundingClientRect().width : 0);
       expect(start.left).toBeCloseTo(Math.max(sticky,frame),0);
@@ -74,12 +79,12 @@ test('table and grid shades follow actual overflow, direction, resize and forced
       await view.focus();
       expect(await view.evaluate(el=>el.matches(':focus-visible'))).toBe(true);
       const focusedEnd=await shade(view,'::after');
-      expect(focusedEnd.left+focusedEnd.width).toBeCloseTo(width-2,0);
+      expect(focusedEnd.left+focusedEnd.width).toBeCloseTo(width-Math.max(pinnedEnd,2),0);
       expect((await shade(view,'::before')).left).toBeCloseTo(sticky||2,0);
       expect(await metrics()).toEqual(before);
       await view.blur();
       const blurredEnd=await shade(view,'::after');
-      expect(blurredEnd.left+blurredEnd.width).toBeCloseTo(width-frame,0);
+      expect(blurredEnd.left+blurredEnd.width).toBeCloseTo(width-Math.max(pinnedEnd,frame),0);
       expect((await shade(view,'::before')).left).toBeCloseTo(Math.max(sticky,frame),0);
       expect(await metrics()).toEqual(before);
       const max=await view.evaluate(el=>el.scrollWidth-el.clientWidth);
@@ -101,9 +106,9 @@ test('table and grid shades follow actual overflow, direction, resize and forced
   }
 });
 
-test('shades darken the edge per theme, including a dark area on a light page', async({page})=>{
+test('both edges fade to white in light areas and black in dark areas, including nested themes', async({page})=>{
   const views=await mount(page,'light');
-  const density=async()=>{
+  const gradients=async()=>{
     const found=[];
     for(const view of await views.all()){
       await shift(view,100);
@@ -112,16 +117,21 @@ test('shades darken the edge per theme, including a dark area on a light page', 
     }
     return new Set(found);
   };
-  const black=opacity=>new Set([`linear-gradient(to right, rgba(0, 0, 0, ${opacity}), rgba(0, 0, 0, 0))`]);
-  expect(await density()).toEqual(black('0.1'));
+  const fade=rgba=>new Set([`linear-gradient(to right, rgba(${rgba}) 8px, rgba(0, 0, 0, 0))`]);
+  const light=fade('255, 255, 255, 0.36');
+  const dark=fade('0, 0, 0, 0.32');
+  expect(await gradients()).toEqual(light);
   await page.locator('main').evaluate(el=>el.dataset.theme='dark');
-  expect(await density()).toEqual(black('0.32'));
+  expect(await gradients()).toEqual(dark);
+  await page.locator('main > div').evaluate(el=>el.dataset.theme='light');
+  expect(await gradients()).toEqual(light);
+  await page.locator('main > div').evaluate(el=>delete el.dataset.theme);
   await page.locator('main').evaluate(el=>delete el.dataset.theme);
   // An app can also mark only the scroll area itself as dark.
   await views.first().evaluate(el=>el.dataset.theme='dark');
   expect((await shade(views.first(),'::after')).paint).toContain('rgba(0, 0, 0, 0.32)');
 
-  // The shade must not wash out what it covers: text keeps 4.5:1 at the darkest point.
+  // Text must keep 4.5:1 contrast at the strongest point of the fade.
   const contrast=await page.evaluate(()=>{
     const canvas=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
     const luminance=(layers)=>{

@@ -7,6 +7,8 @@ import test from 'node:test';
 import { designSystem } from '../scripts/design-system.mjs';
 
 const root = resolve(import.meta.dirname, '..');
+const skillRoot = join(root, '.agents/skills');
+const designSkills = dir => readdirSync(dir).filter(name => name.startsWith('ds-')).sort();
 
 function workspace(t) {
   const dir = mkdtempSync(join(tmpdir(), 'ds-skills-'));
@@ -19,7 +21,7 @@ function json(file, value) {
   writeFileSync(file, JSON.stringify(value));
 }
 
-test('the repository profile resolves its sources and published package identity', () => {
+test('the repository profile reads the local package manifest and resolves its sources', () => {
   const system = designSystem(root);
   assert.ok(system.paths.package);
   const pkg = JSON.parse(readFileSync(join(root, system.paths.package), 'utf8'));
@@ -29,21 +31,38 @@ test('the repository profile resolves its sources and published package identity
   for (const path of Object.values(system.paths)) assert.ok(existsSync(join(root, path)), path);
 });
 
-test('settings named in the skill instructions exist in the repository profile', () => {
-  const system = designSystem(root);
+function checkSettings(system, text, source) {
   const groups = { paths: system.paths, commands: system.commands, devServer: system.devServer };
-  const known = new Set([...Object.keys(system), ...Object.values(groups).flatMap(group => Object.keys(group ?? {}))]);
-  const skills = join(root, '.agents/skills');
-  for (const name of readdirSync(skills)) {
-    const text = readFileSync(join(skills, name, 'SKILL.md'), 'utf8');
-    for (const [, group, key] of text.matchAll(/\b(paths|commands|devServer)\.([A-Za-z]+)/g)) {
-      assert.ok(Object.hasOwn(groups[group] ?? {}, key), `${name}: ${group}.${key}`);
-    }
-    for (const [, key] of text.matchAll(/`([a-z][A-Za-z]+)`/g)) {
-      // ds-issue also names the GitHub CLI as a standalone command.
-      if (name === 'ds-issue' && key === 'gh') continue;
-      assert.ok(known.has(key), `${name}: ${key}`);
-    }
+  for (const [reference, group, key] of text.matchAll(/\b(paths|commands|devServer)\.([\w-]+)/g)) {
+    assert.ok(Object.hasOwn(groups[group] ?? {}, key), `${source}: ${reference}`);
+  }
+}
+
+test('setting checks distinguish qualified references from API names and commands', () => {
+  const system = { paths: { site: 'site' }, commands: { check: 'npm run check' }, devServer: { url: 'http://localhost' } };
+  checkSettings(system, '`paths.site` `commands.check` `devServer.url` `iframe` `classNames` `createDensityCss` `gh`', 'sample');
+  for (const reference of ['paths.check', 'commands.site', 'devServer.url2', 'paths.missing']) {
+    assert.throws(() => checkSettings(system, reference, 'sample'), { message: `sample: ${reference}` });
+  }
+});
+
+test('settings named in the skill instructions and guide exist in the repository profile', () => {
+  const system = designSystem(root);
+  for (const name of designSkills(skillRoot)) {
+    checkSettings(system, readFileSync(join(skillRoot, name, 'SKILL.md'), 'utf8'), name);
+  }
+  const guide = 'docs/guides/design-system-skills.md';
+  checkSettings(system, readFileSync(join(root, guide), 'utf8'), guide);
+});
+
+test('npm commands in the profile refer to scripts in the corresponding package', () => {
+  const { commands, devServer } = designSystem(root);
+  for (const command of [devServer.command, ...Object.values(commands)]) {
+    if (!command.startsWith('npm ')) continue;
+    const match = /^npm (?:--prefix (\S+) )?(?:run )?(\S+)/.exec(command);
+    const [, directory = '.', script] = match;
+    const { scripts } = JSON.parse(readFileSync(join(root, directory, 'package.json'), 'utf8'));
+    assert.ok(Object.hasOwn(scripts, script), command);
   }
 });
 
@@ -68,13 +87,30 @@ test('invalid system paths and unavailable style exports fail early', t => {
 });
 
 test('Codex and Claude Code resolve the same design system skills', () => {
-  const codex = join(root, '.agents/skills');
   const claude = join(root, '.claude/skills');
-  const names = dir => readdirSync(dir).filter(name => name.startsWith('ds-')).sort();
-  const skills = names(codex);
-  assert.deepEqual(names(claude), skills);
+  const skills = designSkills(skillRoot);
+  assert.deepEqual(designSkills(claude), skills);
   for (const name of skills) {
-    assert.equal(realpathSync(join(claude, name)), realpathSync(join(codex, name)), name);
+    assert.equal(realpathSync(join(claude, name)), realpathSync(join(skillRoot, name)), name);
+  }
+});
+
+test('guide links, invocation names and cross-skill references resolve to the installed skills', () => {
+  const guide = join(root, 'docs/guides/design-system-skills.md');
+  const text = readFileSync(guide, 'utf8');
+  const links = [...text.matchAll(/\]\(([^)]+\/(ds-[a-z-]+)\/SKILL\.md)\)/g)];
+  const skills = designSkills(skillRoot);
+  assert.deepEqual([...new Set(links.map(([, , name]) => name))].sort(), skills);
+  for (const [, path, name] of links) {
+    const file = join(skillRoot, name, 'SKILL.md');
+    assert.equal(realpathSync(resolve(dirname(guide), path)), realpathSync(file));
+    const instructions = readFileSync(file, 'utf8');
+    assert.equal(instructions.match(/^name: (\S+)$/m)?.[1], name);
+    const ui = readFileSync(join(skillRoot, name, 'agents/openai.yaml'), 'utf8');
+    assert.equal(ui.match(/default_prompt: "\$(ds-[a-z-]+)\s/)?.[1], name);
+    for (const [, other] of instructions.matchAll(/`(ds-[a-z-]+)`/g)) {
+      assert.ok(skills.includes(other), `${name} references missing skill ${other}`);
+    }
   }
 });
 

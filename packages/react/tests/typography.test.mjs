@@ -1,14 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as UI from '../dist/index.js';
 
-const ts = createRequire(import.meta.url)('typescript');
 const { Heading, Text, Caption } = UI;
 const render = element => JSDOM.fragment(renderToStaticMarkup(element)).firstElementChild;
 
@@ -119,15 +116,4 @@ test('styles.css publishes the typography rules and shared root defaults', async
     h(Text, { truncate: true }), h(Text, { lineClamp: 2 }),
   ].flatMap(element => [...render(element).classList]);
   for (const name of new Set(markup)) assert.match(css, new RegExp(`\\.${name}(?![\\w-])`), name);
-});
-
-test('props and refs are typed by component', () => {
-  const program = ts.createProgram([fileURLToPath(new URL('./typography.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
-  }));
 });

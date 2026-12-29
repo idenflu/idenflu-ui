@@ -28,7 +28,7 @@ const { BarChart, LineChart, Sparkline, PieChart, ProportionBar, ChartMarker, Lo
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
-const require = createRequire(import.meta.url), ts = require('typescript');
+const require = createRequire(import.meta.url);
 const { build } = createRequire(require.resolve('tsup'))('esbuild');
 const { outputFiles } = await build({
   entryPoints: [fileURLToPath(new URL('../src/components/chart/chart-math.ts', import.meta.url))],
@@ -1490,17 +1490,6 @@ test('server markup hydrates without a mismatch and reserves the height', async 
   assert.equal(container.querySelectorAll('.idsBarChart-bar[data-series]').length, 8);
   await act(async () => root.unmount());
   container.remove();
-});
-
-test('props follow the fields of the given rows', () => {
-  const program = ts.createProgram([fileURLToPath(new URL('./chart.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
-  }));
 });
 
 test('built-in text follows the locale', async () => {

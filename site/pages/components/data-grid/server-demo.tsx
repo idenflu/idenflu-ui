@@ -1,11 +1,14 @@
 import { CodeBlock } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
+import { DeferredExample } from '../../../components/DeferredExample';
 import sources from '../../../dist/demo-sources.json';
 import OrderGrid from './server.example';
 
 export function ServerDataGridDemo() {
   return <Section id="data-grid-server" numbered={false} title="서버에서 한 페이지씩 조회" description="주문 247건 중 10건씩 받아 표시합니다. 조건을 바꾸면 첫 페이지를, 페이지를 옮기면 같은 조건의 다른 페이지를 요청합니다.">
-    <OrderGrid />
+    <DeferredExample height={700}>
+      <OrderGrid />
+    </DeferredExample>
     <dl className="detail-list">
       <div><dt>늦은 응답</dt><dd>‘한’을 입력한 뒤 바로 ‘빛’을 이어 입력하세요. 먼저 보낸 요청이 나중에 도착해도 ‘한빛’의 결과를 유지합니다.</dd></div>
       <div><dt>실패와 재시도</dt><dd>‘다음 조회 실패’를 켜고 페이지를 옮기세요. 조건과 페이지를 유지한 채 다시 시도하거나 다른 페이지로 이동할 수 있습니다.</dd></div>

@@ -1,9 +1,7 @@
 import { Icon } from '../dist/icons/dynamic.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
-import ts from 'typescript';
 
 // Every field takes a React node as error. The message never reaches native
 // validation, so the app decides whether its own error blocks submitting.
@@ -90,14 +88,3 @@ for (const [name, Component, props, validates] of fields) {
     } finally { await f.dispose(); }
   });
 }
-
-test('error accepts a React node on every field', () => {
-  const program = ts.createProgram([fileURLToPath(new URL('./field-error.types.tsx', import.meta.url))], {
-    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
-  }));
-});

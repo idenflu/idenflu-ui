@@ -97,6 +97,11 @@ export function OverviewPage() {
             <h3>패턴</h3>
             <p>조회와 수정, 일괄 처리, 등록과 저장 등 업무별 화면 예제.</p>
           </a>
+          <a href="#/templates">
+            <span>04 / Templates</span>
+            <h3>템플릿</h3>
+            <p>실행해 보고 프로젝트로 내려받는 업무 화면 17종.</p>
+          </a>
         </div>
       </section>
       <section

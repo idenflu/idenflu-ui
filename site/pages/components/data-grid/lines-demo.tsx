@@ -1,5 +1,6 @@
 import { Box, CodeBlock, DataGrid, type DataGridColumn, type DataGridProps } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
+import { DeferredExample } from '../../../components/DeferredExample';
 
 type Project = {id:string; name:string; owner:string; progress:number; budget:number};
 const rows:Project[] = [
@@ -28,8 +29,10 @@ export function DataGridLinesDemo() {
       {combinations.map(({title,use,lines})=><Box key={title} minWidth={0}>
         <p className="site-caption"><strong>{title}</strong> · {use}</p>
         <Box mt="var(--ids-space-02)">
-          <DataGrid label={`프로젝트 예산 · ${title}`} rows={rows} columns={columns} getRowId={row=>row.id}
-            searchable={false} pagination={false} defaultDensity="compact" {...lines} />
+          <DeferredExample height={220}>
+            <DataGrid label={`프로젝트 예산 · ${title}`} rows={rows} columns={columns} getRowId={row=>row.id}
+              searchable={false} pagination={false} defaultDensity="compact" {...lines} />
+          </DeferredExample>
         </Box>
       </Box>)}
     </Box>

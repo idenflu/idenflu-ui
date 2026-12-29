@@ -17,8 +17,19 @@
   font-size: var(--ids-font-size-body);
   line-height: var(--ids-line-height-body);
 
+  /*
+   * 파일이 있으면 버튼과 목록을 3:2로 나누고, 영역 안쪽이 35rem보다 좁으면 목록을 버튼 아래에 둔다.
+   * 화면이 아니라 영역의 폭을 따르며, 컨테이너 쿼리와 달리 내용에 맞춘 너비를 없애지 않는다.
+   * 큰 배수를 곱한 차이는 기준 폭의 한쪽에서 최솟값, 다른 쪽에서 최댓값이 된다.
+   */
   &:where(:has(> .idsFileUpload-result)) {
-    grid-template-columns: minmax(0, 3fr) auto minmax(0, 2fr);
+    --_ids-file-upload-wide: (100% - 35rem) * 999;
+    --_ids-file-upload-basis: clamp(0%, (35rem - 100%) * 999, 100%);
+
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: clamp(0px, var(--_ids-file-upload-wide), var(--ids-space-06));
+    row-gap: var(--ids-space-04);
   }
 
   &:where([data-dragging="true"]) {
@@ -40,7 +51,15 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
+  flex: 3 1 var(--_ids-file-upload-basis, 0%);
+  min-width: 0;
   text-align: center;
+}
+
+/* Divider의 폭 규칙이 뒤에 오므로 Divider가 정하지 않는 속성으로 좁은 배치에서 감춘다. */
+.idsFileUpload-divider {
+  max-width: clamp(0px, var(--_ids-file-upload-wide), 1px);
+  overflow: hidden;
 }
 
 .idsFileUpload-dragHint {
@@ -99,6 +118,8 @@
 }
 
 .idsFileUpload-result {
+  flex: 2 1 var(--_ids-file-upload-basis, 0%);
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -118,6 +139,7 @@
 .idsFileUpload-fileName {
   min-inline-size: 0;
   font-weight: var(--ids-font-weight-medium);
+  overflow-wrap: anywhere;
 }
 
 .idsFileUpload-remove {
@@ -134,18 +156,4 @@
   color: var(--ids-text-secondary);
   font-size: var(--ids-font-size-caption);
   line-height: var(--ids-line-height-caption);
-}
-
-/* 좁은 화면에서는 파일명과 출처를 읽을 수 있도록 목록을 선택 버튼 아래에 둡니다. */
-@media (max-width: 600px) {
-  .idsFileUpload-dropzone:where(:has(> .idsFileUpload-attachments)) {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--ids-space-04);
-  }
-
-  /* Divider의 display 규칙이 뒤에 오므로 Divider가 정하지 않는 속성으로 감춥니다. */
-  :where(.idsFileUpload-dropzone:has(> .idsFileUpload-attachments)) > .idsFileUpload-divider {
-    position: absolute;
-    visibility: hidden;
-  }
 }

@@ -16,6 +16,7 @@
 }
 
 .idsSelect-tags {
+  --_ids-select-more-min-height: 24px;
   position: relative;
   display: flex;
   flex: 1 1 0;
@@ -24,7 +25,10 @@
   box-sizing: border-box;
   min-width: 0;
   min-height: calc(var(--_ids-select-height) - 2px);
-  padding: var(--ids-space-01) calc(var(--ids-space-unit) * 1.5);
+  /* Leave room for the summary button and both borders even at compact sm.
+     Larger text can still grow the field beyond its minimum height. */
+  padding-block: clamp(0px, (var(--_ids-select-height) - 2px - var(--_ids-select-more-min-height)) / 2, var(--ids-space-01));
+  padding-inline: calc(var(--ids-space-unit) * 1.5);
   overflow: hidden;
 
   :where(&[data-overflow="true"]) > .idsSelect-tag {
@@ -75,7 +79,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 24px;
+  min-height: var(--_ids-select-more-min-height);
   padding: 0 var(--ids-space-02);
   border: 1px solid var(--ids-border-subtle);
   border-radius: var(--ids-control-radius);
@@ -100,6 +104,24 @@
     outline: var(--_ids-focus-width) solid transparent;
     outline-offset: -2px;
     box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
+  }
+}
+
+/* In a narrow field the first name takes the room of the remove button and the count frame.
+   It shortens only when it still does not fit. The hidden copies keep their full size for measuring. */
+.idsSelect-tag:where([data-compact="true"] > *) {
+  padding-inline: var(--ids-space-01);
+  flex-shrink: 1;
+  max-width: 100%;
+}
+
+.idsSelect-more:where([data-compact="true"] > *) {
+  min-width: 24px;
+  padding-inline: 0;
+  border-width: 0;
+
+  &:where(:not(:hover)) {
+    background: transparent;
   }
 }
 

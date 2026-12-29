@@ -34,15 +34,45 @@
 }
 
 /* Zero specificity, so a field's own className can set its width or flex basis. */
-:where(.idsFilterBar-fields) > * {
+:where(.idsFilterBar-fields, .idsFilterBar-details) > * {
   flex: 1 1 12rem;
   min-width: 0;
   max-width: 100%;
 }
 
 /* A grid grouping all fields fills one line. Actions follow together. */
-:where(.idsFilterBar-fields > [data-ids-grid-breakpoint]:only-child) {
+:where(:is(.idsFilterBar-fields, .idsFilterBar-details) > [data-ids-grid-breakpoint]:only-child) {
   flex-basis: 100%;
+}
+
+/*
+ * Detailed fields start on their own line under the button that opens them, so opening
+ * them never moves that button. They wrap like the other fields.
+ */
+.idsFilterBar-details {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ids-space-03);
+  min-width: 0;
+
+  &:where([hidden]) {
+    display: none;
+  }
+}
+
+.idsFilterBar-detailsIcon {
+  flex: none;
+  transition: rotate var(--ids-motion-fast) var(--ids-motion-easing);
+
+  :where([aria-expanded="true"]) > & {
+    rotate: 180deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 .idsFilterBar-actions {
@@ -55,6 +85,22 @@
   min-width: 0;
   max-width: 100%;
   margin-inline-start: auto;
+}
+
+.idsFilterBar-actionsBottom,
+.idsFilterBar-actionsStretch {
+  flex: 1 1 100%;
+}
+
+/* One line in equal parts. A long label wraps inside its button. */
+.idsFilterBar-actionsStretch {
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+:where(.idsFilterBar-actionsStretch) > * {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .idsFilterBar-filters {
@@ -89,6 +135,19 @@
     min-width: 0;
     max-width: 100%;
   }
+}
+
+/* The field name stands once beside the values of its group. */
+.idsFilterBar-group {
+  align-items: baseline;
+  gap: var(--ids-space-02);
+  margin-inline-end: var(--ids-space-02);
+}
+
+.idsFilterBar-groupLabel {
+  flex: none;
+  max-width: 12rem;
+  color: var(--ids-text-secondary);
 }
 
 /* Long labels and values wrap inside the chip instead of widening the bar. */

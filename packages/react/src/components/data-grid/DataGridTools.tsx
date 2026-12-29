@@ -78,5 +78,5 @@ export const DataGridCellEditor = React.forwardRef<
   HTMLInputElement,
   DataGridCellEditorProps
 >(function DataGridCellEditor({ id, value, label, type, validate, onCommit, onCancel, ...rest }, ref) {
-  return <CellEditor value={value} label={label} type={type} validate={validate} onCommit={next => onCommit(next)} onCancel={onCancel} inputProps={{...dataAttributes(rest), id, ref}} />;
+  return <CellEditor value={value} label={label} type={type} validate={validate} onCommit={next => { onCommit(next); }} onCancel={onCancel} inputProps={{...dataAttributes(rest), id, ref}} />;
 });

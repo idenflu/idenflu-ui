@@ -10,7 +10,7 @@ const sides = [{value:'right', label:'오른쪽'}, {value:'left', label:'왼쪽'
 const sizes = [{value:'sm', label:'SM · 320px'}, {value:'md', label:'MD · 480px'}, {value:'lg', label:'LG · 640px'}, {value:560, label:'사용자 지정 · 560px'}, {value:'full', label:'전체 화면'}] as const;
 
 function CloseButton({onClick}: {onClick: () => void}) {
-  return <Button variant="ghost" iconOnly aria-label="패널 닫기" onClick={onClick}><XIcon /></Button>;
+  return <Button data-dialog-close="true" variant="ghost" color="secondary" iconOnly aria-label="패널 닫기" onClick={onClick}><XIcon /></Button>;
 }
 
 function SettingsDrawer() {
@@ -92,6 +92,7 @@ export function DrawerDemos() {
     <Section id="drawer-usage" numbered={false} title="사용 기준" description="열기·닫기는 open과 onOpenChange로 제어합니다. 제목과 설명을 접근성 속성으로 연결하고, 본문 폼과 하단 제출 버튼은 form 속성으로 연결합니다.">
       <ul>
         <li>목록이나 화면의 맥락을 유지하면서 상세 정보를 보거나 여러 항목을 편집할 때 Drawer를 사용합니다.</li>
+          <li><code>header</code>의 닫기 버튼(<code>IconButton</code> 또는 ghost 아이콘 <code>Button</code>)에는 <code>data-dialog-close="true"</code>를 지정합니다. 지정한 버튼만 중립 보조색으로 표시하고 제목 첫 줄 가운데에 맞추며, 다른 버튼은 바뀌지 않습니다.</li>
         <li>짧은 확인이나 되돌리기 어려운 결정은 화면 가운데의 <a className="foundation-token-link" href="#/components/dialog">Dialog</a>로 묻습니다. Drawer 안에서 다시 확인할 때도 Dialog를 겹쳐 엽니다.</li>
         <li>트리거 옆에서 몇 가지 설정만 바꾸고 다른 화면 조작도 계속할 수 있어야 한다면 <a className="foundation-token-link" href="#/components/popover">Popover</a>를 사용합니다.</li>
         <li>입력 중인 폼에서 따로 저장하는 패널을 열 때는 패널을 바깥 form 밖에 둡니다. 폼 안에 둘 때의 동작은 <a className="foundation-token-link" href="#/components/dialog?section=dialog-api-title">Dialog와 같습니다</a>.</li>
@@ -132,7 +133,7 @@ export function DrawerExample() {
             initialFocusRef={nameRef} aria-labelledby={titleId}>
       <header>
         <DrawerTitle id={titleId}>프로젝트 설정</DrawerTitle>
-        <Button variant="ghost" iconOnly aria-label="패널 닫기"
+        <Button data-dialog-close="true" variant="ghost" color="secondary" iconOnly aria-label="패널 닫기"
                 onClick={() => setOpen(false)}><XIcon /></Button>
       </header>
       <DrawerContent>

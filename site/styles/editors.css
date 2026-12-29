@@ -126,6 +126,10 @@
   & .idenflu-ui-section-description {
     grid-column: 1 / -1;
   }
+
+  & .section-description-toggle {
+    display: none;
+  }
 }
 
 .playground-theme {
@@ -144,6 +148,61 @@
 
   & > p {
     flex-basis: 100%;
+  }
+}
+
+/* On a narrow screen the preview comes soon after the choice. */
+@media (max-width: 720px) {
+  .playground-page,
+  .playground-editor {
+    gap: var(--ids-space-03);
+  }
+
+  /* The choices name themselves, and the group keeps its accessible name. */
+  .playground-theme {
+    padding-bottom: var(--ids-space-03);
+
+    & > span {
+      display: none;
+    }
+  }
+
+  .playground-editor {
+    & .section-description-toggle {
+      display: inline-flex;
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+
+    & .idenflu-ui-section-description[data-folded] {
+      display: none;
+    }
+
+    /* The example needs no more room than it takes, so its end stays on the first screen. */
+    & .site-playground-canvas .preview-width-bar {
+      padding-block: var(--ids-space-02);
+    }
+
+    & .site-playground-canvas .preview-width-stage {
+      padding-block: var(--ids-space-03);
+    }
+
+    & .site-playground-preview {
+      min-height: 96px;
+    }
+  }
+
+  /* The breadcrumb above already names the group. */
+  .docs-content:has(> .route-playground) {
+    padding-top: var(--ids-space-05);
+
+    & > .doc-heading {
+      margin-bottom: var(--ids-space-04);
+
+      & > .doc-kicker {
+        display: none;
+      }
+    }
   }
 }
 
