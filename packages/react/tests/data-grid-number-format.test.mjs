@@ -49,6 +49,14 @@ test('cell wins over valueFormatter, which wins over numberOptions and skips bla
   assert.deepEqual(grid.cells(), ['직접', '약 5', '5원', '5', '직접', '—', '—', '—']);
 });
 
+test('a tiny numeric value keeps its significant digits in the cell and editor', async t => {
+  const grid = await mount(t, { rows: [{ id: 'A', v: 1.25e-21 }], columns: [{ ...amount, numberOptions: { decimals: 'any' } }], onCellEdit() {} });
+  const decimal = '0.' + '0'.repeat(20) + '125';
+  assert.deepEqual(grid.cells(), [decimal]);
+  await grid.open('A 값');
+  assert.equal(grid.input().value, decimal);
+});
+
 test('a precise amount is saved without rounding, and an untouched one is never refused', async t => {
   const edits = [];
   const grid = await mount(t, { rows: [{ id: 'A', v: '1234.567' }], columns: [{ ...amount, numberOptions: { grouping: true, decimals: 2, max: '9007199254740993.5' } }], onCellEdit: change => edits.push(change) });

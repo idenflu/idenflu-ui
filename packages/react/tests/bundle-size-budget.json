@@ -48,12 +48,12 @@
     },
     "data-grid": {
       "allowance": 1000,
-      "gzip": 75887,
+      "gzip": 75897,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/components/button": 1991,
         "@idenflu/idf-ui-react/dist/components/chip": 1756,
-        "@idenflu/idf-ui-react/dist/components/data-grid": 65203,
+        "@idenflu/idf-ui-react/dist/components/data-grid": 65206,
         "@idenflu/idf-ui-react/dist/components/date-picker": 13353,
         "@idenflu/idf-ui-react/dist/components/dropdown-menu": 2751,
         "@idenflu/idf-ui-react/dist/components/icon-button": 595,

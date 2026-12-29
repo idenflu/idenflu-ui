@@ -8,7 +8,7 @@ import type { DataGridColumn } from './data-grid-types';
 
 /** NumberField reads plain decimals, but String(1e-7) has an exponent. */
 const decimalText = (value: string | number) => typeof value === 'number' && String(value).includes('e')
-  ? value.toLocaleString('en-US', {useGrouping:false, maximumFractionDigits:20}) : String(value);
+  ? value.toLocaleString('en-US', {useGrouping:false, maximumSignificantDigits:21}) : String(value);
 const limitText = (value?: string | number) => value === undefined ? undefined : decimalText(value);
 
 export const cellNumberProps = <T,>({numberOptions: options}: DataGridColumn<T>): CellNumberProps | undefined => options && {
