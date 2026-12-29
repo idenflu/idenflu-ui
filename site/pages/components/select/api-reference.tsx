@@ -58,7 +58,7 @@ export function SelectAPIReference() {return <>
       ['showSelectAll','false','searchable과 함께 지정하면 검색창 아래에 ‘검색 결과 N개 선택’ 버튼을 표시합니다. N은 현재 옵션 중 검색어와 일치하는 선택 가능 항목 수입니다. 일부만 선택했다면 나머지를 추가하고, 모두 선택했다면 이 항목만 해제합니다. 검색 결과 밖의 선택값·검색어·목록은 유지합니다. 검색어가 비어 있으면 현재 제공된 모든 선택 가능 옵션이 대상이며, 비활성 옵션과 아직 불러오지 않은 데이터는 포함하지 않습니다. searchMode="server"에서는 현재 받은 결과 중 선택 가능한 항목이 대상이고 searchStatus가 loading·error이면 0개로 비활성화됩니다. 대상이 없으면 비활성화됩니다.'],
       ['presentation',"'default'",'기본은 선택 라벨 한 줄, inline은 제거 가능한 태그입니다. 표시 개수 옵션은 아래 축약 API를 참고하세요.'],
       ['maxVisibleLabels','undefined','기본형에서 표시할 라벨 수를 제한하는 양의 정수입니다. 생략하면 모든 라벨을 표시하며, 접근 가능한 이름에는 항상 전체 선택값을 유지합니다. 자세한 축약 규칙은 아래 표를 확인하세요.'],
-      ['maxVisibleTags',"'responsive'",'태그형에서 표시할 태그 수를 제한합니다. 0은 개수만, responsive는 입력 너비에 맞춰 표시합니다.'],
+      ['maxVisibleTags',"'responsive'",'태그형에서 표시할 태그 수를 제한합니다. 0은 개수만, responsive는 입력 너비에 맞춰 표시합니다. 폭이 좁으면 첫 선택값의 이름과 나머지 개수를 우선 표시합니다. 제거 버튼이 숨겨진 값은 목록에서 선택을 해제합니다.'],
     ]} />
   </Section>
   <Section id="select-options" title="옵션 · SelectOption" description="표시 문구와 제출값을 분리합니다. 같은 value를 여러 옵션에 사용하지 마세요."><ReferenceTable label="SelectOption" contracts="SelectOption" rows={[

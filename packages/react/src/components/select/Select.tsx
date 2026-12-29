@@ -368,7 +368,8 @@ export interface MultiSelectProps<Option extends SelectOption = SelectOption>
   maxVisibleLabels?: number;
   /**
    * presentation="inline"에서 표시할 태그 수입니다. responsive는 입력 너비에 맞추고,
-   * 0은 개수만 표시합니다.
+   * 0은 개수만 표시합니다. 태그 하나도 들어가지 않는 폭에서는 첫 이름을 제거 버튼 없이 표시하며,
+   * 목록에서 선택을 해제할 수 있습니다.
    * @defaultValue 'responsive'
    */
   maxVisibleTags?: number | "responsive";
@@ -1200,7 +1201,10 @@ const SelectCore = ({
               if (
                 disabled ||
                 readOnly ||
-                (event.target as Element).closest("button, .idsSelect-tag")
+                // A tag without its remove button opens the list, where the value can be removed.
+                (event.target as Element).closest(
+                  "button, .idsSelect-tags:not([data-compact]) .idsSelect-tag"
+                )
               )
                 return;
               openInlineMenu();

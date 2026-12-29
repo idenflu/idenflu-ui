@@ -107,6 +107,24 @@
   }
 }
 
+/* In a narrow field the first name takes the room of the remove button and the count frame.
+   It shortens only when it still does not fit. The hidden copies keep their full size for measuring. */
+.idsSelect-tag:where([data-compact="true"] > *) {
+  padding-inline: var(--ids-space-01);
+  flex-shrink: 1;
+  max-width: 100%;
+}
+
+.idsSelect-more:where([data-compact="true"] > *) {
+  min-width: 24px;
+  padding-inline: 0;
+  border-width: 0;
+
+  &:where(:not(:hover)) {
+    background: transparent;
+  }
+}
+
 /* 비활성 태그는 목록을 열 수 없으므로 개수로 줄이지 않고 줄바꿈해 모든 선택값을 표시한다. */
 .idsSelect-inlineControl:has(> :where(.idsSelect-inlineTrigger):disabled) {
   & :where(.idsSelect-placeholder, .idsSelect-tag, .idsSelect-more) {
