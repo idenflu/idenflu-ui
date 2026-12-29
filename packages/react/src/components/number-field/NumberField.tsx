@@ -150,6 +150,16 @@ function ariaNumber(value: bigint, decimals: number): number {
 }
 
 export interface NumberFieldProps extends BaseField {
+  /** 값이 비어 있을 때의 입력 안내입니다. */
+  placeholder?: string;
+  /** 증감 버튼과 그 자리를 숨깁니다. 방향키 증감은 유지합니다.
+   * @defaultValue false
+   */
+  hideStepper?: boolean;
+  /** 입력하는 동안에도 유효한 값과 빈 값을 전달합니다. 조합 중인 글자는 조합이 끝난 뒤 검사합니다.
+   * @defaultValue false
+   */
+  changeOnInput?: boolean;
   /**
    * 부모가 관리하는 값입니다. 정밀도를 잃지 않도록 쉼표와 단위가 없는 10진 문자열을
    * 사용하며 빈 값은 null입니다. onValueChange에서 부모 상태를 갱신하세요.
@@ -163,7 +173,8 @@ export interface NumberFieldProps extends BaseField {
    */
   defaultValue?: string | null;
   /**
-   * Enter, 포커스 이탈, 증감으로 확정한 10진 문자열이나 null을 받습니다. 천 단위
+   * Enter, 포커스 이탈, 증감으로 확정한 10진 문자열이나 null을 받습니다.
+   * changeOnInput을 켜면 입력 중에도 유효한 변경값을 받습니다. 천 단위
    * 쉼표는 포함하지 않습니다. 형식이나 범위가 잘못되었거나 확정된 값과 숫자가 같으면
    * 호출하지 않습니다. 증감 버튼이나 방향키를 누르고 있으면 단계마다 호출합니다.
    * @defaultValue undefined
@@ -190,11 +201,11 @@ export interface NumberFieldProps extends BaseField {
    */
   step?: string;
   /**
-   * 허용하는 소수 자릿수이며 0부터 6까지 사용합니다. 자릿수를 넘긴 값은 반올림하지
+   * 허용하는 소수 자릿수입니다. 0~6 또는 자릿수를 제한하지 않는 "any"를 사용합니다. 자릿수를 넘긴 값은 반올림하지
    * 않고 오류로 표시합니다.
    * @defaultValue 0
    */
-  decimals?: number;
+  decimals?: number | "any";
   /**
    * 입력창의 값을 천 단위 쉼표로 표시하고, 입력하는 동안에도 쉼표 자리를 맞춥니다.
    * FormData에는 쉼표가 있는 문자열이 들어가므로 계산과 요청에는 onValueChange의
@@ -260,6 +271,9 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     {
       label,
       hideLabel = false,
+      hideStepper = false,
+      changeOnInput = false,
+      placeholder,
       id,
       name,
       disabled,
@@ -300,9 +314,15 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     const effectiveLabelPosition = hideLabel ? "top" : labelPosition;
     const uid = React.useId();
     const inputId = id || `number-${uid}`;
-    const places = Number.isInteger(decimals)
-      ? Math.max(0, Math.min(6, decimals))
-      : 0;
+    // For unrestricted decimals all operands still need a common integer scale.
+    const initial = (value === undefined ? defaultValue : value) ?? "";
+    const precision = (input: string) => decimals === "any"
+      ? Math.max(...[input, initial, min, max, step].map(raw => halfWidth(raw ?? "").split(".")[1]?.length ?? 0))
+      : Number.isInteger(decimals) ? Math.max(0, Math.min(6, decimals)) : 0;
+    const [draft, setDraft] = React.useState(() =>
+      formatNumberDraft(initial, precision(initial), grouping)
+    );
+    const places = precision(draft);
     const minParsed = parseNumber(min ?? "", places, false);
     const maxParsed = parseNumber(max ?? "", places, false);
     const stepParsed = parseNumber(step, places, false);
@@ -318,10 +338,6 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         minParsed.value > maxParsed.value)
     )
       throw new RangeError("유효한 숫자 범위와 step을 지정해주세요.");
-    const initial = (value === undefined ? defaultValue : value) ?? "";
-    const [draft, setDraft] = React.useState(() =>
-      formatNumberDraft(initial, places, grouping)
-    );
     const marks = numberMarks(unit, suffix, prefix);
     const inputRef = React.useRef<HTMLInputElement>(null);
     const [internalError, setError, setErrorAfterPress] =
@@ -332,24 +348,26 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     // The value last received or published. The draft may differ until it is confirmed.
     const committed = React.useRef(value === undefined ? defaultValue : value);
     const composing = React.useRef(false);
-    const { readEdit, readKey } = useGroupedEdit(draft, (next) => {
-      setDraft(next);
-      setError("");
-    });
+    const { readEdit, readKey } = useGroupedEdit(draft, edit);
+    // An echoed value must not eat a decimal point, trailing zero or the caret.
+    const pendingInput = React.useRef<string | null | undefined>(undefined);
     React.useImperativeHandle(ref, () => inputRef.current!);
     const focusPointer = React.useRef<{
       x: number;
       y: number;
       dragged: boolean;
     } | null>(null);
-    const previousFormat = React.useRef({ value, places, grouping });
+    const previousFormat = React.useRef({ value, places, decimals, grouping });
     // Syncing before paint keeps the previous value from showing after an edit is confirmed.
     useClientLayoutEffect(() => {
       const previous = previousFormat.current;
-      if (value !== undefined && value !== previous.value) {
+      const pending = pendingInput.current;
+      pendingInput.current = undefined;
+      const expected = pending === undefined ? previous.value : pending;
+      if (value !== undefined && value !== expected) {
         setDraft(formatNumberDraft(value ?? "", places, grouping));
         setError("");
-      } else if (places !== previous.places || grouping !== previous.grouping) {
+      } else if (decimals !== previous.decimals || grouping !== previous.grouping) {
         // Preserve the current edit, including exact trailing decimals. A lower precision
         // validates the existing value instead of silently rounding or discarding it.
         setDraft((current) => {
@@ -367,31 +385,31 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         });
         setError("");
       }
-      previousFormat.current = { value, places, grouping };
+      previousFormat.current = { value, places, decimals, grouping };
       if (value !== undefined) committed.current = value;
-    }, [value, places, grouping]);
+    }, [value, places, decimals, grouping, draft]);
     useControlFormReset(inputRef, () => {
       if (value === undefined) {
-        setDraft(formatNumberDraft(defaultValue ?? "", places, grouping));
+        setDraft(formatNumberDraft(defaultValue ?? "", precision(defaultValue ?? ""), grouping));
         committed.current = defaultValue;
       }
       setError("");
     });
     const parsed = readNumber(draft, places, grouping, marks, text);
-    const boundsError = (number: Parsed) =>
+    const boundsError = (number: Parsed, scale = places) =>
       number.value != null &&
       minParsed.value != null &&
-      number.value < minParsed.value
+      number.value < minParsed.value * 10n ** BigInt(scale - places)
         ? text.min(formatNumber(minParsed.value, places, grouping))
         : number.value != null &&
           maxParsed.value != null &&
-          number.value > maxParsed.value
+          number.value > maxParsed.value * 10n ** BigInt(scale - places)
         ? text.max(formatNumber(maxParsed.value, places, grouping))
         : "";
-    const validate = (number: Parsed) =>
+    const validate = (number: Parsed, scale = places) =>
       required && number.empty
         ? text.required
-        : number.error || boundsError(number);
+        : number.error || boundsError(number, scale);
     useFieldValidity(
       [inputRef],
       validate(parsed) || "",
@@ -405,6 +423,17 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       committed.current = next;
       onValueChange?.(next);
     };
+    function edit(raw: string) {
+      setDraft(raw);
+      setError("");
+      if (!changeOnInput || composing.current || disabled || readOnly) return;
+      const scale = Math.max(places, precision(raw));
+      const number = readNumber(raw, scale, grouping, marks, text);
+      if (validate(number, scale)) return;
+      const next = number.value == null ? null : formatNumber(number.value, scale);
+      if (value !== undefined && next !== publishedNumber(value)) pendingInput.current = next;
+      publish(next);
+    }
     const commit = (showError = setError) => {
       if (composing.current || disabled || readOnly) return;
       const result = readNumber(draft, places, grouping, marks, text);
@@ -535,7 +564,9 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               name={name}
               type="text"
               role="spinbutton"
-              inputMode={places ? "decimal" : "numeric"}
+              inputMode={places || decimals === "any" ? "decimal" : "numeric"}
+              placeholder={placeholder}
+              aria-label={hideLabel && typeof label === "string" ? label : undefined}
               className={`idsField-input${
                 classNames?.input ? ` ${classNames.input}` : ""
               }`}
@@ -572,12 +603,11 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               }
               onChange={(event) => {
                 const { inputType } = event.nativeEvent as InputEvent;
-                setDraft(
+                edit(
                   grouping && !composing.current
                     ? readEdit(event.currentTarget, inputType)
                     : event.currentTarget.value
                 );
-                setError("");
               }}
               onBlur={() => {
                 focusPointer.current = null;
@@ -625,7 +655,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               }}
               onCompositionEnd={(event) => {
                 composing.current = false;
-                if (grouping) setDraft(readEdit(event.currentTarget));
+                if (grouping || changeOnInput) edit(grouping ? readEdit(event.currentTarget) : event.currentTarget.value);
               }}
               onKeyDown={(event) => {
                 if (event.nativeEvent.isComposing) return;
@@ -658,43 +688,45 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
                 {unit}
               </span>
             )}
-            <div
-              className="idsNumberField-stepper"
-              onContextMenu={press.preventTouchMenu}
-            >
-              <button
-                type="button"
-                className="idsNumberField-step"
-                aria-label={text.increase(typeof label === "string" ? label : text.value)}
-                aria-controls={inputId}
-                disabled={
-                  disabled ||
-                  readOnly ||
-                  (parsed.value != null &&
-                    maxParsed.value != null &&
-                    parsed.value >= maxParsed.value)
-                }
-                {...stepProps(1)}
+            {!hideStepper && (
+              <div
+                className="idsNumberField-stepper"
+                onContextMenu={press.preventTouchMenu}
               >
-                <KeyboardArrowUpIcon />
-              </button>
-              <button
-                type="button"
-                className="idsNumberField-step"
-                aria-label={text.decrease(typeof label === "string" ? label : text.value)}
-                aria-controls={inputId}
-                disabled={
-                  disabled ||
-                  readOnly ||
-                  (parsed.value != null &&
-                    minParsed.value != null &&
-                    parsed.value <= minParsed.value)
-                }
-                {...stepProps(-1)}
-              >
-                <KeyboardArrowDownIcon />
-              </button>
-            </div>
+                <button
+                  type="button"
+                  className="idsNumberField-step"
+                  aria-label={text.increase(typeof label === "string" ? label : text.value)}
+                  aria-controls={inputId}
+                  disabled={
+                    disabled ||
+                    readOnly ||
+                    (parsed.value != null &&
+                      maxParsed.value != null &&
+                      parsed.value >= maxParsed.value)
+                  }
+                  {...stepProps(1)}
+                >
+                  <KeyboardArrowUpIcon />
+                </button>
+                <button
+                  type="button"
+                  className="idsNumberField-step"
+                  aria-label={text.decrease(typeof label === "string" ? label : text.value)}
+                  aria-controls={inputId}
+                  disabled={
+                    disabled ||
+                    readOnly ||
+                    (parsed.value != null &&
+                      minParsed.value != null &&
+                      parsed.value <= minParsed.value)
+                  }
+                  {...stepProps(-1)}
+                >
+                  <KeyboardArrowDownIcon />
+                </button>
+              </div>
+            )}
           </div>
           {helperText && (
             <p

@@ -65,7 +65,7 @@ const projectColumns:DataGridColumn<Project>[] = [
   {id:'owner',header:'담당자',accessor:row=>row.owner,width:130,filter:'text',cell:row=>row.owner ?? <span style={{color:'var(--ids-text-secondary)'}}>미지정</span>},
   {id:'status',header:'상태',accessor:row=>row.status,width:130,filter:'select',filterOptions:statuses.map(value=>({value,label:value})),cell:row=><ProjectStatusChip value={row.status} />},
   {id:'progress',header:'진행률',accessor:row=>row.progress,width:150,align:'end',filter:'number',cell:row=><div className="site-grid-progress"><span>{row.progress}%</span><Progress value={row.progress} max={100} aria-label={`${row.name} 진행률`} /></div>},
-  {id:'budget',header:'예산',accessor:row=>row.budget,width:170,align:'end',filter:'number',cell:row=>`${money.format(row.budget)}원`},
+  {id:'budget',header:'예산',accessor:row=>row.budget,width:260,align:'end',filter:'number',filterGrouping:true,cell:row=>`${money.format(row.budget)}원`},
   {id:'due',header:'마감일',accessor:row=>row.due,width:150,filter:'text'},
 ];
 const responsiveColumns:DataGridColumn<Project>[] = [
@@ -137,12 +137,13 @@ export function DataGridDemos() {
       <p className="site-caption">상단의 행 간격 아이콘으로 밀도를 전환합니다. Shift+클릭으로 정렬 조건을 추가하고, 열 경계는 드래그하거나 방향키로 조절합니다.</p>
       <p role="status" className="component-helper">정렬: {sortModel.length ? sortModel.map((sort,index)=>`${index+1}. ${projectColumns.find(column=>column.id===sort.columnId)?.header} ${sort.direction === 'asc' ? '오름차순' : '내림차순'}`).join(' · ') : '원래 순서'}</p>
       <p className="site-caption">행 또는 체크박스를 클릭해 선택합니다. 헤더의 전체 선택은 현재 페이지에 적용하며, 페이지를 모두 선택하면 나타나는 ‘검색 결과 전체 N건 선택’으로 검색·필터 결과 전체를 선택합니다. 다른 페이지와 검색 결과에서도 선택을 유지합니다. CSV와 Excel(.xlsx)은 표시 중인 열을 사용하며 검색 결과 전체와 선택한 행을 구분해 내려받습니다. 그리드 너비가 600px 이하이면 내보내기 메뉴에서 파일 형식을 고릅니다.</p>
+      <p className="site-caption">예산은 최솟값과 최댓값을 입력하면 바로 반영됩니다. filterGrouping을 켜면 입력창에만 천 단위 쉼표가 표시됩니다.</p>
       <p className="site-caption">필터를 입력한 열을 표시 열에서 숨겨도 조건은 유지됩니다. 툴바 아래 ‘숨긴 열 필터’에 ‘프로젝트 · 디자인 시스템’처럼 열 이름과 조건을 표시하며, X 버튼(Tab 후 Enter·Space)으로 해당 조건만 해제합니다. 열을 다시 표시하면 필터 입력에 같은 값이 나타납니다.</p>
       <CodeBlock language="tsx" aria-label="프로젝트 데이터그리드 코드" copy code={`const columns: DataGridColumn<Project>[] = [
   { id: "name", header: "프로젝트", accessor: (row) => row.name, width: 260, minWidth: 160, pinned: "start", filter: "text" },
   { id: "team", header: "담당 팀", accessor: (row) => row.team, width: 170, filter: "select",
     filterOptions: teams.map((value) => ({ value, label: value })) },
-  { id: "budget", header: "예산", accessor: (row) => row.budget, width: 170, align: "end", filter: "number" },
+  { id: "budget", header: "예산", accessor: (row) => row.budget, width: 260, align: "end", filter: "number", filterGrouping: true },
 ];
 
 const [selected, setSelected] = useState<string[]>([]);

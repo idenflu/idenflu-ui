@@ -6,8 +6,11 @@ import { fieldStyleRows } from "../field-styles";
 export function NumberFieldAPIReference() {return <>
   <Section id="number-props" title="속성 · NumberField" description="정밀도 보존을 위해 숫자 값을 number가 아닌 문자열 또는 null로 다룹니다."><p className="site-caption">{publicAPINote}</p><ReferenceTable label="NumberField 공통 속성" contracts="NumberField" rows={[...fieldProps, ...focusProps, ...labelPositionProps]} /><ReferenceTable label="NumberField 숫자 속성" contracts="NumberField" rows={[
     ['value / defaultValue','null','쉼표·단위가 없는 10진 문자열 또는 빈 값 null입니다. value는 제어 상태, defaultValue는 비제어 초기값입니다. value가 undefined일 때만 defaultValue를 사용하며 제어형의 null은 빈 값입니다.'],
-    ['onValueChange','undefined','Enter·포커스 이탈·증감에서 검증을 통과한 10진 문자열 또는 null을 전달합니다. 증감 버튼이나 방향키를 누르고 있으면 단계마다 호출합니다. 확정된 값과 숫자가 같으면 호출하지 않습니다. 표시값의 천 단위 쉼표는 포함하지 않습니다.'],
-    ['decimals','0','허용 소수 자릿수입니다. 정수값은 0~6으로 제한하며 비정수는 0으로 처리합니다. 초과 자릿수는 반올림하지 않고 오류로 표시합니다. decimals나 grouping을 바꾸면 현재 입력을 새 형식으로 다시 표시하며, 자릿수를 줄여도 기존 값을 반올림하지 않고 그대로 검증합니다.'],
+    ['onValueChange','undefined','Enter·포커스 이탈·증감에서 검증을 통과한 10진 문자열 또는 null을 전달합니다. changeOnInput을 켜면 입력 중에도 전달합니다. 증감 버튼이나 방향키를 누르고 있으면 단계마다 호출합니다. 확정된 값과 숫자가 같으면 호출하지 않습니다. 표시값의 천 단위 쉼표는 포함하지 않습니다.'],
+    ['placeholder','undefined','값이 없을 때 보여 줄 입력 안내입니다.'],
+    ['hideStepper','false','증감 버튼과 그 자리를 없앱니다. 방향키와 PageUp·PageDown은 그대로 동작합니다.'],
+    ['changeOnInput','false','입력할 때마다 유효한 변경값을 onValueChange에 전달합니다. 지우면 null을 전달합니다. 글자 조합 중이거나 값이 유효하지 않으면 기다립니다.'],
+    ['decimals','0','허용 소수 자릿수입니다. "any"는 소수 자릿수를 제한하지 않습니다. 정수값은 0~6으로 제한하며 비정수는 0으로 처리합니다. 초과 자릿수는 반올림하지 않고 오류로 표시합니다. decimals나 grouping을 바꾸면 현재 입력을 새 형식으로 다시 표시하며, 자릿수를 줄여도 기존 값을 반올림하지 않고 그대로 검증합니다.'],
     ['min / max','제한 없음','경계를 포함하는 허용 범위입니다. 부호와 소수는 가능하며 쉼표·지수 표기는 지원하지 않습니다.'],
     ['step',"'1'",'증감 버튼과 방향키로 바꾸는 단위입니다. 양수이며 decimals 안에서 표현할 수 있어야 합니다. min·max·step의 잘못된 설정은 RangeError를 발생시킵니다.'],
     ['grouping','false','표시값에 천 단위 쉼표를 사용합니다. 입력하는 동안에도 쉼표를 세 자리마다 다시 맞추고 커서는 입력하던 숫자 뒤에 둡니다. 쉼표 앞뒤에서 지우면 옆의 숫자를 지우며, 실행 취소와 다시 실행은 입력한 순서를 따릅니다. 붙여 넣은 값에 1,,2처럼 이어진 쉼표나 소수점 뒤의 쉼표가 있으면 오류입니다. grouping을 켜지 않은 필드는 붙여 넣은 1,234처럼 세 자리마다 정확히 나뉜 값만 받아 1234로 정리합니다. 빈칸으로 세 자리씩 나눈 1 234 567과 전각 숫자 １２３도 같은 숫자로 읽습니다. onValueChange의 값에는 쉼표가 없습니다. FormData에는 입력창의 표시 문자열이 들어갑니다.'],

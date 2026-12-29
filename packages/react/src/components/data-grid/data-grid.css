@@ -767,24 +767,18 @@
 
 .idsDataGrid-numberFilter {
   display: flex;
-  align-items: center;
+  align-items: start;
   gap: var(--ids-space-01);
   min-width: 0;
 
-  & > :where(input) {
+  & > :where(div) {
+    flex: 1 1 0;
     min-width: 0;
-
-    &::-webkit-inner-spin-button {
-      appearance: none;
-    }
-
-    &:where([type="number"]) {
-      appearance: textfield;
-    }
   }
 
   & > :where(span) {
     flex: none;
+    line-height: var(--_ids-control-height);
     color: var(--ids-text-muted);
   }
 }

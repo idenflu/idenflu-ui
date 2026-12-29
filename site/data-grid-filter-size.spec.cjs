@@ -150,3 +150,17 @@ test('virtual-grid text, select and number filters share small sizing without di
   await expectFilterSize(grid,'sm',9);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
+
+test('both budget fields fit the largest grouped project amount', {tag:'@mobile'}, async ({page}) => {
+  await page.goto(route);
+  const grid = page.getByRole('group', {name:'프로젝트 데이터그리드',exact:true});
+  for (const name of ['예산 최솟값', '예산 최댓값']) {
+    const input = grid.getByRole('spinbutton', {name, exact:true});
+    await input.fill('21000000');
+    await input.blur();
+    await expect(input).toHaveValue('21,000,000');
+    expect(await input.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  await expect(grid.locator('tbody tr')).toHaveCount(1);
+  await expect(grid.locator('tbody')).toContainText('21,000,000원');
+});

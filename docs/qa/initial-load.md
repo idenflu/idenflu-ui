@@ -110,6 +110,13 @@ npm --prefix packages/react run build
 UPDATE_BUNDLE_SIZE=1 node --test packages/react/tests/tree-shaking.test.mjs
 ```
 
+### DataGrid 숫자 필터
+
+최솟값과 최댓값에 NumberField를 사용해 입력, 검증과 천 단위 구분을 통일했습니다.
+Node.js 22.23.4에서 DataGrid 표본의 JS gzip 크기가 69,638 B에서 73,929 B로
+4,291 B 늘었습니다. 기존 기준 68,670 B에서 쌓인 968 B를 포함해 이 표본의
+기준만 갱신하고 허용 증가량은 1,000 B로 유지했습니다.
+
 ### DataGrid 화면 전환과 내보내기
 
 표와 카드 사이에서 포커스를 복원하고, 좁은 그리드에서 내보내기 형식을

@@ -961,6 +961,10 @@
         "type": "\"false\" | \"grammar\" | \"spelling\" | \"true\" | boolean | undefined",
         "optional": true
       },
+      "changeOnInput": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "className": {
         "type": "string | undefined",
         "optional": true
@@ -970,7 +974,7 @@
         "optional": true
       },
       "decimals": {
-        "type": "number | undefined",
+        "type": "\"any\" | number | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -994,6 +998,10 @@
         "optional": true
       },
       "hideLabel": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "hideStepper": {
         "type": "boolean | undefined",
         "optional": true
       },
@@ -1035,6 +1043,10 @@
       },
       "onValueChange": {
         "type": "((value: null | string) => void) | undefined",
+        "optional": true
+      },
+      "placeholder": {
+        "type": "string | undefined",
         "optional": true
       },
       "prefix": {
@@ -2079,6 +2091,10 @@
       },
       "filter": {
         "type": "\"date\" | \"multi-select\" | \"number\" | \"select\" | \"text\" | undefined",
+        "optional": true
+      },
+      "filterGrouping": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "filterOptions": {

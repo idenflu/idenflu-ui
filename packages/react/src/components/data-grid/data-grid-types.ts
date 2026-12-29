@@ -157,6 +157,11 @@ export interface DataGridColumn<T> {
    */
   filterOptions?: readonly {value:string; label:string}[];
   /**
+   * number 필터의 최소·최대 입력에 천 단위 쉼표를 표시합니다. 필터 값에는 쉼표가 없습니다.
+   * @defaultValue false
+   */
+  filterGrouping?: boolean;
+  /**
    * 셀에 편집 버튼을 표시합니다. 행마다 정하려면 함수를 전달합니다. DataGrid의 onCellEdit이나
    * onCellSave도 지정해야 편집할 수 있습니다.
    * @defaultValue false
