@@ -38,6 +38,47 @@ export interface DataGridEditorProps {
   /** 입력 요소에 연결할 오류 상태와 설명입니다. */
   inputProps: {'aria-invalid'?: true; 'aria-describedby'?: string};
 }
+/** 숫자 열의 표시, 숫자 편집기와 범위 필터가 함께 사용하는 형식입니다. */
+export interface DataGridNumberOptions {
+  /**
+   * 셀, 편집기와 범위 필터에 천 단위 쉼표를 표시합니다. 저장하고 필터링하는 값에는 쉼표가 없습니다.
+   * @defaultValue false
+   */
+  grouping?: boolean;
+  /**
+   * 소수 자릿수의 상한입니다. 0~6 또는 제한하지 않는 'any'를 사용합니다. 셀에는 반올림해 표시하고, 편집기에
+   * 더 긴 소수를 입력하면 반올림하지 않고 오류로 안내합니다. 필터 입력은 제한하지 않습니다.
+   * @defaultValue 'any'
+   */
+  decimals?: number | 'any';
+  /**
+   * 숫자 앞에 표시하는 단위입니다. 저장하는 값에는 포함하지 않습니다.
+   * @defaultValue undefined
+   */
+  prefix?: string;
+  /**
+   * 숫자 뒤에 표시하는 단위입니다. 저장하는 값에는 포함하지 않으며, 함께 붙여 넣은 단위는 제외하고 읽습니다.
+   * @defaultValue undefined
+   */
+  suffix?: string;
+  /**
+   * 편집기에 입력할 수 있는 최솟값입니다. 긴 소수나 큰 수는 문자열로 지정합니다. valueParser로 바꾸기 전의
+   * 입력값을 검사하며 필터 입력은 제한하지 않습니다.
+   * @defaultValue undefined
+   */
+  min?: number | string;
+  /**
+   * 편집기에 입력할 수 있는 최댓값입니다. 적용 기준은 min과 같습니다.
+   * @defaultValue undefined
+   */
+  max?: number | string;
+  /**
+   * 편집기의 증감 버튼과 편집기·필터의 방향키로 바꾸는 폭입니다. 직접 입력한 값이 이 폭에 맞는지는 검사하지
+   * 않습니다. decimals 안에서 나타낼 수 있는 양수여야 합니다.
+   * @defaultValue 1
+   */
+  step?: number | string;
+}
 export interface DataGridColumn<T> {
   /** 열의 고유 ID입니다. 정렬, 필터, 숨김, 너비와 편집을 이 값으로 연결합니다. */
   id: string;
@@ -79,6 +120,19 @@ export interface DataGridColumn<T> {
    * @defaultValue undefined
    */
   cell?: (row: T) => React.ReactNode;
+  /**
+   * 숫자의 천 단위 구분, 소수 자릿수, 단위와 입력 범위입니다. 표와 카드의 셀, number 편집기와 number 필터에
+   * 함께 적용합니다. 정렬, 검색, 내보내기는 원시 값을 그대로 사용합니다.
+   * @defaultValue undefined
+   */
+  numberOptions?: DataGridNumberOptions;
+  /**
+   * 원시 값을 셀에 표시할 문자열로 바꿉니다. null, undefined와 빈 문자열에는 호출하지 않습니다. cell이 있으면
+   * cell을 표시하고, 없으면 numberOptions의 표시 형식보다 우선합니다. valueParser도 지정하면 text, number와 직접
+   * 만든 편집기는 이 문자열로 편집을 시작합니다.
+   * @defaultValue undefined
+   */
+  valueFormatter?: (value: string | number, row: T) => string;
   /**
    * 행의 값에 따라 셀에 상태 색, 아이콘과 짧은 설명을 함께 표시합니다.
    * null이나 undefined를 반환하면 원래 표시를 유지합니다. 편집과 내보내기에는 적용하지 않습니다.
@@ -157,8 +211,9 @@ export interface DataGridColumn<T> {
    */
   filterOptions?: readonly {value:string; label:string}[];
   /**
-   * number 필터의 최소·최대 입력에 천 단위 쉼표를 표시합니다. 필터 값에는 쉼표가 없습니다.
-   * @defaultValue false
+   * number 필터의 최소·최대 입력에 천 단위 쉼표를 표시합니다. 필터 값에는 쉼표가 없습니다. 지정하면
+   * numberOptions.grouping보다 우선합니다.
+   * @defaultValue numberOptions.grouping
    */
   filterGrouping?: boolean;
   /**
@@ -181,10 +236,24 @@ export interface DataGridColumn<T> {
    */
   editorOptions?: readonly DataGridEditorOption[] | ((row: T) => readonly DataGridEditorOption[]);
   /**
-   * 저장하기 전에 값을 검사합니다. 문자열을 반환하면 저장하지 않고 셀에 오류로 표시합니다.
+   * 바뀐 입력을 저장할 문자열로 변환합니다. number 편집기에서는 쉼표와 단위를 뺀 숫자를 받습니다. 빈 값과 바꾸지
+   * 않은 값에는 호출하지 않습니다. Error를 던지면 저장하지 않고 message를 셀에 오류로 표시합니다.
+   * @defaultValue undefined
+   */
+  valueParser?: (value: string, row: T) => string;
+  /**
+   * 저장하기 전에 값을 검사합니다. valueParser가 있으면 변환한 값을 받습니다. 문자열을 반환하면 저장하지 않고 셀에
+   * 오류로 표시합니다.
    * @defaultValue undefined
    */
   validate?: (value: string, row: T) => string | undefined;
+  /**
+   * 검사를 통과한 저장값을 반영한 새 행을 만듭니다. 결과는 onCellEdit과 onCellSave의 nextRow로 전달하며, 그리드는
+   * rows를 바꾸지 않습니다. 받은 행과 중첩 객체를 직접 바꾸지 않고 복사해 반환합니다. 바꾸지 않은 값에는 호출하지
+   * 않으며, 비운 값은 빈 문자열로 받습니다. Error를 던지면 저장하지 않고 message를 표시합니다.
+   * @defaultValue undefined
+   */
+  valueSetter?: (row: T, value: string) => T;
 }
 /** 열 하나의 정렬 조건입니다. */
 export interface DataGridSort {
@@ -209,8 +278,10 @@ export interface DataGridCellEdit<T> {
   rowId: string;
   /** 편집한 열의 ID입니다. */
   columnId: string;
-  /** 입력한 값입니다. 숫자 편집기에서도 문자열이고 날짜는 YYYY-MM-DD이며 비운 값은 빈 문자열입니다. */
+  /** 입력한 값입니다. 숫자 편집기에서도 문자열이고 날짜는 YYYY-MM-DD이며 비운 값은 빈 문자열입니다. valueParser가 있으면 변환한 값입니다. */
   value: string;
+  /** 열의 valueSetter가 만든 변경 후보 행입니다. valueSetter가 없으면 생략합니다. */
+  nextRow?: T;
 }
 /** 저장하지 못한 이유입니다. */
 export interface DataGridCellSaveResult {
@@ -697,7 +768,8 @@ export interface DataGridProps<T> extends FocusWithinProps {
    */
   editOnTab?: boolean;
   /**
-   * 셀 편집을 저장할 때 호출합니다. 그리드는 rows를 바꾸지 않으므로 앱에서 값을 반영합니다.
+   * 셀 편집을 저장할 때 호출합니다. 그리드는 rows를 바꾸지 않으므로 앱에서 값을 반영합니다. 바꾸지 않고
+   * 저장해도 호출하지만, valueParser나 valueSetter가 있는 열은 값이 바뀌었을 때만 호출합니다.
    * onCellEdit과 onCellSave를 모두 생략하면 셀을 편집할 수 없습니다.
    * @defaultValue undefined
    */

@@ -22,6 +22,7 @@ import { DataGridPinnedEndDemo } from './pinned-end-demo';
 import { DataGridViewsDemo } from './views-demo';
 import { DataGridCellEditorsDemo } from './cell-editors-demo';
 import { DataGridAsyncEditDemo } from './async-edit-demo';
+import { DataGridNumberFormatDemo, DataGridValueSetterDemo } from './number-format-demo';
 import { DataGridExportValuesDemo } from './export-values-demo';
 import { DataGridExportColumnsDemo } from './export-columns-demo';
 import { DataGridSlotsDemo } from './slots-demo';
@@ -369,7 +370,9 @@ const [selected, setSelected] = useState<string[]>([]);
     <DataGridPinnedEndDemo />
     <DataGridViewsDemo />
     <DataGridCellEditorsDemo />
+    <DataGridNumberFormatDemo />
     <DataGridAsyncEditDemo />
+    <DataGridValueSetterDemo />
     <ServerDataGridDemo />
     <DataGridExportValuesDemo />
     <DataGridExportColumnsDemo />

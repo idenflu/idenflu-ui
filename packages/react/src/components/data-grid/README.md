@@ -11,6 +11,7 @@
 | `data-grid-server.ts` | 사용자가 조건을 바꿀 때 다음 요청 전체를 만든다. 서버가 보낸 페이지에는 로컬 정렬과 분할을 반복하지 않는다. |
 | `data-grid-selection.tsx` | 현재 페이지, 검색 결과와 전체 선택의 차이, Shift 범위와 체크박스를 관리한다. |
 | `data-grid-editing.tsx` | 편집 중인 행과 열을 ID로 추적하고 초안 보호와 포커스 복원을 담당한다. |
+| `data-grid-cell-value.ts` | 원시 값을 셀 표시, 편집 시작값과 필터 형식으로 바꾼다. 정렬·필터 계산과 내보내기는 이 결과를 쓰지 않는다. |
 | `data-grid-column-layout.ts`, `data-grid-column-move.tsx` | 표시 순서, 너비, 고정 위치, 포인터와 키보드 이동을 처리한다. |
 | `data-grid-viewport.ts`, `data-grid-virtual.ts` | 영역 너비와 스크롤을 관찰하고 화면에 필요한 행과 포커스가 있는 행을 유지한다. |
 | `data-grid-layout-focus.ts` | 너비가 바뀌어 표와 카드가, 너비나 선택이 바뀌어 내보내기 버튼과 메뉴가 교체될 때 포커스를 같은 행과 열의 동작으로 옮긴다. 같은 동작이 없으면 그 행의 다른 컨트롤, 스크롤 영역 순서로 옮긴다. |

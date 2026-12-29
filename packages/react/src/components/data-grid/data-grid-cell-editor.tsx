@@ -6,8 +6,9 @@ import { dateKey, parseDate } from '../date-picker/date-utils';
 import { DatePicker } from '../date-picker/DatePicker';
 import { IconButton } from '../icon-button/IconButton';
 import { useLocale } from '../locale/LocaleProvider';
-import { NumberFieldControl, cellDecimal } from '../number-field/NumberField';
+import { NumberFieldControl, cellDecimal, cellDecimalIssue, type CellNumberProps } from '../number-field/NumberField';
 import { Select } from '../select/Select';
+import { thrownMessage } from './data-grid-cell-value';
 import type { DataGridEditorOption, DataGridEditorProps } from './data-grid-types';
 
 /** What the grid asks of the open editor. */
@@ -22,13 +23,22 @@ export interface CellEditorProps {
   label: string;
   /** The value of the row. */
   value: string;
-  /** An unsaved value to continue from. */
+  /** The text to edit when it is not written like the value of the row. */
+  startText?: string;
+  /** An unsaved text to continue from. */
   draft?: string;
+  /** The format and limits of a number editor. */
+  number?: CellNumberProps;
+  /** Turns an edited text into the value to check and save. It reports a failure by throwing. */
+  parse?: (value: string) => string;
   type?: 'text' | 'number' | 'select' | 'date' | ((editor: DataGridEditorProps) => React.ReactNode);
   options?: readonly DataGridEditorOption[];
   validate?: (value: string) => string | undefined;
-  /** Every value that passed the checks, and whether it differs from the row. */
-  onCommit: (value: string, changed: boolean) => void;
+  /**
+   * Every value that passed the checks, whether it differs from the row, and the text it was read
+   * from. Returns why the value could not be applied.
+   */
+  onCommit: (value: string, changed: boolean, draft: string) => string | void;
   /** Undefined at a boundary, where Tab stays in the native focus order. */
   tabCommit?: (step: 1 | -1) => CellEditorProps['onCommit'] | undefined;
   onCancel: () => void;
@@ -67,11 +77,11 @@ function placeActions(anchor: HTMLElement, actions: HTMLElement, view: Window) {
 }
 
 /** One draft with its checks, save, cancel and focus, whatever control edits the value. */
-export function CellEditor({label, value, draft: unsaved = value, type = 'text', options = [], validate, onCommit, tabCommit, onCancel, saving = false, failure, notice, handle, inputProps}: CellEditorProps) {
-  const text = useLocale().messages.dataGrid;
+export function CellEditor({label, value, startText = value, draft: unsaved = startText, type = 'text', options = [], number, parse, validate, onCommit, tabCommit, onCancel, saving = false, failure, notice, handle, inputProps}: CellEditorProps) {
+  const {dataGrid: text, numberField: numberText} = useLocale().messages;
   const [draft, setDraft] = React.useState(unsaved);
   // A row that changes underneath does not turn an untouched editor into a draft.
-  const [start] = React.useState(value);
+  const [start] = React.useState(startText);
   const [error, setError] = React.useState<{message: string; refused?: boolean} | null>(null);
   const group = React.useRef<HTMLDivElement>(null);
   const actions = React.useRef<HTMLDivElement>(null);
@@ -82,7 +92,11 @@ export function CellEditor({label, value, draft: unsaved = value, type = 'text',
   const control = () => group.current!.querySelector<HTMLInputElement>(':is(input, button, select, textarea, [tabindex]):not([tabindex="-1"], [aria-hidden="true"])')!;
   // The field may hold an incomplete date or decimal that has not been published.
   const current = () => type === 'date' || type === 'number' ? control().value : draft;
-  const dirty = () => current() !== start;
+  /** The draft without separators and units, or undefined when it is not a number. */
+  const read = (raw: string) => type === 'number' ? cellDecimal(raw, number) : raw;
+  // A grouped amount is still the value it started from.
+  const untouched = (raw: string) => raw === start || (type === 'number' && read(raw) !== undefined && read(raw) === read(start));
+  const dirty = () => !untouched(current());
   React.useImperativeHandle(handle, () => ({dirty, focus:onGroup => (onGroup ? group.current : control())?.focus()}));
   React.useEffect(() => {
     const element = control();
@@ -100,12 +114,24 @@ export function CellEditor({label, value, draft: unsaved = value, type = 'text',
     // The date picker explains an unreadable date itself.
     if (date === null && next.trim()) { control().focus(); return; }
     if (date !== undefined) next = date ? dateKey(date) : '';
-    const normalized = type === 'number' ? cellDecimal(next) : next;
-    const issue = normalized === undefined ? text.invalidNumber : validate?.(normalized);
+    // Only an edited text is converted, so a saved value never goes through the parser again.
+    const same = untouched(next);
+    let saved = same && parse ? value : read(next);
+    let issue = saved === undefined ? text.invalidNumber
+      : number && type === 'number' && !same ? cellDecimalIssue(saved, number, numberText) : undefined;
+    if (saved && parse && !same && !issue) {
+      try {
+        saved = parse(saved);
+        if (type === 'number' && !Number.isFinite(Number(saved))) issue = text.invalidNumber;
+      } catch (error) { issue = thrownMessage(error, text.invalidNumber); }
+    }
+    if (!issue && saved !== undefined) issue = validate?.(saved);
     // The buttons wait for the answer, so focus continues in the control.
     if (issue || group.current!.contains(group.current!.ownerDocument.activeElement)) control().focus();
     setError(issue ? {message:issue} : null);
-    if (!issue && normalized !== undefined) save(normalized, normalized !== start && normalized !== value);
+    if (issue || saved === undefined) return;
+    const refused = save(saved, !same && saved !== value, next);
+    if (refused) setError({message:refused, refused:true});
   };
   const descriptionId = `data-grid-editor-${id}-message`;
   const described = {'aria-invalid':error && !error.refused ? true : undefined, 'aria-describedby':error || saving || notice ? descriptionId : undefined} as const;
@@ -135,7 +161,7 @@ export function CellEditor({label, value, draft: unsaved = value, type = 'text',
     {typeof type === 'function' ? <div className="idsDataGrid-editorField">{type({label, value:draft, onValueChange:change, commit, cancel:onCancel, readOnly:saving, inputProps:described})}</div>
       : type === 'select' ? <Select {...field} size="sm" value={draft} onValueChange={change} emptyOptionLabel={empty?.label} options={empty ? options.filter(option => option.value) : options} />
       : type === 'date' ? <DatePicker {...field} size="sm" defaultValue={unsaved} onValueChange={next => change(next ?? '')} />
-      : type === 'number' ? <NumberFieldControl {...inputProps} {...field} cellEditor size="sm" hideStepper={!handle} decimals="any" defaultValue={unsaved} onValueChange={() => setError(null)} />
+      : type === 'number' ? <NumberFieldControl {...inputProps} {...field} cellEditor size="sm" hideStepper={!handle} decimals="any" {...number} defaultValue={unsaved} onValueChange={() => setError(null)} />
       : <input {...inputProps} {...described} className="idsField-input" aria-label={label} type={type} readOnly={saving} value={draft} onChange={event => change(event.target.value)} />}
     <div ref={actions} className="idsDataGrid-editorControls" data-overlay={handle ? true : undefined} data-grid-ignore-row-click="true">
       <IconButton className="idsDataGrid-editorButton" type="button" size="sm" variant="soft" color="primary" label={text.save(label)} loading={saving} onClick={() => commit()}><CheckIcon /></IconButton>

@@ -4,7 +4,8 @@ import { IconButton } from '../icon-button/IconButton';
 import type { DataGridMessages } from '../locale/messages';
 import { DecorativeRing } from '../spinner/SpinnerRing';
 import { CellEditor, type CellEditorHandle } from './data-grid-cell-editor';
-import type { DataGridColumn, DataGridProps } from './data-grid-types';
+import { cellNumberProps, editorText, thrownMessage } from './data-grid-cell-value';
+import type { DataGridCellEdit, DataGridColumn, DataGridProps } from './data-grid-types';
 
 interface EditingCell {
   rowId: string;
@@ -20,9 +21,10 @@ function cardEditOrder<T>(columns: readonly DataGridColumn<T>[]) {
     columns.filter(column => (column === lead ? 'title' : column.card ?? 'field') === slot));
 }
 
-/** A value on its way to the server, or one that the server refused. */
+/** An edit on its way to the server, or one that the server refused. */
 interface UnsavedCell {
-  value: string;
+  /** The text as it was typed, so a retry converts it once like the first attempt. */
+  draft: string;
   failure?: {message: string};
 }
 
@@ -109,9 +111,9 @@ export function useDataGridEditing<T>(
     return next;
   });
   /** The answer may arrive after the user moved on, so it only touches its own cell. */
-  const answer = (key: string, value: string, name: readonly [string, string], next?: EditingCell, failure?: {message: string}) => {
+  const answer = (key: string, draft: string, name: readonly [string, string], next?: EditingCell, failure?: {message: string}) => {
     pending.current.delete(key);
-    keepUnsaved(key, failure && {value, failure});
+    keepUnsaved(key, failure && {draft, failure});
     const open = editing && cellKey(editing.rowId, editing.columnId) === key;
     if (!failure || !open) setMessage(failure ? `${text.cellSaveFailed(...name)}. ${failure.message}` : text.cellSaved(...name));
     if (failure || !open) return;
@@ -119,16 +121,20 @@ export function useDataGridEditing<T>(
   };
   const latestAnswer = React.useRef(answer);
   React.useEffect(() => { latestAnswer.current = answer; });
-  const commit = (row: T, column: DataGridColumn<T>, value: string, changed: boolean, next?: EditingCell) => {
-    const rowId = getRowId(row), key = cellKey(rowId, column.id), change = {row, rowId, columnId:column.id, value};
-    // A Tab through an untouched cell is navigation, not a save request.
-    if (!onCellSave && (!next || changed)) onCellEdit?.(change);
+  const commit = (row: T, column: DataGridColumn<T>, value: string, changed: boolean, draft: string, next?: EditingCell): string | void => {
+    const rowId = getRowId(row), key = cellKey(rowId, column.id), change: DataGridCellEdit<T> = {row, rowId, columnId:column.id, value};
+    if (changed && column.valueSetter && !pending.current.has(key)) {
+      try { change.nextRow = column.valueSetter(row, value); } catch (error) { return thrownMessage(error, text.saveFailed); }
+    }
+    // A Tab through an untouched cell is navigation, not a save request. Neither is an untouched
+    // value that the column would convert or write into its row.
+    if (!onCellSave && (changed || !(next || column.valueParser || column.valueSetter))) onCellEdit?.(change);
     if (!onCellSave || !changed) { keepUnsaved(key); finish(key, next); return; }
     if (pending.current.has(key)) return;
     pending.current.add(key);
-    keepUnsaved(key, {value});
+    keepUnsaved(key, {draft});
     setMessage('');
-    const settle = (failure?: {message: string}) => latestAnswer.current(key, value, [rowLabel(row), column.header], next, failure);
+    const settle = (failure?: {message: string}) => latestAnswer.current(key, draft, [rowLabel(row), column.header], next, failure);
     new Promise<Awaited<ReturnType<typeof onCellSave>>>(resolve => resolve(onCellSave(change)))
       .then(result => settle(result?.error ? {message:text.saveRefused(result.error)} : undefined), () => settle({message:text.saveFailed}));
   };
@@ -147,14 +153,14 @@ export function useDataGridEditing<T>(
   /** The editor in place of the cell value, or undefined while the cell is not edited. */
   const renderEditor = (row: T, column: DataGridColumn<T>): React.ReactNode => {
     if (editing?.columnId !== column.id || editing.rowId !== getRowId(row) || !canEdit(row, column)) return undefined;
-    const key = cellKey(editing.rowId, column.id), cell = unsaved.get(key), {editor: type, editorOptions: options = column.filterOptions} = column;
-    return <CellEditor key={key} handle={editor} label={column.header} value={String(column.accessor(row) ?? '')} draft={cell?.value} type={typeof type === 'function' ? props => type(props, row) : type} options={typeof options === 'function' ? options(row) : options}
-      validate={value => column.validate?.(value, row)} saving={!!cell && !cell.failure} failure={cell?.failure} notice={refusal?.editing === editing ? text.unsavedEdit : ''}
+    const key = cellKey(editing.rowId, column.id), cell = unsaved.get(key), {editor: type, editorOptions: options = column.filterOptions, valueParser} = column;
+    return <CellEditor key={key} handle={editor} label={column.header} value={String(column.accessor(row) ?? '')} startText={editorText(column, row)} draft={cell?.draft} type={typeof type === 'function' ? props => type(props, row) : type} options={typeof options === 'function' ? options(row) : options}
+      number={cellNumberProps(column)} parse={valueParser && (value => valueParser(value, row))} validate={value => column.validate?.(value, row)} saving={!!cell && !cell.failure} failure={cell?.failure} notice={refusal?.editing === editing ? text.unsavedEdit : ''}
       tabCommit={editOnTab ? step => {
         const next = adjacent(row, column, step);
-        return next && ((value, changed) => commit(row, column, value, changed, next));
+        return next && ((value, changed, draft) => commit(row, column, value, changed, draft, next));
       } : undefined}
-      onCommit={(value, changed) => commit(row, column, value, changed)}
+      onCommit={(value, changed, draft) => commit(row, column, value, changed, draft)}
       onCancel={() => { if (!pending.current.has(key)) keepUnsaved(key); finish(key); }} />;
   };
   const renderEditButton = (row: T, column: DataGridColumn<T>): React.ReactNode => {

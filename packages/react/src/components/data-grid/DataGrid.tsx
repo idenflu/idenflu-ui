@@ -27,6 +27,7 @@ import { searchKey } from '../../shared/search-key';
 import { useFocusAfterReset } from '../../shared/use-focus-after-reset';
 import { renderDataGridCard, renderDataGridCardBar } from './DataGridCards';
 import { renderDataGridFilter, renderDataGridTable, renderDataGridTableRow } from './DataGridTable';
+import { cellText, filterNumberText } from './data-grid-cell-value';
 import { moveDataGridColumn, orderDataGridColumns, resolveDataGridColumnOrder, useDataGridColumnLayout, visibleDataGridColumns } from './data-grid-column-layout';
 import { useDataGridColumnMove } from './data-grid-column-move';
 import { useDataGridEditing } from './data-grid-editing';
@@ -38,7 +39,7 @@ import { resolveDataGridToolbarOrder, type DataGridToolbarItem } from './data-gr
 import type { DataGridColumn, DataGridFilters, DataGridProps, DataGridSort, DataGridSortModel } from './data-grid-types';
 import { joinClass, type DataGridView, type MeasureDataGridRow } from './data-grid-view';
 import { useDataGridFocusedRow, useDataGridRetryFocus, useDataGridViewport } from './data-grid-viewport';
-export type { DataGridCellEdit, DataGridCellSaveResult, DataGridClassNames, DataGridColumn, DataGridEditorOption, DataGridEditorProps, DataGridExternalConditions, DataGridFilters, DataGridFooterContext, DataGridProps, DataGridSort, DataGridSortModel } from './data-grid-types';
+export type { DataGridCellEdit, DataGridCellSaveResult, DataGridClassNames, DataGridColumn, DataGridEditorOption, DataGridEditorProps, DataGridExternalConditions, DataGridFilters, DataGridFooterContext, DataGridNumberOptions, DataGridProps, DataGridSort, DataGridSortModel } from './data-grid-types';
 export { isSameDataGridView, normalizeDataGridView, pinDataGridColumns, type DataGridViewSettings } from './data-grid-view-settings';
 export type { DataGridServerOptions, DataGridServerRequest } from './data-grid-server';
 export type { DataGridVirtualizationOptions } from './data-grid-virtual';
@@ -217,7 +218,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const filterRowVisible = anyFilters && filtersEnabled && (!cards || showColumnFilterToggle || cardFiltersOpen);
   // Criteria without a visible input stay in effect; summarize them so they can be reviewed and removed one at a time.
   const hiddenFilters = orderedColumns.flatMap(column => {
-    const value = filterRowVisible && visibleColumns.includes(column) ? '' : dataGridFilterText(column, appliedFilters[column.id], text);
+    const value = filterRowVisible && visibleColumns.includes(column) ? '' : dataGridFilterText(column, appliedFilters[column.id], text, bound => filterNumberText(column, bound));
     return value ? [{column, text: value}] : [];
   });
   const headerRows = filterRowVisible ? 2 : 1;
@@ -292,7 +293,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const renderValue = (row: T, column: DataGridColumn<T>) => {
     const editor = renderEditor(row, column);
     if (editor) return editor;
-    const value = column.cell ? column.cell(row) : column.accessor(row) ?? <span className="idsDataGrid-emptyValue">—</span>;
+    const value = column.cell ? column.cell(row) : cellText(column, row) ?? <span className="idsDataGrid-emptyValue">—</span>;
     const format = column.conditionalFormat?.(row);
     const content = format ? (
       <Chip size="sm" color={format.tone}>

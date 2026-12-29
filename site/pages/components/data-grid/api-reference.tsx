@@ -135,8 +135,10 @@ const columnProps: readonly PropertyRow[] = [
   ['sortAccessor','undefined','정렬할 때 accessor 대신 비교할 값을 반환합니다. 처리 단계나 우선순위처럼 표시하는 글자와 순서가 다른 열에 순번을 반환합니다. 화면·검색·필터·편집·CSV·XLSX는 바꾸지 않습니다. 비교 방법과 null·undefined·빈 문자열·NaN을 마지막에 두는 규칙은 accessor와 같으며, accessor에 값이 있어도 sortAccessor가 빈 값이면 마지막에 표시합니다.'],
   ['exportAccessor','undefined','CSV·XLSX에만 저장할 값을 반환합니다. 코드값을 이름으로 내보낼 때 사용하며 화면·검색·정렬·필터·편집은 바꾸지 않습니다. 생략하면 accessor 값을 저장하고, null·undefined를 반환하면 빈 셀로 저장합니다.'],
   ['exportable','true','false이면 열이 보이더라도 CSV·XLSX에서 제외합니다. 동작 버튼만 있는 열에 사용합니다. 내보내기 버튼은 DataGrid의 exportable로 표시합니다.'],
+  ['numberOptions','undefined','숫자의 쉼표, 소수 자릿수, 단위, 입력 범위와 증감 폭입니다. 셀, number 편집기와 number 필터에 함께 적용합니다. cell이나 valueFormatter가 있으면 셀 표시는 그 결과를 사용합니다.'],
+  ['valueFormatter','undefined','원시 값을 셀에 표시할 문자열로 바꿉니다. cell 다음, numberOptions보다 먼저 적용합니다. null·undefined·빈 문자열에는 호출하지 않습니다. valueParser와 함께 지정하면 text·number·직접 만든 편집기도 이 문자열로 시작합니다.'],
   ['conditionalFormat','undefined','행별로 tone(success·warning·danger·info)과 label을 반환하면 값에 상태 색·아이콘·문구를 덧붙입니다. null이나 undefined면 원래 값을 표시합니다. 편집과 정렬·필터·내보내기에는 적용하지 않습니다.'],
-  ['cell','undefined','화면에 표시할 셀만 바꿉니다. 생략하면 accessor의 값을 표시하고 null·undefined는 대시로 표시합니다.'],
+  ['cell','undefined','화면에 표시할 셀만 바꿉니다. 생략하면 valueFormatter, numberOptions, accessor 순서로 표시할 값을 정하고 null·undefined는 대시로 표시합니다.'],
   ['sortable','true','false이면 정렬 버튼을 표시하지 않고 이 열의 정렬 모델도 적용하지 않습니다.'],
   ['align',"'start'",'헤더와 셀의 텍스트 정렬입니다. 금액·수량에는 end를 사용합니다.'],
   ['width','160px','숫자, 숫자 문자열, px, %를 지원합니다. 비율은 선택 열 52px을 제외한 뷰포트 폭 기준입니다. auto·fr·calc() 등은 160px로 대체하고 min/max 범위를 적용합니다. 뷰포트 폭을 측정하기 전에는 % 너비도 160px로 표시합니다.'],
@@ -148,12 +150,14 @@ const columnProps: readonly PropertyRow[] = [
   ['card',"'field'",'cardBreakpoint로 행을 카드로 표시할 때 열을 놓을 자리입니다. title은 카드 제목, aside는 제목 오른쪽, field는 열 제목과 값, action은 카드 아래의 동작이고 hidden은 카드에서만 숨깁니다. title을 지정한 열이 없으면 자리를 정하지 않은 첫 열이 제목이 됩니다. 표시 열에서 숨긴 열은 카드에도 표시하지 않습니다.'],
   ['pinned','undefined','start는 시작 쪽, end는 끝 쪽에 열을 고정합니다. 오른쪽에서 왼쪽으로 읽는 화면은 방향이 반대입니다. 선택 열은 시작 쪽에 둡니다. 다른 열을 표시할 공간이 없거나 화면이 600px 이하이면 양쪽 고정을 함께 풀고, 공간이 생기면 다시 고정합니다.'],
   ['filter','undefined','text는 대소문자와 띄어쓰기를 구분하지 않는 부분 일치, number는 NumberField 두 개로 입력하는 최소·최대 포함 범위, date는 시작일과 종료일을 포함한 기간, select는 문자열 완전 일치입니다. date는 값의 앞부분에 적힌 연월일만 비교하고 시간대를 바꾸지 않으며, 비었거나 날짜가 아닌 값은 기간을 지정하면 제외합니다. multi-select는 문자열 배열 중 하나와 일치하면 통과(OR)하며 다른 열·전체 검색과는 AND로 결합합니다. 빈 배열은 전체 조회입니다. select·multi-select 목록과 date의 달력은 스크롤 영역에 잘리지 않습니다.'],
-  ['filterGrouping','false','number 필터의 최소·최대 입력에 천 단위 쉼표를 표시합니다. 숫자를 입력하면 바로 적용하며 filters와 서버 요청에는 쉼표 없는 문자열이 전달됩니다.'],
+  ['filterGrouping','numberOptions.grouping','number 필터의 최소·최대 입력에 천 단위 쉼표를 표시합니다. 지정하면 numberOptions.grouping보다 우선합니다. 숫자를 입력하면 바로 적용하며 filters와 서버 요청에는 쉼표 없는 문자열이 전달됩니다.'],
   ['filterOptions','[]','select·multi-select 공통 선택지입니다. value는 accessor 결과를 문자열로 바꾼 값과 비교합니다. select는 빈 문자열이 전체 조회이며 multi-select는 빈 배열 또는 키 생략이 전체 조회입니다. multi-select의 빈 문자열 선택지는 미지정(null·undefined·빈 문자열) 값과 일치합니다.'],
   ['editable','false','true이면 편집 버튼을 표시합니다. 함수로 행마다 허용 여부를 정할 수 있습니다. onCellEdit 또는 onCellSave가 필요합니다.'],
   ['editor',"'text'",'text, number, select, date 중 하나나 (editor, row) => ReactNode 함수를 전달합니다. 날짜는 YYYY-MM-DD, 선택은 항목의 value, 숫자도 문자열로 전달합니다.'],
   ['editorOptions','filterOptions','select에서 고를 항목 목록입니다. 행을 받는 함수로 선택지를 다르게 구성할 수도 있습니다.'],
-  ['validate','undefined','저장 직전에 검사합니다. 오류 문자열을 반환하면 저장하지 않고 입력에 오류를 표시합니다. undefined 또는 빈 문자열이면 통과합니다.'],
+  ['valueParser','undefined','바뀐 입력을 저장할 문자열로 변환합니다. number에서는 쉼표와 단위를 뺀 숫자를 받습니다. 빈 값과 바꾸지 않은 값에는 호출하지 않습니다. Error를 던지면 저장하지 않고 message를 표시합니다.'],
+  ['validate','undefined','valueParser로 변환한 값을 저장 직전에 검사합니다. 오류 문자열을 반환하면 저장하지 않고 입력에 오류를 표시합니다. undefined 또는 빈 문자열이면 통과합니다.'],
+  ['valueSetter','undefined','검사를 통과한 값을 반영한 새 행을 만들어 nextRow로 전달합니다. 받은 행을 직접 바꾸지 마세요. 바꾸지 않은 값에는 호출하지 않으며, Error를 던지면 저장하지 않고 message를 표시합니다. rows는 앱에서 갱신합니다.'],
 ];
 
 const events: readonly EventRow[] = [
@@ -168,7 +172,7 @@ const events: readonly EventRow[] = [
   ["onHiddenColumnIdsChange", '표시 열 메뉴에서 열을 숨기거나 표시할 때, ‘기본 열 복원’으로 구성이 바뀔 때 숨긴 열 ID 전체를 전달합니다.', 'hiddenColumnIds를 갱신하거나 받은 목록을 저장합니다. 지금 없는 열의 ID도 목록에 남아 있습니다.'],
   ["onColumnWidthsChange", '너비 끌기를 마칠 때, 방향키·Home·End로 한 번 조절할 때, Enter·더블클릭으로 원래 너비를 복구할 때 한 번씩 호출합니다. 끄는 동안과 너비가 그대로일 때는 호출하지 않습니다.', 'columnWidths를 갱신하거나 받은 객체를 저장합니다. 앞쪽 flex·% 열의 현재 너비도 포함하므로 그대로 다시 전달하면 같은 배치가 됩니다.'],
   ["onColumnOrderChange", '열을 옮기거나 기본 순서로 복원할 때 호출합니다.', '숨긴 열까지 포함한 ID 순서를 반영합니다. 기본 순서로 복원하면 처음의 defaultColumnOrder를 받습니다.'],
-  ["onCellEdit", '입력 검사와 validate를 통과한 값을 동기 방식으로 확정합니다.', 'rowId와 columnId로 rows를 갱신합니다. value는 문자열이므로 숫자가 필요하면 변환하세요. onCellSave가 있으면 이 콜백은 호출하지 않습니다.'],
+  ["onCellEdit", '입력 검사와 validate를 통과한 값을 동기 방식으로 확정합니다.', 'rowId와 columnId로 rows를 갱신합니다. value는 문자열이므로 숫자가 필요하면 변환하세요. valueSetter가 있는 열은 nextRow로 행을 교체할 수 있습니다. valueParser나 valueSetter가 있는 열은 값이 바뀌었을 때만 호출합니다. onCellSave가 있으면 이 콜백은 호출하지 않습니다.'],
   ["onCellSave", '바뀐 값을 비동기로 저장합니다. 기다리는 동안 같은 셀을 중복으로 저장하지 않습니다.', '성공하면 rows에 확정값을 반영한 뒤 Promise를 완료합니다. { error: 사유 }를 반환하거나 Promise를 거절하면 초안을 유지하고 다시 저장할 수 있습니다.'],
   ["onFocus", '포커스가 밖에서 그리드 안으로 들어올 때 한 번 호출합니다. 안에서 이동하거나 셀 편집을 열고 닫을 때는 호출하지 않습니다.', '그리드에 들어왔을 때 필요한 안내나 데이터를 준비합니다.'],
   ["onBlur", '포커스가 툴바·표·하단과 팝업을 모두 벗어날 때 한 번 호출합니다.', '사용자가 그리드를 방문했는지 기록합니다. 저장은 onCellEdit 또는 onCellSave에서 처리하세요.'],
@@ -453,6 +457,15 @@ export function DataGridReference() {
         ['pinDataGridColumns(columns, pinnedColumns)','원본을 그대로 두고 각 열에 보기의 고정 방향을 반영한 배열을 반환합니다.'],
         ['isSameDataGridView(a, b)','두 보기의 열 배치와 밀도를 비교합니다. 열을 숨긴 순서와 너비를 바꾼 순서는 무시합니다.'],
       ]} />
+      <PropertyTable title="DataGridNumberOptions" contracts="DataGridNumberOptions" rows={[
+        ['grouping','false','셀, 편집기와 필터에 천 단위 쉼표를 표시합니다. 저장값과 필터 값에는 쉼표가 없습니다.'],
+        ['decimals',"'any'",'소수 자릿수의 상한입니다. 0~6 또는 any를 지정합니다. 셀은 반올림해 표시하고 편집기는 넘긴 입력을 오류로 안내합니다. 필터 입력은 제한하지 않습니다.'],
+        ['prefix','undefined','숫자 앞에 표시할 단위입니다.'],
+        ['suffix','undefined','숫자 뒤에 표시할 단위입니다. valueParser가 있는 열의 필터에는 prefix와 suffix를 표시하지 않습니다.'],
+        ['min','undefined','편집기에 입력할 수 있는 최솟값입니다. valueParser로 변환하기 전의 입력을 검사합니다. 필터에는 적용하지 않습니다.'],
+        ['max','undefined','편집기에 입력할 수 있는 최댓값입니다. 적용 기준은 min과 같습니다.'],
+        ['step','1','증감 버튼과 방향키로 바꾸는 폭입니다. decimals로 나타낼 수 있는 양수여야 합니다. valueParser가 있는 열의 필터에는 적용하지 않습니다.'],
+      ]} />
       <PropertyTable title="DataGridEditorOption" contracts="DataGridEditorOption" rows={[
         ['value','필수','저장할 문자열입니다. 빈 문자열은 값을 지우는 항목입니다.'],
         ['label','필수','목록에 표시할 이름입니다.'],
@@ -476,6 +489,7 @@ type DataGridFilters = Record<string, string | string[] | { min?: string; max?: 
 type DataGridExportFormat = 'csv' | 'xlsx';
 type DataGridCellEdit<T> = {
   row: T; rowId: string; columnId: string; value: string;
+  nextRow?: T; // valueSetter를 지정한 열에서만 전달합니다.
 };
 
 // text/select는 문자열, multi-select는 배열, number는 min/max 문자열입니다.

@@ -266,14 +266,62 @@ const rootClasses = cva("idsField-root", {
   },
 });
 
+/** The number settings a grid column shares between its cells, editor and filter. */
+export type CellNumberProps = Pick<
+  NumberFieldProps,
+  "grouping" | "decimals" | "min" | "max" | "step"
+> & { prefix?: string; suffix?: string };
+
+const fractionLength = (text: string) => text.split(".")[1]?.length ?? 0;
+const allowedDecimals = (decimals: number) =>
+  Number.isInteger(decimals) ? Math.max(0, Math.min(6, decimals)) : 0;
+
 /** A cell owns its commit timing and errors, including partially typed values. */
-export function cellDecimal(raw: string): string | undefined {
-  const places = halfWidth(raw).split(".")[1]?.length ?? 0;
-  const number = readNumber(raw, places, false, []);
+export function cellDecimal(
+  raw: string,
+  { grouping = false, prefix, suffix }: CellNumberProps = {}
+): string | undefined {
+  const places = fractionLength(halfWidth(raw));
+  const number = readNumber(raw, places, grouping, numberMarks(suffix, prefix));
   if (number.error) return undefined;
   if (number.value == null) return "";
   const value = formatNumber(number.value, places, false, number.digits);
   return Number.isFinite(Number(value)) ? value : undefined;
+}
+
+/** Why a decimal from cellDecimal cannot be saved with these settings. */
+export function cellDecimalIssue(
+  value: string,
+  { grouping = false, decimals = "any", min, max }: CellNumberProps,
+  messages: NumberFieldMessages
+): string | undefined {
+  if (!value) return undefined;
+  const allowed = decimals === "any" ? Infinity : allowedDecimals(decimals);
+  if (fractionLength(value) > allowed)
+    return allowed ? messages.maxDecimals(allowed) : messages.integer;
+  const scale = Math.max(...[value, min ?? "", max ?? ""].map(fractionLength));
+  const amount = (text = "") => parseNumber(text, scale, false).value;
+  const number = amount(value)!, low = amount(min), high = amount(max);
+  if (low != null && number < low) return messages.min(formatNumber(low, scale, grouping));
+  if (high != null && number > high) return messages.max(formatNumber(high, scale, grouping));
+  return undefined;
+}
+
+/** A value as text for reading, rounded to the decimals. Undefined when it is not a number. */
+export function formatCellDecimal(
+  text: string,
+  { grouping, decimals = "any", prefix = "", suffix = "" }: CellNumberProps
+): string | undefined {
+  const places = fractionLength(text);
+  const { value, digits } = parseNumber(text, places, false);
+  if (value == null) return undefined;
+  const shown = decimals === "any" ? places : Math.min(places, allowedDecimals(decimals));
+  const scale = 10n ** BigInt(places - shown);
+  const rounded = ((value < 0n ? -value : value) + scale / 2n) / scale;
+  const sign = value < 0n && rounded ? "-" : "";
+  // Zeros written in the value stay, but rounding does not add any.
+  const amount = formatNumber(rounded, shown, grouping, places > shown ? 0 : digits);
+  return `${sign}${prefix}${amount}${suffix}`;
 }
 
 export const NumberFieldControl = React.forwardRef<HTMLInputElement, NumberFieldProps & {cellEditor?: boolean}>(
@@ -329,7 +377,7 @@ export const NumberFieldControl = React.forwardRef<HTMLInputElement, NumberField
     const initial = (value === undefined ? defaultValue : value) ?? "";
     const precision = (input: string) => decimals === "any"
       ? Math.max(...[input, initial, min, max, step].map(raw => halfWidth(raw ?? "").split(".")[1]?.length ?? 0))
-      : Number.isInteger(decimals) ? Math.max(0, Math.min(6, decimals)) : 0;
+      : allowedDecimals(decimals);
     const [draft, setDraft] = React.useState(() =>
       formatNumberDraft(initial, precision(initial), grouping)
     );

@@ -5,6 +5,7 @@ import type { DataGridMessages } from '../locale/messages';
 import { NumberField } from '../number-field/NumberField';
 import { MultiSelect, Select } from '../select/Select';
 import { Table, TableCell, TableHeader, TableHeaderCell, TableRow } from '../table/Table';
+import { filterNumberProps } from './data-grid-cell-value';
 import type { DataGridColumnLayout } from './data-grid-column-layout';
 import type { DataGridColumnMove } from './data-grid-column-move';
 import type { DataGridColumn, DataGridFilters, DataGridSort } from './data-grid-types';
@@ -94,8 +95,8 @@ export function renderDataGridFilter<T>(
   if (column.filter === 'number') {
     const bound = (key: 'min' | 'max') => (
       <NumberField
-        hideLabel hideStepper changeOnInput decimals="any" size={size}
-        grouping={column.filterGrouping}
+        hideLabel hideStepper changeOnInput size={size}
+        {...filterNumberProps(column)}
         label={key === 'min' ? text.filterMin(column.header) : text.filterMax(column.header)}
         placeholder={key === 'min' ? text.minPlaceholder : text.maxPlaceholder}
         value={range?.[key] || null}

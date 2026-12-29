@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 // #267, #279, #280: the copied editing examples.
 const open = async (page, section) => {
-  const label = section === 'data-grid-async-edit' ? '서버 저장 발주 목록' : '셀 편집 발주 목록';
+  const label = {'data-grid-async-edit': '서버 저장 발주 목록', 'data-grid-number-format': '프로젝트 예산', 'data-grid-value-setter': '계약 예산'}[section] ?? '셀 편집 발주 목록';
   await page.goto(`/index.html#/components/data-grid?section=${section}`);
   const grid = page.locator(`#${section}`).getByRole('group', { name: label, exact: true });
   return { grid, button: name => grid.getByRole('button', { name, exact: true }), editor: column => grid.getByRole('group', { name: `${column} 편집`, exact: true }) };
@@ -73,4 +73,44 @@ test('the order example saves and continues editing with Tab in either direction
   await expect(qty).toBeFocused();
   await expect(qty).toHaveValue('42');
   await expect(editor('수량').getByRole('button',{name:'수량 취소'})).toBeInViewport();
+});
+
+test('the number example formats an amount and saves a percentage as a fraction', { tag: '@mobile' }, async ({ page }) => {
+  const { grid, button, editor } = await open(page, 'data-grid-number-format');
+  const row = grid.locator('tbody tr').first();
+  await expect(row).toContainText('1,250,000원');
+  await button('물류 시스템 개편 예산 편집').click();
+  await expect(editor('예산').getByRole('spinbutton')).toHaveValue('1,250,000');
+  await editor('예산').getByRole('spinbutton').fill('1,300,000원');
+  await page.keyboard.press('Enter');
+  await expect(row).toContainText('1,300,000원');
+  await expect(grid).toContainText('budget = "1300000"');
+  await button('물류 시스템 개편 진행률 편집').click();
+  await expect(editor('진행률').getByRole('spinbutton')).toHaveValue('56');
+  await editor('진행률').getByRole('spinbutton').fill('75');
+  await page.keyboard.press('Enter');
+  await expect(row).toContainText('75%');
+  await expect(grid).toContainText('progress = "0.75"');
+});
+
+test('the nested budget is applied after a retry and without a server', { tag: '@mobile' }, async ({ page }) => {
+  const { grid, button, editor } = await open(page, 'data-grid-value-setter');
+  const row = grid.locator('tbody tr').first();
+  await grid.getByRole('checkbox', { name: '서버 연결 끊기' }).check();
+  await button('물류 시스템 개편 예산 편집').click();
+  await editor('예산').getByRole('spinbutton').fill('2000000');
+  await page.keyboard.press('Enter');
+  await expect(editor('예산').getByRole('alert')).toBeVisible();
+  await expect(editor('예산').getByRole('spinbutton')).toHaveValue('2,000,000');
+  await grid.getByRole('checkbox', { name: '서버 연결 끊기' }).uncheck();
+  await button('예산 저장').click();
+  await expect(row).toContainText('2,000,000원');
+  await grid.getByRole('checkbox', { name: '서버에 저장' }).uncheck();
+  await button('물류 시스템 개편 담당자 편집').click();
+  await editor('담당자').getByRole('textbox').fill('최다인');
+  await page.keyboard.press('Enter');
+  await button('물류 시스템 개편 예산 편집').click();
+  await editor('예산').getByRole('spinbutton').fill('2500000');
+  await page.keyboard.press('Enter');
+  for (const value of ['물류 시스템 개편', '최다인', '2,500,000원']) await expect(row).toContainText(value);
 });
