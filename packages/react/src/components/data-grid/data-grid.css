@@ -761,7 +761,6 @@
 .idsDataGrid-filterRow {
   :where(&) .idsField-input {
     box-sizing: border-box;
-    height: var(--_ids-control-height);
     padding-inline: var(--ids-space-02);
   }
 }

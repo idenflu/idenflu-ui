@@ -64,7 +64,7 @@ test('multi-filter summaries follow sm md lg sizing and fixed popups fit the vie
     await expect(grid.locator('.idsDataGrid-filterRow')).toHaveAttribute('data-size',size);
     const expected=await grid.locator('.idsDataGrid-search .idsField-group').evaluate(element=>element.getBoundingClientRect().height);
     // Closed MultiSelect popups keep their search inputs in the DOM; compare only the filter controls shown in the row.
-    const heights=await grid.locator('.idsDataGrid-filterRow input.idsField-input,.idsDataGrid-filterRow button[role="combobox"]').filter({visible:true}).evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().height));
+    const heights=await grid.locator('.idsDataGrid-filterRow input.idsField-input,.idsDataGrid-filterRow button[role="combobox"]').filter({visible:true}).evaluateAll(elements=>elements.map(element=>(element.closest('.idsField-group') ?? element).getBoundingClientRect().height));
     expect(heights).toHaveLength(5);for(const height of heights)expect(height).toBeCloseTo(expected,0);
     expect(await row.evaluate(element=>element.getBoundingClientRect().height)).toBeCloseTo(bodyHeight,0);
     const opened=await open(grid,'담당 팀 필터');

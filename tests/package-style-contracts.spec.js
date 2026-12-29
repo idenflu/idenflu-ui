@@ -2875,9 +2875,14 @@ test('DataGrid uses independent control sizes and semantic slots with only publi
   await expect(toolbar.locator('.idsField-group')).toHaveCSS('height','40px');
   const filterRow = root.locator('.idsDataGrid-filterRow');
   await expect(filterRow).toHaveAttribute('data-size','lg');
-  for (const item of await filterRow.locator('input.idsField-input, button[role=combobox]').all()) {
+  const filters = filterRow.locator('input.idsField-input:not([role=spinbutton]), .idsDataGrid-numberFilter .idsField-group, button[role=combobox]');
+  await expect(filters).toHaveCount(4);
+  for (const item of await filters.all()) {
     await expect(item).toHaveCSS('height','40px');
   }
+  const bounds = filterRow.getByRole('spinbutton');
+  await expect(bounds).toHaveCount(2);
+  for (const input of await bounds.all()) await expect(input).toHaveCSS('height','38px');
   await expect(root.locator('.idsDataGrid-pageSize .idsSelect-trigger')).toHaveCSS('height','36px');
   await expect(root.locator('thead th').first()).toHaveCSS('height','40px');
   const selected = root.locator('tbody tr[data-selected="true"] > td').first();

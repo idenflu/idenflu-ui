@@ -17,8 +17,20 @@ async function expectFilterSize(grid, size, count) {
   expect(expected).toBeGreaterThan(0);
   const controls = filterControls(row);
   await expect(controls).toHaveCount(count);
-  const heights = await controls.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().height));
-  for (const height of heights) expect(height).toBeCloseTo(expected,0);
+  // NumberField draws its border on the group. The input must fit between its borders.
+  const sizes = await controls.evaluateAll(elements => elements.map(element => {
+    const group = element.closest('.idsField-group');
+    const outer = (group ?? element).getBoundingClientRect();
+    const inner = element.getBoundingClientRect();
+    return {height:outer.height, top:inner.top - outer.top, bottom:outer.bottom - inner.bottom, grouped:!!group};
+  }));
+  for (const {height, top, bottom, grouped} of sizes) {
+    expect(height).toBeCloseTo(expected,0);
+    if (grouped) {
+      expect(top).toBeCloseTo(1,0);
+      expect(bottom).toBeCloseTo(1,0);
+    }
+  }
   expect(await grid.locator('.idsDataGrid-search .idsField-group').evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(expected,0);
 }
 
