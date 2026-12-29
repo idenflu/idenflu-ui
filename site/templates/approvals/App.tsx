@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Button, Select, Skeleton } from "@idenflu/idf-ui-react";
+import { Alert, Button, Select, Skeleton } from "@idenflu/idf-ui-react";
 import { PlusIcon } from "@idenflu/idf-ui-react/icons";
 import { AppFrame, LoadError, PageHead } from "../shared/AppFrame";
 import { ConfirmAction } from "../shared/ConfirmAction";
@@ -9,6 +9,7 @@ import { people, type ApprovalDocument } from "./data";
 import { DocumentDetail } from "./DocumentDetail";
 import { DocumentEditor } from "./DocumentEditor";
 import { DocumentList, type ListFilters } from "./DocumentList";
+import { isReturned } from "./rules";
 
 const views = [{ value: "inbox", label: "결재함" }, { value: "mine", label: "내 기안" }] as const;
 type View = (typeof views)[number]["value"];
@@ -32,9 +33,13 @@ function Documents({ api, view, onViewChange, opened, onOpenedChange, guard, onD
   const [filters, setFilters] = React.useState<ListFilters>({ inbox: "waiting", mine: "all" });
   /** 목록으로 돌아왔을 때 포커스를 둘 문서입니다. null이면 목록 제목입니다. */
   const [returned, setReturned] = React.useState<{ id: string | null } | null>(null);
+  /** 다른 사람이 먼저 처리해 실행하지 않은 요청의 안내입니다. 다른 문서나 사용자로 옮기면 지웁니다. */
+  const [conflict, setConflict] = React.useState("");
+  React.useEffect(() => setConflict(""), [me, view]);
   const document = opened?.id ? documents.data?.find((item) => item.id === opened.id) : undefined;
 
   const close = (id: string | null) => {
+    setConflict("");
     onDirtyChange(false);
     onOpenedChange(null);
     setReturned({ id });
@@ -49,32 +54,51 @@ function Documents({ api, view, onViewChange, opened, onOpenedChange, guard, onD
   if (opened?.mode === "edit" && documents.data) return (
     <DocumentEditor api={api} me={me} document={document} onDirtyChange={onDirtyChange} onSaved={documents.replace} onSubmitted={saved}
       onCancel={(id) => guard(() => {
-        if (document?.status !== "rejected") return close(id);
-        // 반려된 문서는 상세에서 열었으므로 그 화면으로 돌아갑니다.
+        if (!document || !isReturned(document)) return close(id);
+        // 반려되거나 회수한 문서는 상세에서 열었으므로 그 화면으로 돌아갑니다.
         onDirtyChange(false);
         onOpenedChange({ mode: "detail", id: document.id });
       })} />
   );
+  const notice = conflict && <Alert severity="warning" role="alert">{conflict}</Alert>;
   if (opened?.mode === "detail" && document) return (
-    <DocumentDetail key={document.id} api={api} me={me} document={document} onBack={() => close(document.id)} onEdit={() => onOpenedChange({ mode: "edit", id: document.id })}
-      onDecided={(next) => {
-        documents.replace(next);
-        close(null);
-      }} />
+    <>
+      {notice}
+      <DocumentDetail key={document.id} api={api} me={me} document={document} onBack={() => close(document.id)}
+        onEdit={() => {
+          setConflict("");
+          onOpenedChange({ mode: "edit", id: document.id });
+        }}
+        onDecided={(next) => {
+          documents.replace(next);
+          close(null);
+        }}
+        onChange={documents.replace}
+        onConflict={(error) => {
+          documents.replace(error.documents);
+          // 회수된 문서처럼 더 볼 수 없으면 목록에서 이유를 알립니다.
+          if (!error.documents.some((item) => item.id === document.id)) close(null);
+          setConflict(error.message);
+        }} />
+    </>
   );
   return (
     <>
       <PageHead title={view === "inbox" ? "결재함" : "내 기안"}
-        description={view === "inbox" ? "내 차례가 된 문서를 확인하고 승인하거나 반려합니다." : "작성한 문서의 결재 상태를 확인하고 반려된 문서를 다시 올립니다."}>
+        description={view === "inbox" ? "내 차례가 되었거나 위임받은 문서를 확인하고 승인하거나 반려합니다." : "작성한 문서의 결재 상태를 확인하고, 돌아온 문서를 고쳐 다시 올립니다."}>
         <Select className="apv-user" size="sm" label="예제 사용자" labelPosition="left" options={people} value={me} onValueChange={setMe} />
         <Button onClick={() => onOpenedChange({ mode: "edit" })}><PlusIcon />새 기안</Button>
       </PageHead>
+      {notice}
       {documents.loading && <Skeleton shape="rounded" height={420} />}
       {documents.failed && <LoadError target="결재 문서를" onRetry={documents.reload} />}
       {documents.data && (
         <DocumentList key={view} api={api} me={me} view={view} documents={documents.data} filters={filters} onFiltersChange={setFilters}
           returned={returned} onReturned={() => setReturned(null)} onChange={documents.replace}
-          onOpen={(item) => onOpenedChange({ mode: item.status === "draft" ? "edit" : "detail", id: item.id })} />
+          onOpen={(item) => {
+            setConflict("");
+            onOpenedChange({ mode: item.status === "draft" ? "edit" : "detail", id: item.id });
+          }} />
       )}
     </>
   );

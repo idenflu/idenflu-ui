@@ -1,14 +1,16 @@
 import * as React from "react";
-import { Alert, AlertDescription, AlertTitle, Button, Skeleton, useToast } from "@idenflu/idf-ui-react";
+import { Alert, AlertDescription, AlertTitle, Button, Select, Skeleton, useToast } from "@idenflu/idf-ui-react";
 import { AppFrame, LoadError, PageHead } from "../shared/AppFrame";
 import { ConfirmAction } from "../shared/ConfirmAction";
-import { useExample, useFocusFallback, useLast, useLoad, useView, type Loaded } from "../shared/hooks";
-import { messageOf } from "../shared/server";
-import { createJobsApi, type Job, type JobsApi, type Work } from "./api";
+import { useExample, useFocusFallback, useLast, useLoad, useView, type Loaded, type Situations } from "../shared/hooks";
+import { messageOf, Rejection } from "../shared/server";
+import { createJobsApi, startOutcomes, Unconfirmed, type Job, type JobsApi, type StartOutcome, type Work } from "./api";
 import { Customers } from "./Customers";
+import type { JobKind } from "./data";
 import { JobDetail } from "./JobDetail";
 import { JobList, type Filter, type JobHandlers } from "./JobList";
 import { countOf, isActive, titleOf } from "./labels";
+import { PendingRequest, type Unsettled } from "./PendingRequest";
 
 const views = [{ value: "jobs", label: "작업 현황" }, { value: "customers", label: "거래처" }] as const;
 type View = (typeof views)[number]["value"];
@@ -40,6 +42,10 @@ function usePolling(work: Loaded<Work>, load: JobsApi["work"], paused: boolean) 
   return { lost: lost && active, reconnect: () => setLost(false) };
 }
 
+let requests = 0;
+/** 서버가 같은 요청을 두 번 접수하지 않도록 시작할 때마다 새 번호를 붙입니다. */
+const createRequestId = () => `R-${Date.now().toString(36)}-${(requests += 1)}`;
+
 /** 진행 중이던 작업이 끝나면 어느 메뉴에 있든 한 번 알립니다. */
 function useFinishNotice(jobs: Job[] | undefined, onFinish: (job: Job) => void) {
   const before = React.useRef<Job[]>([]);
@@ -53,29 +59,38 @@ function useFinishNotice(jobs: Job[] | undefined, onFinish: (job: Job) => void) 
   }, [jobs]);
 }
 
-function Operations({ api, view, onViewChange, opened, onOpenedChange }: {
+function Operations({ api, view, onViewChange, opened, onOpenedChange, unsettled, onUnsettledChange }: {
   api: JobsApi; view: View; onViewChange: (view: View) => void; opened: string | null; onOpenedChange: (id: string | null) => void;
+  /** 접수 여부를 모르는 시작 요청입니다. 메뉴를 옮기거나 조회에 실패해도 남도록 App이 보관합니다. */
+  unsettled: Unsettled | null; onUnsettledChange: (request: Unsettled | null) => void;
 }) {
   const toast = useToast();
   const work = useLoad(api.work);
   const [saving, setSaving] = React.useState(false);
-  const { lost, reconnect } = usePolling(work, api.work, saving);
+  const { lost, reconnect } = usePolling(work, api.work, saving || unsettled?.state === "unknown");
   const [filter, setFilter] = React.useState<Filter>("all");
   const [returnTo, setReturnTo] = React.useState<string | null>(null);
   const [cancelling, setCancelling] = React.useState<string | null>(null);
   const [pending, setPending] = React.useState<string | null>(null);
   const [failure, setFailure] = React.useState<JobHandlers["failure"]>(null);
+  const [selected, setSelected] = React.useState<string[]>([]);
+  const [outcome, setOutcome] = React.useState<StartOutcome>("accepted");
+  const [settling, setSettling] = React.useState(false);
   const heading = React.useRef<HTMLHeadingElement>(null);
+  const notice = React.useRef<HTMLElement>(null);
   const keepFocus = useFocusFallback(heading, cancelling !== null);
+  const keepNotice = useFocusFallback(notice);
   const jobs = work.data?.jobs;
   const find = (id: string | null) => jobs?.find((job) => job.id === id);
   const shown = view === "jobs" ? find(opened) : undefined;
   const target = find(useLast(cancelling));
 
-  const save = async (request: Promise<Work>) => {
+  /** onSaved는 새 목록을 표시하는 렌더링에 함께 반영할 변경입니다. */
+  const save = async (request: Promise<Work>, onSaved?: () => void) => {
     setSaving(true);
     try {
       const next = await request;
+      onSaved?.();
       work.replace(next);
       reconnect();
       return next;
@@ -99,6 +114,62 @@ function Operations({ api, view, onViewChange, opened, onOpenedChange }: {
     announce(job, failed ? "warning" : "success", failed
       ? `${titleOf(job)}을 마쳤습니다. ${failed}곳에 보내지 못했습니다.` : `${titleOf(job)}을 마쳤습니다. ${job.items.length}곳에 모두 보냈습니다.`);
   });
+
+  /** 접수되면 true를 반환합니다. 응답을 받지 못하면 같은 번호로 확인할 수 있게 요청을 남기고 false를 반환합니다. */
+  const start = async (kind: JobKind, ids: string[], requestId: string) => {
+    setOutcome("accepted");
+    try {
+      const { jobs: next } = await save(api.start(kind, ids, requestId), () => {
+        setSelected([]);
+        onUnsettledChange(null);
+      });
+      announce(next.find((job) => job.requestId === requestId)!, "info", `${ids.length}곳에 보내기 시작했습니다.`);
+      return true;
+    } catch (error) {
+      if (!(error instanceof Unconfirmed)) throw error;
+      onUnsettledChange({ requestId, kind, ids, state: "unknown", failure: "" });
+      return false;
+    }
+  };
+  // 확인하거나 목록을 다시 조회한 결과에 같은 번호의 작업이 있으면 접수된 것입니다. 새로 시작하지 않고 그 작업에 연결합니다.
+  const linked = unsettled && jobs?.find((job) => job.requestId === unsettled.requestId);
+  const settle = React.useRef<(job: Job) => void>(() => {});
+  React.useEffect(() => {
+    settle.current = (job) => {
+      onUnsettledChange(null);
+      setSelected([]);
+      announce(job, "success", `이미 접수된 작업입니다. 다시 보내지 않고 ${job.id}에 연결했습니다.`);
+      keepFocus();
+    };
+  });
+  React.useEffect(() => { if (linked) settle.current(linked); }, [linked]);
+  const check = async () => {
+    if (!unsettled) return;
+    setSettling(true);
+    try {
+      const next = await save(api.lookup());
+      if (next.jobs.some((job) => job.requestId === unsettled.requestId)) return;
+      onUnsettledChange({ ...unsettled, state: "absent", failure: "" });
+      keepNotice();
+    } catch {
+      onUnsettledChange({ ...unsettled, failure: "처리 여부도 확인하지 못했습니다. 연결을 확인한 뒤 다시 확인하세요." });
+    } finally {
+      setSettling(false);
+    }
+  };
+  /** 같은 번호로 보내므로 늦게 도착한 앞선 요청이 있어도 한 번만 접수됩니다. */
+  const resend = async () => {
+    if (!unsettled) return;
+    setSettling(true);
+    try {
+      if (await start(unsettled.kind, unsettled.ids, unsettled.requestId)) keepFocus();
+      else keepNotice();
+    } catch (error) {
+      onUnsettledChange({ ...unsettled, failure: error instanceof Rejection ? messageOf(error) : "이번에도 접수하지 못했습니다. 보낸 안내는 없습니다." });
+    } finally {
+      setSettling(false);
+    }
+  };
 
   const retry = async (job: Job) => {
     setPending(job.id);
@@ -132,7 +203,23 @@ function Operations({ api, view, onViewChange, opened, onOpenedChange }: {
     <>
       {!shown && (view === "jobs"
         ? <PageHead title="작업 현황" description="거래처에 보내는 안내의 진행 상황과 결과를 확인합니다."><Button onClick={() => onViewChange("customers")}>새 작업</Button></PageHead>
-        : <PageHead title="거래처" description="안내를 보낼 거래처를 고릅니다." />)}
+        : (
+          <PageHead title="거래처" description="안내를 보낼 거래처를 고릅니다.">
+            {/* 실제 앱에서는 지웁니다. 다음에 시작하는 작업 한 번의 응답을 고르는 예제입니다. */}
+            <Select className="job-outcome" size="sm" label="다음 시작 응답" labelPosition="left" options={startOutcomes} value={outcome}
+              onValueChange={(value) => {
+                setOutcome(value as StartOutcome);
+                api.simulateStart(value as StartOutcome);
+              }} />
+          </PageHead>
+        ))}
+      {unsettled && (
+        <PendingRequest request={unsettled} pending={settling} region={notice} onCheck={() => void check()} onResend={() => void resend()}
+          onDiscard={() => {
+            onUnsettledChange(null);
+            keepFocus();
+          }} />
+      )}
       {work.loading && <Skeleton shape="rounded" height={420} />}
       {work.failed && <LoadError target="작업과 거래처를" onRetry={work.reload} />}
       {lost && (
@@ -155,8 +242,8 @@ function Operations({ api, view, onViewChange, opened, onOpenedChange }: {
           onOpen={open} onStart={() => onViewChange("customers")} handlers={handlers} />
       )}
       {work.data && view === "customers" && (
-        <Customers work={work.data} heading={heading} onSaveEmail={saveEmail} onOpenJob={open}
-          onStart={async (kind, ids) => announce((await save(api.start(kind, ids))).jobs[0], "info", `${ids.length}곳에 보내기 시작했습니다.`)} />
+        <Customers work={work.data} heading={heading} selected={selected} onSelectedChange={setSelected} blocked={unsettled !== null} notice={notice}
+          onSaveEmail={saveEmail} onOpenJob={open} onStart={(kind, ids) => start(kind, ids, createRequestId())} />
       )}
       <ConfirmAction open={cancelling !== null} onClose={() => setCancelling(null)} title="작업을 취소할까요?" confirmLabel="작업 취소" cancelLabel="계속 처리" destructive
         onConfirm={() => cancel(cancelling!)}>
@@ -171,14 +258,22 @@ function Operations({ api, view, onViewChange, opened, onOpenedChange }: {
 export function App() {
   const [view, setView] = useView<View>(views);
   const [opened, setOpened] = React.useState<string | null>(null);
+  const [unsettled, setUnsettled] = React.useState<Unsettled | null>(null);
   const { api, key, situations } = useExample(createJobsApi);
+  const startOver = (next: () => void) => () => {
+    setUnsettled(null);
+    next();
+  };
+  // 조회에 실패해도 확인할 요청은 남깁니다. 데이터를 바꿀 때만 비웁니다.
+  const reset: Situations = { ...situations, showEmpty: startOver(situations.showEmpty), restore: startOver(situations.restore) };
   return (
-    <AppFrame service="한빛유통" views={views} view={view} situations={situations}
+    <AppFrame service="한빛유통" views={views} view={view} situations={reset}
       onViewChange={(next) => {
         setOpened(null);
         setView(next);
       }}>
-      <Operations key={key} api={api} view={view} onViewChange={setView} opened={opened} onOpenedChange={setOpened} />
+      <Operations key={key} api={api} view={view} onViewChange={setView} opened={opened} onOpenedChange={setOpened}
+        unsettled={unsettled} onUnsettledChange={setUnsettled} />
     </AppFrame>
   );
 }

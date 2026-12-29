@@ -100,6 +100,105 @@ test('cancelling keeps what was sent, and a job that ended first is left alone',
   await noOverflow(page);
 });
 
+const pending = page => page.getByRole('region', {name: '확인이 필요한 요청'});
+/** Starts one job for two customers with the chosen answer of the example server. */
+const startWith = async (page, outcome) => {
+  await page.getByRole('combobox', {name: '다음 시작 응답'}).click();
+  await page.getByRole('option', {name: outcome}).click();
+  for (const name of ['가온식품', '마루커피']) await page.getByRole('checkbox', {name: new RegExp(name)}).check();
+  await button(page, '2곳에 보내기').click();
+  const send = dialog(page, '안내 보내기');
+  await choose(page, send, '거래명세서 발송');
+  await button(send, '보내기 시작').click();
+  return send;
+};
+
+test('a refused start stays in the dialog and is sent once when repeated', both, async ({page}) => {
+  await situation(page, '데이터 없이 시작');
+  await menu(page, '거래처');
+  const send = await startWith(page, '접수 전 실패');
+  await expect(send.getByRole('alert')).toContainText('보낸 안내는 없으므로 다시 시작해도 됩니다');
+  await expect(pending(page)).toHaveCount(0);
+  await button(send, '보내기 시작').click();
+  await expect(send).toBeHidden();
+  await menu(page, '작업 현황');
+  await expect(title(page, '모든 작업 1건')).toBeVisible();
+});
+
+test('a start whose answer was lost is linked to the job that was accepted', both, async ({page}) => {
+  await situation(page, '데이터 없이 시작');
+  await menu(page, '거래처');
+  const send = await startWith(page, '응답 유실과 첫 확인 실패');
+  await expect(send).toBeHidden();
+  await expect(pending(page)).toBeFocused();
+  await expect(pending(page)).toContainText('거래명세서 발송 2곳: 접수 여부를 모릅니다');
+  // Nothing new can start until the answer is known, and the choice of customers is kept.
+  await expect(button(page, '2곳에 보내기')).toBeDisabled();
+  await pass(page, 2);
+  const check = button(page, '처리 여부 확인');
+  await check.press('Enter');
+  await expect(pending(page)).toContainText('처리 여부도 확인하지 못했습니다');
+  await expect(check).toBeFocused();
+  // The request waits in every menu.
+  await menu(page, '작업 현황');
+  await expect(pending(page)).toBeVisible();
+  await noOverflow(page);
+  await check.click();
+  await expect(page.getByText(/이미 접수된 작업입니다. 다시 보내지 않고 J-2406에 연결했습니다/)).toBeVisible();
+  await expect(pending(page)).toHaveCount(0);
+  await expect(title(page, '모든 작업 1건')).toBeFocused();
+  await button(page, /J-2406 상세$/).click();
+  await button(page, '전체 2').click();
+  // The accepted request ran once: a repeated check adds no second attempt.
+  await expect(page.getByText('보냈습니다', {exact: true})).toHaveCount(1);
+  await expect(page.getByText(/번째 시도에서/)).toHaveCount(0);
+  await button(page, '마루커피 이메일 수정').click();
+  const form = dialog(page, '마루커피 이메일 수정');
+  await form.getByRole('textbox', {name: /이메일/}).fill('billing@maru.example');
+  await button(form, '저장').click();
+  await expect(form).toBeHidden();
+  await button(page, /실패한 1곳 다시 시도$/).click();
+  // The clock moves on only after the server has taken the retry.
+  await expect(page.getByText('2곳 중 1곳 처리')).toBeVisible();
+  await pass(page, 4);
+  await expect(page.getByText('완료 2', {exact: true})).toBeVisible();
+  await expect(page.getByText('2번째 시도에서 보냈습니다')).toHaveCount(1);
+  await expect(page.getByText('보냈습니다', {exact: true})).toHaveCount(1);
+});
+
+test('a start that never arrived is sent again only after that is confirmed', both, async ({page}) => {
+  await situation(page, '데이터 없이 시작');
+  await menu(page, '거래처');
+  await startWith(page, '요청이 도착하지 않음');
+  await expect(pending(page)).toBeFocused();
+  await expect(button(page, '다시 보내기')).toHaveCount(0);
+  await button(page, '처리 여부 확인').click();
+  await expect(pending(page)).toContainText('접수되지 않았습니다');
+  await expect(pending(page)).toBeFocused();
+  await situation(page, '다음 저장 실패');
+  await button(page, '다시 보내기').click();
+  await expect(pending(page)).toContainText('이번에도 접수하지 못했습니다');
+  await button(page, '다시 보내기').click();
+  await expect(pending(page)).toHaveCount(0);
+  await expect(page.getByText('2곳에 보내기 시작했습니다.')).toBeVisible();
+  await expect(title(page, '거래처 36곳')).toBeFocused();
+  await menu(page, '작업 현황');
+  await expect(title(page, '모든 작업 1건')).toBeVisible();
+});
+
+test('an unanswered start survives a failed load and is linked when the list is back', both, async ({page}) => {
+  await menu(page, '거래처');
+  await startWith(page, '접수 후 응답 유실');
+  await expect(pending(page)).toBeFocused();
+  await situation(page, '조회 실패로 다시 열기');
+  await expect(pending(page)).toBeVisible();
+  await button(page, '다시 조회').click();
+  await expect(page.getByText(/J-2406에 연결했습니다/)).toBeVisible();
+  await expect(pending(page)).toHaveCount(0);
+  await menu(page, '작업 현황');
+  await expect(title(page, '모든 작업 6건')).toBeVisible();
+});
+
 test('a failed retry can be repeated and a job that leaves the filter hands focus to the list', both, async ({page}) => {
   await page.getByText('실패 있음 1', {exact: true}).click();
   await expect(title(page, '실패 있음 1건')).toBeVisible();
@@ -172,6 +271,14 @@ test('the list, a result and the customers pass axe in each theme', {tag: ['@the
   await menu(page, '거래처');
   await expect(title(page, '거래처 36곳')).toBeVisible();
   await audit();
+  await startWith(page, '요청이 도착하지 않음');
+  await expect(pending(page)).toBeFocused();
+  await expect(dialog(page, '안내 보내기')).toHaveCount(0);
+  await audit();
+  await button(page, '처리 여부 확인').click();
+  await expect(pending(page)).toContainText('접수되지 않았습니다');
+  await audit();
+  await button(page, '보내지 않기').click();
   await situation(page, '조회 실패로 다시 열기');
   await button(page, '다시 조회').click();
   await expect(title(page, '거래처 36곳')).toBeVisible();

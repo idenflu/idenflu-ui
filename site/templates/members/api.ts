@@ -3,7 +3,9 @@ import { Rejection, respond } from "../shared/server";
 import { members as sampleMembers, organizations as sampleOrganizations, type Member, type Organization, type Status } from "./data";
 
 export type Directory = { organizations: Organization[]; members: Member[] };
-export type MemberInput = Pick<Member, "name" | "email" | "organization" | "role" | "phone">;
+export type MemberInput = Pick<Member, "name" | "email" | "organization" | "role" | "workplace" | "phone">;
+/** 여러 명에게 한 번에 정할 수 있는 항목입니다. 키가 없는 항목은 바꾸지 않습니다. */
+export type BulkChanges = Partial<Pick<Member, "organization" | "role" | "workplace">>;
 
 /**
  * 화면이 사용하는 요청 목록입니다. 저장 요청은 바뀐 뒤의 전체 자료를 반환해 목록과 조직별 인원이
@@ -48,6 +50,14 @@ export function createMembersApi(empty: boolean) {
 
     move: (ids: readonly string[], organization: string) => respond("write", () => {
       members = members.map((member) => (ids.includes(member.id) ? { ...member, organization } : member));
+      return directory();
+    }),
+
+    /** 한 명이라도 규칙에 어긋나면 아무도 바꾸지 않습니다. 같은 요청을 다시 보내도 결과가 같습니다. */
+    updateMany: (ids: readonly string[], changes: BulkChanges) => respond("write", () => {
+      if (changes.organization && !organizations.some((item) => item.id === changes.organization))
+        throw new Rejection("고른 조직이 없습니다. 다른 조직을 골라주세요.");
+      keepOwner(members.map((member) => (ids.includes(member.id) ? { ...member, ...changes } : member)));
       return directory();
     }),
 

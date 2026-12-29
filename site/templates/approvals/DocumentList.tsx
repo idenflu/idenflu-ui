@@ -4,14 +4,14 @@ import { ConfirmAction } from "../shared/ConfirmAction";
 import { useFocusFallback, useLast } from "../shared/hooks";
 import type { ApprovalsApi } from "./api";
 import { documentTypes, type ApprovalDocument } from "./data";
-import { currentApprover, nameOf, statusOf, summaryOf, titleOf } from "./rules";
+import { dutyOf, nameOf, statusOf, summaryOf, titleOf } from "./rules";
 
 export type ListFilters = { inbox: string; mine: string };
 const options = {
   inbox: [{ value: "waiting", label: "결재 대기" }, { value: "done", label: "처리 완료" }],
   mine: [
     { value: "all", label: "전체" }, { value: "draft", label: "작성 중" }, { value: "pending", label: "진행 중" },
-    { value: "rejected", label: "반려" }, { value: "approved", label: "완료" },
+    { value: "rejected", label: "반려" }, { value: "recalled", label: "회수" }, { value: "approved", label: "완료" },
   ],
 };
 
@@ -43,9 +43,9 @@ export function DocumentList({ api, me, view, documents, filters, onFiltersChang
   const filter = filters[view];
   const shown = documents.filter((item) => {
     if (view === "mine") return item.author === me && (filter === "all" || item.status === filter);
-    const waiting = currentApprover(item) === me;
-    // 직접 기안한 문서의 상신 이력은 결재로 세지 않습니다.
-    return filter === "waiting" ? waiting : !waiting && item.author !== me && item.history.some((entry) => entry.by === me);
+    const waiting = !!dutyOf(item, me);
+    // 직접 기안한 문서의 상신 이력은 결재로 세지 않습니다. 대결자가 처리한 문서는 원래 결재권자에게도 표시합니다.
+    return filter === "waiting" ? waiting : !waiting && item.author !== me && item.history.some((entry) => entry.by === me || entry.behalfOf === me);
   });
   const label = options[view].find((item) => item.value === filter)?.label;
   const untouched = view === "mine" && filter === "all";
@@ -64,7 +64,7 @@ export function DocumentList({ api, me, view, documents, filters, onFiltersChang
       ) : (
         <ul className="apv-list" ref={list}>
           {shown.map((item) => {
-            const status = statusOf(item);
+            const status = statusOf(item), duty = view === "inbox" ? dutyOf(item, me) : undefined;
             return (
               <li key={item.id}>
                 <div className="apv-list-main">
@@ -73,6 +73,7 @@ export function DocumentList({ api, me, view, documents, filters, onFiltersChang
                 </div>
                 <span className="app-number">{summaryOf(item)}</span>
                 <span className="apv-list-state">
+                  {duty && duty !== me && <Chip size="sm" variant="outline">대결</Chip>}
                   <Chip size="sm" color={status.color}>{status.label}</Chip>
                   {item.status === "draft" && <Button size="sm" variant="ghost" color="danger" aria-label={`${titleOf(item)} 삭제`} onClick={() => setRemoving(item)}>삭제</Button>}
                 </span>

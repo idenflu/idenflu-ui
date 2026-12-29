@@ -1,4 +1,4 @@
-import type { ContractValues, Item } from "./data";
+import type { Contract, ContractValues, Item } from "./data";
 
 export type Issue = { step: number; field: string; message: string };
 export const steps = ["기본 정보", "품목과 금액", "첨부와 담당자", "검토"] as const;
@@ -39,4 +39,22 @@ export function check(values: ContractValues): Issue[] {
   need(2, "approver", values.approver, "승인자를 골라주세요.");
   if (values.manager && values.approver) need(2, "approver", values.manager !== values.approver, "승인자는 담당자와 다른 사람이어야 합니다.");
   return issues;
+}
+
+export const valuesOf = ({ id: _id, status: _status, updatedAt: _updatedAt, updatedBy: _updatedBy, version: _version, ...values }: Contract): ContractValues => values;
+export const sameValues = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right);
+
+export type Field = keyof ContractValues;
+export type Conflict = {
+  field: Field;
+  /** 편집을 시작한 뒤 바꾼 쪽입니다. 양쪽이 모두 바꿨으면 사용자가 골라야 합니다. */
+  changedBy: "me" | "other" | "both";
+};
+/** 내 입력과 최신 값이 다른 항목입니다. 시작 값과 비교해 누가 바꿨는지 구분합니다. */
+export function conflictsOf(base: ContractValues, mine: ContractValues, latest: ContractValues): Conflict[] {
+  return (Object.keys(mine) as Field[]).flatMap((field): Conflict[] => {
+    if (sameValues(mine[field], latest[field])) return [];
+    if (sameValues(base[field], latest[field])) return [{ field, changedBy: "me" }];
+    return [{ field, changedBy: sameValues(base[field], mine[field]) ? "other" : "both" }];
+  });
 }

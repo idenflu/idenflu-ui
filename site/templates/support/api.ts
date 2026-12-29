@@ -1,6 +1,6 @@
 import { now } from "../shared/format";
 import { Rejection, respond } from "../shared/server";
-import { agents, customers, reasons, tickets as sampleTickets, type Desk, type Entry, type Ticket } from "./data";
+import { agents, createTickets, customers, reasons, type Desk, type Entry, type Ticket } from "./data";
 import { canReply } from "./rules";
 
 export type Transfer = { to: string; reason: string; text: string };
@@ -10,7 +10,7 @@ export type Transfer = { to: string; reason: string; text: string };
  * 로그인 정보로 확인합니다. 저장한 뒤에는 최신 상담 목록을 반환합니다.
  */
 export function createSupportApi(empty: boolean) {
-  const desk: Desk = empty ? { tickets: [], customers: [] } : structuredClone({ tickets: sampleTickets, customers });
+  const desk: Desk = empty ? { tickets: [], customers: [] } : structuredClone({ tickets: createTickets(), customers });
 
   const find = (id: string) => {
     const ticket = desk.tickets.find((item) => item.id === id);

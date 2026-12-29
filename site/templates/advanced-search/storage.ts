@@ -1,4 +1,4 @@
-import { users } from "./data";
+import { sortIds, users, type SortId } from "./data";
 import { isQuery, isReady, type Query } from "./query";
 
 type Area = "localStorage" | "sessionStorage";
@@ -24,13 +24,30 @@ export function clearStorage(area: Area) {
   }
 }
 
-/** 작성 중인 조건, 결과에 적용한 조건과 불러온 저장 조건입니다. 새로고침한 같은 탭에서 이어서 씁니다. */
-export type Session = { draft: Query; applied: Query; savedId: string | null };
+/** 결과 표에서 고른 정렬과 페이지입니다. */
+export type ResultView = { sort: { columnId: SortId; direction: "asc" | "desc" } | null; page: number; pageSize: number };
+export const pageSizes = [10, 20, 50];
+export const firstView: ResultView = { sort: { columnId: "receivedOn", direction: "desc" }, page: 1, pageSize: pageSizes[0] };
+/**
+ * 작성 중인 조건(draft), 결과에 적용한 조건(applied), 불러온 저장 조건과 결과 표의 상태를 나눠 보관합니다. 상세를 보고
+ * 돌아오거나 새로고침한 같은 탭에서 이어서 씁니다.
+ */
+export type Session = { draft: Query; applied: Query; savedId: string | null; view: ResultView };
+
+function readView(value: unknown): ResultView {
+  const { sort, page, pageSize } = (value ?? {}) as Partial<ResultView>;
+  const sorted = sort && sortIds.includes(sort.columnId) && (sort.direction === "asc" || sort.direction === "desc");
+  return {
+    sort: sorted ? { columnId: sort.columnId, direction: sort.direction } : sort === null ? null : firstView.sort,
+    page: Number.isInteger(page) && page! > 0 ? page! : 1,
+    pageSize: pageSizes.includes(pageSize!) ? pageSize! : firstView.pageSize,
+  };
+}
 
 export function readSession(user: string): Session | null {
-  const { draft, applied, savedId } = (readJson("sessionStorage", `${user}:session`) ?? {}) as Partial<Session>;
+  const { draft, applied, savedId, view } = (readJson("sessionStorage", `${user}:session`) ?? {}) as Partial<Session>;
   if (!isQuery(applied) || !isReady(applied)) return null;
-  return { draft: isQuery(draft) ? draft : applied, applied, savedId: typeof savedId === "string" ? savedId : null };
+  return { draft: isQuery(draft) ? draft : applied, applied, savedId: typeof savedId === "string" ? savedId : null, view: readView(view) };
 }
 
 const writeQuietly = (key: string, value: unknown) => {
@@ -41,6 +58,10 @@ const writeQuietly = (key: string, value: unknown) => {
   }
 };
 export const writeSession = (user: string, session: Session) => writeQuietly(`${user}:session`, session);
+
+/** 상세를 열 때의 스크롤 위치입니다. 상세에서 새로고침한 뒤 돌아와도 같은 곳을 보여 줍니다. */
+export const readScroll = (user: string) => Number(readJson("sessionStorage", `${user}:scroll`)) || 0;
+export const writeScroll = (user: string, top: number) => writeQuietly(`${user}:scroll`, Math.round(top));
 
 export const readUser = () => {
   const user = readJson("sessionStorage", "user");

@@ -1,16 +1,18 @@
 import * as React from "react";
 import {
-  Avatar, Button, Checkbox, Chip, DataGrid, Dialog, DialogActions, DialogContent, DialogTitle, Heading, SelectableList, SelectableListItem,
-  SearchSelect, Alert, useToast, type DataGridColumn,
+  Avatar, Button, Checkbox, Chip, DataGrid, Dialog, DialogActions, DialogContent, DialogTitle, Heading, SearchSelect, Alert, useToast,
+  type DataGridColumn,
 } from "@idenflu/idf-ui-react";
 import { UserPlusIcon } from "@idenflu/idf-ui-react/icons";
 import { ConfirmAction } from "../shared/ConfirmAction";
 import { useFocusFallback, useMedia } from "../shared/hooks";
 import { messageOf } from "../shared/server";
 import type { Directory, MembersApi } from "./api";
-import { roles, statuses, toOptions, type Member, type Status } from "./data";
+import { BulkEdit } from "./BulkEdit";
+import { roles, statuses, toOptions, workplaces, type Member, type Status } from "./data";
 import { MemberDrawer, type MemberTarget } from "./MemberForm";
-import { flatten, pathOf, toChoices, withDescendants } from "./tree";
+import { OrganizationTree } from "./OrganizationTree";
+import { pathOf, toChoices, withDescendants } from "./tree";
 
 const statusColors = { active: "success", invited: "info", suspended: "neutral" } as const;
 
@@ -73,10 +75,11 @@ export function Members({ api, data, onChange }: { api: MembersApi; data: Direct
   const [selected, setSelected] = React.useState<string[]>([]);
   const [target, setTarget] = React.useState<MemberTarget | null>(null);
   const [moving, setMoving] = React.useState(false);
+  const [editing, setEditing] = React.useState(false);
   const [nextStatus, setNextStatus] = React.useState<Status | null>(null);
   const status = nextStatus ?? "suspended";
   const heading = React.useRef<HTMLHeadingElement>(null);
-  const keepFocus = useFocusFallback(heading, moving || nextStatus !== null || target !== null);
+  const keepFocus = useFocusFallback(heading, moving || editing || nextStatus !== null || target !== null);
   const finish = (next: Directory, message: string) => {
     onChange(next);
     toast.show({ severity: "success", message });
@@ -87,16 +90,19 @@ export function Members({ api, data, onChange }: { api: MembersApi; data: Direct
   const scope = nested ? withDescendants(data.organizations, organization) : [organization];
   const rows = data.members.filter((member) => scope.includes(member.organization));
   const name = data.organizations.find((item) => item.id === organization)!.name;
-  const rowsOf = flatten(data.organizations);
+  // 트리의 인원도 목록과 같은 기준으로 셉니다.
   const countOf = (id: string) => {
-    const ids = withDescendants(data.organizations, id);
+    const ids = nested ? withDescendants(data.organizations, id) : [id];
     return data.members.filter((member) => ids.includes(member.organization)).length;
   };
-  const open = (id: string) => {
-    setChosen(id);
-    setSelected([]);
-  };
+  // 여러 조직을 오가며 고를 수 있도록 다른 조직의 선택도 유지하고, 몇 명이 목록 밖에 있는지 함께 적습니다.
   const chosenMembers = data.members.filter((member) => selected.includes(member.id));
+  const outside = chosenMembers.filter((member) => !rows.includes(member));
+  const choose = (ids: string[]) => {
+    // 앞선 알림이 화면 아래에 나타나는 버튼을 가리지 않게 닫습니다.
+    if (!selected.length) toast.dismiss();
+    setSelected([...outside.map((member) => member.id), ...ids]);
+  };
 
   const columns: DataGridColumn<Member>[] = [
     {
@@ -121,55 +127,59 @@ export function Members({ api, data, onChange }: { api: MembersApi; data: Direct
       id: "role", header: "권한", accessor: (row) => row.role, sortAccessor: (row) => roles[row.role], exportAccessor: (row) => roles[row.role],
       minWidth: 120, flex: 1, filter: "select", filterOptions: toOptions(roles), cell: (row) => roles[row.role],
     },
+    {
+      id: "workplace", header: "근무지", accessor: (row) => row.workplace, sortAccessor: (row) => workplaces[row.workplace], exportAccessor: (row) => workplaces[row.workplace],
+      minWidth: 100, flex: 1, filter: "select", filterOptions: toOptions(workplaces), cell: (row) => workplaces[row.workplace],
+    },
     { id: "lastSeenAt", header: "마지막 접속", accessor: (row) => row.lastSeenAt, minWidth: 140, flex: 1, cell: (row) => row.lastSeenAt ?? <span className="app-note">접속 전</span> },
   ];
 
   return (
     <div className="app-split">
-      {wide ? (
-        <section className="app-stack" aria-labelledby="mem-organizations">
-          <Heading as="h2" size="sm" id="mem-organizations">조직</Heading>
-          <SelectableList aria-label="조직 선택">
-            {rowsOf.map((item) => (
-              <SelectableListItem key={item.id} aria-pressed={item.id === organization} onClick={() => open(item.id)}>
-                <span style={{ paddingInlineStart: `calc(var(--ids-space-04) * ${item.depth})` }}>{item.name}</span>
-                <span className="app-sub app-number">{countOf(item.id)}명</span>
-              </SelectableListItem>
-            ))}
-          </SelectableList>
-        </section>
-      ) : (
-        <SearchSelect label="조직" options={toChoices(data.organizations)} value={organization} onValueChange={open} />
-      )}
+      {wide
+        ? <OrganizationTree organizations={data.organizations} value={organization} countOf={countOf} onSelect={setChosen} />
+        : <SearchSelect label="조직" options={toChoices(data.organizations)} value={organization} onValueChange={setChosen} />}
 
       <section className="app-stack" aria-labelledby="mem-list">
         <div className="app-section-head">
           <div>
-            <Heading as="h2" size="sm" id="mem-list" ref={heading} tabIndex={-1}>{name}</Heading>
+            <Heading as="h2" size="sm" id="mem-list" ref={heading} tabIndex={-1}>{name} {rows.length}명</Heading>
             {organization !== root && <span className="app-sub">{pathOf(data.organizations, organization).join(" / ")}</span>}
           </div>
           <div className="app-row">
-            <Checkbox label="하위 조직 포함" checked={nested} onChange={(event) => { setNested(event.target.checked); setSelected([]); }} />
+            <Checkbox label="하위 조직 포함" checked={nested} onChange={(event) => setNested(event.target.checked)} />
             <Button onClick={() => setTarget({ organization })}><UserPlusIcon />구성원 초대</Button>
           </div>
         </div>
         <DataGrid key={organization} label="구성원" rows={rows} columns={columns} getRowId={(row) => row.id} getRowLabel={(row) => row.name}
           searchLabel="이름이나 이메일 검색" defaultSort={{ columnId: "name", direction: "asc" }} defaultPageSize={10} pageSizeOptions={[10, 20, 50]}
-          cardBreakpoint={640} showDensityToggle={false} selectable selectedRowIds={selected} onSelectedRowIdsChange={setSelected}
+          cardBreakpoint={640} showDensityToggle={false} selectable selectedRowIds={selected} onSelectedRowIdsChange={choose}
           exportable exportFormats={["csv", "xlsx"]} exportFileName={`구성원-${name}`}
-          emptyMessage="이 조직에 구성원이 없습니다. 구성원을 초대하거나 다른 조직에서 옮겨 오세요."
-          selectionActions={
-            <>
+          emptyMessage="이 조직에 구성원이 없습니다. 구성원을 초대하거나 다른 조직에서 옮겨 오세요." />
+        {chosenMembers.length > 0 && (
+          <div className="mem-selection" role="group" aria-label="선택한 구성원">
+            <span role="status">
+              <strong>{chosenMembers.length}명 선택</strong>
+              <span className="app-sub">{outside.length
+                ? `이 목록 ${chosenMembers.length - outside.length}명 · 다른 조직 ${outside.length}명(${outside.slice(0, 2).map((member) => member.name).join(", ")}${outside.length > 2 ? ` 외 ${outside.length - 2}명` : ""})`
+                : "모두 이 목록에 있습니다."}</span>
+            </span>
+            <span className="app-row">
+              <Button onClick={() => setEditing(true)}>정보 일괄 편집</Button>
               <Button variant="outline" color="secondary" onClick={() => setMoving(true)}>조직 이동</Button>
               {chosenMembers.some((member) => member.status === "suspended")
-                ? <Button variant="outline" color="secondary" onClick={() => setNextStatus("active")}>이용 재개</Button> : null}
+                && <Button variant="outline" color="secondary" onClick={() => setNextStatus("active")}>이용 재개</Button>}
               {chosenMembers.some((member) => member.status !== "suspended")
-                ? <Button variant="outline" color="danger" onClick={() => setNextStatus("suspended")}>이용 중지</Button> : null}
-            </>
-          } />
+                && <Button variant="outline" color="danger" onClick={() => setNextStatus("suspended")}>이용 중지</Button>}
+              <Button variant="ghost" color="secondary" onClick={() => { setSelected([]); keepFocus(); }}>모두 해제</Button>
+            </span>
+          </div>
+        )}
       </section>
 
       <MemberDrawer api={api} data={data} target={target} onSaved={(next) => { onChange(next); keepFocus(); }} onClose={() => setTarget(null)} />
+      <BulkEdit api={api} data={data} members={chosenMembers} open={editing} onClose={() => setEditing(false)}
+        onSaved={(next, count) => finish(next, `${count}명의 정보를 바꿨습니다.`)} />
       <MoveDialog api={api} data={data} ids={selected} open={moving} onClose={() => setMoving(false)}
         onMoved={(next, moved) => finish(next, `${selected.length}명의 소속을 ${moved} 조직으로 바꿨습니다.`)} />
       <ConfirmAction open={nextStatus !== null} onClose={() => setNextStatus(null)} destructive={status === "suspended"}

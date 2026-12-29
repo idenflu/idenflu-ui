@@ -12,7 +12,8 @@ export type JobItem = {
   at?: string;
   reason?: Reason;
 };
-export type JobRecord = { id: string; kind: JobKind; requestedAt: string; finishedAt?: string; items: JobItem[] };
+/** requestId는 시작 요청을 식별하는 번호입니다. 응답을 받지 못했을 때 이 번호로 접수 여부를 확인합니다. */
+export type JobRecord = { id: string; requestId?: string; kind: JobKind; requestedAt: string; finishedAt?: string; items: JobItem[] };
 
 export const jobKinds: Record<JobKind, string> = { statement: "거래명세서 발송", payment: "결제일 안내 발송", holiday: "휴무 안내 발송" };
 export const itemStates: Record<ItemState, string> = { waiting: "대기", done: "완료", failed: "실패", cancelled: "보내지 않음" };

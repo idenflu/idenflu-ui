@@ -7,7 +7,7 @@ import { ConfirmAction } from "../shared/ConfirmAction";
 import { useLast, useUnloadGuard } from "../shared/hooks";
 import { Rejection, messageOf } from "../shared/server";
 import type { Directory, MemberInput, MembersApi } from "./api";
-import { roles, statuses, toOptions, type Member, type Role } from "./data";
+import { roles, statuses, toOptions, workplaces, type Member, type Role, type Workplace } from "./data";
 import { toChoices } from "./tree";
 
 /** member가 없으면 초대, 있으면 수정입니다. organization은 처음 선택해 둘 조직입니다. */
@@ -35,7 +35,7 @@ function Form({ api, data, target, onSaved, onCancel, onClose, onDirtyChange, on
   const toast = useToast();
   const { member } = target;
   const [initial] = React.useState<MemberInput>(() => ({
-    name: member?.name ?? "", email: member?.email ?? "", organization: target.organization, role: member?.role ?? "staff", phone: member?.phone ?? "",
+    name: member?.name ?? "", email: member?.email ?? "", organization: target.organization, role: member?.role ?? "staff", workplace: member?.workplace ?? "head", phone: member?.phone ?? "",
   }));
   const [input, setInput] = React.useState(initial);
   const [issues, setIssues] = React.useState<Issues>({});
@@ -95,6 +95,7 @@ function Form({ api, data, target, onSaved, onCancel, onClose, onDirtyChange, on
             value={input.organization} readOnly={pending} onValueChange={(organization) => change({ organization })} />
           <Select label="권한" options={toOptions(roles)} value={input.role} readOnly={pending}
             helperText={input.role === "owner" ? "모든 조직과 설정을 바꿀 수 있습니다." : undefined} onValueChange={(role) => change({ role: role as Role })} />
+          <Select label="근무지" options={toOptions(workplaces)} value={input.workplace} readOnly={pending} onValueChange={(workplace) => change({ workplace: workplace as Workplace })} />
           {failure && <Alert severity="danger" role="alert">{failure} 입력한 내용은 그대로 있습니다.</Alert>}
         </form>
       </DrawerContent>

@@ -363,9 +363,9 @@ test('each example of the joined form documents is found by its title and first 
   }
 });
 
-test('usage, recovery and testing sections are found only in the template documents they moved to', () => {
-  for (const id of ['approvals', 'jobs', 'excel-import', 'notifications', 'advanced-search', 'calendar',
-    'support', 'reservations', 'surveys', 'quotes', 'inspections', 'attendance']) {
+test('every template documents its usage, recovery and testing in searchable sections', () => {
+  for (const {route} of routes.filter(item => item.route.startsWith('templates/'))) {
+    const id = route.slice('templates/'.length);
     for (const part of ['usage', 'recovery', 'testing']) {
       const section = `${id}-${part}`;
       assert.deepEqual(index.filter(item => item.section === section).map(item => item.route), [`templates/${id}`], section);

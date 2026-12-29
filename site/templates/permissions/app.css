@@ -60,3 +60,72 @@
   padding-block: var(--ids-space-02);
   border-bottom: 1px solid var(--ids-border-subtle);
 }
+
+.perm-tools {
+  flex: none;
+}
+
+.perm-compare {
+  gap: var(--ids-space-08);
+}
+
+.perm-compare-roles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--ids-space-03);
+}
+
+.perm-differences {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ids-border);
+  list-style: none;
+}
+
+.perm-differences > li {
+  display: grid;
+  gap: var(--ids-space-02);
+  padding-block: var(--ids-space-03);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+.perm-differences strong {
+  font-weight: var(--ids-font-weight-medium);
+}
+
+.perm-differences dl {
+  display: grid;
+  gap: var(--ids-space-01);
+  margin: 0;
+}
+
+.perm-differences dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ids-space-04);
+}
+
+.perm-differences dt {
+  color: var(--ids-text-secondary);
+}
+
+.perm-differences dd {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .perm-compare-roles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .perm-compare-roles > button {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 480px) {
+  .perm-head {
+    flex-wrap: wrap;
+  }
+}

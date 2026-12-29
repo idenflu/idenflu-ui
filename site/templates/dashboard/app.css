@@ -25,8 +25,49 @@
   border-inline-start: 1px solid var(--ids-border-subtle);
 }
 
-.dash-metrics dt {
-  color: var(--ids-text-secondary);
+/* 이름에 있는 버튼 하나로 지표 칸 전체를 누를 수 있습니다. */
+.dash-metrics > div {
+  position: relative;
+}
+
+.dash-metrics .app-text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ids-space-01);
+}
+
+.dash-metrics .app-text-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.dash-metrics > div:hover {
+  background: var(--ids-surface-hover);
+}
+
+.dash-compare {
+  margin: 0;
+  border-block: 1px solid var(--ids-border);
+}
+
+.dash-compare > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ids-space-01) var(--ids-space-04);
+  padding-block: var(--ids-space-03);
+}
+
+.dash-compare > div + div {
+  border-top: 1px solid var(--ids-border-subtle);
+}
+
+.dash-compare dd {
+  margin: 0 0 0 auto;
+  font-size: var(--ids-font-size-title);
+  font-weight: var(--ids-font-weight-semibold);
 }
 
 .dash-metrics dd {

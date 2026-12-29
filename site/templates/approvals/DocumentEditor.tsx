@@ -8,7 +8,7 @@ import { useAfterPress, useFocusFallback } from "../shared/hooks";
 import { Rejection, messageOf } from "../shared/server";
 import type { ApprovalsApi } from "./api";
 import { createValues, documentTypes, people, type ApprovalDocument, type DocumentType, type DocumentValues } from "./data";
-import { check, lastRejection, maxApprovers, nameOf, type Issue } from "./rules";
+import { approverField, check, isReturned, lastRejection, maxParallel, maxSteps, nameOf, namesOf, type Issue } from "./rules";
 
 const fieldId = (field: string) => `apv-field-${field}`;
 const focusField = (field: string) =>
@@ -21,7 +21,7 @@ const Field = ({ name, wide, children }: { name: string; wide?: boolean; childre
 const unreadInput = (form: HTMLFormElement | null) =>
   [...(form?.querySelectorAll("input") ?? [])].find((input) => input.value !== "" && input.validity.customError);
 
-const toValues = ({ type, title, amount, period, body, approvers }: ApprovalDocument): DocumentValues => ({ type, title, amount, period, body, approvers });
+const toValues = ({ type, title, amount, period, body, line }: ApprovalDocument): DocumentValues => ({ type, title, amount, period, body, line });
 
 export function DocumentEditor({ api, me, document: source, onSaved, onSubmitted, onCancel, onDirtyChange }: {
   api: ApprovalsApi;
@@ -34,7 +34,7 @@ export function DocumentEditor({ api, me, document: source, onSaved, onSubmitted
 }) {
   const toast = useToast();
   const afterPress = useAfterPress();
-  const rejection = lastRejection(source);
+  const rejection = lastRejection(source), returned = isReturned(source);
   // 처음 저장하면 번호를 받고, 다음부터는 같은 문서를 고칩니다.
   const [id, setId] = React.useState(source?.id ?? null);
   const [values, setValues] = React.useState<DocumentValues>(() => (source ? toValues(source) : createValues()));
@@ -56,7 +56,7 @@ export function DocumentEditor({ api, me, document: source, onSaved, onSubmitted
   const change = (next: Partial<DocumentValues>) => {
     setValues((current) => ({ ...current, ...next }));
     // 고치고 있는 입력의 오류만 지웁니다. 결재자는 순서와 중복이 함께 바뀌므로 모두 지웁니다.
-    afterPress.run(() => setIssues((current) => current.filter(({ field }) => !(field in next) && !(next.approvers && field.startsWith("approver-")))));
+    afterPress.run(() => setIssues((current) => current.filter(({ field }) => !(field in next) && !(next.line && field.startsWith("approver-")))));
     setFailure("");
   };
   const report = (found: Issue[]) => {
@@ -64,8 +64,15 @@ export function DocumentEditor({ api, me, document: source, onSaved, onSubmitted
     setIssues(found);
     setTarget({ field: found[0].field });
   };
-  const { approvers } = values;
-  const setApprover = (index: number, approver: string) => change({ approvers: approvers.map((current, position) => (position === index ? approver : current)) });
+  const { line } = values, used = line.flat();
+  const setStep = (order: number, step: string[]) => change({ line: line.map((current, position) => (position === order ? step : current)) });
+  /** 한 명만 남은 단계에서 빼면 단계도 없앱니다. */
+  const removeApprover = (order: number, index: number) => {
+    const rest = line[order].filter((_, position) => position !== index);
+    if (rest.length) setStep(order, rest);
+    else change({ line: line.filter((_, position) => position !== order) });
+    keepFocus();
+  };
 
   const save = async (kind: "draft" | "submit") => {
     const invalid = unreadInput(form.current);
@@ -76,7 +83,7 @@ export function DocumentEditor({ api, me, document: source, onSaved, onSubmitted
     setFailure("");
     try {
       const result = await (kind === "draft" ? api.saveDraft(me, id, values) : api.submit(me, id, values));
-      toast.show({ severity: "success", message: kind === "draft" ? "문서를 임시 저장했습니다." : `${nameOf(approvers[0])}님에게 결재를 요청했습니다.` });
+      toast.show({ severity: "success", message: kind === "draft" ? "문서를 임시 저장했습니다." : `${namesOf(line[0])}에게 결재를 요청했습니다.` });
       if (kind === "submit") return onSubmitted(result.documents, result.id);
       onSaved(result.documents);
       setId(result.id);
@@ -91,8 +98,8 @@ export function DocumentEditor({ api, me, document: source, onSaved, onSubmitted
 
   return (
     <>
-      <PageHead title={rejection ? "반려 문서 수정" : id ? "기안 작성" : "새 기안"} description={id ?? "저장하면 문서 번호를 받습니다."}>
-        <Button variant="outline" color="secondary" disabled={readOnly} onClick={() => onCancel(id)}>{rejection ? "수정 취소" : "목록으로"}</Button>
+      <PageHead title={rejection ? "반려 문서 수정" : returned ? "회수 문서 수정" : id ? "기안 작성" : "새 기안"} description={id ?? "저장하면 문서 번호를 받습니다."}>
+        <Button variant="outline" color="secondary" disabled={readOnly} onClick={() => onCancel(id)}>{returned ? "수정 취소" : "목록으로"}</Button>
       </PageHead>
       {rejection && (
         <Alert severity="warning">
@@ -132,31 +139,44 @@ export function DocumentEditor({ api, me, document: source, onSaved, onSubmitted
         <section className="app-stack" aria-labelledby="apv-approvers">
           <div>
             <Heading as="h2" size="sm" id="apv-approvers">결재선</Heading>
-            <p className="app-note">위에서부터 차례대로 결재합니다.</p>
+            <p className="app-note">위에서부터 차례대로 결재합니다. 한 단계에 여러 명을 지정하면 동시에 검토하며, 모두 승인해야 다음 단계로 넘어갑니다. 한 명이라도 반려하면 문서가 돌아옵니다.</p>
           </div>
           <ol className="apv-approvers">
-            {approvers.map((approver, index) => (
-              <li key={index}>
-                <Field name={`approver-${index}`}>
-                  <Select label={`${index + 1}차 결재자`} required value={approver} error={errorOf(`approver-${index}`)} readOnly={readOnly} onValueChange={(value) => setApprover(index, value)}
-                    options={people.filter((person) => person.value !== me).map((person) => ({ ...person, disabled: person.value !== approver && approvers.includes(person.value) }))} />
-                </Field>
-                <IconButton label={`${index + 1}차 결재자 삭제`} variant="ghost" color="secondary" disabled={readOnly || approvers.length === 1}
-                  onClick={() => { change({ approvers: approvers.filter((_, position) => position !== index) }); keepFocus(); }}><TrashIcon /></IconButton>
+            {line.map((step, order) => (
+              <li key={order}>
+                {step.map((approver, index) => {
+                  const label = step.length > 1 ? `${order + 1}차 병렬 결재자 ${index + 1}` : `${order + 1}차 결재자`, name = approverField(order, index);
+                  return (
+                    <div key={index} className="apv-approver-field">
+                      <Field name={name}>
+                        <Select label={label} required value={approver} error={errorOf(name)} readOnly={readOnly}
+                          onValueChange={(value) => setStep(order, step.map((current, position) => (position === index ? value : current)))}
+                          options={people.filter((person) => person.value !== me).map(({ value, label: text, description }) =>
+                            ({ value, label: text, description, disabled: value !== approver && used.includes(value) }))} />
+                      </Field>
+                      <IconButton label={`${label} 삭제`} variant="ghost" color="secondary" disabled={readOnly || used.length === 1}
+                        onClick={() => removeApprover(order, index)}><TrashIcon /></IconButton>
+                    </div>
+                  );
+                })}
+                <span>
+                  <Button size="sm" variant="ghost" color="secondary" disabled={readOnly || step.length === maxParallel} aria-label={`${order + 1}차에 함께 검토할 사람 추가`}
+                    onClick={() => { setStep(order, [...step, ""]); setTarget({ field: approverField(order, step.length) }); }}><PlusIcon />함께 검토할 사람 추가</Button>
+                </span>
               </li>
             ))}
           </ol>
           <span>
-            <Button ref={add} variant="outline" color="secondary" disabled={readOnly || approvers.length === maxApprovers}
-              onClick={() => { change({ approvers: [...approvers, ""] }); setTarget({ field: `approver-${approvers.length}` }); }}><PlusIcon />결재자 추가</Button>
+            <Button ref={add} variant="outline" color="secondary" disabled={readOnly || line.length === maxSteps}
+              onClick={() => { change({ line: [...line, [""]] }); setTarget({ field: approverField(line.length, 0) }); }}><PlusIcon />결재자 추가</Button>
           </span>
         </section>
         {failure && <Alert severity="danger" role="alert">{failure} 입력한 내용은 그대로 있습니다.</Alert>}
         <div className="apv-actions">
           {/* 입력을 마칠 때 문구가 바뀌어도 누르려던 버튼이 움직이지 않는 자리에 둡니다. */}
           <span className="apv-saved">{dirty ? "저장하지 않은 변경 있음" : id ? "저장됨" : "아직 저장하지 않음"}</span>
-          {!rejection && <Button variant="outline" color="secondary" loading={pending === "draft"} disabled={readOnly} onClick={() => void save("draft")}>임시 저장</Button>}
-          <Button type="submit" loading={pending === "submit"} disabled={readOnly}>{rejection ? "다시 상신" : "상신"}</Button>
+          {!returned && <Button variant="outline" color="secondary" loading={pending === "draft"} disabled={readOnly} onClick={() => void save("draft")}>임시 저장</Button>}
+          <Button type="submit" loading={pending === "submit"} disabled={readOnly}>{returned ? "다시 상신" : "상신"}</Button>
         </div>
       </form>
     </>

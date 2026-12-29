@@ -12,8 +12,8 @@ export function TemplateExample({ id }: { id: TemplateId }) {
       <TemplateActions id={id} title={title} tasks={tasks} />
       {pattern && (
         <p>
-          언제 쓰고 실패를 어떻게 복구하는지는{" "}
-          <Link href={documentHref(pattern)}>{routes.find((item) => item.route === pattern)?.title} 패턴</Link>에서 확인하세요.
+          화면의 일부만 적용하려면{" "}
+          <Link href={documentHref(pattern)}>{routes.find((item) => item.route === pattern)?.title} 패턴</Link>에서 구성 방법을 확인하세요.
         </p>
       )}
       <p className="site-caption">
