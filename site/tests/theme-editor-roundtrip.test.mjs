@@ -29,7 +29,7 @@ test('null is refused like any other wrong value instead of resetting the settin
 
 test('a notice never shows a ratio that meets its own recommendation',()=>{
   // Real ratios just under 3:1, which two rounded digits would show as met.
-  for(const [mode,color,canvas] of [['light','#64a36d','#ffffff'],['dark','#3c50fb','#1d1d1d']]) {
+  for(const [mode,color,canvas] of [['light','#64a36d','#ffffff'],['dark','#3c49f1','#141414']]) {
     const ratio=theme.contrastRatio(color,canvas);
     assert.ok(ratio>2.995&&ratio<3,`${color} ${ratio}`);
     const {warnings}=theme.createThemeOutput({...defaults,[mode]:color});

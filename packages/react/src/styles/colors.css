@@ -102,19 +102,19 @@
 
   /*
    * Brand steps. Primary actions, focus and selection read these, so an app changes its
-   * brand by overriding them on :root. Info keeps the blue steps as a status color.
+   * brand by overriding them on :root. Info uses a separate status color.
    */
   --ids-color-brand-100: var(--ids-color-blue-100);
   --ids-color-brand-200: var(--ids-color-blue-200);
   /* Dark accents use 300. Keep the existing light outline at 350 independently. */
-  --ids-color-brand-300: #8fbdff;
+  --ids-color-brand-300: #76afff;
   --ids-color-brand-350: var(--ids-color-blue-300);
   --ids-color-brand-400: var(--ids-color-blue-400);
   --ids-color-brand-500: var(--ids-color-blue-500);
   --ids-color-brand-600: var(--ids-color-blue-600);
   --ids-color-brand-700: var(--ids-color-blue-700);
-  --ids-color-brand-800: #21446e;
-  --ids-color-brand-900: #1b3b65;
+  --ids-color-brand-800: #264268;
+  --ids-color-brand-900: #203857;
 }
 
 /* Shared semantic colors. Keep each role in the same order across themes. */
@@ -221,14 +221,10 @@
  */
 :where([data-theme="dark"]) {
   /* Backgrounds and surfaces */
-  --ids-canvas: var(--ids-color-neutral-900);
-  /*
-   * Halfway between the canvas and raised surfaces, so gray areas inside cards and panels
-   * stay visible as they do in light (1.07:1 to the canvas, 1.08:1 to raised surfaces).
-   */
-  --ids-surface: color-mix(in srgb, var(--ids-color-neutral-900) 50%, var(--ids-color-neutral-850));
-  --ids-surface-raised: var(--ids-color-neutral-850);
-  --ids-surface-hover: var(--ids-color-neutral-800);
+  --ids-canvas: #141414;
+  --ids-surface: #1c1c1c;
+  --ids-surface-raised: #262626;
+  --ids-surface-hover: #363636;
   --ids-surface-pressed: var(--ids-color-neutral-750);
   --ids-surface-selected: var(--ids-color-brand-900);
   --ids-surface-selected-hover: var(--ids-color-brand-800);
@@ -240,21 +236,20 @@
 
   /* Text */
   --ids-text: var(--ids-color-neutral-100);
-  --ids-text-secondary: var(--ids-color-neutral-400);
-  --ids-text-muted: var(--ids-color-neutral-450);
+  --ids-text-secondary: var(--ids-color-neutral-350);
+  --ids-text-muted: var(--ids-color-neutral-400);
   --ids-text-on-color: var(--ids-color-neutral-900);
   --ids-text-disabled: var(--ids-color-neutral-500);
   --ids-text-readonly: var(--ids-text);
   --ids-text-accent: var(--ids-primary);
-  /* Red 300 keeps errors and destructive menu items at 4.5:1 on the canvas, raised popups and their hover. */
-  --ids-text-danger: var(--ids-color-red-300);
+  --ids-text-danger: var(--ids-danger);
 
   /* Borders and dividers */
-  --ids-border: var(--ids-color-neutral-700);
+  --ids-border: #404040;
   /* Control boundaries move away from the dark canvas like the light scale, and hover moves further. */
   --ids-border-strong: var(--ids-color-neutral-600);
   --ids-border-hover: var(--ids-color-neutral-450);
-  --ids-border-subtle: var(--ids-color-neutral-800);
+  --ids-border-subtle: #383838;
   --ids-border-accent: var(--ids-primary);
   --ids-border-danger: var(--ids-danger);
   --ids-border-disabled: var(--ids-color-neutral-800);
@@ -264,17 +259,14 @@
   --ids-focus: var(--ids-color-brand-300);
   --ids-focus-on-danger: var(--ids-color-red-200);
 
-  /*
-   * Primary actions. Hover and pressed fills lighten away from the dark canvas, so the dark
-   * --ids-text-on-color keeps its contrast; an app --ids-primary on the root moves them too.
-   * -light, -lighter and -lightest step toward the canvas.
-   */
+  /* Accents also fill compact controls with dark text. Primary buttons use a deeper blue with white text. */
   --ids-primary: var(--ids-color-brand-300);
   --ids-primary-hover: color-mix(in srgb, var(--ids-primary) 80%, var(--ids-color-white));
   --ids-primary-pressed: color-mix(in srgb, var(--ids-primary) 65%, var(--ids-color-white));
   --ids-primary-light: var(--ids-color-brand-700);
   --ids-primary-lighter: var(--ids-color-brand-800);
-  --ids-primary-lightest: var(--ids-color-brand-900);
+  /* Keep the brand hue on small badges and avatars, a little lighter than a selected row. */
+  --ids-primary-lightest: color-mix(in srgb, var(--ids-color-brand-900) 95%, var(--ids-color-neutral-600));
 
   --ids-secondary: var(--ids-color-neutral-800);
   --ids-secondary-hover: var(--ids-color-neutral-750);
@@ -282,27 +274,27 @@
   --ids-secondary-darkest: var(--ids-color-neutral-100);
 
   /* Feedback */
-  --ids-info: var(--ids-color-blue-300);
-  --ids-info-light: var(--ids-color-blue-700);
-  --ids-info-lighter: var(--ids-color-blue-800);
-  --ids-info-lightest: var(--ids-color-blue-900);
+  --ids-info: #72c4e6;
+  --ids-info-light: color-mix(in srgb, var(--ids-info) 18%, var(--ids-info-lightest));
+  --ids-info-lighter: color-mix(in srgb, var(--ids-info) 7%, var(--ids-info-lightest));
+  --ids-info-lightest: #20333e;
   --ids-info-dark: var(--ids-color-blue-200);
-  --ids-success: var(--ids-color-green-300);
-  --ids-success-light: var(--ids-color-green-700);
-  --ids-success-lighter: var(--ids-color-green-800);
-  --ids-success-lightest: var(--ids-color-green-900);
+  --ids-success: #59cb9a;
+  --ids-success-light: color-mix(in srgb, var(--ids-success) 18%, var(--ids-success-lightest));
+  --ids-success-lighter: color-mix(in srgb, var(--ids-success) 7%, var(--ids-success-lightest));
+  --ids-success-lightest: #1d382e;
   --ids-success-dark: var(--ids-color-green-200);
-  --ids-warning: var(--ids-color-amber-300);
-  --ids-warning-light: var(--ids-color-amber-700);
-  --ids-warning-lighter: var(--ids-color-amber-800);
-  --ids-warning-lightest: var(--ids-color-amber-900);
+  --ids-warning: #f2b15e;
+  --ids-warning-light: color-mix(in srgb, var(--ids-warning) 18%, var(--ids-warning-lightest));
+  --ids-warning-lighter: color-mix(in srgb, var(--ids-warning) 7%, var(--ids-warning-lightest));
+  --ids-warning-lightest: #3e301f;
   --ids-warning-dark: var(--ids-color-amber-200);
-  --ids-danger: var(--ids-color-red-300);
+  --ids-danger: #ff8585;
   --ids-danger-hover: var(--ids-color-red-400);
   --ids-danger-pressed: var(--ids-color-red-500);
-  --ids-danger-light: var(--ids-color-red-700);
-  --ids-danger-lighter: var(--ids-color-red-800);
-  --ids-danger-lightest: var(--ids-color-red-900);
+  --ids-danger-light: color-mix(in srgb, var(--ids-danger) 18%, var(--ids-danger-lightest));
+  --ids-danger-lighter: color-mix(in srgb, var(--ids-danger) 7%, var(--ids-danger-lightest));
+  --ids-danger-lightest: #42282a;
   --ids-danger-dark: var(--ids-color-red-200);
 
   /* Elevation: light shadows vanish on the dark canvas, so each step is denser. */

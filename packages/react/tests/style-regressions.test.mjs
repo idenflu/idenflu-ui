@@ -6,16 +6,15 @@ import { JSDOM } from 'jsdom';
 const read = async path => (await readFile(new URL(path, import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
 
 test('the dark cell editor boundary keeps 3:1 on every row background', async () => {
-  const colors = await read('../src/styles/colors.css');
+  const { color } = JSON.parse(await read('../src/tokens.json'));
   const grid = await read('../src/components/data-grid/data-grid.css');
-  const palette = Object.fromEntries([...colors.matchAll(/--ids-color-([a-z]+-\d+):\s*(#[0-9a-f]{6})/gi)].map(match => [match[1], match[2]]));
   const boundary = grid.match(/\.idsDataGrid-editor:where\(:scope, :scope \*\) \{\s*--_ids-boundary-context: var\(--ids-color-([a-z]+-\d+)\)/)[1];
   const luminance = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255)
     .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
     .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
-  // Dark selected, selected hover and row hover.
-  for (const background of ['brand-900', 'brand-800', 'neutral-800']) {
-    const [light, dark] = [luminance(palette[boundary]), luminance(palette[background] ?? colors.match(new RegExp(`--ids-color-${background}:\\s*(#[0-9a-f]{6})`, 'i'))[1])].sort((a, b) => b - a);
+  const edge = color[`--ids-color-${boundary}`].dark.value;
+  for (const background of ['--ids-surface-selected', '--ids-surface-selected-hover', '--ids-surface-hover']) {
+    const [light, dark] = [luminance(edge), luminance(color[background].dark.value)].sort((a, b) => b - a);
     const ratio = (light + 0.05) / (dark + 0.05);
     assert.ok(ratio >= 3, `${boundary} on ${background} is ${ratio.toFixed(2)}:1`);
   }

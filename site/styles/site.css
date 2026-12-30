@@ -1,3 +1,17 @@
+/* Defaults behind the optional control overrides, also used by the color picker. */
+:where(:root, [data-theme="light"]) {
+  --site-primary-fill: var(--ids-primary);
+  --site-primary-hover: var(--ids-primary-hover);
+  --site-primary-pressed: var(--ids-primary-pressed);
+  --site-primary-label: var(--ids-text-on-color);
+}
+:where([data-theme="dark"]) {
+  --site-primary-fill: #1f6feb;
+  --site-primary-hover: #175fce;
+  --site-primary-pressed: #154fa9;
+  --site-primary-label: var(--ids-color-white);
+}
+
 .site-menu-button {
   display: none;
 }
@@ -408,9 +422,9 @@
 button:is(.site-state-preview-hover, .site-state-preview-pressed) {
   --site-accent: var(--ids-primary);
   --site-accent-pressed: var(--ids-primary-pressed);
-  --site-fill-hover: var(--ids-primary-control-hover, var(--ids-primary-hover));
-  --site-fill-pressed: var(--ids-primary-control-pressed, var(--ids-primary-pressed));
-  --site-on-fill: var(--ids-text-on-primary, var(--ids-text-on-color));
+  --site-fill-hover: var(--ids-primary-control-hover, var(--site-primary-hover));
+  --site-fill-pressed: var(--ids-primary-control-pressed, var(--site-primary-pressed));
+  --site-on-fill: var(--ids-text-on-primary, var(--site-primary-label));
   --site-tint-hover: var(--ids-primary-lightest);
   --site-tint-pressed: var(--ids-primary-lighter);
 

@@ -24,7 +24,7 @@ const validColor = (value:string) => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(valu
 function selectTheme(theme:Theme) {
   window.IdenfluTheme.set(theme);
 }
-// Mixed roles such as the dark --ids-surface keep their color-mix() text as the custom property value,
+// Mixed colors such as the dark --ids-primary-lightest keep their color-mix() text as the custom property value,
 // so the panel reads the painted color as #rrggbb. An undeclared token stays empty.
 function paintedColors(styles:CSSStyleDeclaration, tokens:readonly string[]) {
   const probe = document.createElement('span');
@@ -53,7 +53,7 @@ function usePalette() {
       ['링크 / 배경','--ids-primary','--ids-canvas'], ['Danger / 배경','--ids-danger-tint-text','--ids-canvas'],
       ['Success / 배경','--ids-success','--ids-canvas'], ['Warning / 배경','--ids-warning','--ids-canvas'], ['Info / 배경','--ids-info','--ids-canvas'],
     ];
-    const painted = paintedColors(styles, [...new Set([...checks.flatMap(([, foreground, background]) => [foreground, background]), ...baseColors.map(([token]) => token), ...semanticColors.map(([token]) => token), '--ids-text-danger', '--ids-border-field', '--ids-border-field-hover'])]);
+    const painted = paintedColors(styles, [...new Set([...checks.flatMap(([, foreground, background]) => [foreground, background]), ...baseColors.map(([token]) => token), ...semanticColors.map(([token]) => token), '--site-primary-fill', '--ids-text-danger', '--ids-border-field', '--ids-border-field-hover'])]);
     painted['--ids-danger-tint-text'] ||= painted['--ids-text-danger'];
     // Each warning keeps its painted pair, so the component state report can leave the same pair to it.
     const warnings = checks.flatMap(([label,foreground,background]) => {
@@ -67,8 +67,8 @@ function usePalette() {
       return ratio !== null && ratio < 3 ? [{label,ratio,foreground:painted[token],background:painted['--ids-canvas'],criterion:3}] : [];
     });
     const value = (token:ColorToken) => painted[token];
-    // Control Primary follows Primary until customized, so its field always starts from the Button fill.
-    const current = (token:ColorToken) => token === '--ids-primary-control' && !validColor(value(token)) ? value('--ids-primary') : value(token);
+    // Read the actual fill, which differs from the accent in the default dark theme.
+    const current = (token:ColorToken) => token === '--ids-primary-control' && !validColor(value(token)) ? painted['--site-primary-fill'] : value(token);
     return {warnings, boundaryWarnings, forcedColors:window.matchMedia('(forced-colors: active)').matches, theme, colors:Object.fromEntries([...baseColors,...semanticColors].map(([token]) => [token,current(token)])) as Record<ColorToken,string>};
   };
   const [palette,setPalette] = React.useState(read);

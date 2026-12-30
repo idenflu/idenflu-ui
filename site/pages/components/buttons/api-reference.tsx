@@ -66,26 +66,26 @@ const buttonTokens: readonly Row[] = [
   [
     "--ids-button-bg",
     "CSS 변수",
-    "primary --ids-primary · secondary --ids-secondary · danger --ids-danger",
+    "primary 라이트 --ids-primary · 다크 #1F6FEB · secondary --ids-secondary · danger --ids-danger",
     "default의 기본 배경입니다. --ids-primary-control과 --ids-danger-control을 지정하면 해당 색의 기본 배경이 됩니다. 이 값만 바꾸면 호버·눌림은 color의 기본값을 유지하므로 세 배경을 함께 지정하세요. 비활성 default는 --ids-surface-disabled를, soft는 이보다 옅은 배경을, outline·ghost는 투명한 배경을 사용합니다.",
   ],
   [
     "--ids-button-bg-hover",
     "CSS 변수",
-    "primary --ids-primary-hover · secondary --ids-secondary-hover · danger --ids-danger-hover",
-    "default의 호버 배경입니다. --ids-primary-control-hover와 --ids-danger-control-hover로 색별로 조정합니다. 다크 테마의 primary는 채움색을 밝게 섞은 값입니다.",
+    "primary 라이트 --ids-primary-hover · 다크 #175FCE · secondary --ids-secondary-hover · danger --ids-danger-hover",
+    "default의 호버 배경입니다. --ids-primary-control-hover와 --ids-danger-control-hover로 색별로 조정합니다. 다크 테마의 primary는 기본 배경보다 진해집니다.",
   ],
   [
     "--ids-button-bg-pressed",
     "CSS 변수",
-    "primary --ids-primary-pressed · secondary --ids-secondary-pressed · danger --ids-danger-pressed",
+    "primary 라이트 --ids-primary-pressed · 다크 #154FA9 · secondary --ids-secondary-pressed · danger --ids-danger-pressed",
     "default의 눌림 배경입니다. --ids-primary-control-pressed와 --ids-danger-control-pressed로 색별로 조정합니다. aria-pressed로 켠 default도 이 값을, 없으면 --ids-button-bg를 사용합니다. 둘 다 지정하지 않으면 outline과 같은 켠 배경을 표시합니다.",
   ],
   [
     "--ids-button-text",
     "CSS 변수",
     "default --ids-text-on-color · primary --ids-primary · secondary --ids-text · danger --ids-danger",
-    "모든 variant의 레이블 색입니다. default는 --ids-text-on-primary와 --ids-text-on-danger를 우선 읽고, 지정하지 않으면 --ids-text-on-color를 씁니다. 다크에서 danger를 누르면 흰색을 쓰며 secondary는 --ids-text입니다. 기본 Toast의 닫기 버튼은 --ids-text-secondary를 사용합니다. outline·ghost는 color의 글자색, soft는 color를 --ids-text 쪽으로 섞은 색(secondary는 --ids-text)이 기본값입니다. aria-pressed로 켠 버튼은 --ids-text-accent를 사용합니다. 채움 버튼 안의 inverse Spinner도 이 색을 따릅니다. 비활성은 모든 variant에서 --ids-text-disabled를 유지합니다.",
+    "모든 variant의 레이블 색입니다. default는 --ids-text-on-primary와 --ids-text-on-danger를 우선 읽고, 다크의 primary와 누른 danger는 흰색, 나머지는 --ids-text-on-color를 씁니다. secondary는 --ids-text입니다. 기본 Toast의 닫기 버튼은 --ids-text-secondary를 사용합니다. outline·ghost는 color의 글자색, soft는 color를 --ids-text 쪽으로 섞은 색(secondary는 --ids-text)이 기본값입니다. aria-pressed로 켠 버튼은 --ids-text-accent를 사용합니다. 채움 버튼 안의 inverse Spinner도 이 색을 따릅니다. 비활성은 모든 variant에서 --ids-text-disabled를 유지합니다.",
   ],
   [
     "--ids-button-text-pressed",

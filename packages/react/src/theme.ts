@@ -1,5 +1,5 @@
 import tokens from "./tokens.json";
-import { contrast, deriveColors } from "./theme-colors";
+import { contrast, darkPrimaryButton, deriveColors } from "./theme-colors";
 
 type Theme = "light" | "dark";
 type Global = "--ids-space-unit" | "--ids-font-size-base" | "--ids-line-height-base";
@@ -131,7 +131,7 @@ function buildMode(input: BrandTheme, theme: Theme, warnings: string[]): Values 
     checked.add(key);
   }
   for (const key of Object.keys(result)) checkReferences(key, []);
-  const computed = { ...defaults, ...colors, ...chosen };
+  const computed: Values = { ...defaults, ...(theme === "dark" && darkPrimaryButton), ...colors, ...chosen };
   for (const [key, source] of Object.entries(aliases)) computed[key] ??= computed[source];
   const check = (foreground: string, background: string, limit: number) => {
     const fg = computed[foreground], bg = computed[background];

@@ -115,7 +115,7 @@
     return target;
   }
   // Matches the package --ids-canvas so derived status text is measured against the rendered page.
-  const themeCanvas = (theme, overrides) => overrides["--ids-canvas"] || (theme === "dark" ? "#1d1d1d" : "#ffffff");
+  const themeCanvas = (theme, overrides) => overrides["--ids-canvas"] || (theme === "dark" ? "#141414" : "#ffffff");
   // A custom Primary tints the selected surfaces in both themes; the hover is one step stronger.
   // Accent text (Segmented, Tree, the range preview end) stays at 4.5:1 on the page and both tints.
   function primarySelection(theme, overrides) {

@@ -133,12 +133,16 @@
 }
 
 /*
- * Dark primary fills lighten through --ids-primary-hover and --ids-primary-pressed.
+ * Keep the dark button fill separate from the lighter link and selection accent.
  * Dark tints start between the lightest and lighter steps, and the light
  * accent label already reads on the pressed tint.
  */
 @scope ([data-theme="dark"]) to ([data-theme="light"]) {
   .idsButton-primary:where(:not(.idsButton-soft)):where(:scope, :scope *) {
+    --_ids-button-on-fill: var(--ids-text-on-primary, var(--ids-color-white));
+    --_ids-button-bg: var(--ids-button-bg, var(--ids-primary-control, var(--_ids-primary-fill)));
+    --_ids-button-bg-hover: var(--ids-button-bg-hover, var(--ids-primary-control-hover, var(--_ids-primary-fill-hover)));
+    --_ids-button-bg-pressed: var(--ids-button-bg-pressed, var(--ids-primary-control-pressed, var(--_ids-primary-fill-pressed)));
     --_ids-button-text-pressed: var(--ids-button-text-pressed, var(--_ids-button-text));
     --_ids-button-tint-hover: var(
       --ids-button-tint-hover,

@@ -125,7 +125,7 @@ import '../shared/brands.css';
 - `name`은 영문자로 시작하며 영문자, 숫자, 하이픈을 씁니다. 같은 화면의 브랜드마다 고유한 이름을 지정합니다.
 - `global`에는 `--ids-font-size-base`, `--ids-line-height-base`, `--ids-space-unit`을, `common`·`light`·`dark`에는 `--ids-control-radius`와 `--ids-control-base-height`를 지정합니다. 양수 `px`와 `rem`을 지원하고 모서리는 `0`도 허용합니다.
 - 색은 `tokens.json`의 `color` 키와 `BrandTheme`의 공개 컴포넌트 색을 씁니다. 버튼의 `--ids-primary-control-hover`, 입력창의 `--ids-border-field`, 차트의 `--ids-chart-series-1` 등을 직접 지정할 수 있습니다. 값은 `#RGB`, `#RRGGBB` 또는 다른 색을 참조하는 `var(--ids-primary)` 형식입니다. 참조 대상은 해당 모드에서 불투명한 색으로 계산할 수 있어야 합니다.
-- `--ids-primary`에서 선택 행, 포커스, 버튼 배경과 글자색을 계산합니다. 버튼에만 다른 색을 쓰려면 `--ids-primary-control`을 지정합니다. 직접 지정한 상태 색이 파생값보다 우선합니다.
+- `--ids-primary`에서 선택 행, 포커스, 버튼 배경과 글자색을 계산합니다. 기본 다크 강조색을 그대로 내보내면 버튼도 기본 조합인 진한 파랑과 흰 글자를 유지합니다. 버튼에만 다른 색을 쓰려면 `--ids-primary-control`을 지정합니다. 직접 지정한 상태 색이 파생값보다 우선합니다.
 - 내부 변수, 알 수 없는 키, 잘못된 단위, 참조 누락·순환은 `TypeError`를 발생시킵니다. 예를 들어 `ocean.dark.--ids-primry`는 `ocean`의 다크 설정에서 `--ids-primary`의 철자를 확인하라는 뜻입니다. 위 빌드는 모든 브랜드를 검사한 뒤에만 기존 CSS를 교체합니다. 오류가 나면 마지막 성공 파일을 유지하고 해당 키를 고치거나 직전 설정을 복원한 뒤 다시 빌드합니다.
 - `warnings`는 일반 글자 4.5 대 1, 포커스와 입력 경계 3 대 1에 미달하는 조합을 알려 줍니다. 지정한 색은 유지됩니다. [상태별 대비 검사](https://idenflu.github.io/idenflu-ui/#/foundations/states)와 실제 앱에서 라이트·다크의 기본, 호버, 누름, 선택, 키보드 포커스를 확인합니다. 최종 배경과 앱의 추가 CSS에 따라 결과가 달라질 수 있습니다.
 

@@ -35,6 +35,14 @@ function readable(preferred: string, ...surfaces: string[]) {
   return end;
 }
 
+// Mirror the package's dark Button fallbacks for brand exports and contrast checks.
+export const darkPrimaryButton = {
+  "--ids-primary-control": "#1f6feb",
+  "--ids-primary-control-hover": "#175fce",
+  "--ids-primary-control-pressed": "#154fa9",
+  "--ids-text-on-primary": white,
+};
+
 export function deriveColors(mode: "light" | "dark", input: Colors, defaults: Colors): Colors {
   const out: Colors = {};
   const canvas = input["--ids-canvas"] ?? defaults["--ids-canvas"];
@@ -70,7 +78,9 @@ export function deriveColors(mode: "light" | "dark", input: Colors, defaults: Co
     out["--ids-date-picker-selected-bg-hover"] = blend(primary, light ? black : white, 0.12);
   }
   const control = input["--ids-primary-control"] ?? primary;
-  if (control) solid("primary", control);
+  if (mode === "dark" && !input["--ids-primary-control"] && primary?.toLowerCase() === defaults["--ids-primary"].toLowerCase()) {
+    Object.assign(out, darkPrimaryButton);
+  } else if (control) solid("primary", control);
   if (input["--ids-text-secondary"]) out["--ids-text-muted"] = "var(--ids-text-secondary)";
   if (input["--ids-surface"]) {
     out["--ids-surface-hover"] = "color-mix(in srgb, var(--ids-surface) 92%, var(--ids-text))";

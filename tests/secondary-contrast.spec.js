@@ -16,7 +16,7 @@ async function mount(page, testInfo, content) {
   const theme = testInfo.project.use.colorScheme;
   await page.locator('html').evaluate((element, value) => { element.dataset.theme = value; }, theme);
   const canvas = await page.locator('html').evaluate(root => getComputedStyle(root).getPropertyValue('--ids-canvas').trim().toLowerCase());
-  expect(canvas, 'the public stylesheet supplies the theme canvas').toBe(theme === 'dark' ? '#1d1d1d' : '#ffffff');
+  expect(canvas, 'the public stylesheet supplies the theme canvas').toBe(theme === 'dark' ? '#141414' : '#ffffff');
   return theme;
 }
 

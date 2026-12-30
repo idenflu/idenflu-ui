@@ -433,8 +433,8 @@ test('danger foregrounds remain readable against custom light and dark canvas an
 });
 
 test('status edits use the layered theme canvas when no canvas override is saved', () => {
-  // The package canvas: #ffffff in light and neutral-900 (#1d1d1d) in dark.
-  for (const [theme, canvas] of [['light', '#ffffff'], ['dark', '#1d1d1d']]) {
+  // The package canvas: #ffffff in light and #141414 in dark.
+  for (const [theme, canvas] of [['light', '#ffffff'], ['dark', '#141414']]) {
     const app = engine();
     app.theme(theme);
     for (const danger of ['#737373', '#777777', '#888888', '#f2a3a7']) {
@@ -578,7 +578,7 @@ test('a customized Danger gives readable tint and field error text on every canv
       const app = engine();
       app.theme(theme);
       app.api.set({colors:{[theme]:{'--ids-danger':danger, ...(canvas ? {'--ids-canvas':canvas} : {})}}});
-      const page = canvas || (theme === 'dark' ? '#1d1d1d' : '#ffffff');
+      const page = canvas || (theme === 'dark' ? '#141414' : '#ffffff');
       const label = `${theme} ${danger} on ${page}`;
       const text = app.styles.get('--ids-danger-tint-text');
       assert(measuredContrast(text, app.styles.get('--ids-danger-tint')) >= 4.5, `${label} tint`);
@@ -600,7 +600,7 @@ test('Primary and Info edits move their own tint and fill tokens', () => {
     return Math.round(channel + (target - channel) * amount).toString(16).padStart(2, '0');
   }).join('');
   for (const [theme, canvas] of [['light', null], ['light', '#f5f5f5'], ['dark', null], ['dark', '#101010']]) {
-    const page = canvas || (theme === 'dark' ? '#1d1d1d' : '#ffffff');
+    const page = canvas || (theme === 'dark' ? '#141414' : '#ffffff');
     for (const color of ['#6d28d9', '#b79cf2', '#ffeb3b', '#000000', '#777777', '#137d8d']) {
       const label = `${theme} ${color} on ${page}`;
       const brand = engine();

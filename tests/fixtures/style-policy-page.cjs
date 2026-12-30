@@ -5,7 +5,7 @@ const { APP, counts } = require('./style-policy-cases.cjs');
 // The page itself uses no package variable, so an app or a rename cannot change it.
 const pageCSS = `
   body { margin: 0; padding: 24px; background: #ffffff; color: #1c1c1c; font: 14px/22px sans-serif; }
-  html[data-theme="dark"] body { background: #1d1d1d; color: #e8e8e8; }
+  html[data-theme="dark"] body { background: #141414; color: #e8e8e8; }
   #root { width: 320px; }
   *, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }
 `;

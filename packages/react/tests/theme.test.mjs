@@ -5,13 +5,15 @@ import { createThemeCss } from '@idenflu/idf-ui-react/theme';
 
 const require = createRequire(import.meta.url);
 test('the default dark accent retains the package selection palette unless overridden', () => {
-  const dark = {'--ids-primary':'#8fbdff'};
+  const dark = {'--ids-primary':'#76afff'};
   const {css} = createThemeCss({name:'base', dark});
-  assert.match(css, /--ids-surface-selected: #1b3b65;/i);
-  assert.match(css, /--ids-surface-selected-hover: #21446e;/i);
+  assert.match(css, /--ids-surface-selected: #203857;/i);
+  assert.match(css, /--ids-surface-selected-hover: #264268;/i);
+  assert.match(css, /--ids-primary-control: #1f6feb;/i);
+  assert.match(css, /--ids-text-on-primary: #ffffff;/i);
   const custom = createThemeCss({name:'custom', dark:{...dark, '--ids-surface-selected':'#152947'}});
   assert.match(custom.css, /--ids-surface-selected: #152947;/);
-  assert.doesNotMatch(createThemeCss({name:'other', dark:{'--ids-primary':'#ffbbaa'}}).css, /#1b3b65/i);
+  assert.doesNotMatch(createThemeCss({name:'other', dark:{'--ids-primary':'#ffbbaa'}}).css, /#203857/i);
 });
 
 const brands = [

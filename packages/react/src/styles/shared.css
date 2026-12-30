@@ -5,6 +5,11 @@
  * non-modal dialogs and the popups of browsers without the Popover API.
  */
 :where(:root) {
+  /* Only read by dark primary buttons. Leave the public control overrides inheritable. */
+  --_ids-primary-fill: #1f6feb;
+  --_ids-primary-fill-hover: #175fce;
+  --_ids-primary-fill-pressed: #154fa9;
+
   /* A focused control above the neighbours it overlaps. */
   --ids-z-focus: 1;
   /* App headers and toolbars stay below package popups. */

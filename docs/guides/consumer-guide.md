@@ -248,9 +248,9 @@ body {
 
 ### 브랜드 색
 
-Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜드 단계 `--ids-color-brand-100`~`--ids-color-brand-900`에서 계산합니다. `:root`에서 브랜드 단계를 바꾸면 중첩된 영역에도 적용됩니다. Info 상태 색은 Blue 단계를 유지합니다.
+라이트 주요 버튼, 두 테마의 링크와 포커스 링, 선택한 행·옵션의 배경은 브랜드 단계 `--ids-color-brand-100`~`--ids-color-brand-900`에서 계산합니다. `:root`에서 브랜드 단계를 바꾸면 중첩된 영역에도 적용됩니다. Info는 라이트에서 파랑, 다크에서 하늘색을 씁니다.
 
-다크 테마는 강조색에 300, 선택 배경에 900, 선택 항목 호버에 800을 씁니다. 이 세 단계는 같은 번호의 Blue보다 밝습니다. 브랜드 단계를 직접 참조하면 라이트와 다크 모두 같은 값이 적용됩니다. 테마에 맞춰 색을 바꾸려면 `--ids-primary`, `--ids-surface-selected`, `--ids-surface-selected-hover`를 쓰세요. 라이트의 Chip 테두리는 `--ids-primary-light`를 통해 350단계(기본 Blue 300)를 사용합니다.
+다크 테마는 강조색에 300, 선택 배경에 900, 선택 항목 호버에 800을 씁니다. 세 단계 모두 전용 값입니다. 브랜드 단계를 직접 참조하면 라이트와 다크 모두 같은 값이 적용됩니다. 테마에 맞춰 색을 바꾸려면 `--ids-primary`, `--ids-surface-selected`, `--ids-surface-selected-hover`를 쓰세요. 라이트의 Chip 테두리는 `--ids-primary-light`를 통해 350단계(기본 Blue 300)를 사용합니다.
 
 ```css
 /* overrides.css */
@@ -266,15 +266,22 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
   --ids-color-brand-800: #3b1773;
   --ids-color-brand-900: #261050;
 }
+
+[data-theme="dark"] {
+  --ids-primary-control: var(--ids-color-brand-500);
+  --ids-primary-control-hover: var(--ids-color-brand-600);
+  --ids-primary-control-pressed: var(--ids-color-brand-700);
+  --ids-text-on-primary: var(--ids-color-white);
+}
 ```
 
-라이트는 500을, 다크는 300을 채움색으로 쓰고 다크의 옅은 배경은 700~900에서 가져오므로 아홉 단계를 모두 지정합니다. 라이트 500과 다크 300은 그 위의 `--ids-text-on-color`와 4.5:1 이상 대비되는 색을 고릅니다. 이전처럼 `--ids-color-blue-*`를 바꾸면 Info 색까지 함께 바뀝니다.
+다크에서는 링크와 선택에 밝은 300을 씁니다. CSS에서 `--ids-primary`만 바꿔도 다크의 채움 버튼은 진한 파랑을 유지합니다. 위 예제처럼 버튼 배경 세 단계와 글자색을 지정하면 이 버튼에도 브랜드 색을 적용할 수 있습니다. 세 배경 모두 글자와 4.5:1 이상 대비되는 색을 고릅니다.
 
 `Avatar`의 `primary` 배경도 브랜드 단계의 `--ids-primary-lightest`를 사용합니다. `--ids-info-lightest`를 바꿔 배경을 조정했다면 `--ids-primary-lightest`를 바꾸거나 `className`에 `background`를 지정합니다.
 
 ### 진행 상태와 브랜드 강조
 
-진행 중·검토 중·안내 같은 상태와 진행 표시는 Info 상태 색을, 브랜드 강조는 Primary를 사용합니다. 브랜드 단계를 바꾸면 `color="primary"`를 지정한 Chip·Badge와 진행 표시만 바뀌고, Info와 진행 표시의 기본 색은 Blue 단계를 유지합니다.
+진행 중·검토 중·안내 같은 상태와 진행 표시는 Info 상태 색을, 브랜드 강조는 Primary를 사용합니다. 브랜드 단계를 바꾸면 `color="primary"`를 지정한 Chip·Badge와 진행 표시만 바뀌고, Info와 진행 표시의 기본 색은 유지됩니다.
 
 | 대상 | 적용 기준 |
 | --- | --- |

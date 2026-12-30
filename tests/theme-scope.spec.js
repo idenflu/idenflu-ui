@@ -26,6 +26,8 @@ function probe(page, scope) {
     return {
       canvas: read('', '--ids-canvas'),
       text: read('', 'color'),
+      secondary: read('', '--ids-text-secondary'),
+      muted: read('', '--ids-text-muted'),
       textAccent: read('', '--ids-text-accent'),
       borderAccent: read('', '--ids-border-accent'),
       borderDanger: read('', '--ids-border-danger'),
@@ -51,7 +53,9 @@ test('a dark area inside a light page resolves the same roles and component rule
 
   const area = await probe(page, '#dark-area');
   const light = await probe(page, '#light-area');
-  expect(area.canvas).toBe('#1d1d1d');
+  expect(area.canvas).toBe('#141414');
+  expect(area).toMatchObject({text:'rgb(232, 232, 232)', secondary:'#ababab', muted:'#9f9f9f'});
+  expect(light).toMatchObject({secondary:'#5d5d5d', muted:'#6b6b6b'});
   expect(light.canvas).toBe('#ffffff');
   for (const [name, value] of Object.entries(area)) {
     expect(value, `${name} differs from the light page`).not.toBe(light[name]);
@@ -73,7 +77,11 @@ test('app overrides on data-theme="dark" reach dark areas and re-derive their ro
   await page.addStyleTag({content:'[data-theme="dark"] { --ids-primary: #c4b5fd; --ids-border-strong: #8a8a8a; }'});
 
   const area = await probe(page, '#dark-area');
-  expect(area.buttonFill).toBe('rgb(196, 181, 253)');
+  expect(area.buttonFill).toBe('rgb(31, 111, 235)');
+  const fill = await page.addStyleTag({content:'[data-theme="dark"] { --ids-primary-control: var(--ids-primary); --ids-text-on-primary: #141414; }'});
+  expect((await probe(page, '#dark-area')).buttonFill).toBe('rgb(196, 181, 253)');
+  await fill.evaluate(node => node.remove());
+  expect((await probe(page, '#dark-area')).buttonFill).toBe(area.buttonFill);
   expect(area.textAccent).toBe('#c4b5fd');
   expect(area.borderAccent).toBe('#c4b5fd');
   expect(area.primaryHover).toContain('#c4b5fd');
@@ -96,15 +104,15 @@ test('dark selection colors follow the nearest theme and only brighten secondary
   await expect(row('light')).toHaveCSS('background-color', 'rgb(229, 239, 255)');
   await expect(row('light').locator('span')).toHaveCSS('color', 'rgb(93, 93, 93)');
   for (const id of ['outer', 'inner']) {
-    await expect(row(id)).toHaveCSS('background-color', 'rgb(27, 59, 101)');
+    await expect(row(id)).toHaveCSS('background-color', 'rgb(32, 56, 87)');
     await expect(row(id).locator('span')).toHaveCSS('color', 'rgb(183, 183, 183)');
-    await expect(page.locator(`#${id} tr[data-selected="false"] span`)).toHaveCSS('color', 'rgb(159, 159, 159)');
+    await expect(page.locator(`#${id} tr[data-selected="false"] span`)).toHaveCSS('color', 'rgb(171, 171, 171)');
     await row(id).hover();
-    await expect(row(id)).toHaveCSS('background-color', 'rgb(33, 68, 110)');
+    await expect(row(id)).toHaveCSS('background-color', 'rgb(38, 66, 104)');
   }
 });
 
-test('brand steps on the root recolor primary, focus and selection in every theme scope while Info stays blue', async ({page}) => {
+test('brand steps on the root recolor primary, focus and selection in every theme scope without changing Info', async ({page}) => {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head>${head}</head><body>
     <section id="light-area">${sample}</section>

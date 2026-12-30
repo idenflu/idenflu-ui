@@ -73,7 +73,7 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   await expect(page.getByRole('button', {name:'저장'})).toHaveCSS('line-height', '22px');
   const canvas = () => page.locator('html').evaluate(root =>
     getComputedStyle(root).getPropertyValue('--ids-canvas').trim().toLowerCase());
-  expect(await canvas()).toBe(testInfo.project.use.colorScheme === 'dark' ? '#1d1d1d' : '#ffffff');
+  expect(await canvas()).toBe(testInfo.project.use.colorScheme === 'dark' ? '#141414' : '#ffffff');
 
   // Forced colors replace the theme with system colors. styles.css alone must keep
   // fields readable, focus visible and every Spinner indicator distinct from the canvas.
@@ -1369,9 +1369,9 @@ test('brand steps move explicit primary badges and progress while info and defau
   });
 
   const base = await sample();
-  // Dark brand accents are brighter than the separate Info palette.
+  // Dark Info uses cyan to distinguish status from the blue brand accent.
   expect(base.tokens).toEqual(theme === 'dark'
-    ? {primary: 'rgb(143, 189, 255)', info: 'rgb(127, 171, 238)'}
+    ? {primary: 'rgb(118, 175, 255)', info: 'rgb(114, 196, 230)'}
     : {primary: 'rgb(16, 98, 211)', info: 'rgb(16, 98, 211)'});
   const brandTag = await page.addStyleTag({content: brandCSS});
   const branded = await sample();
@@ -2973,7 +2973,7 @@ test('Popover styles and restores focus with only the public stylesheet', {tag:[
   await expect(panel).toBeHidden();
   await trigger.press('Enter');
   await expect(page.getByRole('dialog', {name:'설정 패널'})).toBeVisible();
-  await expect(panel).toHaveCSS('background-color', testInfo.project.use.colorScheme === 'dark' ? 'rgb(41, 41, 41)' : 'rgb(255, 255, 255)');
+  await expect(panel).toHaveCSS('background-color', testInfo.project.use.colorScheme === 'dark' ? 'rgb(38, 38, 38)' : 'rgb(255, 255, 255)');
   await expect(panel).toHaveCSS('border-top-width', '1px');
   await expect(panel).not.toHaveCSS('box-shadow', 'none');
   await expect(panel).toHaveCSS('width', testInfo.project.name === 'mobile' ? '272px' : '288px');

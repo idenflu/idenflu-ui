@@ -117,8 +117,21 @@ test('theme palettes persist separately, export together and reset to theme defa
   await selectTheme(page, '다크');
   const darkPrimary = await tokenValue(page, '--ids-primary');
   const darkDanger = await tokenValue(page, '--ids-danger');
-  expect(darkPrimary).not.toBe('#673ab7');
+  expect(darkPrimary).toBe('#76afff');
+  const dialog = page.locator('#site-settings-dialog');
+  for (const [role, value] of Object.entries({
+    'surface':'#1c1c1c', 'surface-raised':'#262626', 'text-secondary':'#ababab', 'text-muted':'#9f9f9f',
+  })) {
+    expect(await tokenValue(page, '--ids-' + role)).toBe(value);
+    await expect(dialog).toHaveCSS('--ids-' + role, value);
+  }
+  const fill = hexField(page, 'Control Primary');
+  const save = page.getByRole('button', { name: '저장하기', exact: true });
+  await expect(fill).toHaveValue('#1f6feb');
+  await expect(save).toHaveCSS('background-color', rgb('#1f6feb'));
+  await expect(save).toHaveCSS('color', rgb('#ffffff'));
   await changeHex(page, 'Primary', '#c4a7ff');
+  await expect(fill).toHaveValue('#c4a7ff');
   await changeHex(page, 'Danger', '#ff99aa');
   await selectTheme(page, '라이트');
   await expect(hexField(page, 'Primary')).toHaveValue('#673ab7');
@@ -144,6 +157,8 @@ test('theme palettes persist separately, export together and reset to theme defa
   expect(exported).toContain('--ids-danger: #ff99aa;');
   await page.getByRole('button', { name: '초기화', exact: true }).click();
   await expect.poll(() => tokenValue(page, '--ids-primary')).toBe(darkPrimary);
+  await expect(fill).toHaveValue('#1f6feb');
+  await expect(save).toHaveCSS('background-color', rgb('#1f6feb'));
   expect(await tokenValue(page, '--ids-danger')).toBe(darkDanger);
   expect(await page.evaluate(key => localStorage.getItem(key), storageKey)).toBeNull();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

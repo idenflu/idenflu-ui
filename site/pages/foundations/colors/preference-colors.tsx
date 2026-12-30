@@ -16,10 +16,10 @@ export function PreferenceColors() {
       <ReferenceTable
         label="채움 버튼의 상태별 색상"
         rows={[
-          ["--ids-primary-control", "CSS 변수", "--ids-primary", "primary 채움 버튼의 기본 배경입니다. 링크와 선택 표시의 색은 유지합니다."],
-          ["--ids-primary-control-hover", "CSS 변수", "--ids-primary-hover", "primary 채움 버튼에 포인터를 올렸을 때의 배경입니다."],
-          ["--ids-primary-control-pressed", "CSS 변수", "--ids-primary-pressed", "primary 채움 버튼을 누르는 동안의 배경입니다."],
-          ["--ids-text-on-primary", "CSS 변수", "--ids-text-on-color", "primary 채움 버튼의 글자와 아이콘 색입니다. 세 배경에서 모두 대비를 확인합니다."],
+          ["--ids-primary-control", "CSS 변수", "라이트 --ids-primary · 다크 #1F6FEB", "primary 채움 버튼의 기본 배경입니다. 링크와 선택 표시의 색은 유지합니다."],
+          ["--ids-primary-control-hover", "CSS 변수", "라이트 --ids-primary-hover · 다크 #175FCE", "primary 채움 버튼에 포인터를 올렸을 때의 배경입니다."],
+          ["--ids-primary-control-pressed", "CSS 변수", "라이트 --ids-primary-pressed · 다크 #154FA9", "primary 채움 버튼을 누르는 동안의 배경입니다."],
+          ["--ids-text-on-primary", "CSS 변수", "라이트 --ids-text-on-color · 다크 --ids-color-white", "primary 채움 버튼의 글자와 아이콘 색입니다. 세 배경에서 모두 대비를 확인합니다."],
           ["--ids-danger-control", "CSS 변수", "--ids-danger", "danger 채움 버튼의 기본 배경입니다. 오류 표시의 색은 유지합니다."],
           ["--ids-danger-control-hover", "CSS 변수", "--ids-danger-hover", "danger 채움 버튼에 포인터를 올렸을 때의 배경입니다."],
           ["--ids-danger-control-pressed", "CSS 변수", "--ids-danger-pressed", "danger 채움 버튼을 누르는 동안의 배경입니다."],

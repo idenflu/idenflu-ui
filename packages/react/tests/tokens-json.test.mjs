@@ -220,10 +220,11 @@ test('changing only a source reports the changed token names until regeneration'
 
   const brand = withCss('src/styles/colors.css', css => css.replace('--ids-color-blue-300: #7fabee;', '--ids-color-blue-300: #7fabef;'));
   const changes = diffTokenJson(JSON.parse(committed), createTokenJson(brand));
-  for (const name of ['--ids-color-blue-300', '--ids-color-brand-350', '--ids-primary-light', '--ids-info', '--ids-info-light']) {
+  for (const name of ['--ids-color-blue-300', '--ids-color-brand-350', '--ids-primary-light', '--ids-info-light']) {
     assert.ok(changes.changed.includes(name), name);
   }
-  const darkBrand = withCss('src/styles/colors.css', css => css.replace('--ids-color-brand-300: #8fbdff;', '--ids-color-brand-300: #8fbdfe;'));
+  assert.ok(!changes.changed.includes('--ids-info'));
+  const darkBrand = withCss('src/styles/colors.css', css => css.replace('--ids-color-brand-300: #76afff;', '--ids-color-brand-300: #8fbdfe;'));
   const darkChanges = diffTokenJson(JSON.parse(committed), createTokenJson(darkBrand));
   for (const name of ['--ids-color-brand-300', '--ids-primary', '--ids-primary-hover', '--ids-focus']) {
     assert.ok(darkChanges.changed.includes(name), name);
