@@ -3017,8 +3017,16 @@
         "type": "React.Ref<HTMLDivElement> | undefined",
         "optional": true
       },
+      "referenceBands": {
+        "type": "readonly ChartReferenceBand[] | undefined",
+        "optional": true
+      },
       "referenceLine": {
         "type": "ChartReferenceLine | undefined",
+        "optional": true
+      },
+      "referenceLines": {
+        "type": "readonly ChartReferenceLine[] | undefined",
         "optional": true
       },
       "series": {
@@ -3278,6 +3286,174 @@
       "label": {
         "type": "string | undefined",
         "optional": true
+      },
+      "referenceBands": {
+        "type": "readonly ChartReferenceBand[] | undefined",
+        "optional": true
+      },
+      "referenceLines": {
+        "type": "readonly ChartReferenceLine[] | undefined",
+        "optional": true
+      }
+    },
+    "ChartReferenceBand": {
+      "from": {
+        "type": "number",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "to": {
+        "type": "number",
+        "optional": false
+      },
+      "tone": {
+        "type": "\"danger\" | \"neutral\" | \"success\" | \"warning\" | undefined",
+        "optional": true
+      }
+    },
+    "ChartReferenceLine": {
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "value": {
+        "type": "number",
+        "optional": false
+      }
+    },
+    "WaterfallChart": {
+      "classNames": {
+        "type": "ChartClassNames | undefined",
+        "optional": true
+      },
+      "colors": {
+        "type": "ChartColors | undefined",
+        "optional": true
+      },
+      "defaultValue": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
+      "exportable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "exportFileName": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "exportFormats": {
+        "type": "readonly ChartExportFormat[] | undefined",
+        "optional": true
+      },
+      "formatTick": {
+        "type": "((value: number) => string) | undefined",
+        "optional": true
+      },
+      "formatValue": {
+        "type": "((value: number) => string) | undefined",
+        "optional": true
+      },
+      "grid": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "height": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "items": {
+        "type": "readonly WaterfallChartItem[]",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "legend": {
+        "type": "\"bottom\" | \"none\" | \"top\" | undefined",
+        "optional": true
+      },
+      "legendAlign": {
+        "type": "ChartLegendAlign | undefined",
+        "optional": true
+      },
+      "maxBarSize": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "motion": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "onValueChange": {
+        "type": "((value: null | string) => void) | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "tooltip": {
+        "type": "\"axis\" | \"none\" | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
+      "valueLabels": {
+        "type": "\"auto\" | \"none\" | undefined",
+        "optional": true
+      }
+    },
+    "GaugeChart": {
+      "bands": {
+        "type": "readonly ChartReferenceBand[] | undefined",
+        "optional": true
+      },
+      "color": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "formatValue": {
+        "type": "((value: number) => string) | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "max": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "min": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "motion": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "target": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "null | number",
+        "optional": false
       }
     },
     "LineChart<T>": {
@@ -3417,8 +3593,16 @@
         "type": "React.Ref<HTMLDivElement> | undefined",
         "optional": true
       },
+      "referenceBands": {
+        "type": "readonly ChartReferenceBand[] | undefined",
+        "optional": true
+      },
       "referenceLine": {
         "type": "ChartReferenceLine | undefined",
+        "optional": true
+      },
+      "referenceLines": {
+        "type": "readonly ChartReferenceLine[] | undefined",
         "optional": true
       },
       "series": {

@@ -78,6 +78,23 @@ export interface ChartReferenceLine {
   label: string;
 }
 
+export interface ChartReferenceBand {
+  /** Inclusive lower bound, strictly below to. */
+  from: number;
+  /** Inclusive upper bound. */
+  to: number;
+  label: string;
+  /** Defaults to the neutral reference color. */
+  tone?: "neutral" | "success" | "warning" | "danger";
+}
+
+export interface ChartReferences {
+  /** Additional dashed lines. Their labels and values are printed below the plot. */
+  referenceLines?: readonly ChartReferenceLine[];
+  /** Named ranges behind the observations. Reversed, empty and non-finite ranges are ignored. */
+  referenceBands?: readonly ChartReferenceBand[];
+}
+
 /** Props that BarChart, LineChart and ComboChart share. A ComboChart has no `referenceLine`. */
 export interface ChartBaseProps<T>
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "defaultValue" | "onChange"> {

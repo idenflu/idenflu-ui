@@ -122,6 +122,7 @@
   text-align: center;
 }
 
+.idsChart-limits,
 .idsChart-legend {
   display: flex;
   flex-wrap: wrap;
@@ -1106,4 +1107,91 @@
       fill: Highlight;
     }
   }
+}
+
+.idsChart-limits {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+.idsGaugeChart-zone,
+.idsChart-zone {
+  --_ids-chart-zone: var(--ids-chart-reference, var(--ids-text-secondary));
+  stroke: var(--_ids-chart-zone);
+
+  &:where([data-tone="success"]) { --_ids-chart-zone: var(--ids-success); }
+  &:where([data-tone="warning"]) { --_ids-chart-zone: var(--ids-warning); }
+  &:where([data-tone="danger"]) { --_ids-chart-zone: var(--ids-danger); }
+
+  @media (forced-colors: active) { stroke: CanvasText; }
+}
+
+.idsChart-zone {
+  fill: var(--_ids-chart-zone);
+  fill-opacity: 0.12;
+  stroke-opacity: 0.6;
+  @media (forced-colors: active) {
+    fill: none;
+    stroke-opacity: 1;
+  }
+}
+
+.idsWaterfallChart-root {
+  font-variant-numeric: tabular-nums;
+}
+
+.idsWaterfallChart-bar {
+  fill: var(--_ids-chart-series);
+  @media (forced-colors: active) {
+    fill: CanvasText;
+    &:where([data-slot="3"]) { fill: Canvas; stroke: CanvasText; }
+    &:where([data-slot="1"]) { fill: Highlight; }
+  }
+}
+
+.idsGaugeChart-root {
+  width: 100%;
+  gap: var(--ids-space-01);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.idsGaugeChart-label {
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-body);
+  font-weight: var(--ids-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.idsGaugeChart-track,
+.idsGaugeChart-reading {
+  stroke: var(--ids-border-subtle);
+  fill: none;
+  stroke-width: 16;
+}
+
+.idsGaugeChart-reading {
+  stroke: var(--ids-chart-series-1, var(--_ids-chart-blue));
+}
+
+.idsGaugeChart-target {
+  fill: none;
+  stroke-width: 2;
+  stroke: var(--ids-text);
+}
+
+.idsGaugeChart-value {
+  fill: var(--ids-text);
+  font-weight: var(--ids-font-weight-semibold);
+}
+
+.idsGaugeChart-zone {
+  fill: none;
+  stroke-width: 4;
+}
+
+@media (forced-colors: active) {
+  .idsGaugeChart-track { stroke: GrayText; stroke-width: 2; }
+  .idsGaugeChart-reading { stroke: Highlight; }
+  .idsGaugeChart-target { stroke: CanvasText; }
 }

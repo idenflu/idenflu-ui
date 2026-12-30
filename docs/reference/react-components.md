@@ -86,7 +86,7 @@
 
 | 분류 | React 컴포넌트 | 문서 |
 | --- | --- | --- |
-| 데이터 시각화 | `BarChart`, `LineChart`, `ComboChart`, `Sparkline`, `ProportionBar`, `PieChart`, `ChartMarker` | [Charts](https://idenflu.github.io/idenflu-ui/#/components/charts) · [API](https://idenflu.github.io/idenflu-ui/#/components/charts?section=charts-api-title) · [설계 결정](charts.md) |
+| 데이터 시각화 | `BarChart`, `LineChart`, `ComboChart`, `Sparkline`, `ProportionBar`, `PieChart`, `WaterfallChart`, `GaugeChart`, `ChartMarker` | [Charts](https://idenflu.github.io/idenflu-ui/#/components/charts) · [API](https://idenflu.github.io/idenflu-ui/#/components/charts?section=charts-api-title) · [설계 결정](charts.md) |
 | 업무 데이터 | `KanbanBoard` | [KanbanBoard](https://idenflu.github.io/idenflu-ui/#/components/kanban-board) · [API](https://idenflu.github.io/idenflu-ui/#/components/kanban-board?section=kanban-board-api-title) |
 | 업무 데이터 | `GanttChart` | [GanttChart](https://idenflu.github.io/idenflu-ui/#/components/gantt-chart) · [API](https://idenflu.github.io/idenflu-ui/#/components/gantt-chart?section=gantt-chart-api-title) |
 | 입력 | `TransferList` | [TransferList](https://idenflu.github.io/idenflu-ui/#/components/transfer-list) · [API](https://idenflu.github.io/idenflu-ui/#/components/transfer-list?section=transfer-list-api-title) |
@@ -147,7 +147,7 @@ const [amountValid, setAmountValid] = React.useState(true);
 | `placement` | 떠 있는 요소의 위치. [팝업 위치](#팝업-위치) | `Tooltip`, `Popover`, `DropdownMenu`, `IconButton`의 `tooltipPlacement` |
 | `closable` · `closeLabel` · `onClose` | 닫기 버튼 표시 · 닫기 버튼 이름 · 닫기 처리기 | `Chip`, `Tabs`와 탭 항목, `Toast`, `useToast`의 `show()` 옵션 |
 | `open` · `defaultOpen` · `onOpenChange` | 열림 상태. [열림 상태](#열림-상태) | `Dialog`, `Drawer`, `ImageViewer`, `Popover`, `DropdownMenu`, `Tooltip` |
-| `motion` | 여닫기, 선택 전환, 차트의 첫 표시와 값 변경에 모션을 적용할지 여부. 기본값은 `true`이며, `false`이거나 동작 줄이기를 켜면 바로 바뀝니다. | `Dialog`, `ConfirmDialog`, `Drawer`, `ImageViewer`, `Segmented`, `BarChart`, `LineChart`, `ComboChart`, `PieChart`, `ProportionBar`, `Sparkline` |
+| `motion` | 여닫기, 선택 전환, 차트의 첫 표시와 값 변경에 모션을 적용할지 여부. 기본값은 `true`이며, `false`이거나 동작 줄이기를 켜면 바로 바뀝니다. | `Dialog`, `ConfirmDialog`, `Drawer`, `ImageViewer`, `Segmented`, `BarChart`, `LineChart`, `ComboChart`, `PieChart`, `ProportionBar`, `Sparkline`, `WaterfallChart`, `GaugeChart` |
 | `value` · `defaultValue` · `onValueChange` | 입력·선택 값. `Slides`는 `index`·`defaultIndex`·`onIndexChange`, `DataState`는 `query`·`defaultQuery`·`onQueryChange`로 같은 방식을 따릅니다. | 입력·선택 컴포넌트, `Tabs`, `Tree`, `Segmented`, `CheckboxGroup`, `RadioGroup`, `TransferList`, `RichTextEditor` |
 | `onValidityChange` | 입력한 글자를 값으로 확정할 수 있는지 알리는 처리기. [값과 이벤트](#값과-이벤트) | `NumberField`, 날짜·시간·일시 필드 |
 | `gap` · `rowGap` · `columnGap` | 숫자는 px, 문자열은 CSS 길이입니다. Grid는 space-01~space-20 이름도 받습니다. | `Box`, `Grid` |
@@ -372,7 +372,7 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | `CheckboxGroup`, `RadioGroup`, `TransferList` | 묶음 `fieldset` |
 | `KanbanBoard`, `GanttChart` | 바깥 `div` |
 | `RichTextEditor` | 글을 쓰는 본문 `div` |
-| `BarChart`, `LineChart`, `ComboChart`, `ProportionBar`, `PieChart` / `Sparkline` / `ChartMarker` | 차트를 감싼 `div` / `span` / `svg` |
+| `BarChart`, `LineChart`, `ComboChart`, `ProportionBar`, `PieChart`, `WaterfallChart`, `GaugeChart` / `Sparkline` / `ChartMarker` | 차트를 감싼 `div` / `span` / `svg` |
 | `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `EmptyState`, `DescriptionList`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
 
 대상을 감싼 `Badge`의 ref는 대상과 표시를 감싼 `span`을 가리킵니다. 동작 속성이 없는 `Chip`은 `span`이므로 버튼 ref가 필요하면 `type="button"`을 명시합니다. 기존 텍스트 배지와 `BadgeAnchor` 사용자는 [Badge 알림 예제](https://idenflu.github.io/idenflu-ui/#/components/badge?section=badge-anchor-title)와 [Chip 상태 예제](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chip-status-title)를 참고하세요.

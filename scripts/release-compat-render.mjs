@@ -76,6 +76,7 @@ const samples = {
   DescriptionListItem: { label: '이름', children: '값' },
   Popover: { trigger: h('button', null, '열기'), children: '내용' },
   DropdownMenu: { trigger: h('button', null, '열기') },
+  WaterfallChart: shares, GaugeChart: { label: "부하", value: 82 },
   BarChart: selectableChart, LineChart: selectableChart, ProportionBar: shares, PieChart: shares,
   ComboChart: { ...chart, data: [{ id: 'a', n: 1, rate: 20 }], series: [
     { type: 'bar', key: 'n', label: '수량' }, { type: 'line', key: 'rate', label: '비중', axis: 'right' },

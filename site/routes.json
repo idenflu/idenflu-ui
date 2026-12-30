@@ -306,7 +306,7 @@
       "실험"
     ],
     "description": "실험 단계의 차트로 주별 실적과 채널별 추이를 비교합니다.",
-    "searchTerms": "개발 중 그래프 시각화 막대 꺾은선 스파크라인 비율 구성비 파이 도넛 원형 BarChart LineChart Sparkline ProportionBar PieChart ChartMarker pie donut 계열 숨기기 범례 토글 구간 확대 기간 확대 복합 차트 이중 축 ComboChart 차트별 지원 기능 비교"
+    "searchTerms": "개발 중 그래프 시각화 막대 꺾은선 스파크라인 비율 구성비 파이 도넛 원형 폭포 게이지 누계 부하율 WaterfallChart GaugeChart 기준선 정상 구간 대량 데이터 BarChart LineChart Sparkline ProportionBar PieChart ChartMarker pie donut 계열 숨기기 범례 토글 구간 확대 기간 확대 복합 차트 이중 축 ComboChart 차트별 지원 기능 비교"
   },
   {
     "route": "components/chips",

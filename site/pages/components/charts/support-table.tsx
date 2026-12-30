@@ -13,7 +13,7 @@ export function ChartSupportTable() {
   return (
     <TableContainer label="차트 유형별 지원 기능">
       <Table size="sm" className="chart-support">
-        <caption className="sr-only">차트 여섯 가지의 지원 여부, 속성의 기본값과 제약</caption>
+        <caption className="sr-only">차트 여덟 가지의 지원 여부, 속성의 기본값과 제약</caption>
         <TableHeader>
           <TableRow>
             <TableHeaderCell scope="col">기능</TableHeaderCell>

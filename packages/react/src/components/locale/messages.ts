@@ -457,6 +457,10 @@ export interface DataStateMessages {
 
 /** Chart labels, controls and summaries. */
 export interface ChartMessages {
+  increase?: string;
+  decrease?: string;
+  change?: string;
+  target?: string;
   leftAxis?: string;
   rightAxis?: string;
   /** Accessible name of the plot from the chart label. */
@@ -905,6 +909,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     retryRow: (row) => `${row} 다시 시도`,
   },
   chart: {
+    increase: "증가", decrease: "감소", change: "증감", target: "목표",
     plot: (label) => `${label}, 확인할 항목`,
     firstItem: (item) => `첫 항목 ${item}`,
     lastItem: (item) => `마지막 항목 ${item}`,
@@ -1291,6 +1296,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     retryRow: (row) => `${row}: Try again`,
   },
   chart: {
+    increase: "Increase", decrease: "Decrease", change: "Change", target: "Target",
     plot: (label) => `${label}, item to read`,
     firstItem: (item) => `First item ${item}`,
     lastItem: (item) => `Last item ${item}`,

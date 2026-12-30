@@ -79,7 +79,7 @@ export function Example() {
 - 탐색과 정보: `CommandPalette`, `Tabs`, `Tree`, `TreeGrid`, `Timeline`, `Accordion`, `List`, `SelectableList`, `DescriptionList`, `Table`, `DataGrid`, `Pagination`, `Stepper`, `Card`, `Avatar`, `Divider`, `CodeBlock`
 - 레이아웃: `Box`, `Splitter`, `Grid` · [이전 버전에서 옮기기](https://github.com/idenflu/idenflu-ui/blob/main/docs/migrations/grid.md)
 - 피드백과 오버레이: `Badge`, `Alert`, `Progress`, `Spinner`(`RingSpinner`, `DualRingSpinner`, `DotsSpinner`, `BarsSpinner`), `Skeleton`, `EmptyState`, `Dialog`, `ConfirmDialog`, `Drawer`, `ImageViewer`, `Toast`, `Tooltip`, `Popover`, `DropdownMenu`, `Slides`
-- 데이터 시각화(개발 중): `BarChart`, `LineChart`, `ComboChart`, `Sparkline`, `ProportionBar`, `PieChart`, `ChartMarker` · 속성 이름과 기본 스타일이 바뀔 수 있습니다.
+- 데이터 시각화(개발 중): `BarChart`, `LineChart`, `ComboChart`, `Sparkline`, `ProportionBar`, `PieChart`, `WaterfallChart`, `GaugeChart`, `ChartMarker` · 속성 이름과 기본 스타일이 바뀔 수 있습니다.
 - 업무 도구(실험): `KanbanBoard`, `GanttChart`, `TransferList`, `RichTextEditor` · 속성 이름과 기본 스타일이 바뀔 수 있습니다.
 - 데이터 상태: `DataState`, `useDataState` (로딩·실패·빈 목록·검색 결과 없음·정상 목록)
 - 설정: `LocaleProvider`

@@ -12,7 +12,7 @@ const examples: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "components/slider": { Slides: "doc-components-slider-section-4-2" },
   "components/buttons": { ButtonLink: "button-link" },
   "components/badge": { BadgeAnchor: "badge-anchor" },
-  "components/charts": { ChartMarker: "charts-colors" },
+  "components/charts": { ChartMarker: "charts-colors", WaterfallChart: "charts-waterfall", GaugeChart: "charts-gauge" },
   "components/list": { SelectableList: "doc-components-list-section-2" },
   "components/table": { Pagination: "pagination-jump" },
   "components/progress": {

@@ -10,7 +10,11 @@ export interface ChartScale {
 }
 
 /** Removes floating point noise such as 0.30000000000000004, and turns -0 into 0. */
-const clean = (value: number) => Number(value.toPrecision(12)) + 0;
+function clean(value: number, step: number) {
+  const rounded = Number(value.toPrecision(12));
+  // Never discard the digits that distinguish neighbouring ticks on a zoomed axis.
+  return (Math.abs(rounded - value) < step * 1e-6 ? rounded : value) + 0;
+}
 
 /** Digits after the decimal point, also of a value written like 1e-7. */
 function decimals(value: number) {
@@ -44,7 +48,10 @@ export function niceScale(low: number, high: number, integer: boolean): ChartSca
   if (!(high > low)) return { min: 0, max: 1, ticks: [0] };
   const step = tickStep(low, high, integer);
   const first = stepsFrom(low, step), last = stepsTo(high, step);
-  const ticks = Array.from({ length: last - first + 1 }, (_, index) => clean((first + index) * step));
+  if (!Number.isSafeInteger(first) || !Number.isSafeInteger(last) || last <= first) {
+    return { min: low, max: high, ticks: [low, high] };
+  }
+  const ticks = Array.from({ length: last - first + 1 }, (_, index) => clean((first + index) * step, step));
   return { min: ticks[0], max: ticks[ticks.length - 1], ticks };
 }
 
@@ -52,8 +59,8 @@ export function niceScale(low: number, high: number, integer: boolean): ChartSca
 export function exactScale(low: number, high: number, integer: boolean): ChartScale {
   const step = tickStep(low, high, integer);
   const ticks = [low];
-  for (let index = Math.ceil(low / step); index * step < high; index++) {
-    const tick = clean(index * step);
+  for (let index = Math.ceil(low / step); Number.isSafeInteger(index) && index * step < high; index++) {
+    const tick = clean(index * step, step);
     if (tick - low >= step / 2 && high - tick >= step / 2) ticks.push(tick);
   }
   return { min: low, max: high, ticks: [...ticks, high] };
@@ -107,9 +114,31 @@ export interface Point {
   y: number;
 }
 
+/** Preserve the entry, both extremes and exit of each pixel column, in observation order.
+ * Work inside a single run so gaps never disappear. Picking and exports still use all rows. */
+function pixelSamples(run: number[], values: readonly ChartValue[], x: (index: number) => number) {
+  if (run.length < 5 || x(run[4]) - x(run[0]) >= 1) return run;
+  const kept: number[] = [];
+  let start = 0;
+  while (start < run.length) {
+    const pixel = Math.floor(x(run[start]));
+    let low = start, high = start, end = start;
+    while (end + 1 < run.length && Math.floor(x(run[end + 1])) === pixel) {
+      end++;
+      if (values[run[end]]! < values[run[low]]!) low = end;
+      if (values[run[end]]! > values[run[high]]!) high = end;
+    }
+    for (const at of [start, Math.min(low, high), Math.max(low, high), end]) {
+      if (kept[kept.length - 1] !== run[at]) kept.push(run[at]);
+    }
+    start = end + 1;
+  }
+  return kept;
+}
+
 /** The drawn points of each run, so a line, its fill and its labels all start from the same places. */
 export const runPoints = (values: readonly ChartValue[], x: (index: number) => number, y: (value: number) => number): Point[][] =>
-  runs(values).map((run) => run.map((index) => ({ x: x(index), y: y(values[index] ?? 0) })));
+  runs(values).map((run) => pixelSamples(run, values, x).map((index) => ({ x: x(index), y: y(values[index] ?? 0) })));
 
 /**
  * Heights of the two control points between each point and the next one, a third of the way in from both.
@@ -284,7 +313,8 @@ export function axisLabels({ short, full, center, width, em }: {
   const all = short.map(place);
   if (fit(all)) return all;
   for (let every = 2; every < full.length; every++) {
-    const some = full.map(place).filter((_, index) => index % every === 0);
+    const some: AxisLabel[] = [];
+    for (let index = 0; index < full.length; index += every) some.push(place(full[index], index));
     if (!fit(some)) continue;
     const last = place(full[full.length - 1], full.length - 1);
     return some[some.length - 1].index !== last.index && fit([...some, last]) ? [...some, last] : some;
