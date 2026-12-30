@@ -78,7 +78,7 @@ test('icon column settings open from the keyboard and fit the viewport',{tag:'@m
 test('project examples include 120 records with a 100-row page and reachable final record', async ({page}) => {
   await page.goto(route);
   const grid = projectGrid(page);
-  await expect(page.getByText('120개 프로젝트에서', {exact:false})).toBeVisible();
+  await expect(grid.getByText('120개 항목', {exact:true})).toBeVisible();
   await grid.getByRole('combobox',{name:/^페이지당 행 수:/}).click();
   await page.getByRole('option',{name:'100개',exact:true}).click();
   await expect(grid.locator('tbody tr[data-grid-row-id]')).toHaveCount(100);
