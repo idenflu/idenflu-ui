@@ -318,6 +318,17 @@ const violations = async page => {
 };
 const listOf = (page, title) => page.getByRole('group', { name: new RegExp(`^${title}`) }).locator('.idsKanbanBoard-list');
 
+test('dark selected cards keep secondary details legible with the standalone styles', {tag: '@theme'}, async ({page}) => {
+  await mountPackage(page, app('selectable defaultSelectedCardIds={["t1"]} renderCardFooter={() => "1월 6일까지"}',
+    '<div data-theme="dark" style={{background:"var(--ids-canvas)",color:"var(--ids-text)"}}>{board}</div>'));
+  await expect(card(page, 't1')).toHaveAttribute('data-selected', 'true');
+  const details = id => card(page, id).getByText('1월 6일까지');
+  await expect(details('t1')).toBeVisible();
+  expect(await details('t1').evaluate(node => getComputedStyle(node).color))
+    .not.toBe(await details('t2').evaluate(node => getComputedStyle(node).color));
+  expect(await violations(page)).toEqual([]);
+});
+
 test('focusCard reaches every card of a long column, one after another', async ({ page }) => {
   const errors = await mountPackage(page, full('virtualized onCardOpen={() => {}} style={{height: 480}}', 2000), { width: '960px' });
   expect(await page.locator('[data-kanban-card]').count()).toBeLessThan(80);

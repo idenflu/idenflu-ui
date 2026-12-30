@@ -232,6 +232,8 @@
     .idsCommandPalette-option[aria-selected="true"],
     .idsFileUpload-dropzone[data-dragging="true"],
     .idsSelect-option[aria-selected="true"],
+    .idsKanbanBoard-card:is([data-selected="true"], [data-moving="true"], [data-landed="true"]),
+    .idsKanbanBoard-marker,
     .idsGanttChart-row:is([data-selected="true"], [data-moving="along"]),
     .idsTree-selectedBackground .idsTree-item[aria-current],
     :is(.idsSelectableList-item, .idsSelectableList-root button):is([aria-current="true"], [aria-pressed="true"])
