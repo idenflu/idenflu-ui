@@ -35,7 +35,8 @@ const planTitle = "주문 서비스 개편";
 const planColumns = (Object.keys(planStatuses) as PlanStatus[]).map((id) => ({ id, title: planStatuses[id] }));
 const planAssignees = Object.entries(planPeople).map(([id, name]) => ({ id, name }));
 const failedReason = "서버와 통신하지 못해 저장하지 않았습니다.";
-const cardLines = (task: PlanTask) => [`${planPhases[task.phase]} · 진행률 ${task.progress}%${isOverdue(task) ? " · 지연" : ""}`, periodText(task)];
+const cardProgress = (task: PlanTask) => `${planPhases[task.phase]} · 진행률 ${task.progress}%`;
+const cardLines = (task: PlanTask) => [`${cardProgress(task)}${isOverdue(task) ? " · 지연" : ""}`, periodText(task)];
 
 function usePlanWidth() {
   const [element, setElement] = React.useState<HTMLDivElement | null>(null);
@@ -272,7 +273,8 @@ export function ProjectPlanning({ api, user, storage, titleAs = "h3", view: give
       }}
       renderCard={({ task }) => (
         <Box display="grid" gap="var(--ids-space-01)" justifyItems="start">
-          {cardLines(task).map((line) => <Caption key={line}>{line}</Caption>)}
+          <Caption>{cardProgress(task)}{isOverdue(task) && <> <Chip size="sm" color="danger">지연</Chip></>}</Caption>
+          <Caption>{periodText(task)}</Caption>
           {!manager && <Caption>담당 {ownerName(task.owner)}</Caption>}
           {task.id === selectedId && <Chip size="sm" color="primary">선택됨</Chip>}
         </Box>

@@ -139,9 +139,17 @@ test('projects: a member edits only their own work and the view settings stay wi
 
 test('projects: every view is readable, and an empty project starts with its first task', all, async ({page}) => {
   await open(page);
+  let overdueColor;
   for (const view of ['간트 차트', '보드', '목록']) {
     await menu(page, view);
     await expect(button(page, '변경 이력')).toBeEnabled();
+    if (view === '보드') {
+      const overdue = card(page, '주문 화면 시안').getByText('지연', {exact: true});
+      await expect(overdue).toBeVisible();
+      overdueColor = await overdue.evaluate(el => getComputedStyle(el).color);
+      await expect(card(page, '알림 문구 정리').getByText('지연', {exact: true})).toHaveCount(0);
+    }
+    if (view === '목록') await expect(page.getByText('지연', {exact: true})).toHaveCSS('color', overdueColor);
     await audit(page);
   }
   await situation(page, '데이터 없이 시작');

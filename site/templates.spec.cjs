@@ -110,6 +110,8 @@ test('members: inviting, moving several members and the last administrator', int
 test('orders: a shortage leaves its orders selected until stock arrives', interactive, async ({page}) => {
   await open(page, 'orders');
   const heading = name => page.getByRole('heading', {level: 2, name});
+  const ready = page.getByText('출고 준비', {exact: true}).first();
+  await expect(ready).toHaveCSS('color', await page.locator('body').evaluate(el => getComputedStyle(el).color));
   await page.getByRole('checkbox', {name: /전체 선택/}).first().check();
   await button(page, /건 출고$/).click();
   const shortage = page.getByRole('alert').filter({hasText: '출고하지 못한 주문 2건'});
