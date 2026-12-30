@@ -184,3 +184,26 @@ test('settings: the main flow works with the keyboard at 320px', async ({page}) 
   await expect(number(page, 'loginAttempts')).toHaveValue('6');
   await audit(page);
 });
+
+test('settings: enhanced groups keep edits and reveal the first invalid field before review', all, async ({page}) => {
+  await page.goto('/index.html?template=settings&layout=enhanced');
+  const nav = page.getByRole('navigation', {name: '설정 종류'});
+  const preview = group(page, '로그인 화면');
+  await field(page, '서비스 이름').fill('새 포털');
+  await expect(preview).toContainText('새 포털');
+  await button(preview, '현재 적용').click();
+  await expect(preview).toContainText('예시상사 업무 포털');
+  await button(nav, '알림 메일').click();
+  await field(page, '보내는 주소').fill('');
+  await button(nav, '파일과 기록').click();
+  await expect(field(page, '보내는 주소')).toBeHidden();
+  await button(page, '변경 확인').click();
+  await expect(field(page, '보내는 주소')).toBeFocused();
+  await expect(page.getByText('알림 메일을 보내려면 주소를 입력해주세요.')).toBeVisible();
+  await field(page, '보내는 주소').fill('portal@example.com');
+  await button(nav, /^기본 정보/).click();
+  await expect(field(page, '서비스 이름')).toHaveValue('새 포털');
+  await audit(page);
+  await button(page, '변경 확인').click();
+  await expect(page.getByRole('dialog').getByRole('row', {name: /서비스 이름/})).toContainText('새 포털');
+});

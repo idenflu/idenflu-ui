@@ -208,14 +208,16 @@ test('sales: follow-ups and stage changes are read per customer', both, async ({
   await noOverflow(page);
 });
 
+const auditScreen = async page => {
+  // Colors still in transition would be measured halfway.
+  await expect.poll(() => page.evaluate(() => document.getAnimations().filter(item => item.playState === 'running').length)).toBe(0);
+  const {unexpected, incomplete} = await auditAxe(page);
+  expect({unexpected, incomplete}).toEqual({unexpected: [], incomplete: []});
+  await noOverflow(page);
+};
+
 test('sales: a new deal, loading errors, empty data and axe in each theme', {tag: ['@theme', '@mobile']}, async ({page}) => {
-  const audit = async () => {
-    // Colors still in transition would be measured halfway.
-    await expect.poll(() => page.evaluate(() => document.getAnimations().filter(item => item.playState === 'running').length)).toBe(0);
-    const {unexpected, incomplete} = await auditAxe(page);
-    expect({unexpected, incomplete}).toEqual({unexpected: [], incomplete: []});
-    await noOverflow(page);
-  };
+  const audit = () => auditScreen(page);
   await open(page);
   await page.getByRole('checkbox', {name: '‘배차 관리 도입’ 선택'}).check();
   await page.getByRole('checkbox', {name: '‘수강생 앱 구축’ 선택'}).check();
@@ -251,4 +253,22 @@ test('sales: a new deal, loading errors, empty data and axe in each theme', {tag
   await page.keyboard.press('Tab');
   await button(create, '등록').click();
   await total(page, '진행 중 1건 · 8,000,000원');
+});
+
+test('sales: enhanced customer totals and next activity follow the selected customer', {tag: ['@mobile', '@theme']}, async ({page}) => {
+  await page.goto('/index.html?template=sales&layout=enhanced');
+  const overview = page.getByRole('region', {name: '가온물류'});
+  await expect(overview).toContainText('55,000,000원');
+  const next = button(overview, /담당 부서 확인 전화/);
+  await next.press('Enter');
+  const drawer = dialog(page, '배차 관리 도입');
+  await button(drawer, '영업 기회 닫기').click();
+  await expect(drawer).toBeHidden();
+  await expect(next).toBeFocused();
+  if (page.viewportSize().width <= 760) await choose(page, page, '고객 선택', '다온교육');
+  else await button(page, /^다온교육/).click();
+  const current = page.getByRole('region', {name: '다온교육'});
+  await expect(current).toContainText('36,000,000원');
+  await expect(button(current, /기한 지남/)).toContainText('요구 사항 회의록 전달');
+  await auditScreen(page);
 });

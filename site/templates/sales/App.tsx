@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Button, Skeleton, useToast } from "@idenflu/idf-ui-react";
-import { PlusIcon } from "@idenflu/idf-ui-react/icons";
-import { AppFrame, LoadError, PageHead } from "../shared/AppFrame";
+import { ChartLineIcon, PlusIcon } from "@idenflu/idf-ui-react/icons";
+import { AppFrame, LoadError, PageHead, useEnhancedLayout } from "../shared/AppFrame";
 import { useExample, useLoad, useView } from "../shared/hooks";
 import { createSalesApi, type SalesApi } from "./api";
 import { Customers } from "./Customers";
@@ -62,10 +62,10 @@ function Sales({ api, view }: { api: SalesApi; view: View }) {
 }
 
 export function App() {
-  const [view, setView] = useView<View>(views);
+  const [view, setView] = useView<View>(views, useEnhancedLayout() ? "customers" : "pipeline");
   const { api, key, situations } = useExample(createSalesApi);
   return (
-    <AppFrame service="영업 관리" views={views} view={view} onViewChange={setView} situations={situations}>
+    <AppFrame mark={<ChartLineIcon />} service="영업 관리" views={views} view={view} onViewChange={setView} situations={situations}>
       <Sales key={key} api={api} view={view} />
     </AppFrame>
   );

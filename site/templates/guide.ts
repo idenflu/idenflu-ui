@@ -170,7 +170,7 @@ export const templateGuides: Record<TemplateId, TemplateGuide> = {
   sales: { category: "process", scene: "board", works: [
     work("영업 단계와 담당자 변경", ["KanbanBoard", "Select"], "Pipeline.tsx", "rules.ts", "api.ts"),
     work("기회 등록과 상세 조회", ["Drawer", "NumberField", "Dialog"], "DealDrawer.tsx", "Dialogs.tsx", "FormDialog.tsx", "api.ts"),
-    work("고객별 활동과 후속 일정", ["Timeline", "DatePicker"], "Customers.tsx", "NextActivity.tsx", "Dialogs.tsx", "api.ts"),
+    work("고객별 활동과 후속 일정", ["Timeline", "DatePicker"], "Customers.tsx", "CustomerSummary.tsx", "NextActivity.tsx", "Dialogs.tsx", "api.ts"),
   ] },
   budget: { category: "find", scene: "matrix", works: [
     work("조직별 예산과 집행률", ["TreeGrid", "Segmented"], "Plan.tsx", "UnitDetail.tsx", "rules.ts"),
@@ -190,7 +190,7 @@ export const templateGuides: Record<TemplateId, TemplateGuide> = {
     work("같은 대상의 이력과 목록 복귀", ["Select"], "LogDetailPage.tsx", "App.tsx", "api.ts"),
   ] },
   projects: { category: "schedule", scene: "gantt", works: [
-    work("세 보기에서 일정과 상태 바꾸기", ["GanttChart", "KanbanBoard"], "ProjectPlanning.tsx", "use-plan.ts", "rules.ts"),
+    work("세 보기에서 일정과 상태 바꾸기", ["GanttChart", "KanbanBoard"], "ProjectPlanning.tsx", "Workspace.tsx", "use-plan.ts", "rules.ts"),
     work("목록에서 담당자와 진행률 고치기", ["DataGrid"], "PlanList.tsx", "rules.ts"),
     work("작업 추가와 상세 편집", ["Drawer", "DateRangePicker"], "TaskDrawer.tsx", "api.ts"),
     work("동시 수정 비교", ["Dialog", "RadioGroup"], "ConflictDialog.tsx", "api.ts"),

@@ -12,3 +12,247 @@
   flex: 0 1 260px;
   min-width: 0;
 }
+
+/* 응용형 */
+.app-enhanced {
+  & .app-main h1 {
+    font-size: 26px;
+    line-height: 1.35;
+    font-weight: 720;
+    letter-spacing: -0.042em;
+  }
+  & .prj-totals,
+  & .prj-info,
+  & .prj-due,
+  & .prj-percent,
+  & .prj-people {
+    display: flex;
+    align-items: center;
+  }
+  & .prj-totals {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  & .prj-totals strong {
+    color: var(--tone);
+    padding-left: 3px;
+  }
+  & .prj-totals .prj-track {
+    flex: none;
+    width: 98px;
+    height: 6px;
+    margin-inline-start: -6px;
+  }
+  & .prj-track {
+    height: 4px;
+    flex: 1;
+    background: color-mix(in srgb, var(--ids-text) 9%, transparent);
+    border-radius: var(--ids-control-radius);
+    overflow: hidden;
+  }
+  & .prj-track > span {
+    display: block;
+    height: 100%;
+    background: var(--ids-primary);
+    border-radius: inherit;
+  }
+  & .prj-filters {
+    display: grid;
+    grid-template-columns: minmax(180px, 290px) 150px auto max-content;
+    align-items: center;
+    gap: 12px;
+    padding-block: 16px 0;
+    border-top: 1px solid var(--line);
+  }
+  & .prj-people {
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  & .prj-people button {
+    background: none;
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: 13px;
+    color: var(--muted);
+    border-radius: var(--ids-control-radius);
+    padding: 7px 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  & .prj-people button:not([data-owner="none"])::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--owner, var(--tone));
+  }
+  & [data-owner="lee"] {
+    --owner: var(--violet);
+  }
+  & [data-owner="park"] {
+    --owner: var(--ids-success);
+  }
+  & [data-owner="jung"] {
+    --owner: var(--ids-warning);
+  }
+  & .prj-people button:hover {
+    background: var(--ids-surface-hover);
+  }
+  & .prj-people button[aria-pressed="true"] {
+    background: var(--ids-surface-selected);
+    border-color: var(--ids-primary);
+    color: var(--ids-text);
+    font-weight: 640;
+  }
+  & .prj-people button:focus-visible {
+    outline: 2px solid var(--ids-focus);
+    outline-offset: 1px;
+  }
+  & .prj-feedback:not(:has(button, p:not(:empty), [role="alert"])) {
+    position: absolute;
+    pointer-events: none;
+  }
+  & .prj-column:not([data-over]) {
+    background: color-mix(in srgb, var(--ids-color-slate-300) 15%, transparent);
+  }
+  & .prj-column:not([data-collapsed]) {
+    padding: 12px;
+    gap: 12px;
+  }
+  & .prj-column:not([data-collapsed]) > :first-child {
+    border-inline-start: 3px solid var(--prj-stage, var(--ids-text-secondary));
+    padding-inline-start: 8px;
+  }
+  & .prj-column:nth-child(2) {
+    --prj-stage: var(--ids-primary);
+  }
+  & .prj-column:nth-child(3) {
+    --prj-stage: var(--ids-warning);
+  }
+  & .prj-column:nth-child(4) {
+    --prj-stage: var(--ids-success);
+  }
+  & .prj-card {
+    padding: 12px 14px 10px;
+    gap: 9px;
+    box-shadow: var(--shadow);
+  }
+  & .prj-card:not(:hover, :focus-within, [data-moving], [data-landed]) {
+    background: var(--paper);
+    border-color: var(--line);
+  }
+  & .prj-card > :first-child > button:first-child {
+    font-weight: 640;
+    font-size: 15px;
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+  }
+  & .prj-card:has(:focus-visible) {
+    outline: 2px solid var(--ids-focus);
+    outline-offset: 1px;
+  }
+  & .prj-meta {
+    display: grid;
+    width: 100%;
+    gap: 11px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  & .prj-info {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  & .prj-percent {
+    gap: 6px;
+    color: var(--muted);
+    font-weight: 560;
+  }
+  & .prj-percent .prj-track > span {
+    background: var(--prj-stage, var(--ids-primary));
+  }
+  & .prj-phase {
+    font-weight: 600;
+    color: var(--tone);
+    background: color-mix(in srgb, currentColor 9%, var(--paper));
+    padding: 2px 7px;
+    border-radius: var(--ids-control-radius);
+  }
+  & .prj-phase[data-phase="design"] {
+    color: var(--violet);
+  }
+  & .prj-phase[data-phase="plan"] {
+    color: var(--ids-success);
+  }
+  & .prj-phase[data-phase="launch"] {
+    color: var(--ids-text-secondary);
+  }
+  & .prj-late {
+    font-weight: 620;
+    color: var(--ids-text-danger);
+  }
+  & .prj-due {
+    font-size: 12px;
+    gap: 4px;
+    justify-content: end;
+  }
+  & .prj-percent svg {
+    color: var(--ids-success);
+  }
+  & :is(.prj-percent, .prj-due) svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+:root[data-theme="dark"] .app-enhanced {
+  & .prj-column:not([data-over]) {
+    background: color-mix(in srgb, var(--ids-surface) 52%, var(--ids-canvas));
+  }
+  & .prj-card:not(:hover, :focus-within, [data-moving], [data-landed]) {
+    background: var(--ids-surface-raised);
+  }
+}
+@media (max-width: 1020px) {
+  .app-enhanced .prj-filters {
+    grid-template-columns: minmax(140px, 1fr) minmax(140px, 1fr) max-content;
+    gap: 8px;
+  }
+  .app-enhanced .prj-people {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-content: start;
+  }
+}
+@media (max-width: 720px) {
+  .app-enhanced .app-main h1 {
+    font-size: 22px;
+  }
+  .app-enhanced .prj-filters {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .app-enhanced .prj-filters > :first-child {
+    grid-column: 1/-1;
+  }
+  .app-enhanced .prj-people {
+    grid-row: 3;
+    gap: 2px;
+  }
+  .app-enhanced .prj-people button {
+    padding: 6px 4px;
+    font-size: 12px;
+    gap: 3px;
+  }
+  .app-enhanced .prj-totals {
+    column-gap: 6px;
+  }
+  .app-enhanced .prj-totals .prj-track {
+    width: 36px;
+    margin-inline-start: 0;
+  }
+}

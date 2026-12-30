@@ -160,8 +160,7 @@ export function TemplateActions({ id, title, tasks, surfaces, layouts }: Pick<Te
       <ul className="template-tasks">{tasks.map((task) => <li key={task}>{task}</li>)}</ul>
       {layouts && (
         <p>
-          <strong>응용형</strong>을 고르면 {id === "dashboard" ? "매출과 주요 지표의 추이를 함께 봅니다." : id === "approvals"
-            ? "넓은 화면에서 결재함과 신청 내용을 나란히 봅니다." : "대사 진행률과 잔여 차액을 보고 미해결 거래를 바로 찾을 수 있습니다."}{" "}
+          <strong>응용형</strong>을 고르면 {layouts}{" "}
           기본 테마에서는 화면 조정의 모서리 값을, 편집한 테마에서는 그 테마의 값을 따릅니다. 고른 구성은 새 탭과 소스에도 적용됩니다.
         </p>
       )}
@@ -191,7 +190,7 @@ export function TemplateActions({ id, title, tasks, surfaces, layouts }: Pick<Te
         {running && (
           <div className="template-running" data-covered={source ? "" : undefined} inert={source !== null}>
             <TemplatePreview id={id} title={title} theme={theme} onThemeChange={setTemplateTheme}
-              enhanced={enhanced} onLayoutChange={layouts && setEnhanced}
+              enhanced={enhanced} onLayoutChange={layouts ? setEnhanced : undefined}
               surface={picked} onSurfaceChange={surfaces && setPicked} />
           </div>
         )}
