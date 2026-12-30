@@ -1,4 +1,5 @@
 import * as React from "react";
+import { clearDataGridStorage, type DataGridPersistKey } from "../dist/index.js";
 import { DataGrid, normalizeDataGridView, pinDataGridColumns, type DataGridCellSaveResult, type DataGridColumn, type DataGridEditorProps, type DataGridNumberOptions, type DataGridServerRequest, type DataGridViewSettings } from "../dist/index.js";
 
 interface Order { id: string; status: string; due: string }
@@ -36,7 +37,15 @@ export const contracts = <DataGrid label="계약" rows={[] as Contract[]} column
   onCellSave={async ({ nextRow }) => { const next: Contract | undefined = nextRow; void next; }} />;
 export const refusedValues = [partial, numeric];
 
+const settings = ['columnWidths', 'columnOrder', 'hiddenColumnIds', 'pinnedColumns',
+  'density', 'pageSize', 'sortModel', 'rowGrouping'] as const satisfies readonly DataGridPersistKey[];
+export const resetSettings = (userId: string): void => clearDataGridStorage(`orders:${userId}`);
 export const grids = <>
+  <DataGrid label="발주" rows={rows} columns={columns} getRowId={row => row.id} storageKey="orders:1" persist={settings} />
+  {/* @ts-expect-error Search text and records are never persistence options. */}
+  <DataGrid label="비공개" rows={rows} columns={columns} getRowId={row => row.id} storageKey="orders:2" persist={['query', 'rows']} />
+  {/* @ts-expect-error A group's expansion state is scoped to the current visit. */}
+  <DataGrid label="그룹" rows={rows} columns={columns} getRowId={row => row.id} persist={['collapsedGroupIds']} />
   <DataGrid label="앱에서 제어" rows={rows} columns={pinDataGridColumns(columns, view.pinnedColumns)} getRowId={row => row.id}
     reorderable columnOrder={view.columnOrder} onColumnOrderChange={(order: string[]) => order} hiddenColumnIds={view.hiddenColumnIds} columnWidths={view.columnWidths} density={view.density} />
   <DataGrid label="서버" rows={rows} columns={columns} getRowId={row => row.id} server={{ request, rowCount: 0, onRequestChange: next => next.page }} onCellSave={save} />

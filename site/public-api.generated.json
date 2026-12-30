@@ -2051,6 +2051,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "persist": {
+        "type": "readonly DataGridPersistKey[] | undefined",
+        "optional": true
+      },
       "pinnedColumns": {
         "type": "Readonly<Record<string, \"end\" | \"start\">> | undefined",
         "optional": true
@@ -2141,6 +2145,10 @@
       },
       "stickySummary": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "storageKey": {
+        "type": "string | undefined",
         "optional": true
       },
       "summaryRows": {

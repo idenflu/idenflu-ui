@@ -26,6 +26,7 @@ import { DataGridCellSpansDemo } from './cell-spans-demo';
 import { DataGridRowGroupsDemo } from './row-groups-demo';
 import { DataGridSummaryDemo } from './summary-demo';
 import { DataGridViewsDemo } from './views-demo';
+import { DataGridStorageDemo } from './storage-demo';
 import { DataGridCellEditorsDemo } from './cell-editors-demo';
 import { DataGridAsyncEditDemo } from './async-edit-demo';
 import { DataGridNumberFormatDemo, DataGridValueSetterDemo } from './number-format-demo';
@@ -384,6 +385,7 @@ const [selected, setSelected] = useState<string[]>([]);
     <DataGridCellSpansDemo />
     <DataGridRowGroupsDemo />
     <DataGridSummaryDemo />
+    <DataGridStorageDemo />
     <DataGridViewsDemo />
     <DataGridCellEditorsDemo />
     <DataGridNumberFormatDemo />

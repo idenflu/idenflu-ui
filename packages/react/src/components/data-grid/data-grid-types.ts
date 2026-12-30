@@ -497,6 +497,8 @@ export interface DataGridExternalConditions {
   onReset: () => void;
 }
 
+/** storageKey로 자동 저장할 수 있는 DataGrid 설정입니다. rowGrouping은 columnIds만 저장합니다. */
+export type DataGridPersistKey = 'columnWidths' | 'columnOrder' | 'hiddenColumnIds' | 'pinnedColumns' | 'density' | 'pageSize' | 'sortModel' | 'rowGrouping';
 export interface DataGridProps<T> extends FocusWithinProps {
   /**
    * 바깥 요소의 ID입니다. data-* 속성도 같은 요소에 전달합니다.
@@ -837,6 +839,21 @@ export interface DataGridProps<T> extends FocusWithinProps {
    * @defaultValue undefined
    */
   onColumnWidthsChange?: (widths: Record<string, number>) => void;
+  /**
+   * 열 배치, 밀도, 페이지당 행 수, 정렬과 그룹 기준을 브라우저 localStorage에 자동 저장할 키입니다. 사용자,
+   * 화면과 표를 구분하는 값을 지정합니다. 같은 키로 다시 열면 마지막 설정을 복원하고, 키가 바뀌면 표를 새로
+   * 시작합니다. 복원만으로는 변경 콜백을 호출하지 않습니다. 앱에서 제어하는 속성은 앱의 값을 우선하고
+   * 저장만 하며, server를 사용하면 정렬과 페이지당 행 수는 저장하지 않습니다. 생략하거나 빈 문자열이면
+   * 저장소를 사용하지 않습니다. 저장값은 clearDataGridStorage로 지웁니다.
+   * @defaultValue undefined
+   */
+  storageKey?: string;
+  /**
+   * storageKey로 저장하고 복원할 설정입니다. rowGrouping은 묶는 열과 순서만 저장하며, 속성을 생략했을 때
+   * 복원합니다. 그룹을 해제한 상태를 저장하려면 columnIds에 빈 배열을 전달하세요.
+   * @defaultValue 8개 설정 모두
+   */
+  persist?: readonly DataGridPersistKey[];
   /**
    * 데이터 행 대신 불러오는 중이라는 안내를 표시합니다. 현재 페이지는 유지합니다.
    * @defaultValue false

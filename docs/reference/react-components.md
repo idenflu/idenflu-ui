@@ -124,6 +124,8 @@ const [amountValid, setAmountValid] = React.useState(true);
 
 `columnMenu`로 열마다 정렬·필터·고정·숨김·너비 조정 중 필요한 작업을 제공합니다. 열이 많으면 `virtualizedColumns`로 화면 근처의 열만 그릴 수 있습니다. 행 가상화(`virtualized`)와 함께 써도 고정한 열과 편집 중인 열은 유지합니다.
 
+마지막 [표 설정을 자동 저장](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-storage)할 때는 사용자·화면·표마다 다른 `storageKey`를 지정합니다. 같은 브라우저에서 다시 열면 열 배치와 행 밀도, 페이지당 행 수, 정렬 순서, 그룹 기준을 복원합니다. `persist`로 저장할 항목을 좁힐 수 있습니다. 앱에서 지정한 값과 서버 조회 조건이 우선합니다. 검색어, 선택한 행, 편집 내용과 그룹을 접은 상태는 저장하지 않습니다.
+
 [이름을 붙인 보기](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-views)는 열 순서·표시·너비·고정과 행 밀도를 `DataGridViewSettings`로 묶습니다. 저장소의 값은 `normalizeDataGridView`로 정리하고, `pinDataGridColumns`로 고정 열을 적용합니다. 저장 후 달라진 점은 `isSameDataGridView`로 비교합니다. 앱은 사용자와 화면별로 보기를 구분하고, 현재 사용자가 볼 수 있는 열과 데이터만 전달하세요.
 
 검색·정렬·페이지 이동을 서버에서 처리한다면 `server`에 전체 건수와 조회 조건, 변경 콜백을 묶어서 넘깁니다. `rows`에는 현재 페이지의 행만 전달합니다. 검색어를 바꾸면 새 검색어와 첫 페이지를 한 번에 요청합니다. 이전 요청이 늦게 끝났을 때 결과가 바뀌지 않도록 앱에서 최신 응답만 적용하세요. [서버 조회 예제](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-server)에서 확인할 수 있습니다.

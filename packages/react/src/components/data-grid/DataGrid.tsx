@@ -44,11 +44,13 @@ import { describeDataGridGroups, summarizeDataGridRows } from './data-grid-total
 import { resolveDataGridToolbarOrder, type DataGridToolbarItem } from './data-grid-toolbar';
 import type { DataGridColumn, DataGridColumnGroup, DataGridFilters, DataGridProps, DataGridSort, DataGridSortModel } from './data-grid-types';
 import { joinClass, type DataGridView, type MeasureDataGridRow } from './data-grid-view';
+import { useDataGridStorage } from './data-grid-storage';
 import { pinDataGridColumns } from './data-grid-view-settings';
 import { useDataGridFocusedRow, useDataGridRetryFocus, useDataGridSections, useDataGridViewport } from './data-grid-viewport';
 export type { DataGridAggregate, DataGridAggregateContext, DataGridColumnGroup, DataGridColumnMenuItem, DataGridRowGroup, DataGridRowGrouping, DataGridRowGroupValues, DataGridSummaryRow } from './data-grid-types';
+export { clearDataGridStorage } from './data-grid-storage';
 export type { DataGridColumnVirtualizationOptions } from './data-grid-column-window';
-export type { DataGridCellEdit, DataGridCellSaveResult, DataGridClassNames, DataGridColumn, DataGridEditorOption, DataGridEditorProps, DataGridExternalConditions, DataGridFilters, DataGridFooterContext, DataGridNumberOptions, DataGridProps, DataGridSort, DataGridSortModel } from './data-grid-types';
+export type { DataGridCellEdit, DataGridCellSaveResult, DataGridClassNames, DataGridColumn, DataGridEditorOption, DataGridEditorProps, DataGridExternalConditions, DataGridFilters, DataGridFooterContext, DataGridNumberOptions, DataGridPersistKey, DataGridProps, DataGridSort, DataGridSortModel } from './data-grid-types';
 export { isSameDataGridView, normalizeDataGridView, pinDataGridColumns, type DataGridViewSettings } from './data-grid-view-settings';
 export type { DataGridServerOptions, DataGridServerRequest } from './data-grid-server';
 export type { DataGridVirtualizationOptions } from './data-grid-virtual';
@@ -71,7 +73,8 @@ function useGridValue<T>(controlled: T | undefined, initial: T, onChange?: (valu
 const noGroups: readonly DataGridColumnGroup[] = [], noSummary: readonly [] = [];
 const formatName = (format: DataGridExportFormat) => format === 'xlsx' ? 'Excel' : 'CSV';
 /** Identifies the criteria of a result, so a change of any of them returns to the first page. */
-const criteriaKey = (needle: string, sorting: DataGridSortModel, filters: DataGridFilters, size: number) => JSON.stringify([needle, sorting, filters, size]);
+const criteriaKey = (needle: string, sorting: DataGridSortModel, filters: DataGridFilters, size: number) =>
+  JSON.stringify([needle, sorting.map(({ columnId, direction }) => [columnId, direction]), filters, size]);
 const gridClasses = cva('idsDataGrid-root', {
   variants: {
     density: { default: 'idsDataGrid-default', compact: 'idsDataGrid-compact' },
@@ -79,12 +82,8 @@ const gridClasses = cva('idsDataGrid-root', {
     showSideBorders: { true: 'idsDataGrid-sideBorders' },
   },
 });
-/**
- * 전달한 rows를 브라우저에서 검색, 필터, 정렬하고 페이지로 나누는 데이터 표입니다. 선택은 행 ID로
- * 유지하므로 페이지나 조건을 바꿔도 남습니다. ref는 바깥 요소를 가리킵니다.
- */
-// forwardRef drops type parameters, so the cast keeps DataGrid generic over its row type.
-export const DataGrid = React.forwardRef(function DataGrid<T>({
+// forwardRef drops type parameters, so the casts keep the grids generic over their row type.
+const DataGridCore = React.forwardRef(function DataGridCore<T>({
   id: rootId, label, hideLabel = false, rows, server, columns:givenColumns, getRowId, getRowLabel,
   selectable = false, selectOnRowClick = true, isRowSelectable, selectedRowIds, defaultSelectedRowIds = [], onSelectedRowIdsChange, showSelectAllResults = false, selectionActions, toolbarActions,
   toolbarSize = 'sm', toolbarOrder,
@@ -629,6 +628,23 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     </div>}
     <DataGridLayoutFocus layout={`${cards} ${exportMenu}`} exportLayout={joinedMenu} rootRef={root} scrollRef={scroll} leaveRow={leaveRow} />
   </div>;
+}) as <T>(
+  props: DataGridProps<T> & React.RefAttributes<HTMLDivElement>
+) => React.ReactElement | null;
+
+function StoredDataGrid<T>({storageKey, gridRef, ...props}: DataGridProps<T> & {storageKey: string; gridRef: React.ForwardedRef<HTMLDivElement>}) {
+  const [stored, key] = useDataGridStorage<T>(storageKey, props);
+  return <DataGridCore key={key} {...stored} ref={gridRef} />;
+}
+
+/**
+ * 전달한 rows를 브라우저에서 검색, 필터, 정렬하고 페이지로 나누는 데이터 표입니다. 선택은 행 ID로
+ * 유지하므로 페이지나 조건을 바꿔도 남습니다. ref는 바깥 요소를 가리킵니다.
+ */
+export const DataGrid = React.forwardRef(function DataGrid<T>(props: DataGridProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
+  const {storageKey} = props;
+  // Another key is another user or screen, so nothing of the grid before it may stay.
+  return storageKey ? <StoredDataGrid key={storageKey} {...props} storageKey={storageKey} gridRef={ref} /> : <DataGridCore {...props} ref={ref} />;
 }) as <T>(
   props: DataGridProps<T> & React.RefAttributes<HTMLDivElement>
 ) => React.ReactElement | null;

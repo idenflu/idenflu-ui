@@ -385,6 +385,14 @@ export function DataGridReference() {
       <p>서버 조회에서는 현재 페이지에서만 행을 선택하고 파일로 내보냅니다. 다른 페이지에서 선택한 ID는 유지됩니다. 전체 결과를 처리할 때는 서버에서 권한과 최신 데이터를 다시 확인하세요.</p>
       <PropertyTable title="검색·정렬·선택 상태" contracts="DataGrid<T>" rows={stateProps} />
       <PropertyTable title="페이지·밀도·가상화와 표시" contracts="DataGrid<T>" rows={displayProps} />
+      <PropertyTable title="설정 자동 저장" contracts="DataGrid<T>" rows={[
+        ['storageKey','undefined','사용자, 화면과 표를 구분하는 키입니다. 지정하면 설정을 localStorage의 ids:data-grid: 뒤에 이 키를 붙인 항목에 저장하고 복원합니다. 생략하거나 빈 문자열이면 저장소를 사용하지 않습니다.'],
+        ['persist','undefined','저장하고 복원할 항목입니다. 생략하면 여덟 항목을 모두 저장합니다. 앱이 지정한 제어 속성은 저장값보다 우선합니다.'],
+      ]} />
+      <DetailTable title="설정 자동 저장 함수와 타입" rows={[
+        ['clearDataGridStorage(storageKey: string): void', '해당 storageKey의 저장값만 삭제합니다. 화면에 적용한 설정은 바뀌지 않으므로 React key를 바꿔 다시 마운트하고 앱의 제어값도 초기화하세요.'],
+        ['DataGridPersistKey', "'columnWidths' | 'columnOrder' | 'hiddenColumnIds' | 'pinnedColumns' | 'density' | 'pageSize' | 'sortModel' | 'rowGrouping'입니다. server를 사용하면 sortModel과 pageSize는 저장하지 않습니다."],
+      ]} />
       <PropertyTable title="CSV·Excel 내보내기" contracts="DataGrid<T>" rows={exportProps} />
     </Section>
 
