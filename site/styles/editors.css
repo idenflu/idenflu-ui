@@ -192,16 +192,11 @@
     }
   }
 
-  /* The breadcrumb above already names the group. */
   .docs-content:has(> .route-playground) {
     padding-top: var(--ids-space-05);
 
     & > .doc-heading {
       margin-bottom: var(--ids-space-04);
-
-      & > .doc-kicker {
-        display: none;
-      }
     }
   }
 }

@@ -62,12 +62,12 @@ const projects:Project[] = projectNames.map((name,index) => ({
 const money = new Intl.NumberFormat('ko-KR');
 const projectColumns:DataGridColumn<Project>[] = [
   {id:'name',header:'프로젝트',accessor:row=>row.name,width:260,minWidth:160,pinned:'start',filter:'text',cell:row=><div className="site-grid-project"><strong>{row.name}</strong><small>{row.id}</small></div>},
-  {id:'team',header:'담당 팀',accessor:row=>row.team,width:170,filter:'select',filterOptions:teams.map(value=>({value,label:value}))},
-  {id:'owner',header:'담당자',accessor:row=>row.owner,width:130,filter:'text',cell:row=>row.owner ?? <span style={{color:'var(--ids-text-secondary)'}}>미지정</span>},
-  {id:'status',header:'상태',accessor:row=>row.status,width:130,filter:'select',filterOptions:statuses.map(value=>({value,label:value})),cell:row=><ProjectStatusChip value={row.status} />},
-  {id:'progress',header:'진행률',accessor:row=>row.progress,width:150,align:'end',filter:'number',cell:row=><div className="site-grid-progress"><span>{row.progress}%</span><Progress value={row.progress} max={100} aria-label={`${row.name} 진행률`} /></div>},
+  {id:'team',header:'담당 팀',accessor:row=>row.team,width:144,filter:'select',filterOptions:teams.map(value=>({value,label:value}))},
+  {id:'owner',header:'담당자',accessor:row=>row.owner,width:112,filter:'text',cell:row=>row.owner ?? <span style={{color:'var(--ids-text-secondary)'}}>미지정</span>},
+  {id:'status',header:'상태',accessor:row=>row.status,width:120,filter:'select',filterOptions:statuses.map(value=>({value,label:value})),cell:row=><ProjectStatusChip value={row.status} />},
+  {id:'progress',header:'진행률',accessor:row=>row.progress,width:134,align:'end',filter:'number',cell:row=><div className="site-grid-progress"><span>{row.progress}%</span><Progress value={row.progress} max={100} aria-label={`${row.name} 진행률`} /></div>},
   {id:'budget',header:'예산',accessor:row=>row.budget,width:260,align:'end',filter:'number',filterGrouping:true,cell:row=>`${money.format(row.budget)}원`},
-  {id:'due',header:'마감일',accessor:row=>row.due,width:150,filter:'text'},
+  {id:'due',header:'마감일',accessor:row=>row.due,width:128,filter:'text'},
 ];
 const responsiveColumns:DataGridColumn<Project>[] = [
   {id:'name',header:'프로젝트',accessor:row=>row.name,flex:2,minWidth:180,pinned:'start'},
@@ -122,11 +122,11 @@ export function DataGridDemos() {
     setNotice(`${rowId}의 ${taskColumns.find(column=>column.id === columnId)?.header} 값을 변경했습니다.`);
   };
   return <DeferredExamples>
-    <Section title="프로젝트 데이터그리드" description={`${projects.length}개 프로젝트에서 검색·열별 필터·정렬·선택·페이지 이동을 함께 사용합니다. 프로젝트 이름은 가로 스크롤 중에도 고정됩니다.`}>
+    <Section title="프로젝트 데이터그리드" className="site-expandable-heading" description="가로로 스크롤해도 프로젝트 이름은 고정됩니다.">
 
       <DeferredExample eager height={620}>
         <ExpandableExample label="프로젝트 데이터그리드">
-          <DataGrid label="프로젝트 데이터그리드" rows={projects} columns={projectColumns}
+          <DataGrid label="프로젝트 데이터그리드" hideLabel rows={projects} columns={projectColumns}
             getRowId={row=>row.id} getRowLabel={row=>row.name} selectable
             selectedRowIds={selected} onSelectedRowIdsChange={setSelected} showSelectAllResults
             searchLabel="프로젝트 검색" defaultPageSize={5} pageSizeOptions={[5,10,20,50,100]}
@@ -142,7 +142,7 @@ export function DataGridDemos() {
       <p className="site-caption">필터를 입력한 열을 표시 열에서 숨겨도 조건은 유지됩니다. 툴바 아래 ‘숨긴 열 필터’에 ‘프로젝트 · 디자인 시스템’처럼 열 이름과 조건을 표시하며, X 버튼(Tab 후 Enter·Space)으로 해당 조건만 해제합니다. 열을 다시 표시하면 필터 입력에 같은 값이 나타납니다.</p>
       <CodeBlock language="tsx" aria-label="프로젝트 데이터그리드 코드" copy code={`const columns: DataGridColumn<Project>[] = [
   { id: "name", header: "프로젝트", accessor: (row) => row.name, width: 260, minWidth: 160, pinned: "start", filter: "text" },
-  { id: "team", header: "담당 팀", accessor: (row) => row.team, width: 170, filter: "select",
+  { id: "team", header: "담당 팀", accessor: (row) => row.team, width: 144, filter: "select",
     filterOptions: teams.map((value) => ({ value, label: value })) },
   { id: "budget", header: "예산", accessor: (row) => row.budget, width: 260, align: "end", filter: "number", filterGrouping: true },
 ];
@@ -152,6 +152,7 @@ const [sortModel, setSortModel] = useState<DataGridSort[]>([{ columnId: "name", 
 
 <DataGrid
   label="프로젝트 데이터그리드"
+  hideLabel
   rows={projects}
   columns={columns}
   getRowId={(row) => row.id}

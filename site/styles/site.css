@@ -393,6 +393,17 @@
 .site-sample-grid > .site-example {
   align-self: stretch;
 }
+.site-button-states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ids-space-04) var(--ids-space-06);
+
+  & > div {
+    display: grid;
+    justify-items: start;
+    gap: var(--ids-space-02);
+  }
+}
 /* 정적 상태 미리보기. 실제 조작과의 일치는 interaction-states와 상태 비교 검사에서 확인한다. */
 button:is(.site-state-preview-hover, .site-state-preview-pressed) {
   --site-accent: var(--ids-primary);

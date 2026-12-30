@@ -740,7 +740,6 @@ export function DocumentShell({
         >
           {current.route !== "overview" && (
             <header className="doc-heading">
-              <p className="doc-kicker">{current.group}</p>
               <h1 id="doc-title" tabIndex={-1}>
                 {current.title}
               </h1>
