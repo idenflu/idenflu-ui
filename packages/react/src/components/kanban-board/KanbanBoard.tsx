@@ -59,6 +59,11 @@ export interface KanbanBoardColumn {
   /** 열의 제목입니다. 이동 메뉴와 안내에도 사용합니다. */
   title: string;
   /**
+   * 펼친 열의 제목과 건수 아래에 표시할 요약입니다. 열의 이름과 이동 메뉴에는 포함하지 않습니다.
+   * @defaultValue undefined
+   */
+  headerSummary?: React.ReactNode;
+  /**
    * 열에 둘 수 있는 최대 카드 수입니다. 필터로 숨긴 카드도 셉니다. 가득 차면 다른 열에서
    * 옮기거나 새로 추가할 수 없고, 열 안의 순서는 바꿀 수 있습니다.
    * @defaultValue undefined
@@ -997,6 +1002,7 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
                       );
                     }}
                   />
+                  {!closed && column.headerSummary}
                   {over && !closed && reason && (
                     <p className="idsKanbanBoard-reason">{reason}</p>
                   )}

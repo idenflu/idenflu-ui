@@ -460,6 +460,21 @@ test('columns are renamed, ordered, added and removed, and cards are never lost'
   assert.equal(f.node.querySelector('[data-kanban-part="columnMenu"], [data-kanban-part="addColumn"]'), null);
 }));
 
+test('column summaries follow open columns without changing their names', () => using(async f => {
+  await f.render(h(App, {
+    seen: [], collapsible: true, defaultCollapsedColumnIds: ['doing'],
+    columns: columns.map(column => ({...column, headerSummary: h('small', null, column.id + ' 합계')})),
+  }));
+  const todo = f.column('todo');
+  assert.match(todo.textContent, /todo 합계/);
+  const name = todo.getAttribute('aria-labelledby').split(' ').map(id => document.getElementById(id).textContent).join(' ');
+  assert.match(name, /할 일/);
+  assert.doesNotMatch(name, /합계/);
+  assert.doesNotMatch(f.column('doing').textContent, /doing 합계/);
+  await f.click(f.column('doing').querySelector('[data-kanban-part="expand"]'));
+  assert.match(f.column('doing').textContent, /doing 합계/);
+}));
+
 test('a collapsed column hides its cards, still takes one and gives the focus back', () => using(async f => {
   const seen = [];
   const changed = [];

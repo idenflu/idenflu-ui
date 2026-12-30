@@ -1883,6 +1883,10 @@
         "type": "readonly string[] | undefined",
         "optional": true
       },
+      "hideLabel": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "id": {
         "type": "string | undefined",
         "optional": true
@@ -2383,6 +2387,10 @@
         "type": "boolean",
         "optional": false
       },
+      "filteredCount": {
+        "type": "number",
+        "optional": false
+      },
       "hasError": {
         "type": "boolean",
         "optional": false
@@ -2405,6 +2413,10 @@
       },
       "tools": {
         "type": "Readonly<Record<DataGridToolbarItem, React.ReactNode>>",
+        "optional": false
+      },
+      "totalCount": {
+        "type": "number",
         "optional": false
       }
     },
@@ -4185,6 +4197,10 @@
     "KanbanBoardColumn": {
       "color": {
         "type": "\"danger\" | \"info\" | \"neutral\" | \"primary\" | \"success\" | \"warning\" | undefined",
+        "optional": true
+      },
+      "headerSummary": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "hideCardAdd": {

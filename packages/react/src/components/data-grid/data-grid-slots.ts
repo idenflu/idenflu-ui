@@ -8,6 +8,10 @@ export interface DataGridToolbarProps {
   tools: Readonly<Record<DataGridToolbarItem, React.ReactNode>>;
   /** toolbarOrder를 적용한 전체 도구 키의 순서입니다. */
   order: readonly DataGridToolbarItem[];
+  /** 전달한 전체 행 수입니다. 서버 조회에서는 조건을 적용한 서버의 전체 건수입니다. */
+  totalCount: number;
+  /** 검색과 필터를 통과한 전체 건수입니다. 조회 중이거나 실패하면 0입니다. */
+  filteredCount: number;
   /** 조회 조건에 가려진 행을 포함한 선택 건수입니다. */
   selectedCount: number;
   /** 데이터를 불러오는 중입니다. */

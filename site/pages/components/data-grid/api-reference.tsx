@@ -52,6 +52,7 @@ function CodeExample({ title, children }: { title: string; children: string }) {
 
 const dataProps: readonly PropertyRow[] = [
   ['label','필수','툴바 제목, 그리드 그룹, 표와 페이지 탐색의 접근 가능한 이름입니다. 제목 옆에는 전체 건수를, 유효한 선택이 있으면 선택 건수를 표시합니다.'],
+  ['hideLabel','false','섹션 제목과 같은 이름일 때 툴바의 제목만 숨깁니다. 건수와 그리드, 표, 페이지 탐색의 접근 가능한 이름은 유지합니다.'],
   ['rows','필수','기본은 전체 데이터입니다. server를 지정하면 서버가 검색·필터·정렬을 끝낸 현재 페이지의 행만 넘깁니다. 원본 배열은 수정하지 않습니다.'],
   ['server','undefined','서버 조회를 켭니다. query·filters·sort·sortModel·page·pageSize와 각각의 초기값 및 변경 콜백 대신 server.request와 server.onRequestChange를 사용합니다.'],
   ['columns','필수','열의 값, 표시, 정렬, 필터, 너비와 편집 규칙을 정의합니다.'],
@@ -383,6 +384,8 @@ export function DataGridReference() {
         ['heading','기본 제목','제목과 전체 또는 선택 건수입니다.'],
         ['tools','현재 도구','DataGridToolbarItem 키로 기본 도구를 꺼냅니다. search는 검색, selection은 selectionActions와 선택 내보내기·해제, actions는 toolbarActions를 포함합니다.'],
         ['order','현재 순서','toolbarOrder를 반영한 키 배열입니다. 교체한 툴바에서는 렌더링한 순서가 Tab 순서입니다.'],
+        ['totalCount','전체 건수','전달한 행 수입니다. 서버 조회에서는 서버가 돌려준 전체 건수입니다.'],
+        ['filteredCount','결과 건수','검색과 필터를 통과한 모든 페이지의 행 수입니다. 조회 중이거나 실패하면 0입니다.'],
         ['selectedCount','현재 선택','검색 결과에 없는 행까지 포함합니다.'],
         ['loading / hasError','조회 상태','직접 만든 작업의 비활성 여부를 정할 때 사용합니다.'],
         ['canExport / canExportSelected','저장 가능 여부','현재 결과 또는 선택 행을 내보낼 수 있는지 각각 알려 줍니다. 서버 조회에서는 현재 페이지의 행만 계산합니다.'],
