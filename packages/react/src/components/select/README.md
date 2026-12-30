@@ -24,7 +24,8 @@
 | `select-model.ts` | 옵션 매칭, 선택 표시 항목, 서버 선택 기억, 키보드 위치, 일괄·토글 계산 | 없음 | 없음 |
 | `use-select-query.ts` | 검색어, 조합 입력, `onQueryChange` 중복 제거 | 상태 | 없음 |
 | `use-selected-options.ts` | 서버 선택의 라벨과 사용 가능 여부 보존 | 상태 | 없음 |
-| `use-select-dom.ts` | 지우기 뒤 포커스, 입력 문구 선택, 팝업 위치, 활성 옵션 스크롤, 전체 값 팝업 닫기 | 효과 | 있음 |
+| `use-select-dom.ts` | 지우기 뒤 포커스, 입력 문구 선택, 팝업 위치, 활성 옵션 스크롤, 다음 페이지 요청 시점, 전체 값 팝업 닫기 | 효과 | 있음 |
+| `SelectVirtualOptions.tsx` | `virtualized` 목록의 보이는 범위, 옵션 높이, 스크롤 위치 | 상태, 효과 | 있음 |
 | `InlineSelectTags.tsx` | 태그와 `+N개` 표시. 좁으면 제거 버튼과 개수 테두리를 먼저 빼고, 그래도 모자랄 때만 이름을 줄임 | 상태, 효과 | 있음 |
 | `Select.tsx` | 공개 타입과 컴포넌트, 상태 조합, 키보드 조작, 화면 구성 | 전부 | 있음 |
 
@@ -32,8 +33,12 @@
 
 목록 팝업의 JSX는 `Select.tsx`에 남겼습니다. 별도 컴포넌트로 만들면 속성 전달 코드만으로 `form` 번들 샘플이 gzip 약 380 B 늘었습니다.
 
+`virtualized` 목록은 자체 구현입니다. 옵션마다 높이가 다르고 활성 옵션이 항상 문서에 있어야 하며, 스크롤이 `SelectCore`를 다시 렌더링하지 않아야 해서 스크롤 상태를 이 컴포넌트 안에 둡니다. 높이는 렌더링한 옵션에서 읽어 값별로 기억합니다.
+
 ## 검사
 
 - `packages/react/tests/select-model.test.mjs`: 컴포넌트를 마운트하지 않는 계산 검사
 - `packages/react/tests/select-*.test.mjs`, `inline-select.test.mjs`, `typeahead.test.mjs`: 패키지 동작
+- `tests/select-long-list.spec.js`: 3,000개 옵션의 렌더링 수, 키보드·스크롤 위치, 다음 결과 요청
 - `tests/select-refactor.spec.js`: 문서 페이지의 키보드, Escape 포커스, 좁은 화면, 커스텀 렌더링, 서버 검색
+- `node scripts/measure-virtualization.mjs`: 패키지를 빌드한 뒤 저장소 루트에서 실행하면 3,000개 옵션을 여는 시간과 렌더링 수를 `virtualized` 사용 전후로 비교

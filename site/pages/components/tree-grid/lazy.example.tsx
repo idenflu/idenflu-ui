@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Box, Button, Caption, TreeGrid, type TreeGridChildRowsStatus, type TreeGridColumn } from "@idenflu/idf-ui-react";
+import { Box, Button, Caption, TextField, TreeGrid, type TreeGridChildRowsStatus, type TreeGridColumn } from "@idenflu/idf-ui-react";
 
 interface Unit {
   id: string;
@@ -44,6 +44,7 @@ export function LazyTreeGrid() {
   // 받은 하위 행과 상태를 부모 ID로 보관합니다. 응답 순서가 바뀌어도 다른 부모와 섞이지 않습니다.
   const [loaded, setLoaded] = useState<Record<string, { status: TreeGridChildRowsStatus; rows: Unit[] }>>({});
   const [count, setCount] = useState(0);
+  const [query, setQuery] = useState("");
   const requests = useRef(new Map<string, AbortController>());
   const failed = useRef(new Set<string>());
 
@@ -77,6 +78,9 @@ export function LazyTreeGrid() {
     };
   }, []);
 
+  // 검색은 받은 행에서만 찾습니다. 아직 확인하지 못한 조직을 함께 알립니다.
+  const received = [...rows, ...Object.values(loaded).flatMap((entry) => entry.rows)];
+  const unknown = received.filter((row) => row.hasChildren && loaded[row.id]?.status !== "loaded").map((row) => row.name);
   const hasBusan = rows.some((row) => row.id === "busan");
   return (
     <Box display="grid" gap="var(--ids-space-03)" minWidth={0}>
@@ -94,6 +98,13 @@ export function LazyTreeGrid() {
         </Button>
         <Caption role="status">보낸 요청 {count}건</Caption>
       </Box>
+      <TextField
+        label="받은 조직에서 검색"
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        helperText={unknown.length > 0 ? `하위 조직을 아직 받지 않아 검색에서 빠진 조직: ${unknown.join(", ")}` : "모든 하위 조직을 받았습니다."}
+      />
       <TreeGrid
         label="나중에 불러오는 조직"
         columns={columns}
@@ -102,6 +113,8 @@ export function LazyTreeGrid() {
         getChildRows={(row) => loaded[row.id]?.rows}
         getChildRowsStatus={(row) => (row.hasChildren ? loaded[row.id]?.status ?? "idle" : undefined)}
         onLoadChildRows={load}
+        query={query}
+        noResultsMessage="받은 조직에는 일치하는 항목이 없습니다."
       />
     </Box>
   );

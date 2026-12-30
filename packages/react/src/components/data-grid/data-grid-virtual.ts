@@ -23,6 +23,7 @@ export interface DataGridVirtualizationOptions {
 interface Options<T> {
   enabled: boolean;
   rows: readonly T[];
+  /** Must keep its identity while the rows stay the same. */
   getRowId: (row: T) => string;
   scrollRef: React.RefObject<HTMLDivElement | null>;
   headerRef: React.RefObject<HTMLTableSectionElement | null>;
@@ -30,10 +31,16 @@ interface Options<T> {
   options?: DataGridVirtualizationOptions;
   density: 'default' | 'compact';
   headerRows: number;
+  /** Header rows of column groups, above the row of the columns. */
+  groupRows?: number;
   maxHeight?: number | string;
   resetKey: string;
   measureKey: string;
   prepareScrollRef: PrepareTableScrollRef;
+  /** Set to a function that reads the rendered rows again after other columns were rendered. */
+  remeasureRef?: React.RefObject<(() => void) | null>;
+  /** Rows are measured with only some of their columns, so their heights change while scrolling sideways. */
+  partialColumns?: boolean;
   /** Rows are cards in a list, without a header above them. */
   cards?: boolean;
 }
@@ -50,14 +57,14 @@ export function virtualRowEstimate(options: DataGridVirtualizationOptions | unde
     ? Math.min(1000, Math.max(16, requested)) : density === 'compact' ? 40 : 56;
 }
 
-export function useDataGridVirtualization<T>({enabled, rows, getRowId, scrollRef, headerRef, keepRowIds, options, density, headerRows, maxHeight, resetKey, measureKey, prepareScrollRef, cards = false}: Options<T>) {
+export function useDataGridVirtualization<T>({enabled, rows, getRowId, scrollRef, headerRef, keepRowIds, options, density, headerRows, groupRows = 0, maxHeight, resetKey, measureKey, prepareScrollRef, remeasureRef, partialColumns = false, cards = false}: Options<T>) {
   const estimate = virtualRowEstimate(options, density, cards);
   const requestedOverscan = options?.overscan;
   const overscan = requestedOverscan !== undefined && Number.isFinite(requestedOverscan) && requestedOverscan >= 0
     ? Math.min(100, Math.floor(requestedOverscan)) : 8;
   const initialHeight = typeof maxHeight === 'number' && Number.isFinite(maxHeight) && maxHeight > 0 ? maxHeight : defaultVirtualHeight;
   const initialRect = React.useMemo(() => ({width:0, height:initialHeight}), [initialHeight]);
-  const [measuredHeader, setHeaderHeight] = React.useState((density === 'compact' ? 40 : 48) + (headerRows > 1 ? 56 : 0));
+  const [measuredHeader, setHeaderHeight] = React.useState((density === 'compact' ? 40 : 48) * (groupRows + 1) + (headerRows > groupRows + 1 ? 56 : 0));
   const headerHeight = cards ? 0 : measuredHeader;
   const rowIds = React.useMemo(() => rows.map(getRowId), [rows, getRowId]);
   const indexes = React.useMemo(() => new Map(rowIds.map((key, index) => [key, index])), [rowIds]);
@@ -119,14 +126,18 @@ export function useDataGridVirtualization<T>({enabled, rows, getRowId, scrollRef
       setDataFlag(scrollRef.current, 'data-scrolling', enabled && instance.isScrolling);
     },
   });
+  const remeasuring = React.useRef(false);
   virtualizer.shouldAdjustScrollPositionOnItemSizeChange = (item, _delta, instance) => {
+    // The caller holds the visible row in place itself.
+    if (remeasuring.current) return false;
     const offset = instance.scrollOffset ?? 0;
-    const end = Math.max(0, instance.getTotalSize() + instance.options.scrollMargin - (instance.scrollRect?.height ?? initialHeight));
+    const footer = scrollRef.current?.querySelector('table')?.tFoot?.offsetHeight ?? 0;
+    const end = Math.max(0, instance.getTotalSize() + instance.options.scrollMargin + footer - (instance.scrollRect?.height ?? initialHeight));
     // When a newly measured tail row grows beyond its estimate, retain a
     // scrollbar already at the end. Otherwise follow the virtualizer's
     // ordinary above-viewport anchoring without pulling a backward scroll.
     if (instance.scrollDirection !== 'backward' && offset >= end - 2) return true;
-    return !instance.itemSizeCache.has(item.key) ? item.start < offset : item.end <= offset && instance.scrollDirection !== 'backward';
+    return !instance.itemSizeCache.has(item.key) ? item.start < offset : item.end <= offset && (partialColumns || instance.scrollDirection !== 'backward');
   };
 
   React.useEffect(() => {
@@ -190,6 +201,19 @@ export function useDataGridVirtualization<T>({enabled, rows, getRowId, scrollRef
     for (const row of scrollRef.current?.querySelectorAll<HTMLElement>('[data-index]') || []) virtualizer.measureElement(row);
   }, [enabled, measureKey, estimate, scrollRef, virtualizer]);
 
+  useClientLayoutEffect(() => {
+    if (!remeasureRef) return;
+    remeasureRef.current = enabled ? () => {
+      remeasuring.current = true;
+      for (const row of scrollRef.current?.querySelectorAll<HTMLElement>(':scope > table > tbody > [data-index]') || []) {
+        const height = row.offsetHeight;
+        if (height > 0) virtualizer.resizeItem(Number(row.dataset.index), height);
+      }
+      remeasuring.current = false;
+    } : null;
+    return () => { remeasureRef.current = null; };
+  }, [enabled, remeasureRef, scrollRef, virtualizer]);
+
   React.useEffect(() => {
     const element = scrollRef.current;
     if (!enabled) element?.removeAttribute('data-scrolling');
@@ -201,7 +225,13 @@ export function useDataGridVirtualization<T>({enabled, rows, getRowId, scrollRef
     return () => {prepareScrollRef.current = null;};
   }, [enabled, prepareScrollRef]);
 
-  return {items:virtualizer.getVirtualItems(), totalSize:virtualizer.getTotalSize(), headerHeight, measureElement:virtualizer.measureElement};
+  /** Reads the offset now, for a change that comes between a scroll and its event. */
+  const syncOffset = () => {
+    const element = scrollRef.current;
+    if (enabled && element && element.scrollTop !== virtualizer.scrollOffset) offsetObserver.current?.(element.scrollTop, false);
+  };
+
+  return {syncOffset, items:virtualizer.getVirtualItems(), totalSize:virtualizer.getTotalSize(), headerHeight, measureElement:virtualizer.measureElement};
 }
 
 interface BodyProps<T> extends Options<T> {
@@ -209,14 +239,21 @@ interface BodyProps<T> extends Options<T> {
   /** Accessible name of the list of cards. */
   label?: string;
   emptyContent?: React.ReactNode;
-  renderRow: (row:T, index:number, measure?: (element:HTMLElement | null) => void) => React.ReactNode;
+  /** `block` holds the first and last row that are rendered together with this one. */
+  renderRow: (row:T, index:number, block: {start:number; end:number}, measure?: (element:HTMLElement | null) => void) => React.ReactNode;
   onFocusCapture: React.FocusEventHandler<HTMLElement>;
   onBlurCapture: React.FocusEventHandler<HTMLElement>;
 }
 
 /** Keep scroll-driven updates local to the rows, apart from the grid controls. */
-export function DataGridBody<T>({columnCount, label, emptyContent, renderRow, onFocusCapture, onBlurCapture, ...options}: BodyProps<T>) {
+export function DataGridBody<T>({columnCount, label, emptyContent, renderRow, onFocusCapture: onFocus, onBlurCapture, ...options}: BodyProps<T>) {
   const virtual = useDataGridVirtualization(options);
+  // The browser can scroll to a control right before it gets focus. Rows that are rendered for the
+  // focused one would otherwise be measured from the old offset and pull the viewport back to it.
+  const onFocusCapture: React.FocusEventHandler<HTMLElement> = event => {
+    virtual.syncOffset();
+    onFocus(event);
+  };
   const rendered: React.ReactNode[] = [];
   const spacer = (height:number, key:string) => {
     const props = {key, className:'idsDataGrid-virtualSpacer', 'aria-hidden':true, role:'presentation'}, style = {height};
@@ -224,15 +261,20 @@ export function DataGridBody<T>({columnCount, label, emptyContent, renderRow, on
   };
   if (emptyContent) rendered.push(emptyContent);
   else if (options.enabled) {
-    let offset = 0;
-    for (const item of virtual.items) {
+    let offset = 0, block = {start:0, end:-1};
+    for (const [position, item] of virtual.items.entries()) {
+      if (item.index > block.end) {
+        let last = position;
+        while (virtual.items[last + 1]?.index === virtual.items[last].index + 1) last += 1;
+        block = {start:item.index, end:virtual.items[last].index};
+      }
       const start = Math.max(0, item.start - virtual.headerHeight);
       if (start > offset) rendered.push(spacer(start - offset, `spacer-${item.index}`));
-      rendered.push(renderRow(options.rows[item.index], item.index, virtual.measureElement));
+      rendered.push(renderRow(options.rows[item.index], item.index, block, virtual.measureElement));
       offset = Math.max(offset, item.end - virtual.headerHeight);
     }
     if (virtual.totalSize > offset) rendered.push(spacer(virtual.totalSize - offset, 'spacer-end'));
-  } else options.rows.forEach((row,index) => rendered.push(renderRow(row,index)));
+  } else options.rows.forEach((row,index) => rendered.push(renderRow(row, index, {start:0, end:options.rows.length - 1})));
   // Safari drops the list role from lists without markers unless it is written out.
   if (options.cards) return React.createElement('ul', {className:'idsDataGrid-cards', role:'list', 'aria-label':label, onFocusCapture, onBlurCapture}, rendered);
   return React.createElement(TableBody, {onFocusCapture, onBlurCapture}, rendered);

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { dataGridColumnRegion, placeDataGridColumns } from './data-grid-column-coordinates';
 import { createDataGridResizes, getDataGridColumnWidthBounds as widthBounds, getDataGridResizeOverrides, getDataGridSavedWidths, isFluidDataGridColumn, resizeDataGridColumn, resolveDataGridColumnWidths, type DataGridColumnResizes, type DataGridColumnWidths } from './data-grid-sizing';
 import type { DataGridColumn } from './data-grid-types';
 
@@ -13,9 +14,8 @@ const fromCenter = (separator: HTMLElement) => {
   return own.left + own.right < header.left + header.right ? -1 : 1;
 };
 
-const region = (column: {pinned?: 'start' | 'end'}) => column.pinned ? column.pinned === 'end' ? 2 : 0 : 1;
 /** Pinned columns go to their edge; within each edge and between them the given order stays. */
-export const orderDataGridColumns = <T,>(columns: readonly DataGridColumn<T>[]) => [...columns].sort((a, b) => region(a) - region(b));
+export const orderDataGridColumns = <T,>(columns: readonly DataGridColumn<T>[]) => [...columns].sort((a, b) => dataGridColumnRegion(a) - dataGridColumnRegion(b));
 
 /**
  * Every column ID in the saved order. Repeated IDs count once and IDs of removed columns keep
@@ -64,6 +64,7 @@ export function useDataGridColumnLayout<T>(
     () => resolveDataGridColumnWidths(visibleColumns, viewportWidth, getDataGridResizeOverrides(resizes, visibleColumns), leadingWidth),
     [visibleColumns, viewportWidth, resizes, leadingWidth],
   );
+  const places = React.useMemo(() => placeDataGridColumns(visibleColumns, widths, leadingWidth), [visibleColumns, widths, leadingWidth]);
   const widthById = new Map(visibleColumns.map((column, index) => [column.id, widths[index]]));
   const columnWidth = (column: DataGridColumn<T>) => widthById.get(column.id)!;
   const tableWidth = widths.reduce((sum, width) => sum + width, leadingWidth);
@@ -80,10 +81,11 @@ export function useDataGridColumnLayout<T>(
   // Sticky positioning only pulls a cell back inside the end edge. When the columns leave space,
   // the distance from the start edge pushes it there as well.
   const slack = viewportWidth !== undefined && viewportWidth > tableWidth;
-  const cellStyle = (column: DataGridColumn<T>): React.CSSProperties => {
-    const offset = offsets.get(column.id), style: React.CSSProperties = {textAlign:column.align || 'start'};
-    if (column.pinned === 'start') style.insetInlineStart = offset;
-    if (column.pinned === 'end' && !pinningReleased) { style.insetInlineEnd = offset; if (slack) style.insetInlineStart = viewportWidth - offset! - columnWidth(column); }
+  /** `last` is the last column of a cell that spans several. The cell sticks at the outer edges of both. */
+  const cellStyle = (column: DataGridColumn<T>, last = column): React.CSSProperties => {
+    const style: React.CSSProperties = {textAlign:column.align || 'start'};
+    if (column.pinned === 'start') style.insetInlineStart = offsets.get(column.id);
+    if (column.pinned === 'end' && !pinningReleased) { style.insetInlineEnd = offsets.get(last.id); if (slack) style.insetInlineStart = viewportWidth - offsets.get(column.id)! - columnWidth(column); }
     return style;
   };
 
@@ -118,6 +120,16 @@ export function useDataGridColumnLayout<T>(
     drag.current = null;
     setDraggedResizes(null);
   }, [draggedResizes, visibleColumns]);
+
+  /** One step wider or narrower, for a control that is not the separator itself. */
+  const stepWidth = (column: DataGridColumn<T>, columnIndex: number, step: number) => {
+    const width = columnWidth(column);
+    commitResizes(resizeDataGridColumn(committedResizes, column, width, width + step, widthsBefore(columnIndex)));
+  };
+  const widthState = (column: DataGridColumn<T>) => {
+    const {min, max} = widthBounds(column), width = columnWidth(column);
+    return {width, canGrow:width < max, canShrink:width > min, resized:committedResizes.has(column.id)};
+  };
 
   /** Values and handlers of the separator at the end of a column header. */
   const resizeHandle = (column: DataGridColumn<T>, columnIndex: number): React.HTMLAttributes<HTMLElement> => {
@@ -160,7 +172,7 @@ export function useDataGridColumnLayout<T>(
   };
 
   return {
-    widths, columnWidth, cellStyle, tableWidth, pinnedWidth, pinnedEndWidth, pinningReleased, resizeHandle,
+    widths, places, columnWidth, cellStyle, tableWidth, pinnedWidth, pinnedEndWidth, pinningReleased, resizeHandle, stepWidth, widthState, resetWidth,
   };
 }
 

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { DragHandleIcon } from '../../icons';
 import { useClientLayoutEffect } from '../../shared/use-client-layout-effect';
 import type { DataGridMessages } from '../locale/messages';
+import type { DataGridColumnPlace } from './data-grid-column-coordinates';
 import { isRtl } from './data-grid-column-layout';
 import type { DataGridColumn } from './data-grid-types';
 
@@ -24,7 +25,7 @@ interface Move {
  */
 export function useDataGridColumnMove<T>(
   enabled: boolean, scroll: React.RefObject<HTMLDivElement | null>, columns: readonly DataGridColumn<T>[], text: Required<DataGridMessages>,
-  onMove: (id: string, targetId: string, after: boolean) => void,
+  onMove: (id: string, targetId: string, after: boolean) => void, places: readonly DataGridColumnPlace[],
 ) {
   const [move, setMove] = React.useState<Move | null>(null);
   const [message, setMessage] = React.useState('');
@@ -32,7 +33,16 @@ export function useDataGridColumnMove<T>(
   const dropped = React.useRef<Move | null>(null);
   const ignoreClick = React.useRef(false);
   const indexOf = (id: string) => columns.findIndex(column => column.id === id);
-  const headers = () => [...(scroll.current?.querySelectorAll<HTMLElement>('[data-grid-column]') ?? [])];
+  const headerOf = (id: string) => [...(scroll.current?.querySelectorAll<HTMLElement>('[data-grid-column]') ?? [])].find(element => element.dataset.gridColumn === id);
+  /** Center of a column on screen. A column outside the rendered ones is found by its coordinates. */
+  const centerOf = (id: string, rtl: boolean) => {
+    const header = headerOf(id), box = header?.getBoundingClientRect();
+    if (box) return box.left + box.width / 2;
+    const place = places[indexOf(id)], table = scroll.current?.querySelector('table')?.getBoundingClientRect();
+    if (!table || !place) return undefined;
+    const center = place.start + place.width / 2;
+    return rtl ? table.right - center : table.left + center;
+  };
   /** The position of the first column on the same edge, and those columns. Pinning never changes by a move. */
   const sameEdge = (id: string) => {
     const pinned = columns[indexOf(id)]?.pinned;
@@ -44,7 +54,10 @@ export function useDataGridColumnMove<T>(
     setMove({id, to, keyboard});
     if (!keyboard) return;
     setMessage(text.movePosition(columns[indexOf(id)].header, to + 1, columns.length));
-    headers()[to]?.scrollIntoView?.({block:'nearest', inline:'nearest'});
+    const target = columns[to].id, element = scroll.current, header = headerOf(target);
+    if (header) header.scrollIntoView?.({block:'nearest', inline:'nearest'});
+    // Scrolling to its coordinates renders the header of a column that is not in the document yet.
+    else if (element) element.scrollLeft = (isRtl(element) ? -1 : 1) * Math.max(0, places[to].start + places[to].width / 2 - element.clientWidth / 2);
   };
   const cancel = () => {
     press.current = null;
@@ -70,7 +83,7 @@ export function useDataGridColumnMove<T>(
     setMessage(index === result.to ? text.moved(column.header, index + 1, columns.length) : text.moveKept(column.header));
     // Moving a header in the document can drop the focus of its handle.
     const active = scroll.current?.ownerDocument.activeElement;
-    if (result.keyboard && (!active || active.tagName === 'BODY')) headers()[index]?.querySelector<HTMLElement>('[data-grid-move]')?.focus();
+    if (result.keyboard && (!active || active.tagName === 'BODY')) headerOf(result.id)?.querySelector<HTMLElement>('[data-grid-move]')?.focus();
   });
   // A column that disappears can no longer end its move.
   const lost = !!move && (!enabled || indexOf(move.id) < 0 || move.to >= columns.length);
@@ -80,11 +93,11 @@ export function useDataGridColumnMove<T>(
   const follow = () => {
     const start = press.current;
     if (!start || indexOf(start.id) < 0) return;
-    const elements = headers(), rtl = !!scroll.current && isRtl(scroll.current);
+    const rtl = !!scroll.current && isRtl(scroll.current);
     const [first, others] = sameEdge(start.id);
     point(start.id, first + others.filter(column => {
-      const box = elements[indexOf(column.id)]?.getBoundingClientRect();
-      return column.id !== start.id && box && (start.x > box.left + box.width / 2) !== rtl;
+      const center = centerOf(column.id, rtl);
+      return column.id !== start.id && center !== undefined && (start.x > center) !== rtl;
     }).length, false);
   };
   // Handlers of the document and of animation frames see the latest render.
@@ -118,6 +131,8 @@ export function useDataGridColumnMove<T>(
   if (!enabled) return undefined;
   return {
     message,
+    /** The column that is being moved. */
+    movingId: move?.id,
     headerProps: (column: DataGridColumn<T>, index: number): React.ThHTMLAttributes<HTMLTableCellElement> => {
       const from = move ? indexOf(move.id) : -1;
       return {
@@ -126,7 +141,7 @@ export function useDataGridColumnMove<T>(
           const target = event.target as Element;
           ignoreClick.current = false;
           // Touch scrolls the table from the header, so it moves columns by the handle only.
-          if (event.button === 0 && !target.closest('.idsDataGrid-resize') && (event.pointerType !== 'touch' || target.closest('[data-grid-move]'))) {
+          if (event.button === 0 && !target.closest('.idsDataGrid-resize, .idsDataGrid-menu') && (event.pointerType !== 'touch' || target.closest('[data-grid-move]'))) {
             press.current = {id:column.id, pointer:event.pointerId, startX:event.clientX, x:event.clientX, moving:false};
           }
         },

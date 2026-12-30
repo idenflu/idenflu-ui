@@ -31,6 +31,10 @@ function Tasks() {
   );
 }
 valid.push(<Tasks />);
+valid.push(
+  <TreeGrid {...base} columns={columns} query="운영" getSearchText={(row) => row.name} noResultsMessage={<b>없음</b>} />,
+  <TreeGrid {...base} columns={columns} query={undefined} getSearchText={(row: Unit) => [row.name, String(row.head)]} />,
+);
 export const invalid = [
   // @ts-expect-error The pinned column is always the first one.
   <TreeGrid {...base} columns={columns} stickyFirstColumn="name" />,
@@ -42,6 +46,10 @@ export const invalid = [
   <TreeGrid label="조직" rows={rows} getRowId={(row: Unit) => row.id} columns={columns} />,
   // @ts-expect-error Widths are pixels, so the table knows when to scroll.
   <TreeGrid {...base} columns={[{ id: "name", header: "조직", accessor: (row: Unit) => row.name, width: "50%" }]} />,
+  // @ts-expect-error The app keeps the search text, so there is nothing to report.
+  <TreeGrid {...base} columns={columns} query="운영" onQueryChange={() => {}} />,
+  // @ts-expect-error Rows are searched by their texts.
+  <TreeGrid {...base} columns={columns} query="8" getSearchText={(row: Unit) => row.head} />,
   // @ts-expect-error Rows are read, not edited.
   <TreeGrid {...base} columns={columns} onCellEdit={() => {}} />,
 ];

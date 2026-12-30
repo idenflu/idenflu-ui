@@ -50,6 +50,8 @@ export interface DatePickerMessages {
   nextYears?: string;
   /** Error for a typed date that DatePicker isDateDisabled rejects, such as a holiday. */
   unavailableDate?: string;
+  /** Error for a range that starts or ends on such a date (YYYY-MM-DD), or passes over it. */
+  unavailableRange?: (date: string) => string;
 }
 
 /** Shared by TimePicker and the time panel of DateTimePicker. */
@@ -134,6 +136,14 @@ export interface SelectMessages {
   clearSelection?: (label: string) => string;
   selectResults?: (count: number) => string;
   deselectResults?: (count: number) => string;
+  /** The same actions while more results can be loaded. They cover only those already in the list. */
+  selectLoadedResults?: (count: number) => string;
+  deselectLoadedResults?: (count: number) => string;
+  /** End of the list while the next results load, and after they failed to. */
+  loadingMore?: string;
+  loadMoreFailed?: string;
+  /** Read aloud when the next results arrive. */
+  moreLoaded?: (count: number) => string;
   /** List text while results for the search text load (searchStatus "loading"). */
   searching?: string;
   /** List text after the results failed to load (searchStatus "error"). */
@@ -422,6 +432,34 @@ export interface DataGridMessages {
   movePosition?: (column: string, position: number, count: number) => string;
   moved?: (column: string, position: number, count: number) => string;
   moveKept?: (column: string) => string;
+  /** Menu in the header of a column. The first part names its button, the rest describes the column. */
+  columnMenu?: (column: string) => string;
+  columnWidthState?: (width: number) => string;
+  columnPinned?: (edge: "start" | "end") => string;
+  columnFiltered?: string;
+  sortAscending?: string;
+  sortDescending?: string;
+  clearSort?: string;
+  goToFilter?: string;
+  clearFilter?: string;
+  pinColumn?: (edge: "start" | "end") => string;
+  unpinColumn?: string;
+  hideColumn?: string;
+  resizeColumn?: string;
+  widenColumn?: (step: number) => string;
+  narrowColumn?: (step: number) => string;
+  resetWidth?: string;
+  /** Rows of a group, or of a summary that counts them. */
+  rowCount?: (count: number) => string;
+  /** Rows of a group on this page, when the group also has rows elsewhere. */
+  groupPageCount?: (count: number) => string;
+  /** Title of the group of rows without a value. */
+  groupBlank?: string;
+  /** Default name of a summary row, and the rows it covers. */
+  summary?: string;
+  summaryScope?: (scope: "page" | "filtered" | "selected", count: number) => string;
+  /** Read in place of the dash of a summary that cannot be calculated. */
+  summaryUnavailable?: string;
   editCell: (row: string, column: string) => string;
   editor: (label: string) => string;
   save: (label: string) => string;
@@ -501,6 +539,35 @@ export interface ChartMessages {
   valueColumn?: string;
 }
 
+/** Accessible names of the menu button of SplitButton. */
+export interface SplitButtonMessages {
+  /** Name of the menu button from the text of the primary action. */
+  menu: (label: string) => string;
+  /** Name used when the primary action is not text. */
+  menuUnnamed: string;
+}
+
+/** Popup names, section titles and errors of ColorPicker. */
+export interface ColorPickerMessages {
+  /** Button that opens the palette of a field with a text label. */
+  open: (label: string) => string;
+  /** Name of that button when the label is not text. */
+  openUnnamed: string;
+  /** Popup name of a field with a text label. */
+  popup: (label: string) => string;
+  popupUnnamed: string;
+  /** Heading of the chosen color in the popup. */
+  selected: string;
+  /** Shown in place of a color code while no color is chosen. */
+  none: string;
+  palette: string;
+  recent: string;
+  opacity: string;
+  /** Format error. `alpha` is true when the field also takes transparency. */
+  invalid: (alpha: boolean) => string;
+  required: string;
+}
+
 export interface LocaleMessages {
   datePicker: DatePickerMessages;
   timePicker: TimePickerMessages;
@@ -533,6 +600,8 @@ export interface LocaleMessages {
     noChildRows?: string;
     /** Read aloud when the rows arrive. */
     childRowsLoaded?: (count: number) => string;
+    /** Read aloud when a search finds rows, without the ancestors shown as their path. */
+    searchResults?: (count: number) => string;
     /** One of the states above with the name of its parent, for screen readers. */
     childRowsStatus?: (row: string, status: string) => string;
     retry?: string;
@@ -551,6 +620,8 @@ export interface LocaleMessages {
   ganttChart?: GanttChartMessages;
   transferList?: TransferListMessages;
   richTextEditor?: RichTextEditorMessages;
+  splitButton?: SplitButtonMessages;
+  colorPicker?: ColorPickerMessages;
 }
 
 /** Any subset of messages. Missing entries keep the inherited or built-in value. */
@@ -574,7 +645,7 @@ export type LanguageMessages = {
 // Older app dictionaries may omit new labels and groups. Both built-in languages must supply them.
 // Large components import their own text, so it is not part of the dictionaries that every screen loads.
 type BuiltInMessages<T> = {
-  [Group in Exclude<keyof T, "kanbanBoard" | "ganttChart" | "transferList" | "richTextEditor">]-?: Required<
+  [Group in Exclude<keyof T, "kanbanBoard" | "ganttChart" | "transferList" | "richTextEditor" | "colorPicker" | "splitButton" | "dataGrid">]-?: Required<
     NonNullable<T[Group]>
   >;
 };
@@ -609,6 +680,8 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     previousYears: "이전 12년",
     nextYears: "다음 12년",
     unavailableDate: "선택할 수 없는 날짜입니다. 다른 날짜를 선택해주세요.",
+    unavailableRange: (date) =>
+      `기간에 선택할 수 없는 날짜(${date})가 있습니다. 시작일이나 종료일을 바꿔주세요.`,
   },
   timePicker: {
     hour: "시",
@@ -672,6 +745,11 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     clearSelection: (label) => `${label} 선택 지우기`,
     selectResults: (count) => `검색 결과 ${count}개 선택`,
     deselectResults: (count) => `검색 결과 ${count}개 해제`,
+    selectLoadedResults: (count) => `불러온 결과 ${count}개 선택`,
+    deselectLoadedResults: (count) => `불러온 결과 ${count}개 해제`,
+    loadingMore: "다음 결과를 불러오는 중입니다.",
+    loadMoreFailed: "다음 결과를 불러오지 못했습니다.",
+    moreLoaded: (count) => `결과 ${count}개를 더 불러왔습니다.`,
     searching: "검색 결과를 불러오는 중입니다.",
     searchFailed: "검색 결과를 불러오지 못했습니다.",
     retry: "다시 시도",
@@ -761,125 +839,6 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     previous: "이전",
     next: "다음",
   },
-  dataGrid: {
-    search: "검색",
-    searchPlaceholder: "검색어를 입력하세요",
-    clearSearch: "검색 초기화",
-    loading: "데이터를 불러오는 중입니다.",
-    loadFailed: "데이터를 불러오지 못했습니다.",
-    empty: "등록된 데이터가 없습니다.",
-    noResults: "검색 결과가 없습니다.",
-    noResultsHint: "검색어나 필터를 바꾸거나 초기화해주세요.",
-    resetConditions: "조건 초기화",
-    retry: "다시 시도",
-    resetFilters: "필터 초기화",
-    itemCount: (count) => `${count}개 항목`,
-    previousItemCount: (count) => `이전 조회 ${count}개 항목`,
-    pageRange: (start, end, count) => `${start}–${end} / ${count}개 항목`,
-    selectedCount: (count) => `${count}개 선택됨`,
-    table: (label) => `${label} 표`,
-    pagination: (label) => `${label} 페이지 탐색`,
-    rowsPerPage: "페이지당 행 수",
-    pageSize: (size) => `${size}개`,
-    selectRow: (row) => `${row} 선택`,
-    selectPage: "현재 페이지 전체 선택",
-    selectResults: "검색 결과 전체 선택",
-    selectionScope: "선택 범위",
-    allResultsSelected: (count) => `검색 결과 전체 ${count}건 선택됨`,
-    someResultsSelected: (count, selected) =>
-      `검색 결과 ${count}건 중 ${selected}건 선택됨`,
-    pageSelected: (count) => `현재 페이지 ${count}건 선택됨`,
-    selectAllResults: (count) => `검색 결과 전체 ${count}건 선택`,
-    clearResultSelection: "검색 결과 선택 해제",
-    clearSelection: "선택 해제",
-    selectedRows: "선택한 행",
-    exportSelected: (format) =>
-      format === "Excel" ? "선택한 행 Excel 내보내기" : "선택한 행 내보내기",
-    exportSelectedTooltip: (format) =>
-      `선택한 행 ${format === "Excel" ? "Excel (.xlsx)" : format} 내보내기`,
-    exportAll: (format) => `${format} 내보내기`,
-    exportAllTooltip: (format) =>
-      `검색 결과 전체 ${format === "Excel" ? "Excel (.xlsx)" : format} 내보내기`,
-    selectedElsewhere: (page, elsewhere) =>
-      `현재 페이지 ${page}건, 현재 페이지 밖 ${elsewhere}건 선택됨`,
-    exportPage: (format) => `현재 페이지 ${format} 내보내기`,
-    exportPageTooltip: (format) =>
-      `현재 페이지만 ${format === "Excel" ? "Excel (.xlsx)" : format} 내보내기`,
-    exportPageSelected: (format) =>
-      `현재 페이지에서 선택한 행 ${format} 내보내기`,
-    exportPageSelectedTooltip: (format) =>
-      `현재 페이지에서 선택한 행만 ${format === "Excel" ? "Excel (.xlsx)" : format} 내보내기`,
-    exportMenu: (selected, page) =>
-      `${page ? (selected ? "현재 페이지에서 선택한 행" : "현재 페이지") : selected ? "선택한 행" : "검색 결과 전체"} 내보내기`,
-    export: "내보내기",
-    exportScope: (selected, page, count) =>
-      `${page ? (selected ? "현재 페이지에서 선택한 행" : "현재 페이지") : selected ? "선택한 행" : "검색 결과 전체"} ${count}건`,
-    exportFailed: (format) =>
-      `${format} 파일을 저장하지 못했습니다. 다시 시도해주세요.`,
-    columnFilters: "컬럼 필터",
-    showColumnFilters: "컬럼 필터 켜기",
-    hideColumnFilters: "컬럼 필터 끄기",
-    compactRows: "촘촘한 행 간격",
-    useCompactRows: "촘촘한 행 간격으로 전환",
-    useDefaultRows: "기본 행 간격으로 전환",
-    visibleColumns: "표시 열",
-    visibleColumnsGroup: (label) => `${label} 표시 열`,
-    visibleColumnsTitle: "표시할 열",
-    resetColumns: "기본 열 복원",
-    visibleColumnsHint: "최소 한 개의 열을 표시합니다.",
-    hiddenFilters: "숨긴 열 필터",
-    appliedFilters: "적용한 필터",
-    removeFilter: (column, value) => `${column} 필터 해제: ${value}`,
-    filter: (column) => `${column} 필터`,
-    filterContains: "포함하는 값",
-    filterAll: "전체",
-    filterMin: (column) => `${column} 최솟값`,
-    filterMax: (column) => `${column} 최댓값`,
-    minPlaceholder: "최소",
-    maxPlaceholder: "최대",
-    atLeast: (value) => `${value} 이상`,
-    atMost: (value) => `${value} 이하`,
-    filterFrom: (column) => `${column} 시작일`,
-    filterTo: (column) => `${column} 종료일`,
-    dateFrom: (date) => `${date}부터`,
-    dateTo: (date) => `${date}까지`,
-    sortHelp:
-      "클릭하면 단일 정렬을 변경합니다. Shift 키를 누르고 클릭하면 정렬 조건을 추가하거나 변경합니다.",
-    sortState: (priority, ascending) =>
-      `${priority}순위 ${ascending ? "오름차순" : "내림차순"}`,
-    unsorted: "정렬 안 함",
-    sortBy: "정렬 기준",
-    sortDirection: (ascending) =>
-      ascending ? "오름차순으로 바꾸기" : "내림차순으로 바꾸기",
-    columnWidth: (column) => `${column} 열 너비`,
-    resizeHelp:
-      "방향키로 10px, Shift와 함께 1px 조절합니다. Home과 End로 최소·최대 너비를 선택하고 Enter 또는 더블클릭으로 원래 너비 설정을 복구합니다.",
-    resizeHint: "드래그·방향키로 조절 · 더블클릭·Enter로 원래 너비 복구",
-    moveColumn: (column) => `${column} 열 이동`,
-    moveHelp:
-      "Space나 Enter로 열을 잡고 좌우 방향키로 위치를 고른 뒤 Space나 Enter로 놓습니다. Escape를 누르면 취소합니다.",
-    movePosition: (column, position, count) =>
-      `${column} 열, ${count}개 중 ${position}번째 위치`,
-    moved: (column, position, count) =>
-      `${column} 열을 ${count}개 중 ${position}번째로 옮겼습니다.`,
-    moveKept: (column) => `${column} 열의 위치를 바꾸지 않았습니다.`,
-    editCell: (row, column) => `${row} ${column} 편집`,
-    editor: (label) => `${label} 편집`,
-    save: (label) => `${label} 저장`,
-    cancel: (label) => `${label} 취소`,
-    invalidNumber: "올바른 숫자를 입력해주세요.",
-    unsavedEdit: "바꾼 값을 저장하거나 취소한 뒤 계속해주세요.",
-    saving: "저장하고 있습니다.",
-    saveFailed: "저장하지 못했습니다. 잠시 후 다시 저장해주세요.",
-    saveRefused: (reason) => `저장하지 못했습니다. ${reason}`,
-    cellSaving: (row, column) => `${row} ${column} 저장 중`,
-    cellSaved: (row, column) => `${row} ${column} 저장 완료`,
-    cellSaveFailed: (row, column) => `${row} ${column} 저장 실패, 다시 편집`,
-    sheetName: "데이터",
-    fileType: (format) => `${format} 파일`,
-    fileNamePrompt: (format) =>
-      `${format} 파일명을 입력해주세요.\n저장 위치는 브라우저의 다운로드 설정을 따릅니다.`,
-  },
   dataState: {
     search: "검색",
     loading: "목록을 불러오는 중입니다.",
@@ -904,6 +863,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     loadFailed: "불러오지 못했습니다.",
     noChildRows: "하위 항목이 없습니다.",
     childRowsLoaded: (count) => `하위 항목 ${count}개를 불러왔습니다.`,
+    searchResults: (count) => `검색 결과 ${count}개`,
     childRowsStatus: (row, status) => `${row}: ${status}`,
     retry: "다시 시도",
     retryRow: (row) => `${row} 다시 시도`,
@@ -994,6 +954,8 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     previousYears: "Previous 12 years",
     nextYears: "Next 12 years",
     unavailableDate: "This date is unavailable. Choose another date.",
+    unavailableRange: (date) =>
+      `The range includes an unavailable date (${date}). Change the start or end date.`,
   },
   timePicker: {
     hour: "Hour",
@@ -1057,6 +1019,11 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     clearSelection: (label) => `Clear selection for ${label}`,
     selectResults: (count) => `Select ${count} result${count === 1 ? "" : "s"}`,
     deselectResults: (count) => `Deselect ${count} result${count === 1 ? "" : "s"}`,
+    selectLoadedResults: (count) => `Select ${count} loaded result${count === 1 ? "" : "s"}`,
+    deselectLoadedResults: (count) => `Deselect ${count} loaded result${count === 1 ? "" : "s"}`,
+    loadingMore: "Loading more results.",
+    loadMoreFailed: "Couldn't load more results.",
+    moreLoaded: (count) => `${count} more result${count === 1 ? "" : "s"} loaded.`,
     searching: "Loading results.",
     searchFailed: "Couldn't load results.",
     retry: "Try again",
@@ -1148,125 +1115,6 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     previous: "Previous",
     next: "Next",
   },
-  dataGrid: {
-    search: "Search",
-    searchPlaceholder: "Enter a search term",
-    clearSearch: "Clear search",
-    loading: "Loading data.",
-    loadFailed: "Couldn't load the data.",
-    empty: "No data yet.",
-    noResults: "No results found.",
-    noResultsHint: "Change or reset the search and filters.",
-    resetConditions: "Reset search and filters",
-    retry: "Try again",
-    resetFilters: "Reset filters",
-    itemCount: (count) => `${count} item${count === 1 ? "" : "s"}`,
-    previousItemCount: (count) =>
-      `Previous query: ${count} item${count === 1 ? "" : "s"}`,
-    pageRange: (start, end, count) => `${start}–${end} of ${count}`,
-    selectedCount: (count) => `${count} selected`,
-    table: (label) => `${label} table`,
-    pagination: (label) => `${label} pagination`,
-    rowsPerPage: "Rows per page",
-    pageSize: (size) => String(size),
-    selectRow: (row) => `Select ${row}`,
-    selectPage: "Select all on this page",
-    selectResults: "Select all results",
-    selectionScope: "Selection scope",
-    allResultsSelected: (count) => `All ${count} results selected`,
-    someResultsSelected: (count, selected) =>
-      `${selected} of ${count} results selected`,
-    pageSelected: (count) => `${count} selected on this page`,
-    selectAllResults: (count) => `Select all ${count} results`,
-    clearResultSelection: "Clear result selection",
-    clearSelection: "Clear selection",
-    selectedRows: "Selected rows",
-    exportSelected: (format) => `Export selected rows as ${format}`,
-    exportSelectedTooltip: (format) =>
-      `Export selected rows as ${format === "Excel" ? "Excel (.xlsx)" : format}`,
-    exportAll: (format) => `Export as ${format}`,
-    exportAllTooltip: (format) =>
-      `Export all results as ${format === "Excel" ? "Excel (.xlsx)" : format}`,
-    selectedElsewhere: (page, elsewhere) =>
-      `${page} selected on this page, ${elsewhere} outside it`,
-    exportPage: (format) => `Export this page as ${format}`,
-    exportPageTooltip: (format) =>
-      `Export only this page as ${format === "Excel" ? "Excel (.xlsx)" : format}`,
-    exportPageSelected: (format) =>
-      `Export selected rows on this page as ${format}`,
-    exportPageSelectedTooltip: (format) =>
-      `Export only selected rows on this page as ${format === "Excel" ? "Excel (.xlsx)" : format}`,
-    exportMenu: (selected, page) =>
-      `Export ${selected ? "selected rows" : page ? "this page" : "all results"}${selected && page ? " on this page" : ""}`,
-    export: "Export",
-    exportScope: (selected, page, count) =>
-      `${selected ? "Selected rows" : page ? "This page" : "All results"}${selected && page ? " on this page" : ""} (${count})`,
-    exportFailed: (format) => `Couldn't save the ${format} file. Try again.`,
-    columnFilters: "Column filters",
-    showColumnFilters: "Show column filters",
-    hideColumnFilters: "Hide column filters",
-    compactRows: "Compact rows",
-    useCompactRows: "Use compact rows",
-    useDefaultRows: "Use default rows",
-    visibleColumns: "Columns",
-    visibleColumnsGroup: (label) => `${label} columns`,
-    visibleColumnsTitle: "Visible columns",
-    resetColumns: "Restore default columns",
-    visibleColumnsHint: "At least one column stays visible.",
-    hiddenFilters: "Filters on hidden columns",
-    appliedFilters: "Applied filters",
-    removeFilter: (column, value) => `Remove ${column} filter: ${value}`,
-    filter: (column) => `Filter ${column}`,
-    filterContains: "Contains",
-    filterAll: "All",
-    filterMin: (column) => `${column} minimum`,
-    filterMax: (column) => `${column} maximum`,
-    minPlaceholder: "Min",
-    maxPlaceholder: "Max",
-    atLeast: (value) => `${value} or more`,
-    atMost: (value) => `${value} or less`,
-    filterFrom: (column) => `${column} start date`,
-    filterTo: (column) => `${column} end date`,
-    dateFrom: (date) => `From ${date}`,
-    dateTo: (date) => `Through ${date}`,
-    sortHelp:
-      "Click to sort by this column. Shift-click to add or change a sort condition.",
-    sortState: (priority, ascending) =>
-      `Sort ${priority}, ${ascending ? "ascending" : "descending"}`,
-    unsorted: "Not sorted",
-    sortBy: "Sort by",
-    sortDirection: (ascending) =>
-      ascending ? "Sort ascending" : "Sort descending",
-    columnWidth: (column) => `${column} column width`,
-    resizeHelp:
-      "Arrow keys resize by 10px, or 1px with Shift. Home and End choose the minimum and maximum width, and Enter or a double click restores the original width.",
-    resizeHint: "Drag or use arrow keys to resize · Double-click or Enter to restore",
-    moveColumn: (column) => `Move ${column} column`,
-    moveHelp:
-      "Press Space or Enter to pick up the column, use the left and right arrow keys to choose a position, then press Space or Enter to drop it. Press Escape to cancel.",
-    movePosition: (column, position, count) =>
-      `${column} column, position ${position} of ${count}`,
-    moved: (column, position, count) =>
-      `${column} column moved to position ${position} of ${count}.`,
-    moveKept: (column) => `${column} column was not moved.`,
-    editCell: (row, column) => `Edit ${column} of ${row}`,
-    editor: (label) => `Edit ${label}`,
-    save: (label) => `Save ${label}`,
-    cancel: (label) => `Cancel editing ${label}`,
-    invalidNumber: "Enter a valid number.",
-    unsavedEdit: "Save or cancel your change before you continue.",
-    saving: "Saving.",
-    saveFailed: "Couldn't save. Try again in a moment.",
-    saveRefused: (reason) => `Couldn't save. ${reason}`,
-    cellSaving: (row, column) => `Saving ${column} of ${row}`,
-    cellSaved: (row, column) => `Saved ${column} of ${row}`,
-    cellSaveFailed: (row, column) =>
-      `Couldn't save ${column} of ${row}. Edit again`,
-    sheetName: "Data",
-    fileType: (format) => `${format} file`,
-    fileNamePrompt: (format) =>
-      `Enter a ${format} file name.\nThe browser's download settings choose where it is saved.`,
-  },
   dataState: {
     search: "Search",
     loading: "Loading the list.",
@@ -1291,6 +1139,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     loadFailed: "Couldn't load.",
     noChildRows: "No rows inside.",
     childRowsLoaded: (count) => `${count} ${count === 1 ? "row" : "rows"} loaded.`,
+    searchResults: (count) => `${count} ${count === 1 ? "result" : "results"} found.`,
     childRowsStatus: (row, status) => `${row}: ${status}`,
     retry: "Try again",
     retryRow: (row) => `${row}: Try again`,

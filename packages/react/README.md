@@ -72,8 +72,8 @@ export function Example() {
 
 ## 컴포넌트
 
-- 버튼: `Button`, `ButtonLink`, `IconButton`, `ButtonGroup`, `Link`
-- 입력: `TextField`, `TextArea`, `NumberField`, `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `Slider`, `FileUpload`
+- 버튼: `Button`, `ButtonLink`, `IconButton`, `ButtonGroup`, `SplitButton`, `Link`
+- 입력: `TextField`, `TextArea`, `NumberField`, `ColorPicker`, `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `Slider`, `FileUpload`
 - 선택: `Select`, `SearchSelect`, `MultiSelect`, `TreeSelect`, `Checkbox`, `Radio`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Segmented`, `Chip`, `FilterBar`
 - 타이포그래피: `Heading`, `Text`, `Caption`
 - 탐색과 정보: `CommandPalette`, `Tabs`, `Tree`, `TreeGrid`, `Timeline`, `Accordion`, `List`, `SelectableList`, `DescriptionList`, `Table`, `DataGrid`, `Pagination`, `Stepper`, `Card`, `Avatar`, `Divider`, `CodeBlock`

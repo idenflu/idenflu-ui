@@ -1,0 +1,119 @@
+/*
+ * The field itself uses the shared Field structure; these rules add the color
+ * swatch before the value and the list of colors in the popup.
+ */
+.idsColorPicker-preview {
+  padding-inline-end: 0;
+}
+
+.idsColorPicker-trigger {
+  border-start-end-radius: max(0px, var(--ids-control-radius) - 1px);
+  border-end-end-radius: max(0px, var(--ids-control-radius) - 1px);
+}
+
+/* The checkerboard behind a color shows its transparency. Forced colors keep the color itself. */
+.idsColorPicker-swatch {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  overflow: hidden;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--ids-border-strong);
+  border-radius: min(var(--ids-control-radius), 4px);
+  background: conic-gradient(var(--ids-border) 25%, var(--ids-surface-raised) 0 50%, var(--ids-border) 0 75%, var(--ids-surface-raised) 0) 0 0 / 8px 8px;
+  forced-color-adjust: none;
+
+  &:where([data-empty="true"]) {
+    background: linear-gradient(to top right, var(--ids-surface-raised) 45%, var(--ids-text-muted) 45% 55%, var(--ids-surface-raised) 55%);
+  }
+}
+
+.idsColorPicker-color {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.idsColorPicker-content {
+  display: grid;
+  gap: var(--ids-space-04);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.idsColorPicker-current {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--ids-space-03);
+  color: var(--ids-text-secondary);
+
+  & > :where(.idsColorPicker-swatch) {
+    grid-row: span 2;
+    width: 40px;
+    height: 40px;
+  }
+
+  & > :where(output) {
+    color: var(--ids-text);
+    font-weight: var(--ids-font-weight-semibold);
+  }
+}
+
+.idsColorPicker-section {
+  display: grid;
+  gap: var(--ids-space-02);
+}
+
+.idsColorPicker-sectionTitle {
+  color: var(--ids-text-secondary);
+  font-weight: var(--ids-font-weight-medium);
+}
+
+/* Columns are sized in rem, so enlarged text drops to one column instead of clipping codes. */
+.idsColorPicker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(7rem, 100%), 1fr));
+  gap: var(--ids-space-01);
+}
+
+.idsColorPicker-option {
+  display: flex;
+  align-items: center;
+  gap: var(--ids-space-02);
+  min-width: 0;
+  min-height: 32px;
+  padding: var(--ids-space-01);
+  border: 1px solid transparent;
+  border-radius: var(--ids-control-radius);
+  background: transparent;
+  color: var(--ids-text);
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+
+  &:where(:hover) {
+    background: var(--ids-surface-hover);
+  }
+
+  &[aria-pressed="true"] {
+    border-color: var(--ids-border-accent);
+    background: var(--ids-surface-selected);
+  }
+
+  /* The ring is an outline, so it stays apart from the selected border. */
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: -2px;
+  }
+}
+
+.idsColorPicker-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.idsColorPicker-check {
+  flex: none;
+}

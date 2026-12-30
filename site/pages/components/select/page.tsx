@@ -6,6 +6,8 @@ import { CustomValuesExample } from "./custom-values.example";
 import { CustomValueExample } from "./custom-value.example";
 import { EmptyOptionExample } from "./empty-option.example";
 import { ListNoteExample } from "./list-note.example";
+import { LoadMoreExample } from "./load-more.example";
+import { LongListExample } from "./long-list.example";
 import { SelectFieldDemo } from "./field-demo";
 import { SelectServerSearchDemo } from "./server-search-demo";
 import { SelectVariantDemo } from "./variant-demo";
@@ -421,6 +423,36 @@ const [reviewer, setReviewer] = useState("design");
         <ul className="site-stack">
           <li>목록을 스크롤해도 안내는 아래에 남습니다. 목록을 열지 않아도 알아야 하는 형식이나 조건은 helperText에 적으세요.</li>
           <li>서버 검색의 대기와 실패 중에는 안내를 숨기고 상태 문구만 표시합니다. 결과에 따라 안내가 필요 없으면 앱에서 false나 undefined를 전달합니다.</li>
+        </ul>
+      </Section>
+      <Section
+        id="select-load-more"
+        numbered={false}
+        title="검색 결과 더 불러오기"
+        description="서버가 결과를 나누어 보내면 hasMore와 onLoadMore로 다음 결과를 이어 받습니다. 목록을 끝까지 스크롤하거나 ↓로 이동해 보세요. ‘다음 페이지 실패’를 켜면 이미 받은 결과를 둔 채 다시 시도할 수 있습니다."
+      >
+        <LoadMoreExample />
+        <CodeBlock code={sources["select/load-more"]} language="tsx" copy maxHeight={480} aria-label="검색 결과 더 불러오기 코드" />
+        <ul className="site-stack">
+          <li>목록 끝까지 한 화면 정도 남았거나 활성 옵션 뒤에 남은 항목이 5개보다 적으면 다음 결과를 요청합니다. 받은 결과가 목록 높이를 채우지 못할 때도 요청합니다. 요청 중에는 loadMoreStatus를 loading으로 두어 같은 페이지를 다시 요청하지 않게 하세요.</li>
+          <li>다음 결과가 도착하면 options 뒤에 붙이고, 마지막 페이지이면 hasMore를 false로 바꿉니다. 검색어·스크롤 위치·활성 옵션·선택값은 그대로 유지됩니다.</li>
+          <li>검색어가 바뀌면 이전 검색어의 다음 페이지 요청도 취소하고 loadMoreStatus를 idle로 되돌리세요. 늦게 온 응답을 붙이면 다른 검색어의 결과가 섞입니다.</li>
+          <li>다음 결과가 남아 있으면 일괄 선택 버튼을 ‘불러온 결과 N개 선택’으로 표시합니다. 아직 받지 않은 결과는 선택하지 않습니다.</li>
+          <li>서버가 빈 페이지나 이미 받은 항목만 보내 options의 개수와 마지막 항목이 그대로이면 자동으로 다시 요청하지 않습니다. 중복된 항목은 앱에서 걸러 붙이고, 더 받을 항목이 없으면 hasMore를 false로 바꾸세요.</li>
+        </ul>
+      </Section>
+      <Section
+        id="select-long-list"
+        numbered={false}
+        title="긴 목록"
+        description="옵션이 수백 개 이상이면 virtualized로 보이는 옵션만 렌더링합니다. 두 필드에는 각각 3,000개의 품목이 있습니다."
+      >
+        <LongListExample />
+        <CodeBlock code={sources["select/long-list"]} language="tsx" copy maxHeight={480} aria-label="긴 목록 코드" />
+        <ul className="site-stack">
+          <li>설명·아이콘·두 줄 이름처럼 높이가 다른 옵션도 그대로 사용합니다. 검색·키보드 이동·일괄 선택은 화면에 없는 옵션까지 포함합니다.</li>
+          <li>화면 밖 옵션은 문서에 없으므로 브라우저의 페이지 내 검색과 테스트의 옵션 조회로 찾을 수 없습니다. 옵션이 적으면 지정하지 마세요.</li>
+          <li>options와 renderOption은 렌더링할 때마다 새로 만들지 말고 컴포넌트 밖에 두거나 메모이제이션하세요.</li>
         </ul>
       </Section>
       <Section

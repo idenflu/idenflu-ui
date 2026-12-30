@@ -265,6 +265,10 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "hasMore": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "helperText": {
         "type": "React.ReactNode",
         "optional": true
@@ -289,6 +293,10 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "loadMoreStatus": {
+        "type": "\"error\" | \"idle\" | \"loading\" | undefined",
+        "optional": true
+      },
       "name": {
         "type": "string | undefined",
         "optional": true
@@ -299,6 +307,10 @@
       },
       "onFocus": {
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onLoadMore": {
+        "type": "((query: string) => void) | undefined",
         "optional": true
       },
       "onQueryChange": {
@@ -376,6 +388,10 @@
       "variant": {
         "type": "\"default\" | \"fill\" | undefined",
         "optional": true
+      },
+      "virtualized": {
+        "type": "boolean | undefined",
+        "optional": true
       }
     },
     "MultiSelect": {
@@ -419,6 +435,10 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "hasMore": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "helperText": {
         "type": "React.ReactNode",
         "optional": true
@@ -443,6 +463,10 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "loadMoreStatus": {
+        "type": "\"error\" | \"idle\" | \"loading\" | undefined",
+        "optional": true
+      },
       "maxVisibleLabels": {
         "type": "number | undefined",
         "optional": true
@@ -461,6 +485,10 @@
       },
       "onFocus": {
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onLoadMore": {
+        "type": "((query: string) => void) | undefined",
         "optional": true
       },
       "onQueryChange": {
@@ -549,6 +577,10 @@
       },
       "variant": {
         "type": "\"default\" | \"fill\" | undefined",
+        "optional": true
+      },
+      "virtualized": {
+        "type": "boolean | undefined",
         "optional": true
       }
     },
@@ -1241,6 +1273,10 @@
       }
     },
     "DateRangePicker": {
+      "allowDisabledDatesInRange": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "aria-describedby": {
         "type": "string | undefined",
         "optional": true
@@ -1287,6 +1323,10 @@
       },
       "id": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "isDateDisabled": {
+        "type": "((date: string) => boolean) | undefined",
         "optional": true
       },
       "label": {
@@ -1767,6 +1807,18 @@
         "type": "DataGridClassNames | undefined",
         "optional": true
       },
+      "collapsedGroupIds": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "columnGroups": {
+        "type": "readonly DataGridColumnGroup[] | undefined",
+        "optional": true
+      },
+      "columnMenu": {
+        "type": "boolean | readonly DataGridColumnMenuItem[] | undefined",
+        "optional": true
+      },
       "columnOrder": {
         "type": "readonly string[] | undefined",
         "optional": true
@@ -1777,6 +1829,10 @@
       },
       "columnWidths": {
         "type": "Readonly<Record<string, number>> | undefined",
+        "optional": true
+      },
+      "defaultCollapsedGroupIds": {
+        "type": "readonly string[] | undefined",
         "optional": true
       },
       "defaultColumnOrder": {
@@ -1919,6 +1975,10 @@
         "type": "((change: DataGridCellEdit<T>) => Promise<DataGridCellSaveResult | void>) | undefined",
         "optional": true
       },
+      "onCollapsedGroupIdsChange": {
+        "type": "((ids: string[]) => void) | undefined",
+        "optional": true
+      },
       "onColumnOrderChange": {
         "type": "((order: string[]) => void) | undefined",
         "optional": true
@@ -1949,6 +2009,10 @@
       },
       "onPageSizeChange": {
         "type": "((pageSize: number) => void) | undefined",
+        "optional": true
+      },
+      "onPinnedColumnsChange": {
+        "type": "((pinnedColumns: Record<string, \"end\" | \"start\">) => void) | undefined",
         "optional": true
       },
       "onQueryChange": {
@@ -1987,12 +2051,20 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "pinnedColumns": {
+        "type": "Readonly<Record<string, \"end\" | \"start\">> | undefined",
+        "optional": true
+      },
       "query": {
         "type": "string | undefined",
         "optional": true
       },
       "reorderable": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "rowGrouping": {
+        "type": "DataGridRowGrouping<T> | undefined",
         "optional": true
       },
       "rows": {
@@ -2067,6 +2139,14 @@
         "type": "DataGridSortModel | undefined",
         "optional": true
       },
+      "stickySummary": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "summaryRows": {
+        "type": "readonly DataGridSummaryRow<T>[] | undefined",
+        "optional": true
+      },
       "toolbarActions": {
         "type": "React.ReactNode",
         "optional": true
@@ -2081,6 +2161,10 @@
       },
       "virtualized": {
         "type": "boolean | DataGridVirtualizationOptions | undefined",
+        "optional": true
+      },
+      "virtualizedColumns": {
+        "type": "boolean | DataGridColumnVirtualizationOptions | undefined",
         "optional": true
       }
     },
@@ -2099,6 +2183,14 @@
       },
       "cell": {
         "type": "((row: T) => React.ReactNode) | undefined",
+        "optional": true
+      },
+      "colSpan": {
+        "type": "((row: T, columnIds: readonly string[]) => number) | number | undefined",
+        "optional": true
+      },
+      "columnMenu": {
+        "type": "boolean | readonly DataGridColumnMenuItem[] | undefined",
         "optional": true
       },
       "conditionalFormat": {
@@ -2167,6 +2259,10 @@
       },
       "resizable": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "rowSpan": {
+        "type": "((previous: T, row: T) => boolean) | boolean | undefined",
         "optional": true
       },
       "searchAccessor": {
@@ -2510,6 +2606,116 @@
         "optional": false
       }
     },
+    "DataGridColumnGroup": {
+      "align": {
+        "type": "\"center\" | \"end\" | \"start\" | undefined",
+        "optional": true
+      },
+      "children": {
+        "type": "readonly (DataGridColumnGroup | string)[]",
+        "optional": false
+      },
+      "header": {
+        "type": "string",
+        "optional": false
+      },
+      "id": {
+        "type": "string",
+        "optional": false
+      }
+    },
+    "DataGridSummaryRow<T>": {
+      "aggregates": {
+        "type": "Readonly<Record<string, DataGridAggregate<T>>> | undefined",
+        "optional": true
+      },
+      "id": {
+        "type": "string",
+        "optional": false
+      },
+      "label": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "scope": {
+        "type": "\"filtered\" | \"page\" | \"selected\" | undefined",
+        "optional": true
+      },
+      "values": {
+        "type": "Readonly<Record<string, React.ReactNode>> | undefined",
+        "optional": true
+      }
+    },
+    "DataGridAggregateContext<T>": {
+      "columnId": {
+        "type": "string",
+        "optional": false
+      },
+      "rows": {
+        "type": "readonly T[]",
+        "optional": false
+      },
+      "values": {
+        "type": "readonly number[]",
+        "optional": false
+      }
+    },
+    "DataGridRowGrouping<T>": {
+      "aggregates": {
+        "type": "Readonly<Record<string, DataGridAggregate<T>>> | undefined",
+        "optional": true
+      },
+      "columnIds": {
+        "type": "readonly string[]",
+        "optional": false
+      },
+      "getGroupKey": {
+        "type": "((row: T, columnId: string) => null | number | string | undefined) | undefined",
+        "optional": true
+      },
+      "getGroupLabel": {
+        "type": "((row: T, columnId: string) => string) | undefined",
+        "optional": true
+      },
+      "getGroupValues": {
+        "type": "((group: DataGridRowGroup<T>) => DataGridRowGroupValues | undefined) | undefined",
+        "optional": true
+      }
+    },
+    "DataGridRowGroup<T>": {
+      "columnId": {
+        "type": "string",
+        "optional": false
+      },
+      "id": {
+        "type": "string",
+        "optional": false
+      },
+      "keys": {
+        "type": "readonly string[]",
+        "optional": false
+      },
+      "rows": {
+        "type": "readonly T[]",
+        "optional": false
+      }
+    },
+    "DataGridRowGroupValues": {
+      "count": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "values": {
+        "type": "Readonly<Record<string, React.ReactNode>> | undefined",
+        "optional": true
+      }
+    },
+    "DataGridColumnVirtualizationOptions": {
+      "overscan": {
+        "type": "number | undefined",
+        "optional": true
+      }
+    },
     "DataState<T>": {
       "defaultQuery": {
         "type": "string | undefined",
@@ -2778,6 +2984,208 @@
       "underline": {
         "type": "\"always\" | \"hover\" | undefined",
         "optional": true
+      }
+    },
+    "SplitButton": {
+      "children": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SplitButtonClassNames | undefined",
+        "optional": true
+      },
+      "color": {
+        "type": "ButtonColor | undefined",
+        "optional": true
+      },
+      "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "fullWidth": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "loading": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "menu": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "menuLabel": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "menuPlacement": {
+        "type": "(\"bottom-end\" | \"bottom-start\" | \"bottom\") | undefined",
+        "optional": true
+      },
+      "onClick": {
+        "type": "React.MouseEventHandler<HTMLButtonElement> | undefined",
+        "optional": true
+      },
+      "onSelect": {
+        "type": "((value: string) => void) | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLButtonElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "type": {
+        "type": "\"button\" | \"reset\" | \"submit\" | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "SplitButtonVariant | undefined",
+        "optional": true
+      }
+    },
+    "ColorPicker": {
+      "alpha": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "aria-describedby": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "aria-invalid": {
+        "type": "\"false\" | \"grammar\" | \"spelling\" | \"true\" | boolean | undefined",
+        "optional": true
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "ColorPickerClassNames | undefined",
+        "optional": true
+      },
+      "defaultRecentColors": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "defaultValue": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "error": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "helperText": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
+      "maxRecentColors": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "name": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onRecentColorsChange": {
+        "type": "((colors: string[]) => void) | undefined",
+        "optional": true
+      },
+      "onValidityChange": {
+        "type": "((valid: boolean, message: string) => void) | undefined",
+        "optional": true
+      },
+      "onValueChange": {
+        "type": "((value: string) => void) | undefined",
+        "optional": true
+      },
+      "palette": {
+        "type": "readonly ColorPickerOption[] | undefined",
+        "optional": true
+      },
+      "placeholder": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "readOnly": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "recentColors": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLInputElement> | undefined",
+        "optional": true
+      },
+      "required": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "requiredMark": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
+        "optional": true
+      }
+    },
+    "ColorPickerOption": {
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "value": {
+        "type": "string",
+        "optional": false
       }
     },
     "ButtonGroup": {
@@ -7329,6 +7737,10 @@
         "type": "(row: T) => string",
         "optional": false
       },
+      "getSearchText": {
+        "type": "((row: T) => readonly string[] | string) | undefined",
+        "optional": true
+      },
       "id": {
         "type": "string | undefined",
         "optional": true
@@ -7343,6 +7755,10 @@
       },
       "maxHeight": {
         "type": "number | string | undefined",
+        "optional": true
+      },
+      "noResultsMessage": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "onBlur": {
@@ -7367,6 +7783,10 @@
       },
       "onSortChange": {
         "type": "((sort: null | TreeGridSort) => void) | undefined",
+        "optional": true
+      },
+      "query": {
+        "type": "string | undefined",
         "optional": true
       },
       "ref": {

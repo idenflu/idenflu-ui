@@ -1,0 +1,55 @@
+/*
+ * Two buttons drawn as one control. Each keeps the Button color and variant; only
+ * the facing corners are squared and a line separates the two targets.
+ */
+.idsSplitButton-root {
+  display: inline-flex;
+  align-items: stretch;
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.idsSplitButton-menu {
+  display: flex;
+  flex: none;
+}
+
+/* A long action label wraps and both buttons take its height. */
+.idsSplitButton-action {
+  min-width: 0;
+  padding-block: var(--ids-space-01);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.idsSplitButton-trigger {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+/* Filled buttons share no edge of their own, so the divider follows the label color. */
+:where(.idsSplitButton-default, .idsSplitButton-soft) .idsSplitButton-trigger {
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+}
+
+/* The two outlines overlap into one line. */
+:where(.idsSplitButton-outline) .idsSplitButton-trigger {
+  margin-inline-start: -1px;
+}
+
+/* A focus ring stays above the neighbour it touches. */
+.idsSplitButton-action:focus-visible,
+.idsSplitButton-trigger:focus-visible {
+  position: relative;
+  z-index: var(--ids-z-focus);
+}
+
+.idsSplitButton-fullWidth {
+  justify-self: stretch;
+  width: 100%;
+
+  & > :where(.idsSplitButton-action) {
+    flex: 1 1 auto;
+  }
+}

@@ -5,6 +5,7 @@ import { clampPopupPosition, popupViewport, useAnchoredPopup } from '../../share
 import { dateKey, parseDate } from '../date-picker/date-utils';
 import { DatePicker } from '../date-picker/DatePicker';
 import { IconButton } from '../icon-button/IconButton';
+import { useDataGridMessages } from '../locale/data-grid-messages';
 import { useLocale } from '../locale/LocaleProvider';
 import { NumberFieldControl, cellDecimal, cellDecimalIssue, type CellNumberProps } from '../number-field/NumberField';
 import { Select } from '../select/Select';
@@ -60,7 +61,8 @@ function placeActions(anchor: HTMLElement, actions: HTMLElement, view: Window) {
   const scroll = anchor.closest('.idsDataGrid-scroll');
   const area = scroll?.getBoundingClientRect() ?? viewport;
   const left = Math.max(viewport.left, area.left), right = Math.min(viewport.right, area.right);
-  const bottom = Math.min(viewport.bottom, area.bottom);
+  // Summary rows stay at the end of the scroll area, above the rows behind them.
+  const bottom = Math.min(viewport.bottom, area.bottom, scroll?.querySelector('tfoot[data-sticky]')?.getBoundingClientRect().top ?? Infinity);
   const top = Math.max(viewport.top, area.top, scroll?.querySelector('thead')?.getBoundingClientRect().bottom ?? 0);
   const hidden = rect.right <= left || rect.left >= right || rect.bottom <= top || rect.top >= bottom;
   setDataFlag(actions, 'data-offscreen', hidden);
@@ -78,7 +80,8 @@ function placeActions(anchor: HTMLElement, actions: HTMLElement, view: Window) {
 
 /** One draft with its checks, save, cancel and focus, whatever control edits the value. */
 export function CellEditor({label, value, startText = value, draft: unsaved = startText, type = 'text', options = [], number, parse, validate, onCommit, tabCommit, onCancel, saving = false, failure, notice, handle, inputProps}: CellEditorProps) {
-  const {dataGrid: text, numberField: numberText} = useLocale().messages;
+  const text = useDataGridMessages();
+  const {numberField: numberText} = useLocale().messages;
   const [draft, setDraft] = React.useState(unsaved);
   // A row that changes underneath does not turn an untouched editor into a draft.
   const [start] = React.useState(startText);

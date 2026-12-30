@@ -5,19 +5,24 @@ import { SCROLL_EDGE_TOLERANCE, scrollRemaining, syncTableScrollHeight } from '.
 
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
+/** Called with the next offset before a scrollbar moves the rows. */
 export type PrepareTableScrollRef = React.RefObject<((offset:number) => void) | null>;
 interface Props {
   enabled: boolean;
   scrollRef: React.RefObject<HTMLDivElement | null>;
   headerRef?: React.RefObject<HTMLTableSectionElement | null>;
   prepareScrollRef?: PrepareTableScrollRef;
+  /** The same for the horizontal scrollbar. */
+  prepareInlineScrollRef?: PrepareTableScrollRef;
+  /** Styles the space beside a pinned footer, below the vertical scrollbar. */
+  footerClassName?: string;
   controls: string;
   label: string;
   viewportWidth?: number;
 }
 
 /** Native scrollbar surfaces keep compositor dragging separate from the rows. */
-export function TableScrollbars({enabled, scrollRef, headerRef, prepareScrollRef, controls, label, viewportWidth}: Props) {
+export function TableScrollbars({enabled, scrollRef, headerRef, prepareScrollRef, prepareInlineScrollRef, footerClassName, controls, label, viewportWidth}: Props) {
   const text = useLocale().messages.table;
   const vertical = React.useRef<HTMLDivElement>(null), horizontal = React.useRef<HTMLDivElement>(null);
   const [metrics,setMetrics] = React.useState({width:0,height:0,extent:0,breadth:0,top:0,left:0,header:0,footer:0,split:0,borderTop:0,size:15});
@@ -68,12 +73,15 @@ export function TableScrollbars({enabled, scrollRef, headerRef, prepareScrollRef
     }
     const table = element.firstElementChild as HTMLTableElement | null;
     const header = headerRef?.current ?? table?.tHead;
-    const footer = table?.tFoot;
+    // A footer that scrolls with the rows takes no height from them.
+    const footer = table?.tFoot?.hasAttribute('data-ids-static') ? null : table?.tFoot;
+    // The line that continues beside the scrollbar is the one above the filters, below every column header.
+    const split = headerRef && header ? header.querySelector(':scope > [data-ids-header-split]') : null;
     const next = {
       width:element.clientWidth, height:element.clientHeight, extent:element.scrollHeight, breadth:element.scrollWidth,
       top:element.scrollTop, left:element.scrollLeft, borderTop:element.clientTop,
       header:header?.getBoundingClientRect().height ?? 0, footer:footer?.getBoundingClientRect().height ?? 0,
-      split:headerRef && header && header.rows.length > 1 ? header.rows[0].getBoundingClientRect().height : 0,
+      split:split && header ? split.getBoundingClientRect().top - header.getBoundingClientRect().top : 0,
       size:size.current,
     };
     refreshExtent();
@@ -166,9 +174,9 @@ export function TableScrollbars({enabled, scrollRef, headerRef, prepareScrollRef
     const next = axis === 'top' ? Math.max(0,Math.min(element.scrollHeight-element.clientHeight,offset)) : offset;
     if (axis === 'top' && next !== element.scrollTop) prepareScrollRef?.current?.(next);
     if (axis === 'top') element.scrollTop = next;
-    else element.scrollLeft = next;
+    else { prepareInlineScrollRef?.current?.(next); element.scrollLeft = next; }
     syncControls();
-  },[scrollRef,prepareScrollRef,syncControls]);
+  },[scrollRef,prepareScrollRef,prepareInlineScrollRef,syncControls]);
   const finishAxis = React.useCallback((axis:'top'|'left') => {
     const control = axis === 'top' ? vertical.current : horizontal.current;
     const atEnd = control && scrollRemaining(control,axis) <= SCROLL_EDGE_TOLERANCE;
@@ -231,7 +239,7 @@ export function TableScrollbars({enabled, scrollRef, headerRef, prepareScrollRef
       {scrollbarTop > 0 && <div className="idsTable-scrollbarHeader" aria-hidden="true" style={{width:metrics.size,height:scrollbarTop}}>
         {metrics.split > 0 && <span className="idsTable-scrollbarHeaderDivider" style={{top:metrics.split-1}} />}
       </div>}
-      {metrics.footer > 0 && <div className="idsTable-scrollbarFooter" aria-hidden="true" style={{width:metrics.size,height:metrics.footer}} />}
+      {metrics.footer > 0 && <div className={['idsTable-scrollbarFooter', footerClassName].filter(Boolean).join(' ')} aria-hidden="true" style={{width:metrics.size,height:metrics.footer + metrics.borderTop}} />}
       <div ref={vertical} className="idsTable-scrollbarVertical" role="scrollbar" tabIndex={0} aria-label={text.verticalScroll(label)} aria-controls={controls} aria-orientation="vertical" aria-valuemin={0} aria-valuemax={Math.max(0,metrics.extent-metrics.height)} aria-valuenow={Math.max(0,metrics.top)}
         style={{width:metrics.size,height:metrics.height-pinnedHeight,marginTop:scrollbarTop}}
         onPointerDownCapture={event=>start('top',event)} onScroll={event=>onScroll('top',event)} onKeyDown={event=>key('top',event)}>

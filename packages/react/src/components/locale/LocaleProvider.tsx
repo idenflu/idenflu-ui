@@ -87,7 +87,7 @@ const merge = (base: LocaleValue, changes?: PartialLocaleMessages): LocaleValue 
   for (const group of groups)
     Object.assign(messages, { [group]: mergeGroup(base.messages[group], changes[group]) });
   // Large components add these to their own text.
-  const separate: SeparateGroup[] = ["kanbanBoard", "ganttChart", "transferList", "richTextEditor"];
+  const separate: SeparateGroup[] = ["kanbanBoard", "ganttChart", "transferList", "richTextEditor", "colorPicker", "splitButton", "dataGrid"];
   for (const group of separate)
     if (changes[group])
       Object.assign(overrides, { [group]: mergeGroup(base.overrides[group] ?? {}, changes[group]) });

@@ -1,6 +1,7 @@
 import type * as React from 'react';
 import type { FocusWithinProps } from '../../shared/forwarded-props';
 import type { DataGridExportFormat } from './data-grid-file';
+import type { DataGridColumnVirtualizationOptions } from './data-grid-column-window';
 import type { DataGridServerOptions } from './data-grid-server';
 import type { DataGridSlots } from './data-grid-slots';
 import type { DataGridToolbarItem } from './data-grid-toolbar';
@@ -78,6 +79,118 @@ export interface DataGridNumberOptions {
    * @defaultValue 1
    */
   step?: number | string;
+}
+/** 열 메뉴에 표시할 작업입니다. 정렬, 필터, 고정, 숨기기와 너비 순서로 표시합니다. */
+export type DataGridColumnMenuItem = 'sort' | 'filter' | 'pin' | 'hide' | 'width';
+/** 관련 열을 묶는 상위 머리글입니다. children에 그룹을 넣으면 여러 단으로 표시합니다. */
+export interface DataGridColumnGroup {
+  /** 그룹의 고유 ID입니다. 이름이 같은 그룹도 이 값으로 구분합니다. */
+  id: string;
+  /** 상위 제목입니다. 하위 열의 접근 가능한 이름, 카드의 항목 이름과 내보낸 파일의 제목 앞에도 붙입니다. */
+  header: string;
+  /**
+   * 하위 열의 ID 또는 하위 그룹입니다. 표시 순서는 바꾸지 않으며 columns와 columnOrder를 따릅니다. 여러
+   * 그룹에 넣은 열은 처음 찾은 그룹에만 포함합니다.
+   */
+  children: readonly (string | DataGridColumnGroup)[];
+  /**
+   * 상위 제목의 텍스트 정렬입니다.
+   * @defaultValue 'center'
+   */
+  align?: 'start' | 'center' | 'end';
+}
+/** 집계 함수가 받는 값입니다. */
+export interface DataGridAggregateContext<T> {
+  /** 집계 범위에 포함된 데이터 행입니다. */
+  rows: readonly T[];
+  /** 이 열에서 숫자로 읽을 수 있는 accessor 값입니다. 0은 포함하고 빈 값과 숫자가 아닌 값은 제외합니다. */
+  values: readonly number[];
+  /** 집계하는 열의 ID입니다. */
+  columnId: string;
+}
+/**
+ * 열의 집계 방법입니다. sum과 average는 숫자로 읽을 수 있는 값만 계산하고, count는 빈 값도 포함한 행 수입니다.
+ * 다른 계산은 표시할 내용을 반환하는 함수로 지정합니다.
+ */
+export type DataGridAggregate<T> = 'sum' | 'average' | 'count' | ((context: DataGridAggregateContext<T>) => React.ReactNode);
+/** 표 아래에 열을 맞춰 표시하는 집계 행입니다. */
+export interface DataGridSummaryRow<T> {
+  /** 집계 행의 고유 ID입니다. */
+  id: string;
+  /**
+   * 집계 행의 이름입니다. 집계 범위와 건수를 항상 함께 표시합니다.
+   * @defaultValue LocaleProvider의 dataGrid.summary · '집계'
+   */
+  label?: React.ReactNode;
+  /**
+   * 집계할 행의 범위입니다. page는 현재 페이지, filtered는 검색과 필터를 통과한 모든 페이지, selected는 조회
+   * 조건에 가려진 행도 포함한 선택 행입니다.
+   * @defaultValue 'filtered'
+   */
+  scope?: 'page' | 'filtered' | 'selected';
+  /**
+   * 열 ID별 집계 방법입니다. server를 사용하고 범위에 현재 페이지 밖의 행이 있으면 계산하지 않고 대시를
+   * 표시합니다. 이때는 values로 서버의 집계를 전달합니다.
+   * @defaultValue {}
+   */
+  aggregates?: Readonly<Record<string, DataGridAggregate<T>>>;
+  /**
+   * 앱이나 서버에서 계산한 열 ID별 표시 값입니다. 같은 열의 aggregates보다 우선합니다.
+   * @defaultValue {}
+   */
+  values?: Readonly<Record<string, React.ReactNode>>;
+}
+/** 행 그룹 하나입니다. */
+export interface DataGridRowGroup<T> {
+  /** collapsedGroupIds에 사용하는 ID입니다. keys를 JSON.stringify로 바꾼 값입니다. */
+  id: string;
+  /** 이 단계의 기준 열 ID입니다. */
+  columnId: string;
+  /** 첫 단계부터 이 그룹까지의 키입니다. */
+  keys: readonly string[];
+  /** 검색과 필터를 통과한 그룹의 모든 행입니다. server를 사용하면 받은 페이지의 행만 포함합니다. */
+  rows: readonly T[];
+}
+/** 앱이나 서버에서 계산한 그룹 전체의 건수와 소계입니다. */
+export interface DataGridRowGroupValues {
+  /**
+   * 그룹 전체의 행 수입니다. 생략하면 받은 행 수를 이 페이지의 건수로 표시합니다.
+   * @defaultValue undefined
+   */
+  count?: number;
+  /**
+   * 열 ID별 소계입니다. 없는 열은 대시로 표시하며 aggregates로 대신 계산하지 않습니다.
+   * @defaultValue {}
+   */
+  values?: Readonly<Record<string, React.ReactNode>>;
+}
+/** 행을 묶는 기준과 그룹별 소계입니다. */
+export interface DataGridRowGrouping<T> {
+  /** 그룹 기준으로 사용할 열 ID입니다. 두 개 이상이면 순서대로 안쪽 그룹을 만듭니다. 없는 열 ID는 무시합니다. */
+  columnIds: readonly string[];
+  /**
+   * 같은 그룹인지 비교할 키입니다. 이름이 같은 다른 대상을 구분하려면 고유 ID를 반환합니다. 생략하면
+   * accessor 값을 사용합니다.
+   * @defaultValue undefined
+   */
+  getGroupKey?: (row: T, columnId: string) => string | number | null | undefined;
+  /**
+   * 그룹 제목입니다. 그룹의 첫 행을 전달합니다. 생략하면 열의 표시 형식을 적용한 accessor 값을 사용합니다.
+   * @defaultValue undefined
+   */
+  getGroupLabel?: (row: T, columnId: string) => string;
+  /**
+   * 열 ID별 소계 방법입니다. 필터를 통과한 그룹 전체를 계산하며, server를 사용하면 받은 페이지의 행만
+   * 계산하고 범위를 함께 표시합니다.
+   * @defaultValue {}
+   */
+  aggregates?: Readonly<Record<string, DataGridAggregate<T>>>;
+  /**
+   * 앱이나 서버가 계산한 그룹 전체의 건수와 소계를 반환합니다. 값을 반환한 그룹에는 aggregates를 적용하지
+   * 않습니다. undefined를 반환하면 aggregates로 계산합니다.
+   * @defaultValue undefined
+   */
+  getGroupValues?: (group: DataGridRowGroup<T>) => DataGridRowGroupValues | undefined;
 }
 export interface DataGridColumn<T> {
   /** 열의 고유 ID입니다. 정렬, 필터, 숨김, 너비와 편집을 이 값으로 연결합니다. */
@@ -254,6 +367,25 @@ export interface DataGridColumn<T> {
    * @defaultValue undefined
    */
   valueSetter?: (row: T, value: string) => T;
+  /**
+   * 현재 페이지에서 이어지는 행의 셀을 세로로 합칩니다. true이면 accessor 값이 같은 행을 합치고 빈 값과 공백만
+   * 있는 값은 합치지 않습니다. 함수에는 바로 앞의 행과 현재 행을 전달하며 true를 반환하면 합칩니다. 셀은 합친
+   * 범위의 첫 행으로 표시합니다. 편집할 수 있는 셀과 카드에는 적용하지 않습니다.
+   * @defaultValue false
+   */
+  rowSpan?: boolean | ((previous: T, row: T) => boolean);
+  /**
+   * 이 셀이 차지할 열 수입니다. 행마다 정하려면 함수를 전달합니다. columnIds는 이 열부터 같은 고정 영역의
+   * 마지막 열까지 화면에 표시하는 순서의 ID입니다. 1 이상의 정수가 아니거나, 영역을 넘거나, 편집할 수 있는 다른
+   * 셀을 가리면 합치지 않습니다. 카드에는 적용하지 않습니다.
+   * @defaultValue 1
+   */
+  colSpan?: number | ((row: T, columnIds: readonly string[]) => number);
+  /**
+   * 이 열의 메뉴에 표시할 작업입니다. DataGrid의 columnMenu보다 우선합니다. false이면 메뉴를 숨깁니다.
+   * @defaultValue DataGrid의 columnMenu
+   */
+  columnMenu?: boolean | readonly DataGridColumnMenuItem[];
 }
 /** 열 하나의 정렬 조건입니다. */
 export interface DataGridSort {
@@ -662,6 +794,32 @@ export interface DataGridProps<T> extends FocusWithinProps {
    */
   reorderable?: boolean;
   /**
+   * 관련 열을 상위 머리글로 묶어 여러 단으로 표시합니다. 이어져 있는 같은 그룹의 열만 묶고 고정 영역의
+   * 경계에서 나눕니다. 정렬, 필터, 이동과 너비 조절은 하위 열에서 사용합니다.
+   * @defaultValue []
+   */
+  columnGroups?: readonly DataGridColumnGroup[];
+  /**
+   * 각 열 머리글에 정렬, 필터, 고정, 숨기기와 너비를 바꾸는 메뉴를 표시합니다. 배열이면 지정한 작업만
+   * 표시합니다. 열의 설정에 따라 사용할 수 없는 작업은 제외하고, 열 숨기기는 showColumnVisibility가 false이면
+   * 표시하지 않습니다. 카드에는 표시하지 않습니다.
+   * @defaultValue false
+   */
+  columnMenu?: boolean | readonly DataGridColumnMenuItem[];
+  /**
+   * 앱에서 제어하는 열 ID별 고정 위치입니다. 지정하면 열의 pinned 대신 사용하며 목록에 없는 열은 고정하지
+   * 않습니다.
+   * @defaultValue undefined
+   */
+  pinnedColumns?: Readonly<Record<string, 'start' | 'end'>>;
+  /**
+   * 사용자가 열 메뉴에서 고정을 바꾸거나 기본 열을 복원할 때 고정한 열 전체를 전달합니다. pinnedColumns 없이
+   * 지정하면 그리드는 고정을 바꾸지 않으므로 앱에서 columns의 pinned에 반영합니다. 둘 다 생략하면 그리드가
+   * 고정 상태를 관리합니다.
+   * @defaultValue undefined
+   */
+  onPinnedColumnsChange?: (pinnedColumns: Record<string, 'start' | 'end'>) => void;
+  /**
    * 앱에서 제어하는 열 ID별 너비(px)입니다. 열의 width와 flex보다 우선하며 minWidth와 maxWidth
    * 안에서 적용합니다. 지금 없는 열 ID는 무시합니다.
    * @defaultValue undefined
@@ -792,6 +950,46 @@ export interface DataGridProps<T> extends FocusWithinProps {
    * @defaultValue false
    */
   virtualized?: boolean | DataGridVirtualizationOptions;
+  /**
+   * 가로 화면 근처의 열만 렌더링합니다. 열이 수십 개 이상일 때 사용합니다. 고정한 열, 편집 중인 열과 포커스가
+   * 있는 열은 화면 밖에서도 유지합니다. 검색, 정렬과 내보내기에는 모든 열을 사용하고 카드에는 적용하지
+   * 않습니다. virtualized와 따로 지정하며 함께 사용할 수 있습니다.
+   * @defaultValue false
+   */
+  virtualizedColumns?: boolean | DataGridColumnVirtualizationOptions;
+  /**
+   * 열을 기준으로 행을 묶고 그룹별 건수와 소계를 표시합니다. 검색, 필터와 정렬을 적용한 뒤 묶고, 페이지는
+   * 데이터 행 수로 나눕니다. 그룹 제목은 선택, 편집, 내보내기와 페이지 건수에 포함하지 않습니다. 렌더링마다 새
+   * 객체를 만들지 않습니다.
+   * @defaultValue undefined
+   */
+  rowGrouping?: DataGridRowGrouping<T>;
+  /**
+   * 앱에서 제어하는 접은 그룹의 ID입니다. 지금 없는 그룹의 ID는 무시합니다.
+   * @defaultValue undefined
+   */
+  collapsedGroupIds?: readonly string[];
+  /**
+   * 처음 접어 둘 그룹의 ID입니다. collapsedGroupIds가 있으면 사용하지 않습니다.
+   * @defaultValue []
+   */
+  defaultCollapsedGroupIds?: readonly string[];
+  /**
+   * 사용자가 그룹을 접거나 펼칠 때 접은 그룹의 ID 전체를 전달합니다.
+   * @defaultValue undefined
+   */
+  onCollapsedGroupIdsChange?: (ids: string[]) => void;
+  /**
+   * 표 아래에 열을 맞춰 표시하는 집계 행입니다. 정렬, 선택, 편집, 내보내기와 페이지 건수에 포함하지 않으며
+   * footer와 함께 사용할 수 있습니다. 불러오는 중이거나 오류이거나 결과가 없으면 표시하지 않습니다.
+   * @defaultValue []
+   */
+  summaryRows?: readonly DataGridSummaryRow<T>[];
+  /**
+   * 집계 행을 표의 스크롤 영역 아래에 고정합니다. 카드에서는 목록 끝에 표시합니다.
+   * @defaultValue false
+   */
+  stickySummary?: boolean;
   /**
    * 결과를 페이지로 나눕니다. false이면 결과 전체를 한 번에 표시합니다. 생략하면 일반 표와 server를 사용하는
    * 표에서는 나누고 가상 스크롤에서는 나누지 않습니다.

@@ -12,6 +12,7 @@ import { DateJumpDemo } from "./jump-demo";
 import { DateMotionExample } from "./motion.example";
 import { DateRangePresetsDemo } from "./range-presets-demo";
 import { DateUnavailableDemo } from "./unavailable-dates-demo";
+import { UnavailableRangeExample } from "./unavailable-range.example";
 import { DatePickerPlaygroundDemos, DateRangePickerPlaygroundDemos } from "./playground-demo";
 import { CodeBlock, Grid, DatePicker, DateRangePicker } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
@@ -122,6 +123,39 @@ export function DateDemos() {
         />
       </Section>
       <DateUnavailableDemo />
+      <Section
+        id="date-range-unavailable"
+        numbered={false}
+        title="휴무일을 포함하는 기간"
+        description="두 필드에서 2026년 12월 18일 금요일부터 21일 월요일까지 골라 보세요. 시설 예약은 주말을 지나는 기간을 막고, 배송은 출발일과 도착일만 확인합니다."
+      >
+        <UnavailableRangeExample />
+        <dl className="detail-list">
+          <div>
+            <dt>중간 날짜 검사</dt>
+            <dd>
+              기본값은 시작일부터 종료일까지 모든 날짜를 확인합니다. 시작일을 고르면 휴무일 건너편의 날짜도 선택할 수 없습니다. 다른 시작일을 고르려면 지우기를 누르세요. 중간의 휴무일을 허용하려면 allowDisabledDatesInRange를 지정합니다.
+            </dd>
+          </div>
+          <div>
+            <dt>직접 입력</dt>
+            <dd>
+              달력과 같은 규칙으로 확인합니다. 막힌 기간은 처음 걸리는 날짜를 오류에 적고, onValueChange로 전달하거나 폼에 제출하지 않습니다. 기간이 길면 날짜마다 isDateDisabled를 호출하므로 min과 max로 범위를 제한하세요.
+            </dd>
+          </div>
+          <div>
+            <dt>제출 시점의 재확인</dt>
+            <dd>휴일 목록과 남은 자리는 앱이 관리합니다. 화면을 연 뒤에 마감된 날짜는 서버가 제출을 받을 때 다시 확인해야 합니다.</dd>
+          </div>
+        </dl>
+        <CodeBlock
+          code={sources["date-picker/unavailable-range"]}
+          language="tsx"
+          copy
+          aria-label="휴무일을 포함하는 기간 코드"
+          maxHeight={480}
+        />
+      </Section>
       <DateRangePresetsDemo />
       <Section title="입력 상태">
         <Grid

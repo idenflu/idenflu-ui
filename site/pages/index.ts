@@ -12,6 +12,8 @@ import { SizeDemos } from "./foundations/sizes/page";
 import { IconsPage } from "./foundations/icons/page";
 import { StateDemos } from "./foundations/states/page";
 import { ButtonDemos } from "./components/buttons/page";
+import { SplitButtonPage } from "./components/split-button/page";
+import { ColorPickerPage } from "./components/color-picker/page";
 import { ButtonGroupDemos } from "./components/button-group/page";
 import { SegmentedDemos } from "./components/segmented/page";
 import { IconButtonDemos } from "./components/icon-button/page";
@@ -126,11 +128,13 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/button-group": { Page: ButtonGroupDemos },
   "components/segmented": { Page: SegmentedDemos },
   "components/icon-button": { Page: IconButtonDemos },
+  "components/split-button": { Page: SplitButtonPage },
   "components/link": { Page: LinkPage },
   "components/text-fields": { Page: TextFields },
   "components/selection": { Page: SelectionDemos },
   "components/select": { Page: SelectDemos, inlineUsage: true },
   "components/number-fields": { Page: NumberDemos, inlineUsage: true },
+  "components/color-picker": { Page: ColorPickerPage },
   "components/date-picker": { Page: DateDemos, inlineUsage: true },
   "components/datetime-picker": { Page: DateTimePage },
   "components/time-picker": { Page: TimePickerDemos },

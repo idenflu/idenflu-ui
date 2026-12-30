@@ -119,6 +119,8 @@ export const layouts = [
   ['FilterBar TreeSelect', browser('form-workflows', 'long tree paths and filter values fit the viewport and filter removal restores focus', sizes)],
   ['CodeBlock', browser('secondary-contrast', 'CodeBlock keeps the filename and copy button legible in a compact header', sizes)],
   ['DataGridCellEditor', browser('data-grid-editor-border', 'cell editors keep their own hover, focus and error states and app boundaries', themes)],
+  ['SplitButton', browser('split-button', 'SplitButton keeps one height, a visible divider and focus rings in every variant and width @theme @mobile', sizes)],
+  ['ColorPicker', browser('color-picker', 'ColorPicker palette fits the screen and keeps swatches, focus and errors visible @theme @mobile', sizes)],
   ['ButtonGroup', browser('control-inheritance', 'ButtonGroup and Button resolve one size for all 16 combinations')],
   ['IconButton', browser('package-style-contracts', 'IconButton shares Button sizing and states with the public stylesheet', sizes)],
   ['Link', browser('link', 'a text link follows the text around it and keeps its color over app link rules', themes)],
@@ -173,6 +175,13 @@ const field = (file, title) => ({ type: 'field', contract: unit(file, title), fo
 const picker = (file, title) => ({ type: 'picker', contract: unit(file, title), returnFocus, form });
 export const existing = {
   ButtonLink: control('button', 'soft is shared by Button, ButtonLink and IconButton while their default variants stay the same'),
+  SplitButton: control('split-button', 'SplitButton runs the primary action once and opening the menu never submits the form',
+    unit('split-button', 'SplitButton opens its menu by keyboard and Escape returns focus to the menu button')),
+  ColorPicker: {
+    ...picker('color-picker', 'ColorPicker shows one committed value for palette, recent and typed colors'),
+    returnFocus: unit('color-picker', 'ColorPicker opens the palette by keyboard and returns focus to its button'),
+    form: unit('color-picker', 'ColorPicker follows form reset, disabled, read-only and required'),
+  },
   ButtonGroup: control('button-group', 'ButtonGroup forwards its ref, className and native attributes while keeping the group role'),
   IconButton: control('icon-button', 'IconButton supplies its name and button semantics without a default tooltip while forwarding refs and native props'),
   Link: control('link', 'Link renders only its anchor and text by default'),

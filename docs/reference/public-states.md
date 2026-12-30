@@ -22,6 +22,9 @@
 | Chip | `className` | 토글 버튼 | `aria-pressed` | `true`, `false`, `mixed` | 앱이 지정한 토글 상태를 유지합니다. 일반 버튼에는 생략합니다. |
 | Button | `className` | 버튼 | `data-loading` | `true` | loading이 true일 때만 표시합니다. |
 | Button | `className` | 버튼 | `aria-busy` | `true`, `false` | 로딩 중에는 true입니다. 그 밖에는 앱이 지정한 값을 유지하며 지정하지 않으면 생략합니다. |
+| SplitButton | `action` | 기본 작업 버튼 | `data-loading` | `true` | loading이 true일 때만 표시합니다. |
+| SplitButton | `action` | 기본 작업 버튼 | `aria-busy` | `true`, `false` | 로딩 중에는 true입니다. 그 밖에는 앱이 지정한 값을 유지하며 지정하지 않으면 생략합니다. |
+| SplitButton | `trigger` | 추가 작업 버튼 | `aria-expanded` | `true`, `false` | 메뉴가 열리면 true, 닫히면 false입니다. |
 | Tooltip | `wrapper` | 트리거를 감싼 요소 | `data-open` | `true` | 툴팁이 열린 상태일 때만 표시합니다. |
 | Table | `className` | 표 | `data-density` | `sm`, `md`, `lg` | 항상 size를 표시하며 기본값은 md입니다. |
 | Table | `className` | 표 | `data-interactive` | `true` | interactive가 true일 때만 표시합니다. |
@@ -68,10 +71,13 @@
 | MultiSelect | `option` | 선택 항목 | `data-active` | `true` | 키보드나 포인터로 가리킨 항목일 때만 표시합니다. |
 | Select | `trigger` | 열기 버튼 | `aria-expanded` | `true`, `false` | 목록이 열린 상태이면 true, 아니면 false입니다. |
 | TreeSelect | `trigger` | 열기 버튼 | `aria-expanded` | `true`, `false` | 목록이 열린 상태이면 true, 아니면 false입니다. |
+| ColorPicker | `input` | 입력 | `aria-invalid` | `true`, `false`, `grammar`, `spelling` | 오류가 있으면 true입니다. 그 밖에는 앱이 전달한 값을 유지하며 지정하지 않으면 생략합니다. |
 | DatePicker | `input` | 입력 | `aria-invalid` | `true`, `false`, `grammar`, `spelling` | 오류가 있으면 true입니다. 그 밖에는 앱이 전달한 값을 유지하며 지정하지 않으면 생략합니다. |
 | DatePicker | `popup` | 팝업의 날짜 버튼 | `aria-pressed` | `true`, `false` | 선택한 날짜 또는 기간의 양 끝이면 true, 아니면 false입니다. |
 | DatePicker | `popup` | 팝업의 날짜 버튼 | `aria-current` | `date` | 오늘에만 표시합니다. |
 | DatePicker | `popup` | 팝업의 날짜 버튼 | `aria-disabled` | `true` | 허용 범위 안에서 isDateDisabled로 막은 날짜일 때만 표시합니다. |
+| DatePicker | `popup` | 팝업의 날짜 버튼 | `data-unavailable` | `true` | 허용 범위 안에서 isDateDisabled로 막은 날에만 표시합니다. |
+| DateRangePicker | `popup` | 팝업의 날짜 버튼 | `aria-disabled` | `true` | 허용 범위 안에서 선택을 막은 날이거나 그날을 지나야 하는 종료일일 때만 표시합니다. |
 | DateRangePicker | `input` | 입력 | `aria-invalid` | `true`, `false`, `grammar`, `spelling` | 오류가 있으면 true입니다. 그 밖에는 앱이 전달한 값을 유지하며 지정하지 않으면 생략합니다. |
 | DateRangePicker | `popup` | 팝업의 날짜 버튼 | `aria-pressed` | `true`, `false` | 선택한 날짜 또는 기간의 양 끝이면 true, 아니면 false입니다. |
 | DateRangePicker | `popup` | 팝업의 날짜 버튼 | `aria-current` | `date` | 오늘에만 표시합니다. |
@@ -87,5 +93,6 @@
 | DateTimeRangePicker | `popup` | 팝업의 날짜 버튼 | `data-in-range` | `true` | 선택한 시작일과 종료일 사이의 날짜일 때만 표시합니다. |
 | DateTimeRangePicker | `popup` | 팝업의 날짜 버튼 | `data-preview-range` | `true` | 미리 보는 기간의 양 끝을 제외한 날짜일 때만 표시합니다. |
 | DateTimeRangePicker | `popup` | 팝업의 시·분·초 항목 | `aria-selected` | `true`, `false` | 현재 선택한 값이면 true, 아니면 false입니다. |
+| DateRangePicker | `popup` | 팝업의 날짜 버튼 | `data-unavailable` | `true` | 허용 범위 안에서 isDateDisabled로 막은 날에만 표시합니다. |
 | TimePicker | `input` | 입력 | `aria-invalid` | `true`, `false`, `grammar`, `spelling` | 오류가 있으면 true입니다. 그 밖에는 앱이 전달한 값을 유지하며 지정하지 않으면 생략합니다. |
 | TimePicker | `popup` | 팝업의 시·분·초 항목 | `aria-selected` | `true`, `false` | 현재 선택한 값이면 true, 아니면 false입니다. |

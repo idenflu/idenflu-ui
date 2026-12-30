@@ -6,10 +6,12 @@ import type { Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
 import { Button } from "../button/Button";
+import { useDataGridMessages } from "../locale/data-grid-messages";
 import { useLocale } from "../locale/LocaleProvider";
 import { Checkbox, Radio } from "../selection";
 import { DecorativeRing } from "../spinner/SpinnerRing";
 import { Table, TableBody, TableCell, TableContainer, TableHeader, TableHeaderCell, TableRow } from "../table/Table";
+import { searchTree } from "./tree-grid-search";
 import { sortSiblings } from "./tree-grid-sort";
 
 const treeGridClasses = cva("idsTreeGrid-root", {
@@ -164,6 +166,24 @@ export interface TreeGridProps<T> extends FocusWithinProps {
    */
   onSortChange?: (sort: TreeGridSort | null) => void;
   /**
+   * 검색어입니다. 모든 단계에서 일치하는 행과 그 상위 경로만 표시하고, 일치하는 행까지의 경로를 임시로
+   * 펼칩니다. 대소문자와 띄어쓰기는 구분하지 않습니다. 검색 중에 펼치거나 접은 상태는 expanded와
+   * onExpandedChange에 반영하지 않으며, 검색어를 비우면 검색 전 펼침 상태로 돌아갑니다.
+   * @defaultValue undefined
+   */
+  query?: string;
+  /**
+   * 행에서 검색할 문구를 반환합니다. 배열은 문구마다 따로 비교합니다. 셀에 accessor 값과 다른 내용을
+   * 표시하거나 일부 열만 검색할 때 지정하세요.
+   * @defaultValue 모든 열의 accessor 값
+   */
+  getSearchText?: (row: T) => string | readonly string[];
+  /**
+   * query와 일치하는 행이 없을 때 표시할 내용입니다.
+   * @defaultValue LocaleProvider의 dataGrid.noResults · '검색 결과가 없습니다.'
+   */
+  noResultsMessage?: React.ReactNode;
+  /**
    * 행이 없을 때 표시할 내용입니다.
    * @defaultValue LocaleProvider의 dataGrid.empty · '등록된 데이터가 없습니다.'
    */
@@ -221,6 +241,8 @@ interface VisibleRow<T> {
   siblings: number;
   branch: boolean;
   open: boolean;
+  /** Opened by the search alone, which must not load the rest of its rows. */
+  bySearch?: boolean;
   status?: TreeGridChildRowsStatus;
 }
 type ChildState = "loading" | "error" | "empty";
@@ -253,6 +275,9 @@ function TreeGridInner<T>(
     sort: controlledSort,
     defaultSort = null,
     onSortChange,
+    query,
+    getSearchText,
+    noResultsMessage,
     emptyMessage,
     size = "md",
     showColumnDividers = false,
@@ -267,7 +292,8 @@ function TreeGridInner<T>(
   }: TreeGridProps<T>,
   ref: React.ForwardedRef<HTMLDivElement>
 ) {
-  const { dataGrid, treeGrid } = useLocale().messages;
+  const dataGrid = useDataGridMessages();
+  const { treeGrid } = useLocale().messages;
   const [opened, setOpened] = useValue<readonly string[]>(expanded, defaultExpanded, (next) => onExpandedChange?.([...next]));
   const [listed, setListed] = useValue<readonly string[]>(selectedRowIds, defaultSelectedRowIds, (next) => onSelectedRowIdsChange?.([...next]));
   const [requestedSort, setSort] = useValue<TreeGridSort | null>(controlledSort, defaultSort, onSortChange);
@@ -288,22 +314,35 @@ function TreeGridInner<T>(
   const sortColumn = requestedSort && columns.find((column) => column.id === requestedSort.columnId && column.sortable);
   const sort = sortColumn ? requestedSort : null;
 
+  const { needle, matches, count: matchCount } = searchTree(rows, query, getRowId, getChildRows, (row) => {
+    const texts = getSearchText ? getSearchText(row) : columns.map((column) => column.accessor(row));
+    return typeof texts === "string" ? [texts] : texts;
+  });
+  // Rows opened and closed while searching. They last as long as the text and never reach `expanded`.
+  const [searchToggles, setSearchToggles] = React.useState<{ needle: string; open: Record<string, boolean | undefined> }>({ needle: "", open: {} });
+  if (searchToggles.needle !== needle) setSearchToggles({ needle, open: {} });
+  const toggled: Record<string, boolean | undefined> = needle && searchToggles.needle === needle ? searchToggles.open : {};
+
   const visible: VisibleRow<T>[] = [];
   const openIds = new Set(opened);
-  const collect = (entries: readonly T[], parent: VisibleRow<T> | null) => {
+  /** `complete` shows every row, as below a row that matches. */
+  const collect = (all: readonly T[], parent: VisibleRow<T> | null, complete: boolean) => {
+    const entries = complete ? all : all.filter((row) => matches.has(getRowId(row)));
     const sorted = sortColumn && sort ? sortSiblings(entries, sortColumn.sortAccessor ?? sortColumn.accessor, sort.direction) : entries;
     sorted.forEach((row, index) => {
       const rowId = getRowId(row), children = getChildRows(row) ?? [], status = getChildRowsStatus?.(row);
-      const branch = children.length > 0 || status !== undefined, open = branch && openIds.has(rowId), level = (parent?.level ?? 0) + 1;
-      const item: VisibleRow<T> = { key: `row:${rowId}`, row, id: rowId, parent, level, position: index + 1, siblings: entries.length, branch, open, status };
+      const match = matches.get(rowId), wanted = toggled[rowId] ?? openIds.has(rowId);
+      const bySearch = Boolean(match?.inner) && toggled[rowId] === undefined && !openIds.has(rowId);
+      const branch = children.length > 0 || status !== undefined, open = branch && (bySearch || wanted), level = (parent?.level ?? 0) + 1;
+      const item: VisibleRow<T> = { key: `row:${rowId}`, row, id: rowId, parent, level, position: index + 1, siblings: entries.length, branch, open, bySearch, status };
       visible.push(item);
       if (!open) return;
-      collect(children, item);
-      const state = childState(status, children.length);
+      collect(children, item, complete || Boolean(match?.own));
+      const state = bySearch && status === "idle" ? undefined : childState(status, children.length);
       if (state) visible.push({ ...item, key: `state:${rowId}`, state, parent: item, level: level + 1, branch: false, open: false });
     });
   };
-  collect(rows, null);
+  collect(rows, null, !needle);
   const nameOf = ({ row, id: rowId }: VisibleRow<T>) => String(columns[0]?.accessor(row) ?? rowId);
   const stateText = { loading: treeGrid.loadingChildRows, error: treeGrid.loadFailed, empty: treeGrid.noChildRows };
 
@@ -371,9 +410,10 @@ function TreeGridInner<T>(
   // Rows to load and what happened to the ones that were loading. Both follow the rows on screen, whoever opened them.
   const requested = React.useRef(new Set<string>());
   const known = React.useRef(new Map<string, string>());
+  const reported = React.useRef("");
   const [announcement, setAnnouncement] = React.useState("");
   React.useEffect(() => {
-    const waiting = visible.filter((item) => item.open && item.status === "idle"), before = requested.current;
+    const waiting = visible.filter((item) => item.open && !item.bySearch && item.status === "idle"), before = requested.current;
     requested.current = new Set(waiting.map((item) => item.id));
     const states = new Map<string, string>(), texts: string[] = [];
     visible.forEach((item) => {
@@ -385,6 +425,10 @@ function TreeGridInner<T>(
       if (text) texts.push(treeGrid.childRowsStatus(nameOf(item), text));
     });
     known.current = states;
+    // Rows that arrive change the results of the same text too.
+    const results = needle && `${matchCount} ${needle}`;
+    if (results && results !== reported.current) texts.push(matchCount ? treeGrid.searchResults(matchCount) : dataGrid.noResults);
+    reported.current = results;
     if (texts.length) setAnnouncement(texts.join(" "));
     waiting.forEach((item) => { if (!before.has(item.id)) onLoadChildRows?.(item.row); });
   });
@@ -405,7 +449,9 @@ function TreeGridInner<T>(
   };
 
   const toggle = ({ id: rowId, open }: VisibleRow<T>) =>
-    setOpened(open ? opened.filter((entry) => entry !== rowId) : [...opened, rowId]);
+    needle
+      ? setSearchToggles({ needle, open: { ...toggled, [rowId]: !open } })
+      : setOpened(open ? opened.filter((entry) => entry !== rowId) : [...opened, rowId]);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLTableCellElement>, row: number, column: number) => {
     // Links and fields in a cell keep their own keys.
@@ -472,7 +518,7 @@ function TreeGridInner<T>(
         visit.onBlur?.(event);
       }}
     >
-      {getChildRowsStatus && <span role="status" className="idsTreeGrid-visuallyHidden">{announcement}</span>}
+      {(getChildRowsStatus || query !== undefined) && <span role="status" className="idsTreeGrid-visuallyHidden">{announcement}</span>}
       <Table
         role="treegrid"
         aria-label={label}
@@ -640,7 +686,7 @@ function TreeGridInner<T>(
           {!visible.length && (
             <TableRow role="row">
               <TableCell role="gridcell" colSpan={columns.length} className="idsTreeGrid-message">
-                {emptyMessage ?? dataGrid.empty}
+                {needle && rows.length ? noResultsMessage ?? dataGrid.noResults : emptyMessage ?? dataGrid.empty}
               </TableCell>
             </TableRow>
           )}

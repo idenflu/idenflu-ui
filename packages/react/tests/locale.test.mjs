@@ -266,9 +266,9 @@ test('useLocale and large components share one text through nested providers', a
   const list = h(TransferList, { label:'권한', items:[] });
   const f = fixture();
   const tree = () => h('div', null, h(Probe, { name:'none' }),
-    h(LocaleProvider, { locale:'en-US', messages:{ transferList:{ source:'Unused', target:undefined }, ganttChart:{ today:'Now' } } },
+    h(LocaleProvider, { locale:'en-US', messages:{ splitButton:{ menuUnnamed:'Options' }, colorPicker:{ palette:'Colors' }, transferList:{ source:'Unused', target:undefined }, ganttChart:{ today:'Now' } } },
       h(Probe, { name:'outer' }), h('section', { id:'outer' }, list),
-      h(LocaleProvider, { messages:{ transferList:{ target:'Used' }, richTextEditor:{ undo:'Back' } } },
+      h(LocaleProvider, { messages:{ colorPicker:{ recent:'History' }, transferList:{ target:'Used' }, richTextEditor:{ undo:'Back' } } },
         h(Probe, { name:'inner' }), h('section', { id:'inner' }, list)),
       h(LocaleProvider, { locale:'ko' }, h(Probe, { name:'korean' }))),
     h(LocaleProvider, { locale:'ja' }, h(Probe, { name:'other' })));
@@ -278,6 +278,10 @@ test('useLocale and large components share one text through nested providers', a
     for (const { messages } of [none, outer, inner, korean, other])
       for (const group of ['select', 'dataGrid', 'imageViewer', 'kanbanBoard', 'ganttChart', 'transferList', 'richTextEditor']) assert.ok(messages[group], group);
     assert.deepEqual([none.locale, outer.locale, inner.locale, korean.locale, other.locale], ['ko', 'en-US', 'en-US', 'ko', 'ja']);
+    assert.equal(inner.messages.splitButton.menuUnnamed, 'Options');
+    assert.deepEqual([inner.messages.colorPicker.palette, inner.messages.colorPicker.recent], ['Colors', 'History']);
+    assert.equal(outer.messages.colorPicker.recent, 'Recent colors');
+    assert.equal(korean.messages.splitButton.menu('저장'), '저장 추가 작업');
     assert.deepEqual([outer.messages.transferList.source, outer.messages.ganttChart.today, outer.messages.richTextEditor.undo], ['Unused', 'Now', 'Undo']);
     assert.notEqual(outer.messages.transferList.target, undefined, 'an undefined entry keeps the built-in text');
     // Without a locale the outer changes stay; another locale starts over.

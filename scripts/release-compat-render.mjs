@@ -37,6 +37,8 @@ const now = new Date();
 const month = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
 const samples = {
   Button: { ...toggle, loading: true }, Chip: toggle,
+  SplitButton: { children: '저장', menu: h(ui.DropdownMenuItem, { value: 'copy' }, '복사') },
+  ColorPicker: { ...field, defaultValue: '#123456' },
   Table: { interactive: true }, TableRow: { 'data-selected': true },
   Tooltip: { id: 'probe-wrapper', open: true, content: '설명', children: h('button', null, '정보') },
   DataGrid: {
@@ -65,7 +67,7 @@ const samples = {
     ] }] },
   TextField: field, NumberField: field, TextArea: field, FileUpload: field, Slider: { label: '수량' },
   DatePicker: { ...field, defaultValue: month + '-10', isDateDisabled: value => value.endsWith('-18') },
-  DateRangePicker: { ...field, defaultValue: [month + '-10', month + '-15'] },
+  DateRangePicker: { ...field, isDateDisabled: day => day === month + '-20', defaultValue: [month + '-10', month + '-15'] },
   DateTimePicker: { ...field, defaultValue: month + '-10T12:00' },
   DateTimeRangePicker: { ...field, defaultValue: [month + '-10T12:00', month + '-15T12:00'] }, TimePicker: field,
   Checkbox: choice, Radio: choice, Switch: choice, CheckboxGroup: field, RadioGroup: field,
@@ -135,7 +137,8 @@ async function render(name, { parts, states }) {
     const element = h(ui[name], props);
     await act(async () => root.render(name === 'TableRow' ? h('table', null, h('tbody', null, element)) : element));
     const query = selector => container.querySelector(selector);
-    const trigger = name.endsWith('Picker') ? query('button[aria-haspopup=dialog]')
+    const trigger = name === 'SplitButton' ? query('button[aria-haspopup=menu]')
+      : name.endsWith('Picker') ? query('button[aria-haspopup=dialog]')
       : name.endsWith('Select') ? query('[role=combobox],button[aria-expanded]') : null;
     if (trigger) await act(async () => trigger.click());
     if (name.endsWith('Chart')) {

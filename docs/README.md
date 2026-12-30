@@ -47,6 +47,7 @@
 | [접근성 검토](qa/accessibility.md) | 접근성 결함의 수정 근거, 측정값과 미확인 항목 |
 | [상호작용 디자인 검토](qa/interaction-review.md) | 상호작용 대안을 비교해 정한 기준과 이유, 후속 구현 범위 |
 | [문서 렌더링과 탐색 성능](qa/document-performance.md) | 문서 사이트의 첫 화면·이동 시간과 긴 문서 지연 렌더링의 보류 근거 |
+| [표와 선택 목록의 가상화](qa/virtualization.md) | DataGrid와 SearchSelect의 표시 시간, 렌더링한 요소 수, 가로 이동 시간과 재현 방법 |
 | [초기 로딩 비용](qa/initial-load.md) | 표본 앱의 JS, CSS, 글꼴 전송량과 크기 기준, 글꼴 서브셋과 CodeBlock 지연 로드의 보류 근거 |
 
 ## 조사와 전환 기록

@@ -77,10 +77,16 @@ test('published ESM lets apps drop unused components', async () => {
   assert.ok(all.kept.some(file => file.endsWith('dist/highlight-code.js')), 'CodeBlock keeps its separate grammar module');
   for (const [name, result] of Object.entries({ button, form, grid })) {
     assert.ok(!result.kept.some(file => file.endsWith('highlight-code.js')), `${name}: CodeBlock grammars stay out of the bundle`);
-    for (const unused of ['idsImageViewer', 'idsSplitter', 'idsKanbanBoard', 'idsGanttChart', 'idsTransferList', 'idsRichTextEditor']) {
+    for (const unused of ['idsImageViewer', 'idsSplitter', 'idsSplitButton', 'idsColorPicker', 'idsKanbanBoard', 'idsGanttChart', 'idsTransferList', 'idsRichTextEditor']) {
       assert.ok(all.classes.has(unused), `${unused} is in the full package`);
       assert.ok(!result.classes.has(unused), `${name}: ${unused} stays out of the bundle`);
     }
+  }
+  for (const group of ['data-grid', 'color-picker', 'split-button']) {
+    const used = sample => sample.kept.some(file => file.endsWith(`/locale/${group}-messages.js`));
+    assert.ok(used(all), `${group} has a locale module in the full package`);
+    assert.ok(!used(form), `a plain form drops ${group} translations`);
+    assert.equal(used(grid), group === 'data-grid', `DataGrid only needs its own text from ${group}`);
   }
   // Button renders its own spinner while loading. Any other component class
   // means unrelated initialisation leaked into a Button-only app.
