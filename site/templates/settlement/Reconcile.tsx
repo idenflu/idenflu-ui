@@ -30,7 +30,7 @@ function Summary({ matches }: { matches: readonly Match[] }) {
   return (
     <section className="app-stack" aria-labelledby="stl-summary">
       <Heading as="h2" size="sm" id="stl-summary">정산 합계</Heading>
-      <dl className="stl-totals">
+      <dl className="stl-totals app-surface">
         {cells.map(([label, value, note]) => <div key={label}><dt>{label}<span className="app-sub">{note}</span></dt><dd className="app-number">{value}</dd></div>)}
       </dl>
     </section>
@@ -155,7 +155,7 @@ export function Reconcile({ api, conditions, onConditionsChange }: {
             <p className="app-note app-number" role="status">
               원장 {won(totals.ledger)} − 입금 {won(totals.deposit)} − 조정 {won(totals.adjusted)} = 잔여 차액 {won(totals.residual)} · 미해결 {number(totals.open)}건
             </p>
-            <DataGrid key={`${period}-${partner}-${show}`} label="거래별 대사 결과" rows={rows} columns={columns} getRowId={(row) => row.reference} getRowLabel={(row) => row.reference}
+            <DataGrid key={`${period}-${partner}-${show}`} className="app-surface" label="거래별 대사 결과" rows={rows} columns={columns} getRowId={(row) => row.reference} getRowLabel={(row) => row.reference}
               searchLabel="거래번호나 거래처 검색" defaultPageSize={10} pageSizeOptions={[10, 20, 50]} cardBreakpoint={720} showDensityToggle={false}
               exportable exportFileName={`대사-${period}`} emptyMessage={matches.length ? "이 조건에 맞는 거래가 없습니다." : "이 기간의 원장과 입금 내역이 없습니다."} />
           </section>

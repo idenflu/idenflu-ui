@@ -32,7 +32,7 @@ export function App() {
     },
   };
   return (
-    <AppFrame service="오늘커피 본사" views={views} view={view} onViewChange={setView} situations={failing}>
+    <AppFrame service="오늘커피 본사" views={views} view={view} onViewChange={setView} situations={failing} surfaces>
       <Dashboard key={key} api={api} view={view} onViewChange={setView} />
     </AppFrame>
   );

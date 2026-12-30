@@ -2,6 +2,7 @@ import * as React from "react";
 import { Alert, Button, ButtonLink, CodeBlock, Link, Select } from "@idenflu/idf-ui-react";
 import { DownloadIcon, ExternalLinkIcon } from "@idenflu/idf-ui-react/icons";
 import { documentHref } from "../document-routes";
+import type { SurfaceStyle } from "../surface";
 import { editorTab } from "../theme-editor/live-theme";
 import type { ThemeSettings } from "../theme-editor/settings";
 import { useThemeEditor } from "../theme-editor/store";
@@ -10,7 +11,7 @@ import { setTemplateTheme, useTemplateTheme } from "./choice";
 import { componentDocuments, fileRole, templateGuides } from "./guide";
 import { TemplatePreview } from "./preview";
 import { downloadProject, loadProject } from "./project";
-import { projectName, templateAddress, type ProjectFiles } from "./theme";
+import { projectName, templateAddress, themeSurface, type ProjectFiles } from "./theme";
 
 const languages: Record<string, string> = { ts: "ts", tsx: "tsx", css: "css", json: "json", html: "html" };
 const failure = "소스를 불러오지 못했습니다. 네트워크 연결을 확인한 뒤 다시 시도하세요.";
@@ -24,7 +25,8 @@ function useChosenSettings(): ThemeSettings | null {
 /** 열어 둔 소스와 그 소스를 연 버튼입니다. 돌아갈 때 같은 버튼으로 포커스를 옮깁니다. */
 type OpenSource = { opener: HTMLElement };
 
-function Source({ id, title, path, onPathChange, focusRequest, onClose, returnsToPreview }: Pick<Template, "id" | "title"> & {
+function Source({ id, title, surface, path, onPathChange, focusRequest, onClose, returnsToPreview }: Pick<Template, "id" | "title"> & {
+  surface: SurfaceStyle | null;
   path: string;
   onPathChange: (path: string) => void;
   /** 파일 링크로 열 때마다 커집니다. 0이면 포커스를 옮기지 않습니다. */
@@ -40,9 +42,9 @@ function Source({ id, title, path, onPathChange, focusRequest, onClose, returnsT
   React.useEffect(() => {
     let active = true;
     setFailed(false);
-    loadProject(id, settings).then((loaded) => { if (active) setFiles(loaded); }, () => { if (active) setFailed(true); });
+    loadProject(id, settings, surface).then((loaded) => { if (active) setFiles(loaded); }, () => { if (active) setFailed(true); });
     return () => { active = false; };
-  }, [id, settings, attempt]);
+  }, [id, settings, surface, attempt]);
   const ready = files !== null;
   React.useEffect(() => {
     if (!focusRequest || !ready) return;
@@ -103,7 +105,7 @@ function WorkTable({ id, onOpen }: Pick<Template, "id"> & { onOpen: (path: strin
  * is loaded only when the reader asks for it. Reading the source covers the preview without closing
  * it, so input that is not saved yet is still there afterwards. Only 미리보기 닫기 ends the preview.
  */
-export function TemplateActions({ id, title, tasks }: Pick<Template, "id" | "title" | "tasks">) {
+export function TemplateActions({ id, title, tasks, surfaces }: Pick<Template, "id" | "title" | "tasks" | "surfaces">) {
   const [running, setRunning] = React.useState(true);
   const [source, setSource] = React.useState<OpenSource | null>(null);
   const [path, setPath] = React.useState(`src/${id}/App.tsx`);
@@ -111,6 +113,9 @@ export function TemplateActions({ id, title, tasks }: Pick<Template, "id" | "tit
   const shown = source ? "source" : running ? "preview" : null;
   const theme = useTemplateTheme();
   const settings = useChosenSettings();
+  const [picked, setPicked] = React.useState<SurfaceStyle | null>(null);
+  // The style a theme already has changes nothing, so the address and the download stay as they are.
+  const surface = picked === themeSurface(settings) ? null : picked;
   const [status, setStatus] = React.useState<"idle" | "pending" | "failed">("idle");
   const [downloaded, setDownloaded] = React.useState("");
   const panel = React.useId();
@@ -136,8 +141,8 @@ export function TemplateActions({ id, title, tasks }: Pick<Template, "id" | "tit
     setStatus("pending");
     setDownloaded("");
     try {
-      await downloadProject(id, settings);
-      setDownloaded(`${projectName(id, settings)}.zip`);
+      await downloadProject(id, settings, surface);
+      setDownloaded(`${projectName(id, settings, surface)}.zip`);
       setStatus("idle");
     } catch {
       setStatus("failed");
@@ -147,11 +152,17 @@ export function TemplateActions({ id, title, tasks }: Pick<Template, "id" | "tit
   return (
     <>
       <ul className="template-tasks">{tasks.map((task) => <li key={task}>{task}</li>)}</ul>
+      {surfaces && (
+        <p>
+          미리보기의 표면 스타일을 바꿔 같은 화면을 세 가지 모습으로 비교하세요. <strong>테두리형</strong>은 선으로, <strong>평면형</strong>은 바탕색과 여백으로,{" "}
+          <strong>그림자형</strong>은 카드와 그림자로 영역을 나눕니다. 고른 스타일은 새 탭과 소스, 내려받는 프로젝트에도 적용됩니다.
+        </p>
+      )}
       <div className="template-actions">
         <Button aria-expanded={shown === "preview"} aria-controls={panel} aria-label={`${title} 미리보기${shown === "preview" ? " 닫기" : ""}`} onClick={togglePreview}>
           {shown === "preview" ? "미리보기 닫기" : "미리보기"}
         </Button>
-        <ButtonLink variant="outline" color="secondary" href={templateAddress(id, settings, editorTab())} target="_blank" rel="noopener" aria-label={`${title} 새 탭에서 열기`}>
+        <ButtonLink variant="outline" color="secondary" href={templateAddress(id, settings, editorTab(), surface)} target="_blank" rel="noopener" aria-label={`${title} 새 탭에서 열기`}>
           새 탭에서 열기<ExternalLinkIcon />
         </ButtonLink>
         <Button variant="outline" color="secondary" loading={status === "pending"} aria-label={`${title} ${downloadLabel}`} onClick={() => void download()}>
@@ -166,10 +177,11 @@ export function TemplateActions({ id, title, tasks }: Pick<Template, "id" | "tit
       <div id={panel} className="template-panel" hidden={!shown}>
         {running && (
           <div className="template-running" data-covered={source ? "" : undefined} inert={source !== null}>
-            <TemplatePreview id={id} title={title} theme={theme} onThemeChange={setTemplateTheme} />
+            <TemplatePreview id={id} title={title} theme={theme} onThemeChange={setTemplateTheme}
+              surface={picked} onSurfaceChange={surfaces && setPicked} />
           </div>
         )}
-        {source && <Source id={id} title={title} path={path} onPathChange={setPath} focusRequest={focusRequest} onClose={closeSource} returnsToPreview={running} />}
+        {source && <Source id={id} title={title} surface={surface} path={path} onPathChange={setPath} focusRequest={focusRequest} onClose={closeSource} returnsToPreview={running} />}
       </div>
       <WorkTable id={id} onOpen={openFile} />
     </>

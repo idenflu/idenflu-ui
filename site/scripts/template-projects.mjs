@@ -99,7 +99,22 @@ createRoot(document.getElementById('root')!).render(
 );
 `;
 
-const readme = ({ id, title, description, tasks, kept }) => `# ${title}
+// The three styles are in the CSS of every download; the attribute picks one.
+const surfaceGuide = id => `
+## 표면 스타일
+
+\`index.html\`의 \`<html>\`에 \`data-surface-style\`을 지정해 화면의 영역을 나누는 방법을 고릅니다.
+
+| 값 | 모습 |
+| --- | --- |
+| \`outline\` | 테두리형입니다. 선으로 나눕니다. 속성을 지정하지 않아도 같습니다. |
+| \`flat\` | 평면형입니다. 바탕색과 여백으로 나눕니다. |
+| \`shadow\` | 그림자형입니다. 카드와 그림자로 나눕니다. \`data-shadow-strength\`에 \`weak\`, \`medium\`, \`strong\`을 지정해 강도를 바꿉니다. |
+
+화면에 패널을 추가할 때는 \`app-panel\`이나 \`app-surface\` 클래스를 지정합니다. 스타일은 \`src/shared/shared.css\`와 \`src/${id}/app.css\`에 있습니다.
+`;
+
+const readme = ({ id, title, description, tasks, kept, surfaces }) => `# ${title}
 
 ${description}
 
@@ -130,7 +145,7 @@ npm run dev
 | \`src/shared/shared.css\`, \`src/${id}/app.css\` | 앱 틀과 화면 배치입니다. 색과 간격은 디자인 시스템 토큰을 읽습니다. |
 
 예제 데이터는 브라우저 메모리에만 있어 새로고침하면 처음으로 돌아갑니다.${kept ? ` 다만 ${kept}` : ''} 권한 확인과 입력 검증은 서버에서도 다시 해야 합니다.
-`;
+${surfaces ? surfaceGuide(id) : ''}`;
 
 export async function readTemplates() {
   const { outputText } = ts.transpileModule(await readFile(join(root, 'catalog.ts'), 'utf8'), {

@@ -186,3 +186,49 @@
     flex: 1 1 100%;
   }
 }
+
+/* 표면 스타일을 고르면 지표와 요청을 선 대신 여백과 카드로 나눕니다. */
+@media screen and (forced-colors: none) {
+  :root:is([data-surface-style="flat"], [data-surface-style="shadow"]) .dash-metrics > div,
+  :root:is([data-surface-style="flat"], [data-surface-style="shadow"]) .dash-tasks li:first-child,
+  :root[data-surface-style="flat"] .dash-waiting li {
+    border-color: transparent;
+  }
+
+  :root[data-surface-style="flat"] .dash-tasks {
+    padding-inline: var(--ids-space-05);
+
+    & li:last-child {
+      border-bottom-color: transparent;
+    }
+  }
+
+  :root[data-surface-style="shadow"] .app-surfaces :is(.dash-metrics, .dash-tasks) {
+    display: grid;
+    gap: var(--ids-space-04);
+    background: transparent;
+    box-shadow: none;
+
+    & > * {
+      border: 0;
+      border-radius: var(--app-radius, var(--ids-control-radius));
+      background: var(--ids-surface-raised);
+      box-shadow: var(--app-shadow);
+    }
+
+    & > div:hover {
+      background: var(--ids-surface-hover);
+    }
+
+    & > li {
+      padding: var(--ids-space-05);
+    }
+  }
+}
+
+/* Card는 평면형과 그림자형에서 테두리를 숨깁니다. 인쇄물에는 배경과 그림자가 없으므로 선을 다시 표시합니다. */
+@media print {
+  :root[data-surface-style] .dash-chart {
+    border-color: var(--ids-border);
+  }
+}

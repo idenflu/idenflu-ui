@@ -142,3 +142,32 @@
     text-align: end;
   }
 }
+
+/* 표면 스타일을 고르면 합계를 선 대신 여백과 카드로 나눕니다. */
+@media screen and (forced-colors: none) {
+  :root:is([data-surface-style="flat"], [data-surface-style="shadow"]) .stl-totals > div {
+    border-color: transparent;
+  }
+}
+
+/* 좁은 화면에서는 이름과 금액을 한 줄에 두므로 합계 전체를 한 카드로 표시합니다. */
+@media screen and (min-width: 721px) and (forced-colors: none) {
+  :root[data-surface-style="shadow"] .app-surfaces .stl-totals {
+    gap: var(--ids-space-04);
+    background: transparent;
+    box-shadow: none;
+
+    & > div {
+      border: 0;
+      border-radius: var(--app-radius, var(--ids-control-radius));
+      background: var(--ids-surface-raised);
+      box-shadow: var(--app-shadow);
+    }
+  }
+}
+
+@media screen and (max-width: 720px) and (forced-colors: none) {
+  :root:is([data-surface-style="flat"], [data-surface-style="shadow"]) .stl-totals {
+    padding-inline: var(--ids-space-04);
+  }
+}

@@ -20,7 +20,7 @@ export function App() {
     start();
   };
   return (
-    <AppFrame service="매출 정산" views={views} view={view} onViewChange={setView}
+    <AppFrame service="매출 정산" views={views} view={view} onViewChange={setView} surfaces
       situations={{ ...situations, showEmpty: startOver(situations.showEmpty), restore: startOver(situations.restore) }}>
       {view === "reconcile"
         ? <Reconcile key={key} api={api} conditions={conditions} onConditionsChange={setConditions} />

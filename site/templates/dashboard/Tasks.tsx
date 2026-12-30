@@ -107,7 +107,7 @@ export function Tasks({ api, tasks }: { api: DashboardApi; tasks: Loaded<Task[]>
             <EmptyState titleAs="p" title={filter === "waiting" ? "기다리는 요청이 없습니다" : "처리한 요청이 없습니다"}
               description={filter === "waiting" ? "새 요청이 들어오면 여기에 나타납니다." : "승인하거나 반려한 요청이 여기에 쌓입니다."} />
           ) : (
-            <ul className="dash-tasks">
+            <ul className="dash-tasks app-surface">
               {shown.map((task) => (
                 <li key={task.id}>
                   <div className="app-stack dash-task-body">

@@ -18,7 +18,7 @@ const branchOptions = [{ value: "all", label: "전체 매장" }, ...branches.map
 
 function Metrics({ data, onOpen }: { data: Summary; onOpen: (id: MetricId) => void }) {
   return (
-    <dl className="dash-metrics">
+    <dl className="dash-metrics app-surface">
       {metricIds.map((id) => {
         const metric = metrics[id];
         return (
@@ -132,7 +132,7 @@ export function Overview({ api, tasks, days, onDaysChange, branch, onBranchChang
       {data && hasSales && <Metrics data={data} onOpen={setMetric} />}
       <div className="dash-main">
         {data && hasSales && (
-          <Card className="dash-chart app-stack">
+          <Card className="dash-chart app-stack app-surface">
             <Heading as="h2" size="sm">매출 추이</Heading>
             <LineChart label={`${period} 매출 추이`} data={data.points} categoryKey="key" height={260} legend="top" emphasizedKey="amount"
               series={[{ key: "amount", label: period }, { key: "previous", label: "이전 기간", dash: "dashed" }]}
@@ -143,7 +143,7 @@ export function Overview({ api, tasks, days, onDaysChange, branch, onBranchChang
         <WaitingTasks tasks={tasks} onOpenTasks={onOpenTasks} />
       </div>
       {data && hasSales && (
-        <DataGrid label="매장별 실적" rows={data.branches} columns={columns} getRowId={(row) => row.id} getRowLabel={(row) => row.name}
+        <DataGrid className="app-surface" label="매장별 실적" rows={data.branches} columns={columns} getRowId={(row) => row.id} getRowLabel={(row) => row.name}
           defaultSort={{ columnId: "amount", direction: "desc" }} pagination={false} searchable={false} cardBreakpoint={640}
           showColumnFilterToggle={false} showDensityToggle={false} showColumnVisibility={false}
           exportable exportFormats={["csv"]} exportFileName={`매장별-실적-${closedOn}`} />

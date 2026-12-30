@@ -33,12 +33,14 @@ function SituationMenu({ situations }: { situations: Situations }) {
 }
 
 /** 상단 메뉴, 본문과 알림 영역을 갖춘 앱 틀입니다. */
-export function AppFrame<T extends string>({ service, views, view, onViewChange, situations, children }: {
+export function AppFrame<T extends string>({ service, views, view, onViewChange, situations, surfaces, children }: {
   service: string;
   views: readonly { value: T; label: string }[];
   view: T;
   onViewChange: (view: T) => void;
   situations: Situations;
+  /** html의 data-surface-style에 맞춰 바탕과 패널을 구분합니다. 패널로 표시할 영역에는 app-surface를 지정합니다. */
+  surfaces?: boolean;
   children: React.ReactNode;
 }) {
   const [theme, setTheme] = useTheme();
@@ -59,7 +61,7 @@ export function AppFrame<T extends string>({ service, views, view, onViewChange,
   return (
     <LocaleProvider locale="ko">
       <ToastProvider>
-        <div className="app-frame">
+        <div className={surfaces ? "app-frame app-surfaces" : "app-frame"}>
           <button type="button" className="app-skip" onClick={() => main.current?.focus()}>본문 바로가기</button>
           <header className="app-header">
             <strong className="app-service">{service}</strong>

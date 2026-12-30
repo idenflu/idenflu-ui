@@ -1,12 +1,13 @@
 import * as React from "react";
 import { Segmented, Switch } from "@idenflu/idf-ui-react";
 import { ExpandableExample } from "../components/ExpandableExample";
+import { surfaceNames, type SurfaceStyle } from "../surface";
 import { useThemeEditor } from "../theme-editor/store";
 import { themeAddressText, type ThemeMode } from "../theme-editor/settings";
 import type { Template } from "./catalog";
 import type { TemplateTheme } from "./choice";
 import { onUpdate, sendUpdate } from "./frame";
-import { templateAddress } from "./theme";
+import { templateAddress, themeSurface } from "./theme";
 
 /** 1280px is a desktop screen scaled down to the room there is, so two of them can still be compared. */
 const desktop = 1280;
@@ -18,6 +19,7 @@ const widths = [
 ];
 const themeNames: Readonly<Record<TemplateTheme, string>> = { default: "기본 테마", edited: "편집한 테마" };
 export const themeOptions = Object.entries(themeNames).map(([value, label]) => ({ value, label }));
+const surfaceOptions = Object.entries(surfaceNames).map(([value, label]) => ({ value, label }));
 const modeOptions = [{ value: "light", label: "라이트" }, { value: "dark", label: "다크" }];
 
 function subscribeMode(update: () => void) {
@@ -69,10 +71,13 @@ function Frame({ title, caption, address, width, onMount }: {
 /**
  * A running template in one theme, or in the default and the edited theme side by side. Changing
  * the theme, its settings, the width or the comparison never reloads a screen that is already open.
+ * With onSurfaceChange the reader also picks a surface style; until then each theme shows its own.
  */
-export function TemplatePreview({ id, title, theme, onThemeChange }: Pick<Template, "id" | "title"> & {
+export function TemplatePreview({ id, title, theme, onThemeChange, surface = null, onSurfaceChange }: Pick<Template, "id" | "title"> & {
   theme: TemplateTheme;
   onThemeChange: (theme: TemplateTheme) => void;
+  surface?: SurfaceStyle | null;
+  onSurfaceChange?: (surface: SurfaceStyle) => void;
 }) {
   const { settings } = useThemeEditor();
   const [width, setWidth] = React.useState("full");
@@ -85,23 +90,26 @@ export function TemplatePreview({ id, title, theme, onThemeChange }: Pick<Templa
   const scene = React.useRef<{ view?: string; empty: boolean }>({ empty: false });
   const themeText = (value: TemplateTheme) => (value === "edited" ? themeAddressText(settings) : null);
   const themes = { first: themeText(shown), second: other && themeText(other) };
-  const latest = React.useRef(themes);
-  latest.current = themes;
+  const latest = React.useRef({ themes, surface });
+  latest.current = { themes, surface };
+  const ownSurface = (value: TemplateTheme) => themeSurface(value === "edited" ? settings : null);
+  // Two compared themes with a different style each: neither is the chosen one.
+  const shownSurface = surface ?? (other && ownSurface(other) !== ownSurface(shown) ? "" : ownSurface(shown));
 
   React.useEffect(() => {
     for (const slot of ["first", "second"] as const) {
       const target = frames.current[slot]?.contentWindow;
       // A frame still loading asks for the theme once it is ready.
-      if (target) sendUpdate(target, { theme: themes[slot] });
+      if (target) sendUpdate(target, { theme: themes[slot], surface });
     }
-  }, [themes.first, themes.second]);
+  }, [themes.first, themes.second, surface]);
 
   React.useEffect(() => onUpdate((update, source) => {
     const slot = (["first", "second"] as const).find((name) => frames.current[name]?.contentWindow === source);
     if (!slot || !source) return;
     if (update.ready) {
       const { view, empty } = scene.current;
-      sendUpdate(source as Window, { theme: latest.current[slot] });
+      sendUpdate(source as Window, { theme: latest.current.themes[slot], surface: latest.current.surface });
       if (empty) sendUpdate(source as Window, { change: { situation: "showEmpty" } });
       if (view) sendUpdate(source as Window, { change: { view } });
       return;
@@ -119,7 +127,7 @@ export function TemplatePreview({ id, title, theme, onThemeChange }: Pick<Templa
   const frame = (slot: "first" | "second", value: TemplateTheme) => (
     <Frame key={slot} title={compared ? `${title} ${themeNames[value]} 미리보기` : `${title} 미리보기`}
       caption={compared ? (value === "edited" ? `${themeNames.edited} · ${settings.name}` : themeNames.default) : undefined}
-      address={templateAddress(id, value === "edited" ? settings : null)} width={width}
+      address={templateAddress(id, value === "edited" ? settings : null, undefined, surface)} width={width}
       onMount={(element) => { if (element) frames.current[slot] = element; else delete frames.current[slot]; }} />
   );
   const list = [frame("first", shown), ...(other ? [frame("second", other)] : [])];
@@ -131,6 +139,9 @@ export function TemplatePreview({ id, title, theme, onThemeChange }: Pick<Templa
             <Segmented size="sm" label={`${title} 미리보기 테마`} value={theme} onValueChange={(value) => onThemeChange(value as TemplateTheme)} options={themeOptions} />
           )}
           <Switch label="두 테마 나란히 비교" checked={compared !== null} onChange={(event) => setCompared(event.target.checked ? theme : null)} />
+          {onSurfaceChange && (
+            <Segmented size="sm" label={`${title} 표면 스타일`} value={shownSurface} onValueChange={(value) => onSurfaceChange(value as SurfaceStyle)} options={surfaceOptions} />
+          )}
           <Segmented size="sm" label={`${title} 미리보기 너비`} value={width} onValueChange={setWidth} options={widths} />
           <Segmented size="sm" label={`${title} 라이트·다크`} value={mode} options={modeOptions}
             onValueChange={(value) => window.IdenfluTheme.set(value as ThemeMode)} />
@@ -142,7 +153,7 @@ export function TemplatePreview({ id, title, theme, onThemeChange }: Pick<Templa
         <p className="site-caption">
           {compared
             ? "메뉴와 예제 상황은 두 화면에서 함께 바뀝니다. 저장하지 않은 입력이 있는 화면은 그대로 둡니다. 입력하거나 처리한 결과는 화면마다 따로 남으며, 예제 상황의 ‘처음 데이터로 되돌리기’를 누르면 두 화면이 같은 데이터로 돌아갑니다."
-            : "테마와 너비를 바꿔도 화면에 입력한 내용은 그대로입니다. 라이트·다크는 문서와 함께 바뀝니다."}
+            : `${onSurfaceChange ? "테마와 표면 스타일, 너비를" : "테마와 너비를"} 바꿔도 화면에 입력한 내용은 그대로입니다. 라이트·다크는 문서와 함께 바뀝니다.`}
         </p>
       </div>
     </ExpandableExample>

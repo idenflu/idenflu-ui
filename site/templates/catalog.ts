@@ -14,6 +14,8 @@ export type Template = {
   pattern?: string;
   /** 새로고침한 뒤에 남는 것입니다. 없으면 예제 데이터가 메모리에만 있어 모두 처음으로 돌아갑니다. */
   kept?: string;
+  /** 표면 스타일에 따라 화면 전체의 바탕과 패널이 달라집니다. 미리보기에서 스타일을 고를 수 있습니다. */
+  surfaces?: true;
 };
 
 /** 폴더 이름과 실행 주소(?template=<id>), 내려받는 파일 이름이 모두 id를 따릅니다. */
@@ -28,6 +30,7 @@ export const templates: readonly Template[] = [
       "승인 요청에서 사유를 적어 반려하면 현황의 대기 건수도 줄어듭니다.",
     ],
     pattern: "patterns/dashboard",
+    surfaces: true,
   },
   {
     id: "members",
@@ -200,6 +203,7 @@ export const templates: readonly Template[] = [
       "원장과 입금 내역을 나란히 확인하고 차액을 조정한 이유를 남깁니다.",
       "남은 차액과 미해결 건수를 확인하고 마감한 기간의 조정 이력을 살펴봅니다.",
     ],
+    surfaces: true,
   },
   {
     id: "budget",
