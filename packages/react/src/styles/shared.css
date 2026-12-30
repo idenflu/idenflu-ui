@@ -5,6 +5,11 @@
  * non-modal dialogs and the popups of browsers without the Popover API.
  */
 :where(:root) {
+  /* Only read by dark primary buttons. Leave the public control overrides inheritable. */
+  --_ids-primary-fill: #1f6feb;
+  --_ids-primary-fill-hover: #175fce;
+  --_ids-primary-fill-pressed: #154fa9;
+
   /* A focused control above the neighbours it overlaps. */
   --ids-z-focus: 1;
   /* App headers and toolbars stay below package popups. */
@@ -80,6 +85,8 @@
   --_ids-field-border: var(--ids-color-neutral-450);
   --_ids-field-border-on-surface: var(--ids-color-neutral-500);
   --_ids-field-border-hover: var(--ids-color-neutral-600);
+  /* A light area inside a dark Card drops the fill that Card gives its fields. */
+  --_ids-field-fill-context: initial;
 }
 
 /*
@@ -98,6 +105,7 @@
   --_ids-field-border: var(--ids-color-neutral-550);
   --_ids-field-border-on-surface: var(--ids-color-neutral-550);
   --_ids-field-border-hover: var(--ids-color-neutral-400);
+  --_ids-field-fill-context: var(--ids-surface-raised);
 }
 
 /* Public component roots own the package font and box model without document
@@ -229,11 +237,27 @@
     .idsCommandPalette-option[aria-selected="true"],
     .idsFileUpload-dropzone[data-dragging="true"],
     .idsSelect-option[aria-selected="true"],
+    .idsKanbanBoard-card:is([data-selected="true"], [data-moving="true"], [data-landed="true"]),
+    .idsKanbanBoard-marker,
     .idsGanttChart-row:is([data-selected="true"], [data-moving="along"]),
     .idsTree-selectedBackground .idsTree-item[aria-current],
     :is(.idsSelectableList-item, .idsSelectableList-root button):is([aria-current="true"], [aria-pressed="true"])
   ) {
     --ids-text-secondary: var(--ids-color-neutral-300);
+  }
+
+  /* Blend the row's own accent before applying it to its cells, including app themes. */
+  @media (hover: hover) {
+    :where(
+      .idsTable-root[data-interactive="true"] > .idsTable-body > .idsTable-row,
+      .idsDataGrid-card
+    ):where([data-selected="true"]:hover) {
+      --_ids-row-accent: color-mix(in srgb, var(--ids-text-accent) 80%, var(--ids-color-white));
+
+      & > :where(.idsTable-cell, .idsDataGrid-cardBody) {
+        --ids-text-accent: var(--_ids-row-accent);
+      }
+    }
   }
 }
 

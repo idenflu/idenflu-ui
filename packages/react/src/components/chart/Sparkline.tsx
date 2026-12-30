@@ -1,3 +1,4 @@
+import { chartNumber } from "./chart-numbers";
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { useLocale } from "../locale/LocaleProvider";
@@ -46,7 +47,8 @@ export const Sparkline = React.forwardRef<HTMLSpanElement, SparklineProps>(funct
     data.some((value) => value != null && !Number.isFinite(value)) && "숫자가 아닌 값을 '없음'으로 표시합니다.",
   ]);
   const known = values.filter((value): value is number => value !== null);
-  const format = (value: ChartValue) => (value === null ? text.noValue : formatValue?.(value) ?? value.toLocaleString(locale));
+  const amount = formatValue ?? chartNumber(locale);
+  const format = (value: ChartValue) => (value === null ? text.noValue : amount(value));
   const root = { ...props, ref, className: sparkline({ neutral: color === "neutral", className }) };
   const slot = color === "neutral" ? undefined : color === "primary" ? 1 : color.slice(-1);
   if (!known.length) return <span {...root}><span className="idsChart-note" style={{ minHeight: height }}>{text.noTrend}</span></span>;

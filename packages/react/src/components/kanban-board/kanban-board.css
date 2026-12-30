@@ -121,6 +121,8 @@
  * shows one column with the edge of the next. KanbanBoard uses the same width for lanes.
  */
 .idsKanbanBoard-column {
+  --_ids-kanban-board-column-bg: var(--ids-surface);
+
   display: flex;
   flex: 1 0 max(11.75rem, min((48rem - 100%) * 999, 17rem, 88%));
   flex-direction: column;
@@ -131,7 +133,7 @@
   /* Transparent, so only forced colors draw it. */
   border: 1px solid transparent;
   border-radius: var(--ids-control-radius);
-  background: var(--ids-surface);
+  background: var(--_ids-kanban-board-column-bg);
 
   :where([data-lanes="true"]) > & {
     display: grid;
@@ -161,6 +163,12 @@
   &:focus-visible {
     outline: var(--_ids-focus-width) solid var(--ids-focus);
     outline-offset: -2px;
+  }
+}
+
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  .idsKanbanBoard-column:where(:scope, :scope *) {
+    --_ids-kanban-board-column-bg: color-mix(in srgb, var(--ids-surface) 70%, var(--ids-surface-raised));
   }
 }
 
@@ -641,6 +649,10 @@
   /* A card that cannot change shows the name alone, without the frame of a read-only field. */
   &:where([aria-readonly="true"]:not(:focus-visible)) {
     border-color: transparent;
+  }
+
+  /* Matches the strength of the read-only background in Select. */
+  &[aria-readonly="true"] {
     background: transparent;
   }
 }

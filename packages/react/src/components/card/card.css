@@ -27,6 +27,8 @@
 @scope ([data-theme="dark"]) to ([data-theme="light"]) {
   .idsCard-root:where(:scope, :scope *) {
     --_ids-card-fill: var(--ids-surface-raised);
+    /* Filled fields sink to the canvas, since the card already uses the raised surface. */
+    --_ids-field-fill-context: var(--ids-canvas);
   }
 }
 

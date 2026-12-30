@@ -4,26 +4,7 @@ const {auditAxe} = require('../tests/axe.cjs');
 
 // The edited theme on every template: in the document, side by side with the default theme,
 // in another tab and in the download. The generated files are covered by tests/template-themes.test.mjs.
-const templates = {
-  dashboard: {title: '관리자 대시보드', views: ['매장 운영 현황', '승인 요청']},
-  members: {title: '회원·조직 관리'},
-  orders: {title: '주문·재고 관리'},
-  permissions: {title: '역할과 권한 설정'},
-  contracts: {title: '복합 등록과 수정'},
-  approvals: {title: '전자결재'},
-  // Its jobs keep moving, so only the headings and counts are the same in both screens.
-  jobs: {title: '대량 작업 관리', compared: 'h1, h2'},
-  'excel-import': {title: '엑셀 일괄 등록'},
-  notifications: {title: '알림 센터'},
-  'advanced-search': {title: '고급 검색'},
-  calendar: {title: '일정 관리'},
-  support: {title: '고객 상담 관리'},
-  reservations: {title: '시설 예약 관리'},
-  surveys: {title: '설문 제작 및 결과 분석'},
-  quotes: {title: '견적서 작성'},
-  inspections: {title: '품질 검사 관리'},
-  attendance: {title: '근태 관리'},
-};
+const titles = require('./template-titles.cjs');
 const settings = {brand: {name: 'spring-app', common: {'--ids-control-radius': '6px'}, light: {'--ids-primary': '#176545', '--ids-chart-series-1': '#7a1fa2'}, dark: {'--ids-primary': '#88e6bd', '--ids-chart-series-1': '#ffb000'}}, density: 'comfortable'};
 const green = {light: '#176545', dark: '#88e6bd'}, blue = {light: '#1062d3'};
 const both = {tag: ['@mobile']};
@@ -41,12 +22,12 @@ const themed = page => page.addInitScript(value => {
 // for the overview to be on screen, so the document that follows moves focus to its title.
 const openDocument = async (page, id) => {
   await page.locator(`#templates-list a[href="#/templates/${id}"]`).click();
-  await expect(page.locator('#doc-title')).toHaveText(templates[id].title);
+  await expect(page.locator('#doc-title')).toHaveText(titles[id]);
   await expect(page.locator('#doc-title')).toBeFocused();
   return page.locator(`#${id}-example`);
 };
 const openPreview = async (page, id) => {
-  const {title} = templates[id], section = await openDocument(page, id);
+  const title = titles[id], section = await openDocument(page, id);
   // The document opens its preview by itself.
   await expect(button(section, `${title} 미리보기 닫기`)).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('main iframe')).toHaveCount(1);
@@ -81,6 +62,9 @@ const downloadFrom = async (page, control) => {
 };
 
 test('a theme edited in the editor reaches the templates, a reload and the download', both, async ({page}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {value: {writeText: async text => { window.copied = text; }}});
+  });
   await page.goto('/index.html#/theme-editor');
   await page.getByRole('textbox', {name: '테마 이름', exact: true}).fill('spring-app');
   await page.getByRole('textbox', {name: '라이트 브랜드 색', exact: true}).fill('#176545');
@@ -105,7 +89,10 @@ test('a theme edited in the editor reaches the templates, a reload and the downl
   await button(section, '주문·재고 관리 소스 보기').click();
   await section.getByRole('combobox', {name: '주문·재고 관리 파일'}).click();
   await page.getByRole('option', {name: 'src/theme/theme.css'}).click();
-  await expect(section.getByRole('region', {name: '주문·재고 관리 src/theme/theme.css'})).toContainText('--ids-primary: #176545');
+  const source = section.getByRole('region', {name: '주문·재고 관리 src/theme/theme.css'});
+  await expect(source).toContainText('--ids-primary: #176545');
+  await button(section, '코드 복사').press('Enter');
+  expect(await page.evaluate(() => window.copied)).toBe(await source.locator('code').textContent());
   const project = await downloadFrom(page, button(section, '주문·재고 관리 테마 넣어 내려받기'));
   expect(project.name).toBe('idenflu-template-orders-spring-app.zip');
   const file = path => project.files[`idenflu-template-orders-spring-app/${path}`];
@@ -134,7 +121,9 @@ test('a theme edited in the editor reaches the templates, a reload and the downl
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
-for (const [id, {title, compared}] of Object.entries(templates)) {
+for (const [id, title] of Object.entries(titles)) {
+  // Jobs keep moving, so only the headings and counts are the same in both screens.
+  const compared = id === 'jobs' ? 'h1, h2' : null;
   test(`${id}: both themes show the same screen, situation and width`, all, async ({page}) => {
     // Both previews seed their data from the time they open, sometimes a minute or a day apart.
     await page.clock.setFixedTime(new Date(2026, 11, 16, 12));
@@ -167,7 +156,17 @@ for (const [id, {title, compared}] of Object.entries(templates)) {
     await expect(navigation(base).first()).toBeFocused();
     expect(await edited.locator('html').evaluate(() => /\[native code\]/.test(HTMLElement.prototype.focus.toString()))).toBe(true);
     const text = async frame => compared
-      ? (await frame.getByRole('main').locator(compared).allInnerTexts()).join('\n') : frame.getByRole('main').innerText();
+      ? (await frame.getByRole('main').locator(compared).allInnerTexts()).join('\n') : frame.getByRole('main').evaluate(main => {
+        // The spacing of a theme decides whether the pages are buttons or "1 / 4". Both are read as the current and the last page.
+        let content = main.innerText;
+        for (const pages of main.querySelectorAll('nav.idsPagination-root')) {
+          const shown = pages.innerText.trim(), numbers = shown.match(/\d+/g);
+          if (!numbers) continue;
+          const current = pages.querySelector('[aria-current="page"]')?.textContent.match(/\d+/)[0] ?? numbers[0];
+          content = content.replace(shown, `${current} / ${numbers.at(-1)}`);
+        }
+        return content;
+      });
     const same = async () => {
       for (const frame of [base, edited]) await expect(frame.locator('.idsSkeleton-root')).toHaveCount(0);
       await expect.poll(async () => await text(base) === await text(edited)).toBe(true);
@@ -199,13 +198,36 @@ for (const [id, {title, compared}] of Object.entries(templates)) {
   });
 }
 
+test('resetting either preview clears a scheduled failure in both themes', all, async ({page}) => {
+  await themed(page);
+  await page.goto('/index.html#/templates');
+  const {base, edited} = await compare(page, await openPreview(page, 'contracts'));
+  await situation(base, '다음 저장 실패');
+  await expect(edited.getByText('다음에 저장하거나 처리하는 요청이 한 번 실패합니다.')).toBeVisible();
+  await situation(edited, '데이터 없이 시작');
+  for (const [index, frame] of [base, edited].entries()) {
+    await expect(frame.getByRole('heading', {name: '등록한 계약 0건'})).toBeVisible();
+    await button(frame, '새 계약').click();
+    await frame.getByRole('textbox', {name: /계약 이름/}).fill(`첫 계약 ${index + 1}`);
+    await button(frame, '초안 저장').click();
+    await expect(frame.getByText(/· 저장됨/)).toBeVisible();
+    await expect(frame.getByRole('alert')).toHaveCount(0);
+  }
+});
+
 test('changing the theme, its mode or the comparison keeps what was typed', both, async ({page}) => {
   await themed(page);
   await page.goto('/index.html#/templates');
   const preview = await openPreview(page, 'contracts');
   const {title, section} = preview;
+  // A successful autosave would leave no unsaved input to protect from the second preview.
+  await situation(preview.frame, '다음 저장 실패');
+  // Dismiss this notice so only a new signal from the other preview can satisfy the later check.
+  await button(preview.frame, '알림 닫기').press('Enter');
+  await expect(preview.frame.getByText('다음에 저장하거나 처리하는 요청이 한 번 실패합니다.')).toHaveCount(0);
   await button(preview.frame, '새 계약').click();
   await preview.frame.getByRole('textbox', {name: /계약 이름/}).fill('회의실 의자 구매');
+  await expect(preview.frame.getByRole('alert')).toContainText('초안을 저장하지 못했습니다');
   const name = frame => expect(frame.getByRole('textbox', {name: /계약 이름/})).toHaveValue('회의실 의자 구매');
   await option(section, `${title} 미리보기 테마`, '기본 테마');
   await expect.poll(() => token(preview.frame, '--ids-primary')).toBe(blue.light);
@@ -256,6 +278,7 @@ test('edits show at once in the business screen of the editor and in a tab opene
   await expect(typed(frame)).toHaveValue('홍길동');
 
   await page.goto('/index.html#/templates');
+  await button(page.locator('#templates-theme'), '테마 설정').click();
   await button(page.locator('#templates-theme'), '편집한 테마').click();
   const members = await openDocument(page, 'members');
   const [tab] = await Promise.all([context.waitForEvent('page'), members.getByRole('link', {name: '회원·조직 관리 새 탭에서 열기'}).click()]);

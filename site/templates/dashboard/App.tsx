@@ -1,6 +1,6 @@
 import * as React from "react";
 import { AppFrame } from "../shared/AppFrame";
-import { useExample, useLoad, useView } from "../shared/hooks";
+import { useExample, useLoad, useView, type Situations } from "../shared/hooks";
 import { createDashboardApi, type DashboardApi } from "./api";
 import { Overview } from "./Overview";
 import { Tasks } from "./Tasks";
@@ -23,8 +23,16 @@ function Dashboard({ api, view, onViewChange }: { api: DashboardApi; view: View;
 export function App() {
   const [view, setView] = useView<View>(views);
   const { api, key, situations } = useExample(createDashboardApi);
+  // 현황을 다시 조회한 뒤 여는 지표 상세에서도 실패와 복구를 확인할 수 있습니다.
+  const failing: Situations = {
+    ...situations,
+    failRead: () => {
+      api.failRecords();
+      situations.failRead();
+    },
+  };
   return (
-    <AppFrame service="오늘커피 본사" views={views} view={view} onViewChange={setView} situations={situations}>
+    <AppFrame service="오늘커피 본사" views={views} view={view} onViewChange={setView} situations={failing}>
       <Dashboard key={key} api={api} view={view} onViewChange={setView} />
     </AppFrame>
   );

@@ -69,8 +69,9 @@ function tokens(page) {
     const probe = document.createElement('span');
     document.body.append(probe);
     const color = value => { probe.style.color = value; return getComputedStyle(probe).color; };
-    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', '_field-border', '_field-border-on-surface', '_field-border-hover', 'focus', 'border-danger', 'border-subtle', 'text-muted', 'text-disabled']
+    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', '_field-border', '_field-border-on-surface', '_field-border-hover', 'focus', 'border-danger', 'border', 'surface-readonly', 'text-muted', 'text-disabled']
       .map(name => [name, color(`var(--${name.startsWith('_') ? '_ids-' + name.slice(1) : 'ids-' + name})`)]));
+    result.fill = document.documentElement.dataset.theme === 'dark' ? result['surface-raised'] : result.surface;
     probe.remove();
     return result;
   });
@@ -102,7 +103,7 @@ async function hover(page, element) {
 const transparent = 'rgba(0, 0, 0, 0)';
 const luminance = rgb => {
   const [r, g, b] = rgb.match(/[\d.]+/g).slice(0, 3).map(Number).map(value => {
-    const channel = value / 255;
+    const channel = rgb.startsWith('color(srgb ') ? value : value / 255;
     return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -170,8 +171,8 @@ test('picker fill matches the fill field on hover and focus, with one ring aroun
     for (const state of ['기본', '값']) {
       const name = `${kind.name} ${state}`;
       const actual = await interaction(page, inputs(page, kind, state, 'fill'));
-      expect(surface(actual.resting), `${name} resting`).toEqual([color.surface, transparent, color['_field-border-on-surface'], '1px', 'none']);
-      expect([actual.hovered.background, actual.hovered.border], `${name} hover keeps the background`).toEqual([color.surface, color['_field-border-hover']]);
+      expect(surface(actual.resting), `${name} resting`).toEqual([color.fill, transparent, color['_field-border-on-surface'], '1px', 'none']);
+      expect([actual.hovered.background, actual.hovered.border], `${name} hover keeps the background`).toEqual([color.fill, color['_field-border-hover']]);
       for (const [index, focused] of actual.focused.entries()) {
         expect([focused.background, focused.afterShadow], `${name} input ${index + 1} focus`).toEqual([color['surface-raised'], focusRing]);
         expect(focused.inputShadow, `${name} input ${index + 1} draws no ring of its own`).toBe('none');
@@ -219,7 +220,7 @@ test('the picker popup button keeps its own focus ring without a second ring on 
       const state = await paint(box);
       expect(state.afterShadow, `${kind.name} ${variant} group has no second ring`).toBe('none');
       if (variant === 'fill') {
-        expect([state.background, state.border, state.line], `${kind.name} fill keeps its resting surface`).toEqual([color.surface, transparent, color['_field-border-on-surface']]);
+        expect([state.background, state.border, state.line], `${kind.name} fill keeps its resting surface`).toEqual([color.fill, transparent, color['_field-border-on-surface']]);
       }
       await trigger.blur();
     }
@@ -235,7 +236,7 @@ test('disabled and read-only picker fills follow the fill field and ignore hover
   const disabledPlaceholder = await disabledReference.evaluate(node => getComputedStyle(node, '::placeholder').color);
   const readOnlyState = await interaction(page, [readOnlyReference]);
   const readOnlyText = await readOnlyReference.evaluate(node => getComputedStyle(node).color);
-  expect(disabledSurface[0], 'the disabled fill surface differs from the fill background').not.toBe(color.surface);
+  expect(disabledSurface[0], 'the disabled fill surface differs from the fill background').not.toBe(color.fill);
 
   for (const kind of kinds) {
     const disabled = inputs(page, kind, '비활성', 'fill'), disabledBox = group(disabled[0]);
@@ -259,11 +260,11 @@ test('disabled and read-only picker fills follow the fill field and ignore hover
     const readOnly = inputs(page, kind, '읽기 전용', 'fill');
     await expect(group(readOnly[0]).locator('.idsField-action')).toBeDisabled();
     const state = await interaction(page, readOnly);
-    expect(surface(state.resting), `${kind.name} read-only is outlined, not filled`).toEqual([transparent, color['border-subtle'], color['border-subtle'], '1px', 'none']);
+    expect(surface(state.resting), `${kind.name} read-only uses the shared surface`).toEqual([color['surface-readonly'], color.border, color.border, '1px', 'none']);
     expect(surface(state.resting), `${kind.name} read-only matches the fill field`).toEqual(surface(readOnlyState.resting));
-    expect(state.hovered.border, `${kind.name} read-only ignores hover`).toBe(color['border-subtle']);
+    expect(state.hovered.border, `${kind.name} read-only ignores hover`).toBe(color.border);
     for (const [index, focused] of state.focused.entries()) {
-      expect(focused.background, `${kind.name} read-only input ${index + 1} stays unfilled`).toBe(transparent);
+      expect(focused.background, `${kind.name} read-only input ${index + 1} keeps the read-only background`).toBe(color['surface-readonly']);
       expect(focused.afterShadow, `${kind.name} read-only input ${index + 1} focus ring`).not.toBe('none');
       expect(surface(focused), `${kind.name} read-only focus matches the fill field`).toEqual(surface(readOnlyState.focused[0]));
     }

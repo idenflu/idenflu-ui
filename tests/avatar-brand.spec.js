@@ -28,7 +28,9 @@ const contrast = ({ background, color }) => {
 };
 const read = page => page.locator('[data-case]').evaluateAll(elements => Object.fromEntries(elements.map(element => {
   const { backgroundColor, color } = getComputedStyle(element);
-  return [element.dataset.case, { background: backgroundColor, color }];
+  const srgb = backgroundColor.match(/^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)\)$/);
+  const background = srgb ? 'rgb(' + srgb.slice(1).map(c => Math.round(c * 255)).join(', ') + ')' : backgroundColor;
+  return [element.dataset.case, { background, color }];
 })));
 
 test('primary Avatar follows the brand steps and keeps 4.5:1', { tag: ['@theme'] }, async ({ page }, testInfo) => {
@@ -39,13 +41,13 @@ test('primary Avatar follows the brand steps and keeps 4.5:1', { tag: ['@theme']
 
   // Dark brand surfaces have a brighter fill than the independent Info palette.
   const initial = await read(page);
-  expect(initial.primary.background).toBe(rgb(dark ? '#1b3b65' : '#e5efff'));
+  expect(initial.primary.background).toBe(rgb(dark ? '#243b58' : '#e5efff'));
   expect(contrast(initial.primary)).toBeGreaterThanOrEqual(4.5);
   await expect(page.locator('[data-case=image] img')).toHaveJSProperty('offsetWidth', 38);
 
   await page.addStyleTag({ content: `:root { ${Object.entries(brand).map(([step, color]) => `--ids-color-brand-${step}: ${color};`).join(' ')} }` });
   const changed = await read(page);
-  expect(changed.primary).toEqual({ background: rgb(brand[dark ? 900 : 100]), color: rgb(brand[dark ? 300 : 500]) });
+  expect(changed.primary).toEqual({ background: rgb(dark ? '#291551' : brand[100]), color: rgb(brand[dark ? 300 : 500]) });
   expect(contrast(changed.primary)).toBeGreaterThanOrEqual(4.5);
   expect(changed.neutral).toEqual(initial.neutral);
   expect(changed.moved.background).toBe('rgb(1, 2, 3)');

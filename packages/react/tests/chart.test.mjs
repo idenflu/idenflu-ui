@@ -1506,3 +1506,31 @@ test('built-in text follows the locale', async () => {
   assert.match(view.container.textContent, /No trend/);
   await view.dispose();
 });
+
+test('a narrow interval near a trillion has distinct ticks even on an automatic axis', () => {
+  for (const base of [1e12, -1e12]) {
+    const values = [base, base + 1, base + 2];
+    assert.deepEqual(math.dataScale(values).ticks, values);
+    assert.deepEqual(math.exactScale(base, base + 2, true).ticks, values);
+  }
+});
+
+test('a dense line keeps both extremes in order and never bridges missing values', () => {
+  const data = [2, 4, 9, 1, 3, 5, null, 7, 5, 0, 6, 10, 4];
+  const draw = spacing => math.runPoints(data, i => i * spacing, n => n).map(run => run.map(p => p.y));
+  assert.deepEqual(draw(0.01), [[2, 9, 1, 5], [7, 0, 10, 4]]);
+  assert.deepEqual(draw(2), [data.slice(0, 6), data.slice(7)]);
+});
+
+test('default values and percentages keep tiny nonzero amounts visible', async () => {
+  const data = [0.0001, 0.0002, 0.0003].map((n, i) => ({ id: String(i), n }));
+  const plot = await fixture(h(LineChart, { data, categoryKey: 'id', label: '측정', series: [{ key: 'n', label: '수치' }] }));
+  assert.match(plot.plot().getAttribute('aria-valuetext'), /0\.0003/);
+  for (const row of data) assert.ok(plot.text('.idsChart-axis').includes(String(row.n)));
+  await plot.render(h(PieChart, { label: '비중', items: [
+    { id: 'a', label: '일반', value: 99999 }, { id: 'b', label: '기타', value: 1 },
+  ] }));
+  assert.match(plot.container.textContent, /<0\.1%/);
+  assert.match(plot.container.textContent, />99\.9%/);
+  await plot.dispose();
+});

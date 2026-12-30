@@ -67,3 +67,30 @@ export function BarShape({ tone, slot, pattern, color, series, fill, end, thin, 
     </svg>
   );
 }
+
+/** Even a fractional bar must stay within its own pointer and zoom interval. */
+export function barSpacing(step: number, lanes: number, outer: number, desired: number, tight: boolean) {
+  const room = step - outer;
+  const gap = tight || room < lanes + (lanes - 1) * desired ? Math.min(desired, room / (3 * lanes)) : desired;
+  return { gap, size: (room - (lanes - 1) * gap) / lanes };
+}
+
+/** Thin bars have neither corners nor outlines. Batch the rectangles without averaging their values. */
+export const barPath = ({ x, y, width, height }: Rect) => `M${x} ${y}h${width}v${height}h-${width}Z`;
+
+export function BarStrip({ tone, slot, pattern, color, series, state, path, incomplete, fill }: BarLook & {
+  color?: string;
+  series: string;
+  state: { "data-highlighted"?: boolean; "data-dimmed"?: boolean };
+  path: string;
+  incomplete?: string;
+  fill?: string;
+}) {
+  return (
+    <g className="idsBarChart-bar" data-tone={tone} data-slot={slot} data-series={series} data-thin="true" {...state} style={seriesColor(color)}>
+      <path className="idsBarChart-fill" d={path} />
+      {pattern && <path className="idsBarChart-pattern" fill={`url(#${pattern})`} d={path} />}
+      {incomplete && <path d={incomplete} fill={fill} />}
+    </g>
+  );
+}

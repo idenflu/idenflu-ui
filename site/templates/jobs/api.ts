@@ -7,6 +7,22 @@ export type JobStatus = "queued" | "running" | "done" | "failed" | "cancelled";
 export type Job = JobRecord & { status: JobStatus; ahead: number };
 export type Work = { jobs: Job[]; customers: Customer[] };
 
+/**
+ * 요청을 보냈지만 응답을 받지 못해 접수 여부를 모릅니다. 실제 앱에서는 시간 초과와 연결 끊김을 모두 이 오류로
+ * 바꾸고, 서버가 접수하지 않았다고 답한 경우만 바로 다시 시도하게 하세요.
+ */
+export class Unconfirmed extends Error {}
+
+/** 다음 시작 요청에서 만들 응답 상황입니다. 실제 앱에서는 지웁니다. */
+export type StartOutcome = "accepted" | "refused" | "lost" | "lostTwice" | "undelivered";
+export const startOutcomes: { value: StartOutcome; label: string }[] = [
+  { value: "accepted", label: "정상 접수" },
+  { value: "refused", label: "접수 전 실패" },
+  { value: "lost", label: "접수 후 응답 유실" },
+  { value: "lostTwice", label: "응답 유실과 첫 확인 실패" },
+  { value: "undelivered", label: "요청이 도착하지 않음" },
+];
+
 /** 한 곳에 보내는 데 걸리는 시간(ms)입니다. */
 const pace = 400;
 
@@ -20,6 +36,8 @@ export function createJobsApi(empty: boolean) {
   const queue = jobs.filter((job) => !job.finishedAt).map((job) => job.id).reverse();
   let sequence = 2405;
   let worked = Date.now();
+  let outcome: StartOutcome = "accepted";
+  let loseLookup = false;
 
   const find = (id: string) => {
     const job = jobs.find((item) => item.id === id);
@@ -67,14 +85,36 @@ export function createJobsApi(empty: boolean) {
   return {
     work: (signal: AbortSignal) => request("read", undefined, signal),
 
-    /** 같은 안내가 두 번 가지 않도록, 같은 종류의 작업이 끝나지 않은 거래처는 받지 않습니다. */
-    start: (kind: JobKind, ids: readonly string[]) => request("write", () => {
-      const busy = jobs.filter((job) => job.kind === kind && queue.includes(job.id)).flatMap((job) => job.items.map((item) => item.customer));
-      if (ids.some((id) => busy.includes(id))) throw new Rejection("같은 작업을 처리 중인 거래처가 있습니다. 작업이 끝난 뒤 다시 시작하세요.");
-      const id = `J-${(sequence += 1)}`;
-      jobs.unshift({ id, kind, requestedAt: now(), items: ids.map((customer) => ({ customer, state: "waiting", attempts: 0 })) });
-      queue.push(id);
+    /**
+     * requestId는 시작 요청마다 새로 만드는 번호입니다. 같은 번호가 다시 오면 새로 만들지 않고 이미 접수한 작업을
+     * 돌려줍니다. 다른 번호라도 같은 종류의 작업이 끝나지 않은 거래처는 받지 않습니다.
+     */
+    start: async (kind: JobKind, ids: readonly string[], requestId: string) => {
+      const result = outcome;
+      outcome = "accepted";
+      const accepted = await request("write", () => {
+        if (result === "refused") throw new Error("접수 거절");
+        if (result === "undelivered" || jobs.some((job) => job.requestId === requestId)) return;
+        const busy = jobs.filter((job) => job.kind === kind && queue.includes(job.id)).flatMap((job) => job.items.map((item) => item.customer));
+        if (ids.some((id) => busy.includes(id))) throw new Rejection("같은 작업을 처리 중인 거래처가 있습니다. 작업이 끝난 뒤 다시 시작하세요.");
+        const id = `J-${(sequence += 1)}`;
+        jobs.unshift({ id, kind, requestId, requestedAt: now(), items: ids.map((customer) => ({ customer, state: "waiting", attempts: 0 })) });
+        queue.push(id);
+      });
+      loseLookup = result === "lostTwice";
+      if (result !== "accepted") throw new Unconfirmed();
+      return accepted;
+    },
+
+    /** 접수했는지만 확인하고 아무것도 시작하지 않습니다. 접수했다면 jobs에 같은 requestId의 작업이 있습니다. */
+    lookup: () => request("read", () => {
+      if (!loseLookup) return;
+      loseLookup = false;
+      throw new Error("조회 응답 유실");
     }),
+
+    /** 예제에만 있는 기능입니다. 다음 시작 요청 한 번에 적용합니다. */
+    simulateStart: (next: StartOutcome) => { outcome = next; },
 
     /** 이미 보낸 곳은 되돌리지 않고 남은 곳만 멈춥니다. 먼저 끝난 작업이면 아무것도 바꾸지 않습니다. */
     cancel: (id: string) => request("write", () => {

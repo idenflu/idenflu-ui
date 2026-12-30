@@ -41,33 +41,9 @@ export const projectName = (id: TemplateId, settings: ThemeSettings | null) =>
 const cssFile = "src/theme/theme.css";
 const jsonFile = "src/theme/theme.json";
 
-// ZIPs still install 0.24.0. Supply the chosen timings and stop its recurring
-// loaders without interfering with the reveal delay for short requests.
-function templateMotionCss(motion: ThemeSettings["motion"]) {
-  if (!motion || motion === "smooth") return "";
-  const scale = motion === "quick" ? 0.5 : 0;
-  const durations = (["fast", "normal", "slow"] as const).map((key) => {
-    const token = `--ids-motion-${key}` as const;
-    return `    ${token}: ${tokens.motion[token].light.value * scale}ms;`;
-  });
-  return `
-@media (prefers-reduced-motion: no-preference) {
-  :where(:root[data-motion="${motion}"]) {
-${durations.join("\n")}
-  }
-}
-` + (motion === "none" ? `
-:root[data-motion="none"] :is(progress:indeterminate, [aria-hidden="true"], [aria-hidden="true"] *, [role="status"] *),
-:root[data-motion="none"] [aria-hidden="true"]::after {
-  animation: none;
-}
-` : "");
-}
-
-// The published package used by ZIPs predates Card surface presets. Use the same public
-// palette and shadow values on the template's panels in both the preview and the download.
+// The package handles data-motion and Card presets. Match them on template panels, too.
 export function templateThemeCss(settings: ThemeSettings) {
-  const css = themeCssFile(settings) + templateMotionCss(settings.motion);
+  const css = themeCssFile(settings);
   const { surfaceStyle, shadowStrength = "medium" } = settings;
   if (!surfaceStyle || surfaceStyle === "outline") return css;
   const shadow = surfaceStyle === "shadow" && tokens.elevation[`--ids-shadow-card-${shadowStrength}`];

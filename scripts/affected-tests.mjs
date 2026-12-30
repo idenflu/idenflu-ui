@@ -99,6 +99,8 @@ function directChecks({ changes, specs, sources, records, baseProblem }) {
     targets.set(name, matches);
     reasons.push(`${name} → ${matches.join(', ') || '연결된 검사 없음'}`);
   };
+  const documentGroup = (section, name) => group(`${section}/${name}`, () =>
+    all.filter(spec => spec.startsWith('site/') && (kebabPrefix(spec, name) || specs[spec].includes(`${section}/${name}`))));
   for (const { path, from } of changes) {
     for (const file of [from, path].filter(Boolean)) {
       if (Object.hasOwn(specs, file)) {
@@ -112,8 +114,7 @@ function directChecks({ changes, specs, sources, records, baseProblem }) {
         group(folder, () => componentSpecs(folder, sources, specs, records, true));
       } else if (/^site\/pages\/(components|foundations|patterns|getting-started)\//.test(file)) {
         const [, , section, name] = file.split('/');
-        group(`${section}/${name}`, () => all.filter(spec => spec.startsWith('site/') &&
-          (kebabPrefix(spec, name) || specs[spec].includes(`${section}/${name}`))));
+        documentGroup(section, name);
       } else if (file.startsWith('site/pages/templates/')) {
         // Every template document shares the same example and leads to the overview.
         const name = file.split('/')[3];
@@ -122,6 +123,8 @@ function directChecks({ changes, specs, sources, records, baseProblem }) {
         // One template: its own flow, then the checks every template has. Shared files stay with the common checks.
         const id = file.split('/')[2];
         group(`site/templates/${id}`, () => [`site/${id}-template.spec.cjs`, 'site/templates.spec.cjs', 'site/templates-theme.spec.cjs'].filter(spec => all.includes(spec)));
+        // The project planning pattern imports the same screen and rules as the standalone template.
+        if (id === 'projects') documentGroup('patterns', 'project-planning');
       } else if (/^site\/(layout-.*\.tsx|styles\/layout-.*\.css)$/.test(file)) {
         group('site/layout', () => ['site/layout-patterns.spec.cjs', 'site/workspace-routing.spec.cjs']);
       } else if (['site/routes.json', 'site/pages/index.ts', 'site/shell.tsx'].includes(file)) {

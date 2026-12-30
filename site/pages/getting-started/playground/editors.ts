@@ -89,6 +89,8 @@ const words: Readonly<Record<string, string>> = {
   ProportionBar: "비율 구성비",
   Sparkline: "스파크라인",
   ComboChart: "복합차트 콤보차트 혼합차트",
+  WaterfallChart: "폭포차트 증감 소계",
+  GaugeChart: "게이지 목표 부하율",
   ConfirmDialog: "확인창 삭제확인",
   SearchSelect: "서버검색",
   Text: "텍스트 문단",

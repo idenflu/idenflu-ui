@@ -2,11 +2,12 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { axisLabels, freePlace, legendPlace, near, niceScale, slotCount, sumOf, textWidth, wrapLabel, type ChartValue, type Rect } from "./chart-math";
 import { ChartGuides, ChartLegend, ChartPlot, rootStyle, seriesColor, useChartData, useSlots, useWidth } from "./chart-parts";
-import { BarPattern, BarShape, type BarLook } from "./ChartBar";
+import { BarPattern, BarShape, BarStrip, barPath, barSpacing, type BarLook } from "./ChartBar";
 import { chartTable, useChartExport } from "./ChartExport";
+import { ReferenceKey, ReferenceMarks, references } from "./ChartReferences";
 import { ChartShapes } from "./ChartShapes";
 import { ChartKey, ChartRangeControls, ShowAllSeries, togglePadding, useSeriesView } from "./chart-view";
-import type { ChartBaseProps, ChartExportProps, ChartViewClassNames, ChartViewProps } from "./chart-types";
+import type { ChartBaseProps, ChartReferences, ChartExportProps, ChartViewClassNames, ChartViewProps } from "./chart-types";
 
 export interface BarChartSeries<Key extends string = string> {
   /** Property of each row that holds the value. null means no data, unlike 0. */
@@ -18,7 +19,7 @@ export interface BarChartSeries<Key extends string = string> {
   color?: string;
 }
 
-export interface BarChartProps<T> extends ChartBaseProps<T>, ChartViewProps, ChartExportProps {
+export interface BarChartProps<T> extends ChartBaseProps<T>, ChartReferences, ChartViewProps, ChartExportProps {
   classNames?: ChartViewClassNames;
   series: readonly BarChartSeries<Extract<keyof T, string>>[];
   /** Direction the bars grow. horizontal suits long names and rankings. */
@@ -84,7 +85,7 @@ interface Written {
 export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const {
     label, data, categoryKey, series: allSeries, orientation = "vertical", stacked = false, bordered = false, maxBarSize,
-    valueLabels = "auto", legend = "auto", legendAlign, grid = true, referenceLine, incompleteKeys, height, motion = true, className, classNames,
+    valueLabels = "auto", legend = "auto", legendAlign, grid = true, referenceLine, referenceLines, referenceBands, incompleteKeys, height, motion = true, className, classNames,
     legendToggle = false, hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange, rangeSelection = false,
     exportable, exportFormats, exportFileName,
     tooltip: _tooltip,
@@ -117,8 +118,10 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
     return <div {...root}>{exporter(null)}<p className="idsChart-empty" style={{ minHeight: height ?? 150 }}>{text.noData}</p></div>;
   }
 
+  const limits = references({ referenceLines, referenceBands });
   const reference = referenceLine && Number.isFinite(referenceLine.value) ? referenceLine : null;
-  const incomplete = (index: number) => !!incompleteKeys?.includes(ids[index]);
+  const pending = new Set(incompleteKeys);
+  const incomplete = (index: number) => pending.has(ids[index]);
   const anyIncomplete = ids.some((_, index) => incomplete(index));
   const name = id.replace(/[^\w-]/g, "");
   // A series past the last color looks like a muted one, so no color stands for two series.
@@ -163,27 +166,29 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
 
   const rows = ids.map((_, index) => series.map((_, item) => values[item][index]));
   const bars = rows.map((row) => barsOf(row, stacked));
-  const drawn = [0, ...bars.flat().map((bar) => bar.to), ...(reference ? [reference.value] : [])];
+  const drawn = [0, ...bars.flat().map((bar) => bar.to), ...(reference ? [reference.value] : []), ...limits.values];
   const observed = values.flat().filter((item): item is number => item !== null);
   const scale = niceScale(Math.min(...drawn), Math.max(...drawn), [...observed, ...drawn].every(Number.isInteger));
   const negative = scale.min < 0;
 
   const lanes = stacked ? 1 : series.length;
   const summed = stacked && series.length > 1;
-  const totals = rows.map(sumOf);
+  // At this density not even a single digit fits. Avoid measuring thousands of omitted labels.
+  const dense = !across && width > 0 && width / count < em * 0.6 && count > 100;
+  const totals = summed ? rows.map(sumOf) : [];
   // The number at the end of a bar is the value of the axis there. A stack has an end for its gains and one for its losses.
-  const ends = rows.flatMap((row, index) => {
+  const ends = dense ? [] : rows.flatMap((row, index) => {
     const end = (value: ChartValue, column: number | null = null) => {
       const written = value === null ? text.noValue : formatTick(value);
       return { index, column, value, text: written, width: textWidth(written, em) };
     };
-    if (totals[index] === null) return [end(null)];
+    if (row.every((item) => item === null)) return [end(null)];
     if (!summed) return row.map(end);
     const sides = [row.filter((item) => item! > 0), row.filter((item) => item! < 0)].filter((side) => side.length);
     return sides.length ? sides.map((side) => end(sumOf(side))) : [end(0)];
   });
   const numbers = ends.filter((item) => item.value !== null);
-  const longest = Math.max(...ends.map((item) => item.width));
+  const longest = Math.max(0, ...ends.map((item) => item.width));
   const longestNumber = Math.max(0, ...numbers.map((item) => item.width));
   const showNumbers = valueLabels === "auto";
 
@@ -202,14 +207,10 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   const step = across ? plotHeight / count : Math.max(0, right - left) / count;
   const outerGap = Math.min(across ? 14 : 12, step * 0.35);
   const usualGap = lanes === 1 ? 0 : across ? 2 : step >= 24 ? 4 : step >= 10 ? 1 : 0.5;
-  // At full range, leave more space for each bar than for the gap next to it.
-  // Keep the existing layout for charts without the range controls.
-  const tightGap = rangeSelection && !across
-    ? Math.min(usualGap, (step - outerGap) / (3 * lanes))
-    : usualGap;
+  const { gap: tightGap, size: laneSize } = barSpacing(step, lanes, outerGap, usualGap, rangeSelection && !across);
   const limit = maxBarSize ?? (across ? thickness : stacked ? 40 : Math.min(40, Math.max(28, longest)));
-  const room = stacked && !across ? step * 0.45 : (step - outerGap - (lanes - 1) * tightGap) / lanes;
-  const bar = Math.max(1, Math.min(limit, room));
+  const room = stacked && !across ? step * 0.45 : laneSize;
+  const bar = Math.min(Math.max(1, limit), room);
   // Bars of a group move apart when only that makes room for their numbers, and stay clearly closer than the next group.
   const crowded = showNumbers && lanes > 1 && (across ? bar + tightGap < 1.15 * em : step >= 24 && bar + tightGap < longestNumber + 1);
   const wideGap = (across ? 1.15 * em : longestNumber + 0.4 * em) - bar;
@@ -245,7 +246,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   const shownTicks = across && scale.ticks.some((tick, index) => index > 0 &&
     position(tick) - position(scale.ticks[index - 1]) < (textWidth(formatTick(tick), em) + textWidth(formatTick(scale.ticks[index - 1]), em)) / 2 + 0.5 * em);
 
-  const drawnBars = bars.flatMap((list, index) => list.map((entry) => frame(index, entry)));
+  const drawnBars = dense && !reference ? [] : bars.flatMap((list, index) => list.map((entry) => frame(index, entry)));
   /** The place of a text at the end of its bar. `shift` moves it along the categories. */
   const atEnd = ({ width: size, ...item }: (typeof ends)[number], shift = 0): Written => {
     const end = position(item.value ?? 0), down = (item.value ?? 0) < 0;
@@ -300,7 +301,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
       referencePlace = { x: Math.min(width - referenceWidth, Math.max(0, referenceAt - referenceWidth / 2)), y: 0, ...size };
     } else {
       const taken = [...drawnBars, ...written.map(({ box }) => ({ ...box, x: box.x - 0.25 * em, width: box.width + 0.5 * em }))];
-      const starts = [left + 4, right - referenceWidth, ...ids.map((_, index) => center(index) - step / 2 - referenceWidth / 2)]
+      const starts = [left + 4, right - referenceWidth, ...labels!.map(({ index }) => center(index) - step / 2 - referenceWidth / 2)]
         .filter((x) => x >= left && x + referenceWidth <= right);
       referencePlace = freePlace([-1.5 * em, 0.2 * em].flatMap((shift) =>
         starts.map((x) => ({ x, y: referenceAt + shift, ...size }))).filter((place) => place.y >= 0), taken);
@@ -317,6 +318,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   const hatch = (column: number) => `${name}-hatch-${column}`;
   const looks = series.map(lookOf);
   const thin = width > 0 && bar < 4;
+  const batch = thin && count * series.length > 300;
   const showHint = anyIncomplete && !noteOnAxis;
   const referenceId = `${id}-reference`;
   /** The bars of a category with their numbers, along the category axis. */
@@ -351,7 +353,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
       <ChartPlot
         ref={plotRef}
         className={classNames?.plot}
-        describedBy={[describedBy, reference && referenceId, !across && (rangeSelection || range.zoomed) && rangeId].filter(Boolean).join(" ") || undefined}
+        describedBy={[describedBy, reference && referenceId, limits.values.length && id + "-limits", !across && (rangeSelection || range.zoomed) && rangeId].filter(Boolean).join(" ") || undefined}
         itemAt={({ x, y }) => Math.floor((across ? y - top : x - left) / (step || 1))}
         layout={across ? "down" : "across"}
         range={rangeSelection && !across ? range : undefined}
@@ -374,10 +376,11 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
           ))}
           {patterns.map(([pattern, slot = 1]) => pattern && <BarPattern key={pattern} id={pattern} slot={slot} />)}
         </defs>
+        <ReferenceMarks limits={limits} vertical={across} position={position} start={across ? top : left} end={across ? base : right} />
         {range.draft && <rect className="idsChart-band" x={center(range.draft[0]) - step / 2} width={(range.draft[1] - range.draft[0] + 1) * step} y={1} height={Math.max(0, base - 1)} />}
         {active !== null && (across
-          ? <rect className="idsChart-band" x={1} width={Math.max(0, width - 2)} y={center(active) - step / 2 + 1} height={Math.max(0, step - 2)} />
-          : <rect className="idsChart-band" x={center(active) - step / 2 + 1} width={Math.max(0, step - 2)} y={1} height={Math.max(0, base - 1)} />)}
+          ? <rect className="idsChart-band" x={1} width={Math.max(0, width - 2)} y={center(active) - step / 2 + Math.min(1, step / 4)} height={step - Math.min(2, step / 2)} />
+          : <rect className="idsChart-band" x={center(active) - step / 2 + Math.min(1, step / 4)} width={step - Math.min(2, step / 2)} y={1} height={Math.max(0, base - 1)} />)}
         <ChartGuides
           across={!across}
           from={across ? top : left}
@@ -387,30 +390,43 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
           {...{ scale, grid, position }}
         />
         <ChartShapes
-          motion={motion && !plain}
-          ids={series.flatMap((item) => ids.map((id) => JSON.stringify([item.key, id])))}
+          motion={motion && !plain && !batch}
+          ids={batch ? [] : series.flatMap((item) => ids.map((id) => JSON.stringify([item.key, id])))}
           values={values.flat()}
           // Lengths from the baseline, so a bar that changes its sign passes through zero.
           scale={{ min: 0, max: scale.max - scale.min }}
           seen={seen}
         >
           {/* The parts of a stack are put together again on the way, so they always touch. */}
-          {(drawn, _clip, shown) => ids.map((id, index) => barsOf(series.map((_, column) => (drawn[column * count + index] ?? 0) * shown), stacked).map((entry) => {
-            const item = series[entry.series];
-            return (
-              <BarShape
-                key={`${id}-${item.key}`}
-                {...looks[entry.series]}
-                color={item.color}
-                series={item.key}
-                fill={incomplete(index) ? `url(#${hatch(entry.series)})` : undefined}
-                end={!entry.outer ? undefined : across ? (entry.to < 0 ? "left" : "right") : entry.to < 0 ? "bottom" : "top"}
-                thin={thin}
-                state={view.stateOf(item.key)}
-                {...frame(index, entry)}
-              />
-            );
-          }))}
+          {(drawn, _clip, shown) => {
+            if (batch) {
+              const paths = series.map(() => ["", ""]);
+              bars.forEach((list, index) => {
+                const part = incomplete(index) ? 1 : 0;
+                for (const entry of list) paths[entry.series][part] += barPath(frame(index, entry));
+              });
+              return series.map((item, column) => (
+                <BarStrip key={item.key} {...looks[column]} series={item.key} color={item.color} state={view.stateOf(item.key)}
+                  path={paths[column][0]} incomplete={paths[column][1]} fill={`url(#${hatch(column)})`} />
+              ));
+            }
+            return ids.map((id, index) => barsOf(series.map((_, column) => (drawn[column * count + index] ?? 0) * shown), stacked).map((entry) => {
+              const item = series[entry.series];
+              return (
+                <BarShape
+                  key={JSON.stringify([item.key, id])}
+                  {...looks[entry.series]}
+                  color={item.color}
+                  series={item.key}
+                  fill={incomplete(index) ? `url(#${hatch(entry.series)})` : undefined}
+                  end={!entry.outer ? undefined : across ? (entry.to < 0 ? "left" : "right") : entry.to < 0 ? "bottom" : "top"}
+                  thin={thin}
+                  state={view.stateOf(item.key)}
+                  {...frame(index, entry)}
+                />
+              );
+            }));
+          }}
         </ChartShapes>
         {reference && <line className="idsChart-reference" {...(across ? { x1: referenceAt, x2: referenceAt, y1: top - 2, y2: base } : { x1: left, x2: right, y1: referenceAt, y2: referenceAt })} />}
         {written.map(({ index, column, value, text: number, box, anchor, inside }) => {
@@ -452,6 +468,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
           );
         })}
       </ChartPlot>
+      <ReferenceKey id={id + "-limits"} limits={limits} format={formatFull} />
       {rangeControls}
     </div>
   );

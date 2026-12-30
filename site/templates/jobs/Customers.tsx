@@ -3,7 +3,7 @@ import {
   Alert, Button, DataGrid, Dialog, DialogActions, DialogContent, DialogTitle, Heading, Select, type DataGridColumn,
 } from "@idenflu/idf-ui-react";
 import { useFocusFallback } from "../shared/hooks";
-import { messageOf } from "../shared/server";
+import { messageOf, Rejection } from "../shared/server";
 import type { Job, Work } from "./api";
 import { jobKinds, type Customer, type JobKind } from "./data";
 import { EmailDialog } from "./EmailDialog";
@@ -14,7 +14,7 @@ const kinds = Object.entries(jobKinds).map(([value, label]) => ({ value, label }
 
 /** 같은 작업을 이미 처리 중인 거래처는 미리 빼서 같은 안내가 두 번 가지 않게 합니다. */
 function StartDialog({ open, jobs, selected, onClose, onStart }: {
-  open: boolean; jobs: Job[]; selected: readonly string[]; onClose: () => void; onStart: (kind: JobKind, ids: string[]) => Promise<unknown>;
+  open: boolean; jobs: Job[]; selected: readonly string[]; onClose: () => void; onStart: (kind: JobKind, ids: string[]) => Promise<void>;
 }) {
   const [kind, setKind] = React.useState("");
   const [issue, setIssue] = React.useState("");
@@ -39,7 +39,7 @@ function StartDialog({ open, jobs, selected, onClose, onStart }: {
       await onStart(kind as JobKind, targets);
       onClose();
     } catch (error) {
-      setFailure(messageOf(error));
+      setFailure(error instanceof Rejection ? messageOf(error) : "작업을 접수하지 못했습니다. 보낸 안내는 없으므로 다시 시작해도 됩니다.");
     } finally {
       setPending(false);
     }
@@ -64,18 +64,25 @@ function StartDialog({ open, jobs, selected, onClose, onStart }: {
   );
 }
 
-export function Customers({ work, heading, onStart, onSaveEmail, onOpenJob }: {
+export function Customers({ work, heading, selected, onSelectedChange, blocked, notice, onStart, onSaveEmail, onOpenJob }: {
   work: Work;
   heading: React.RefObject<HTMLHeadingElement | null>;
-  onStart: (kind: JobKind, ids: string[]) => Promise<unknown>;
+  selected: string[];
+  onSelectedChange: (ids: string[]) => void;
+  /** 접수 여부를 모르는 요청이 있어 새 작업을 시작할 수 없습니다. */
+  blocked: boolean;
+  /** 접수 여부를 확인하는 안내입니다. */
+  notice: React.RefObject<HTMLElement | null>;
+  /** 접수 여부를 모르면 false를 반환합니다. */
+  onStart: (kind: JobKind, ids: string[]) => Promise<boolean>;
   onSaveEmail: (id: string, email: string) => Promise<unknown>;
   onOpenJob: (id: string) => void;
 }) {
   const { customers, jobs } = work;
-  const [selected, setSelected] = React.useState<string[]>([]);
   const [starting, setStarting] = React.useState(false);
   const [editing, setEditing] = React.useState<string | null>(null);
   const keepFocus = useFocusFallback(heading, starting);
+  const keepNotice = useFocusFallback(notice, starting);
   const running = jobs.find((job) => job.status === "running");
 
   const columns: DataGridColumn<Customer>[] = [
@@ -103,14 +110,13 @@ export function Customers({ work, heading, onStart, onSaveEmail, onOpenJob }: {
         <Heading as="h2" size="sm" id="job-customers-title" ref={heading} tabIndex={-1}>거래처 {customers.length}곳</Heading>
         <DataGrid label="거래처" rows={customers} columns={columns} getRowId={(row) => row.id} getRowLabel={(row) => row.name} searchLabel="거래처나 이메일 검색"
           defaultPageSize={10} pageSizeOptions={[10, 20, 50]} cardBreakpoint={640} showDensityToggle={false}
-          selectable showSelectAllResults selectedRowIds={selected} onSelectedRowIdsChange={setSelected}
-          selectionActions={<Button onClick={() => setStarting(true)}>{selected.length}곳에 보내기</Button>} />
+          selectable showSelectAllResults selectedRowIds={selected} onSelectedRowIdsChange={onSelectedChange}
+          selectionActions={<Button disabled={blocked} onClick={() => setStarting(true)}>{selected.length}곳에 보내기</Button>} />
       </section>
       <StartDialog open={starting} jobs={jobs} selected={selected} onClose={() => setStarting(false)}
         onStart={async (kind, ids) => {
-          await onStart(kind, ids);
-          setSelected([]);
-          keepFocus();
+          if (await onStart(kind, ids)) keepFocus();
+          else keepNotice();
         }} />
       <EmailDialog customer={customers.find((customer) => customer.id === editing) ?? null} onClose={() => setEditing(null)} onSave={onSaveEmail} />
     </>

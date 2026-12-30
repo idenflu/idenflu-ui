@@ -1,3 +1,15 @@
+.job-outcome {
+  --ids-field-label-width: 96px;
+
+  width: 320px;
+  max-width: 100%;
+}
+
+.job-pending:focus-visible {
+  outline: 2px solid var(--ids-focus);
+  outline-offset: 2px;
+}
+
 .job-list {
   margin: 0;
   padding: 0;

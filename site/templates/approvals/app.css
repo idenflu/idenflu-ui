@@ -57,12 +57,21 @@
 }
 
 .apv-line > li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ids-space-03);
+  display: grid;
+  gap: var(--ids-space-01);
   padding-block: var(--ids-space-03);
   border-top: 1px solid var(--ids-border-subtle);
+}
+
+.apv-approver {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ids-space-03);
+}
+
+.apv-approver > :first-child {
+  min-width: 0;
 }
 
 .apv-line > li:last-child {
@@ -103,15 +112,20 @@
   max-width: 440px;
 }
 
-/* 오류 문구가 생겨도 삭제 버튼은 입력란 옆에 머뭅니다. */
 .apv-approvers > li {
+  display: grid;
+  gap: var(--ids-space-02);
+}
+
+/* 오류 문구가 생겨도 삭제 버튼은 입력란 옆에 머뭅니다. */
+.apv-approver-field {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: var(--ids-space-02);
 }
 
-.apv-approvers > li > :last-child {
+.apv-approver-field > :last-child {
   margin-top: calc(var(--ids-line-height-caption) + var(--ids-space-01) + 2px);
 }
 
@@ -122,6 +136,28 @@
   gap: var(--ids-space-02);
   padding-top: var(--ids-space-05);
   border-top: 1px solid var(--ids-border);
+}
+
+.apv-policy {
+  flex: 1 1 240px;
+  align-self: center;
+  margin: 0;
+  color: var(--ids-text-secondary);
+}
+
+.apv-race {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-03);
+  padding: var(--ids-space-04);
+  border: 1px dashed var(--ids-border-strong);
+}
+
+.apv-race > p {
+  flex: 1 1 240px;
+  margin: 0;
 }
 
 .apv-saved {
@@ -137,6 +173,7 @@
 }
 
 @media (max-width: 720px) {
+  .apv-policy,
   .apv-saved {
     flex-basis: 100%;
   }

@@ -1,21 +1,20 @@
 import * as React from "react";
 import {
-  Alert, Button, Chip, DropdownMenu, DropdownMenuItem, Heading, IconButton, Select, SelectableList, SelectableListItem, Tabs, useToast,
+  Alert, Button, DropdownMenu, DropdownMenuItem, Heading, IconButton, Select, SelectableList, SelectableListItem, Tabs, useToast,
 } from "@idenflu/idf-ui-react";
 import { MoreHorizontalIcon, PlusIcon } from "@idenflu/idf-ui-react/icons";
 import { ConfirmAction } from "../shared/ConfirmAction";
 import { useFocusFallback, useLast, useMedia, useUnloadGuard } from "../shared/hooks";
 import type { Access, PermissionsApi } from "./api";
-import { actions, type Action, type Permission } from "./data";
+import type { Permission } from "./data";
+import { Impact } from "./Impact";
 import { PermissionTable } from "./PermissionTable";
+import { RoleCompare } from "./RoleCompare";
 import { RoleDialog, type RoleEditing } from "./RoleDialog";
 import { RoleMembers } from "./RoleMembers";
 import { changesOf } from "./rules";
 
 export type Draft = { role: string; permissions: Permission[] };
-
-const Names = ({ label, list }: { label: string; list: readonly Action[] }) =>
-  list.length > 0 && <Chip size="sm" color={label === "추가" ? "success" : "danger"}>{list.map((action) => actions[action]).join("·")} {label}</Chip>;
 
 export function Roles({ api, access, onChange, roleId, onRoleChange, draft, onDraftChange }: {
   api: PermissionsApi;
@@ -30,6 +29,7 @@ export function Roles({ api, access, onChange, roleId, onRoleChange, draft, onDr
   const wide = useMedia("(min-width: 861px)");
   const [tab, setTab] = React.useState("permissions");
   const [editing, setEditing] = React.useState<RoleEditing | null>(null);
+  const [comparing, setComparing] = React.useState(false);
   const [reviewing, setReviewing] = React.useState(false);
   const [removing, setRemoving] = React.useState(false);
   const [leaving, setLeaving] = React.useState<{ next: () => void } | null>(null);
@@ -105,17 +105,20 @@ export function Roles({ api, access, onChange, roleId, onRoleChange, draft, onDr
             <Heading as="h2" size="md" id="perm-role" ref={heading} tabIndex={-1}>{role.name}</Heading>
             <p className="app-note">{role.description || "설명이 없습니다."}</p>
           </div>
-          <DropdownMenu label="역할 관리" placement="bottom-end"
-            trigger={<IconButton label={`${role.name} 역할 관리`} variant="outline" color="secondary"><MoreHorizontalIcon /></IconButton>}
-            onSelect={(value) => guard(() => {
-              onDraftChange(null);
-              if (value === "remove") setRemoving(true);
-              else setEditing({ mode: value as "duplicate" | "rename", role });
-            })}>
-            <DropdownMenuItem value="duplicate">복제</DropdownMenuItem>
-            {!role.system && <DropdownMenuItem value="rename">이름과 설명 변경</DropdownMenuItem>}
-            {!role.system && <DropdownMenuItem value="remove" color="danger" disabled={members.length > 0}>{members.length ? "삭제 (구성원 있음)" : "삭제"}</DropdownMenuItem>}
-          </DropdownMenu>
+          <div className="app-row perm-tools">
+            <Button variant="outline" color="secondary" disabled={roles.length < 2} onClick={() => setComparing(true)}>역할 비교</Button>
+            <DropdownMenu label="역할 관리" placement="bottom-end"
+              trigger={<IconButton label={`${role.name} 역할 관리`} variant="outline" color="secondary"><MoreHorizontalIcon /></IconButton>}
+              onSelect={(value) => guard(() => {
+                onDraftChange(null);
+                if (value === "remove") setRemoving(true);
+                else setEditing({ mode: value as "duplicate" | "rename", role });
+              })}>
+              <DropdownMenuItem value="duplicate">복제</DropdownMenuItem>
+              {!role.system && <DropdownMenuItem value="rename">이름과 설명 변경</DropdownMenuItem>}
+              {!role.system && <DropdownMenuItem value="remove" color="danger" disabled={members.length > 0}>{members.length ? "삭제 (구성원 있음)" : "삭제"}</DropdownMenuItem>}
+            </DropdownMenu>
+          </div>
         </div>
         <Tabs label="역할 설정" value={tab} onValueChange={setTab} items={[
           { value: "permissions", label: "메뉴 권한", content: permissionTab },
@@ -123,6 +126,7 @@ export function Roles({ api, access, onChange, roleId, onRoleChange, draft, onDr
         ]} />
       </section>
 
+      <RoleCompare access={access} role={role} edited={permissions} open={comparing} onClose={() => setComparing(false)} />
       <RoleDialog api={api} editing={editing} onClose={() => setEditing(null)}
         onSaved={(next, id, name) => {
           onChange(next);
@@ -137,14 +141,7 @@ export function Roles({ api, access, onChange, roleId, onRoleChange, draft, onDr
           toast.show({ severity: "success", message: `${role.name}의 권한을 저장했습니다.` });
           keepFocus();
         }}>
-        <div className="app-stack">
-          <ul className="perm-changes">
-            {changes.map((change) => (
-              <li key={change.menu}><span>{change.menu}</span><span className="app-row"><Names label="추가" list={change.added} /><Names label="해제" list={change.removed} /></span></li>
-            ))}
-          </ul>
-          <p>{members.length ? `${members.slice(0, 3).map((user) => user.name).join(", ")}${members.length > 3 ? ` 외 ${members.length - 3}명` : ""}에게 바로 적용합니다.` : "아직 구성원이 없어 바로 영향을 받는 사람은 없습니다."}</p>
-        </div>
+        <Impact changes={changes} members={members} />
       </ConfirmAction>
       <ConfirmAction open={leaving !== null} onClose={() => setLeaving(null)} title="바꾼 권한을 버릴까요?" confirmLabel="버리기" cancelLabel="계속 편집" destructive
         onConfirm={() => leave?.next()}>

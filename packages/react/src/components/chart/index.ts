@@ -6,3 +6,5 @@ export * from "./ProportionBar";
 export * from "./PieChart";
 export * from "./ChartMarker";
 export type * from "./chart-types";
+export * from "./WaterfallChart";
+export * from "./GaugeChart";

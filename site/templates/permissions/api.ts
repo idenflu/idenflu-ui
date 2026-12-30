@@ -30,7 +30,10 @@ export function createPermissionsApi(empty: boolean) {
     savePermissions: (id: string, permissions: Permission[]) => respond("write", () => {
       const role = find(id);
       if (role.system) throw new Rejection("기본 역할의 권한은 바꿀 수 없습니다.");
-      record(role.name, changesOf(role.permissions, permissions).map(describe).join(", "));
+      const changes = changesOf(role.permissions, permissions);
+      // 응답을 받지 못해 같은 요청을 다시 보내도 이력은 한 번만 남깁니다.
+      if (!changes.length) return access();
+      record(role.name, changes.map(describe).join(", "));
       roles = roles.map((item) => (item.id === id ? { ...item, permissions } : item));
       return access();
     }),

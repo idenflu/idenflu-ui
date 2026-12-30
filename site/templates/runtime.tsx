@@ -25,6 +25,14 @@ const apps: Record<TemplateId, () => Promise<{ App: React.ComponentType }>> = {
   quotes: () => import("./quotes/App"),
   inspections: () => import("./inspections/App"),
   attendance: () => import("./attendance/App"),
+  settlement: () => import("./settlement/App"),
+  budget: () => import("./budget/App"),
+  cms: () => import("./cms/App"),
+  sales: () => import("./sales/App"),
+  audit: () => import("./audit/App"),
+  projects: () => import("./projects/App"),
+  assets: () => import("./assets/App"),
+  settings: () => import("./settings/App"),
 };
 
 /** The CSS each screen has in a download. Like the screen itself, only the opened one is loaded. */
@@ -46,6 +54,14 @@ const styles: Record<TemplateId, () => Promise<{ default: { css: string } }>> = 
   quotes: () => import("../dist/template-styles-quotes.json"),
   inspections: () => import("../dist/template-styles-inspections.json"),
   attendance: () => import("../dist/template-styles-attendance.json"),
+  settlement: () => import("../dist/template-styles-settlement.json"),
+  budget: () => import("../dist/template-styles-budget.json"),
+  cms: () => import("../dist/template-styles-cms.json"),
+  sales: () => import("../dist/template-styles-sales.json"),
+  audit: () => import("../dist/template-styles-audit.json"),
+  projects: () => import("../dist/template-styles-projects.json"),
+  assets: () => import("../dist/template-styles-assets.json"),
+  settings: () => import("../dist/template-styles-settings.json"),
 };
 
 /**

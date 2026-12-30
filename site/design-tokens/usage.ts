@@ -75,6 +75,7 @@ export const componentDocuments: Readonly<Record<string, string>> = {
   FileUpload: "components/file-upload",
   FilterBar: "components/filter-bar",
   GanttChart: "components/gantt-chart",
+  GaugeChart: "components/charts",
   Grid: "components/grid",
   Heading: "components/typography",
   Icon: "foundations/icons",
@@ -118,6 +119,7 @@ export const componentDocuments: Readonly<Record<string, string>> = {
   TreeGrid: "components/tree-grid",
   TreeSelect: "components/tree-select",
   Typography: "components/typography",
+  WaterfallChart: "components/charts",
 };
 
 /**

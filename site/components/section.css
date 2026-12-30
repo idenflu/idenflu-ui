@@ -23,6 +23,19 @@
   }
 }
 
+/* The first example follows the page summary or the collapsed contents. */
+.route-view > .idenflu-ui-section:first-child {
+  padding-block-start: var(--ids-space-06);
+
+  @media (max-width: 600px) {
+    padding-block-start: var(--ids-space-05);
+
+    & > .idenflu-ui-section-content {
+      margin-top: var(--ids-space-04);
+    }
+  }
+}
+
 .idenflu-ui-section-content {
   display: grid;
   gap: var(--ids-space-04);

@@ -31,14 +31,14 @@ test('card variants use the public stylesheet, shared radius and style overrides
   await expect(card).toHaveCSS('border-radius', '0px');
   await expect(card).toHaveCSS('padding', '24px');
   await expect(card).toHaveCSS('border-top-width', '1px');
-  await expect(card).toHaveCSS('border-color', theme === 'dark' ? 'rgb(79, 79, 79)' : 'rgb(207, 207, 207)');
-  await expect(card).toHaveCSS('background-color', theme === 'dark' ? 'rgb(41, 41, 41)' : 'rgb(255, 255, 255)');
+  await expect(card).toHaveCSS('border-color', theme === 'dark' ? 'rgb(64, 64, 64)' : 'rgb(207, 207, 207)');
+  await expect(card).toHaveCSS('background-color', theme === 'dark' ? 'rgb(38, 38, 38)' : 'rgb(255, 255, 255)');
   const fill = page.locator('#fill');
   await expect(fill).toHaveCSS('border-radius', '0px');
   await expect(fill).toHaveCSS('padding', '24px');
   await expect(fill).toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
   await expect(fill).toHaveCSS('box-shadow', 'none');
-  await expect(fill).toHaveCSS('background-color', theme === 'dark' ? 'rgb(41, 41, 41)' : 'rgb(245, 245, 245)');
+  await expect(fill).toHaveCSS('background-color', theme === 'dark' ? 'rgb(38, 38, 38)' : 'rgb(245, 245, 245)');
   await expect(fill.getByRole('textbox')).toHaveCSS('border-color', theme === 'dark' ? 'rgb(121, 121, 121)' : 'rgb(136, 136, 136)');
   expect((await fill.boundingBox()).height).toBe((await page.locator('#string').boundingBox()).height);
   await page.evaluate(() => document.documentElement.style.setProperty('--ids-control-radius', '6px'));
@@ -46,7 +46,7 @@ test('card variants use the public stylesheet, shared radius and style overrides
   await expect(fill).toHaveCSS('border-radius', '6px');
   await expect(page.locator('#string')).toHaveCSS('border-radius', '16px');
   await expect(page.locator('#style')).toHaveCSS('border-radius', '3px');
-  await expect(page.locator('#style')).toHaveCSS('background-color', 'rgb(41, 41, 41)');
+  await expect(page.locator('#style')).toHaveCSS('background-color', 'rgb(38, 38, 38)');
   const title = card.getByRole('heading', { level: 2, name: 'Title', exact: true });
   const description = card.locator('.idsCard-description');
   await expect(title).toHaveClass('idsCard-title');

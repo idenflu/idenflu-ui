@@ -137,7 +137,6 @@ export function DataGridPlaygroundDemos() {
           controls={dataGridPlaygroundControls}
           defaults={dataGridPlaygroundDefaults}
           code={dataGridPlaygroundCode}
-          editable
         >
           {(values) => <DataGridPlaygroundExample values={values} />}
         </PropsPlayground>

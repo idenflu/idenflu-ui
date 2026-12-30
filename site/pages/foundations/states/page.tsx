@@ -35,48 +35,35 @@ export function StateDemos() {
         title="버튼 상태"
         description="기본·호버·눌림·포커스 모양을 나란히 비교합니다. 비활성과 처리 중 상태에서는 실행을 막습니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, md: 3 }}
-          gap={24}
-          alignItems="start"
-          className="site-size-grid"
-        >
-          {buttonStates.map((item) => (
-            <div
-              className="site-example site-stack"
-              key={item.label}
-            >
-              <span className="site-caption">{item.label}</span>
-              <div>
+        <div className="site-example">
+          <div className="site-button-states">
+            {buttonStates.map((item) => (
+              <div key={item.label}>
+                <span className="site-caption">{item.label}</span>
                 <Button
                   className={item.state || undefined}
                   aria-label={`${item.label} 상태 저장 버튼`}
-                  onClick={() =>
-                    setFeedback(`${item.label} 상태 버튼을 눌렀습니다.`)
-                  }
+                  onClick={() => setFeedback(`${item.label} 상태 버튼을 눌렀습니다.`)}
                 >
                   저장
                 </Button>
               </div>
-            </div>
-          ))}
-          <div className="site-example site-stack">
-            <span className="site-caption">비활성</span>
+            ))}
+          </div>
+          <div className="site-button-states">
             <div>
+              <span className="site-caption">비활성</span>
               <Button disabled>저장</Button>
             </div>
-          </div>
-          <div className="site-example site-stack">
-            <span className="site-caption">처리 중</span>
             <div>
+              <span className="site-caption">처리 중</span>
               <Button disabled aria-busy="true">
                 <Spinner size="sm" label="저장 중" />
                 저장 중
               </Button>
             </div>
           </div>
-        </Grid>
+        </div>
         <p className="component-helper" role="status">
           {feedback}
         </p>

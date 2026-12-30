@@ -27,7 +27,7 @@ export function DateTimeAPIReference() {
       ['secondStep','1','초 선택과 직접 입력의 단위입니다. 60을 나누어떨어지게 하는 양의 정수를 지정합니다.'],
       ['required / disabled / readOnly','false','필수값, 비활성, 읽기 전용 상태입니다. 비활성 값은 FormData에서 제외하며 읽기 전용 값은 포함합니다. required는 라벨에 필수 표시를 추가합니다.'],
       ['size','md','텍스트 필드와 같은 높이·간격·아이콘 크기 토큰을 사용합니다.'],
-      ['variant',"'default'",'입력 영역의 스타일입니다. default는 기존 테두리, fill은 채운 배경과 얇은 하단선입니다. 읽기 전용은 채우지 않고 옅은 테두리로, 비활성은 하단선 없이 표시합니다. DateTimePicker는 입력과 선택 버튼을, DateTimeRangePicker는 시작·구분자·종료·버튼을 하나의 영역으로 채웁니다. 마우스를 올리면 전체 테두리를, 입력에 포커스하면 포커스 링을 표시합니다. 달력·시간 선택 패널의 스타일과 키보드 조작은 같습니다.'],
+      ['variant',"'default'",'입력 영역의 스타일입니다. default는 기존 테두리, fill은 채운 배경과 얇은 하단선입니다. 읽기 전용은 기본형과 같은 옅은 배경과 테두리로, 비활성은 하단선 없이 표시합니다. DateTimePicker는 입력과 선택 버튼을, DateTimeRangePicker는 시작·구분자·종료·버튼을 하나의 영역으로 채웁니다. 마우스를 올리면 전체 테두리를, 입력에 포커스하면 포커스 링을 표시합니다. 달력·시간 선택 패널의 스타일과 키보드 조작은 같습니다.'],
       ['helperText / error','undefined','보조 설명과 외부 오류 메시지입니다. error는 React 노드이며 내부 오류보다 우선하고 실제 입력의 설명으로 연결합니다. 외부 error는 문구와 aria-invalid에만 반영하므로 폼 제출을 막지 않습니다. 브라우저의 폼 검증에는 필드의 형식·범위·필수 조건만 사용합니다.'],
       ['onValidityChange','undefined','입력한 글자를 값으로 확정할 수 있는지가 바뀌면 (valid, message)로 호출합니다. 잘못 입력한 동안에는 onValueChange가 호출되지 않아 앱에 이전 값이 남아 있으므로, valid가 false이면 저장을 막으세요. message는 이유를 설명하는 문구이고 유효하면 빈 문자열입니다. 처음부터 잘못된 값이나 비어 있는 필수 입력은 화면에 표시한 직후 호출합니다. 외부 error는 포함하지 않으며 비활성과 읽기 전용은 유효한 상태로 봅니다.'],
       ['ref','undefined','실제 input을 가리킵니다. 범위의 표준 ref는 시작 input입니다. ref.current?.focus()로 오류 포커스를 이동합니다.'],

@@ -31,7 +31,7 @@ const blocks = css => [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, selector
 const scope = theme => theme === 'dark' ? ':root[data-theme="dark"]' : ':root[data-theme="light"]';
 const resolve = (styles, value) => value.startsWith('var(') ? resolve(styles, styles.get(value.slice(4, -1))) : value;
 const ratio = (api, foreground, background) => api.contrastRatio(foreground, background);
-const canvasOf = theme => theme === 'dark' ? '#1d1d1d' : '#ffffff';
+const canvasOf = theme => theme === 'dark' ? '#141414' : '#ffffff';
 
 const combinations = [['light', '#ffeb3b'], ['dark', '#134674'], ['light', '#767676'], ['dark', '#ffeb3b'], ['light', '#ffffff'], ['dark', '#000000'], ['light', '#4263cc']];
 

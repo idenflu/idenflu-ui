@@ -1,3 +1,4 @@
+import { chartNumber } from "./chart-numbers";
 import * as React from "react";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
@@ -307,7 +308,7 @@ export function useChartData<T>(
 ) {
   const { locale, messages: { chart: text } } = useLocale();
   const cell = (row: T, key: string) => (row as Readonly<Record<string, unknown>>)[key];
-  const plain = (number: number) => number.toLocaleString(locale);
+  const plain = chartNumber(locale);
   const invalid = new Set<string>();
   const values = keys.map((key) => data.map((row): ChartValue => {
     const number = cell(row, key);

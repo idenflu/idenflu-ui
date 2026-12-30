@@ -124,8 +124,9 @@ test('motion travels with theme settings, including the styles of a downloaded a
     assert.deepEqual(theme.requestedTheme(url.searchParams).settings, settings);
     assert.deepEqual(theme.parseThemeSettings(files['src/theme/theme.json']), {settings});
     assert.ok(files['index.html'].includes(`data-motion="${motion}"`));
-    if (motion === 'none') assert.match(files['src/theme/theme.css'], /--ids-motion-normal: 0ms;[\s\S]*animation: none;/);
-    if (motion === 'quick') assert.match(files['src/theme/theme.css'], /--ids-motion-normal: 120ms;/);
+    // The package's data-motion styles also honor the operating system's motion preference.
+    assert.equal(files['src/theme/theme.css'], theme.themeCssFile(settings));
+    assert.doesNotMatch(files['src/theme/theme.css'], /--ids-motion-normal:|animation: none;/);
   }
   assert.doesNotMatch(theme.themeJsonFile(plain), /"motion"/);
 });

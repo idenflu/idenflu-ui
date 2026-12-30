@@ -15,6 +15,23 @@
   gap: var(--ids-space-02) var(--ids-space-04);
   min-width: 0;
 }
+/* Keep the toggle inside the panel for dialog focus, beside the section title in normal view. */
+@media (width > 900px) {
+  .site-expandable-heading {
+    position: relative;
+
+    & .idenflu-ui-section-title {
+      min-height: var(--ids-control-base-height);
+      padding-inline-end: 9em;
+    }
+
+    & .site-expandable:not([data-expanded]) .site-expandable-bar {
+      position: absolute;
+      inset-block-start: var(--ids-space-06);
+      inset-inline-end: 0;
+    }
+  }
+}
 .site-expandable-hint {
   display: none;
   color: var(--ids-text-secondary);

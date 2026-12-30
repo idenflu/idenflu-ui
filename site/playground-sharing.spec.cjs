@@ -11,10 +11,12 @@ const withProps = (name, settings) => `${pages[name]}&props=${encodeURIComponent
 
 function editor(page, name) {
   const root = page.getByRole('group', {name: `${name} 조합 편집기`, exact: true});
+  const variant = root.getByRole('combobox', {name: /^variant:/});
   const group = prop => root.getByRole('group', {name: prop, exact: true});
   return {
     root,
     group,
+    variant,
     preview: root.getByRole('region', {name: `${name} 미리보기`, exact: true}),
     code: root.getByRole('region', {name: `${name} 조합 코드`, exact: true}),
     handle: root.getByRole('separator', {name: `${name} 미리보기 너비`, exact: true}),
@@ -23,10 +25,19 @@ function editor(page, name) {
     toggle: prop => root.getByRole('switch', {name: prop, exact: true}),
     button: label => root.getByRole('button', {name: label, exact: true}),
     async choose(prop, value) {
-      await this.option(prop, value).press('Enter');
-      await expect(this.option(prop, value)).toHaveAttribute('aria-pressed', 'true');
+      if (name === 'Button' && prop === 'variant') {
+        await variant.press('Enter');
+        await page.getByRole('option', {name: value, exact: true}).click();
+      } else {
+        await this.option(prop, value).press('Enter');
+      }
+      await this.expectChoice(prop, value);
     },
     async expectChoice(prop, value) {
+      if (name === 'Button' && prop === 'variant') {
+        await expect(variant).toHaveAccessibleName(`variant: ${value}`);
+        return;
+      }
       await expect(this.option(prop, value)).toHaveAttribute('aria-pressed', 'true');
     },
     async copyLink() {
@@ -56,12 +67,12 @@ test('only props that differ from the defaults are marked, in words and in the c
   await button.choose('variant', 'outline');
   await button.toggle('disabled').press('Space');
   await expect(button.marks).toHaveText(['변경됨 · 기본값 default', '변경됨 · 기본값 꺼짐']);
-  await expect(button.group('variant')).toHaveAccessibleDescription('변경됨 · 기본값 default');
+  await expect(button.variant).toHaveAccessibleDescription('변경됨 · 기본값 default');
   await expect(button.toggle('disabled')).toHaveAccessibleDescription('변경됨 · 기본값 꺼짐');
   await expect(button.group('size')).toHaveAccessibleDescription('');
   await button.choose('variant', 'default');
   await expect(button.marks).toHaveText(['변경됨 · 기본값 꺼짐']);
-  await expect(button.group('variant')).toHaveAccessibleDescription('');
+  await expect(button.variant).toHaveAccessibleDescription('');
   expect(await noOverflow(page)).toBe(true);
 
   await button.button('기본값으로 되돌리기').press('Enter');

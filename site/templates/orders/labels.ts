@@ -1,7 +1,7 @@
 import type { Line, OrderStatus, Product } from "./data";
 
-export const statusColors: Record<OrderStatus, "info" | "warning" | "success" | "neutral"> = {
-  paid: "info", ready: "warning", shipped: "success", cancelled: "neutral",
+export const statusColors: Record<OrderStatus, "info" | "success" | "neutral"> = {
+  paid: "info", ready: "neutral", shipped: "success", cancelled: "neutral",
 };
 export const productOf = (products: readonly Product[], id: string) => products.find((product) => product.id === id)!;
 export const totalOf = (products: readonly Product[], lines: readonly Line[]) =>

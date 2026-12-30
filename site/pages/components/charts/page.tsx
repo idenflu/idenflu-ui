@@ -1,3 +1,7 @@
+import { DailyVolume } from "./dense.example";
+import { TemperatureLimits } from "./references.example";
+import { Capacity } from "./gauge.example";
+import { InventoryChanges } from "./waterfall.example";
 import {
   Alert, AlertDescription, AlertTitle, CodeBlock, Table, TableBody, TableCell, TableContainer, TableHeader, TableHeaderCell, TableRow,
 } from "@idenflu/idf-ui-react";
@@ -29,7 +33,7 @@ export function ChartsPage() {
       <Alert severity="info">
         <AlertTitle>실험 단계의 차트</AlertTitle>
         <AlertDescription>
-          BarChart, LineChart, ComboChart, PieChart, ProportionBar와 Sparkline을 React 패키지에서 가져와 쓸 수 있습니다. 실험 단계에서는 속성 이름과 기본 스타일이 바뀔 수 있으니 업데이트할 때 변경 이력을 확인하세요.
+          BarChart, LineChart, ComboChart, PieChart, ProportionBar, Sparkline, WaterfallChart와 GaugeChart를 React 패키지에서 가져와 쓸 수 있습니다. 실험 단계에서는 속성 이름과 기본 스타일이 바뀔 수 있으니 업데이트할 때 변경 이력을 확인하세요.
         </AlertDescription>
       </Alert>
       <Section
@@ -110,6 +114,42 @@ export function ChartsPage() {
           <li>선의 값이 없으면 그 자리에서 끊고 같은 달의 막대는 표시합니다. 0은 값으로 그립니다.</li>
           <li>모든 항목의 목표가 같으면 BarChart의 <code>referenceLine</code>을 사용하세요. 막대나 선만 있으면 BarChart와 LineChart가 숫자와 이름을 더 자세히 표시합니다.</li>
         </ul>
+      </Section>
+      <Section
+        id="charts-waterfall"
+        numbered={false}
+        title="폭포 차트로 재고 변동 보기"
+        description="입고와 출고를 차례로 반영해 장부 수량을 계산합니다. 장부 소계 101개에 반품과 폐기를 반영한 기말 수량은 112개입니다. 항목을 선택하면 증감과 누계를 함께 읽을 수 있습니다."
+      >
+        <InventoryChanges />
+        <CodeBlock code={sources["charts/waterfall"]} language="tsx" copy maxHeight={480} filename="InventoryChanges.tsx" aria-label="폭포 차트로 재고 변동 보기 코드" />
+      </Section>
+      <Section
+        id="charts-gauge"
+        numbered={false}
+        title="게이지로 설비 부하율 보기"
+        description="부하율을 바꿔 목표 위치와 상태를 확인하세요. 70%부터 주의, 90%부터 과부하입니다. 정확한 값과 상태를 글자로도 표시합니다."
+      >
+        <Capacity />
+        <CodeBlock code={sources["charts/gauge"]} language="tsx" copy maxHeight={480} filename="Capacity.tsx" aria-label="게이지로 설비 부하율 보기 코드" />
+      </Section>
+      <Section
+        id="charts-references"
+        numbered={false}
+        title="기준선과 정상·주의 구간"
+        description="온도가 정상 범위를 벗어나는 시점을 확인하세요. 막대와 선에는 referenceLines와 referenceBands를 지정합니다. 복합 차트에서는 leftAxis 또는 rightAxis에 해당 단위의 기준을 넣습니다."
+      >
+        <TemperatureLimits />
+        <CodeBlock code={sources["charts/references"]} language="tsx" copy maxHeight={480} filename="TemperatureLimits.tsx" aria-label="기준선과 정상·주의 구간 코드" />
+      </Section>
+      <Section
+        id="charts-dense"
+        numbered={false}
+        title="긴 기간의 데이터 탐색"
+        description="365일을 선택한 뒤 좌우로 드래그하거나 시작과 끝을 바꿔 확대하세요. 촘촘한 막대는 한 계열의 도형을 묶어 그립니다. 선은 같은 픽셀의 첫 값과 끝값, 최솟값과 최댓값을 남깁니다. 방향키와 CSV는 표시 기간의 모든 원본 항목을 사용합니다."
+      >
+        <DailyVolume />
+        <CodeBlock code={sources["charts/dense"]} language="tsx" copy maxHeight={480} filename="DailyVolume.tsx" aria-label="긴 기간의 데이터 탐색 코드" />
       </Section>
       <Section
         id="charts-compare"
@@ -308,8 +348,8 @@ export function ChartsPage() {
       <Section
         id="charts-decisions"
         numbered={false}
-        title="차트 12종 선별 결과"
-        description="8가지 표현을 컴포넌트 5개로 묶고 1종은 문서 예제로 둡니다. 나머지 3종은 실제 화면에서 필요해질 때 다시 검토합니다."
+        title="차트 14종 선별 결과"
+        description="11가지 표현을 컴포넌트 8개로 제공하고 목표 대비 막대는 문서 예제로 둡니다. 히트맵과 산점도는 사용처가 생기면 다시 검토합니다."
       >
         <ChartDecisionTable />
       </Section>

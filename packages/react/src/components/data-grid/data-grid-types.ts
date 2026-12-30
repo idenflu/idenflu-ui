@@ -374,6 +374,11 @@ export interface DataGridProps<T> extends FocusWithinProps {
   /** 툴바에 표시할 제목입니다. 그리드, 표와 페이지 이동의 접근 가능한 이름으로도 사용합니다. */
   label: string;
   /**
+   * 툴바에서 제목을 숨깁니다. 건수와 그리드, 표, 페이지 이동의 접근 가능한 이름은 유지합니다.
+   * @defaultValue false
+   */
+  hideLabel?: boolean;
+  /**
    * 전체 데이터입니다. 검색, 필터, 정렬, 페이지 이동은 이 배열에서 처리하며 원본은 바꾸지
    * 않습니다. 서버에서 한 페이지씩 받으면 server를 함께 지정하고 현재 페이지의 행만 전달합니다.
    */

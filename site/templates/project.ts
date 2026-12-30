@@ -22,6 +22,14 @@ const loaders: Record<TemplateId, () => Promise<{ default: ProjectFiles }>> = {
   quotes: () => import("../dist/template-quotes.json"),
   inspections: () => import("../dist/template-inspections.json"),
   attendance: () => import("../dist/template-attendance.json"),
+  settlement: () => import("../dist/template-settlement.json"),
+  budget: () => import("../dist/template-budget.json"),
+  cms: () => import("../dist/template-cms.json"),
+  sales: () => import("../dist/template-sales.json"),
+  audit: () => import("../dist/template-audit.json"),
+  projects: () => import("../dist/template-projects.json"),
+  assets: () => import("../dist/template-assets.json"),
+  settings: () => import("../dist/template-settings.json"),
 };
 
 /** The files of a template as they are, or with the edited theme in them. */

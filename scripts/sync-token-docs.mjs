@@ -36,7 +36,7 @@ export const styleRoles = [
   ['--ids-border-disabled', '비활성 컨트롤 경계'],
   ['--ids-control-border', '슬라이더 트랙·달력의 오늘 표시 등 컨트롤 경계'],
   ['--ids-control-border-hover', '컨트롤 경계 호버'],
-  ['--ids-primary', '링크·선택·주요 버튼 배경'],
+  ['--ids-primary', '링크·선택·라이트 주요 버튼 배경'],
   ['--ids-focus', '키보드 포커스'],
 ];
 

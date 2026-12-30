@@ -1,18 +1,14 @@
 const {test, expect} = require('@playwright/test');
 const {readFileSync} = require('node:fs');
-const {editor: playgroundEditor, markup, noOverflow, write} = require('./tests/playground.cjs');
+const {documentEditors, editor: playgroundEditor, markup, noOverflow, sectionId, write} = require('./tests/playground.cjs');
 
 // 코드 직접 수정 on the playground page, which offers it for every editor. The errors, the keyboard
 // and Korean input are the same as in a document and are covered by playground-code-editing.spec.cjs.
 const address = (name, settings = '') => {
-  const id = `${name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()}-playground-title`;
-  return `/index.html#/playground?section=${id}${settings && `&props=${encodeURIComponent(settings)}`}`;
+  return `/index.html#/playground?section=${sectionId(name)}-title${settings && `&props=${encodeURIComponent(settings)}`}`;
 };
-const editorNames = [
-  ['Checkbox', 'Radio', 'Switch', 'DatePicker', 'DateRangePicker', 'FileUpload', 'FilterBar', 'NumberField', 'Select', 'SearchSelect', 'MultiSelect', 'TextField', 'TextArea'],
-  ['Button', 'IconButton', 'Link', 'Badge', 'BarChart', 'LineChart', 'ComboChart', 'PieChart', 'ProportionBar', 'Sparkline', 'Chip', 'DataGrid', 'GanttChart', 'KanbanBoard'],
-  ['DescriptionList', 'Heading', 'Text', 'Caption', 'Table', 'TreeGrid', 'Alert', 'Spinner', 'Dialog', 'ConfirmDialog', 'Drawer', 'Tabs'],
-];
+const every = Object.values(documentEditors).flat();
+const editorNames = [every.slice(0, 13), every.slice(13, 27), every.slice(27)];
 const start = (page, name) => {
   const playground = playgroundEditor(page, name);
   const {root} = playground;

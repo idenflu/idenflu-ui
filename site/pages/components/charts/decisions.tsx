@@ -15,15 +15,17 @@ const forms: readonly Decision[] = [
   ["08 도넛과 파이", "2순위", "PieChart", "한 시점의 구성비를 표 없이 카드 하나에 보여줍니다. 데이터는 05와 같고 variant로 가운데를 비웁니다. 처리율 같은 단일 비율은 수치로 적습니다."],
   ["09 목표 대비 막대", "—", "문서 예제", "목표선과 실적, 미달 표시를 조합합니다. 서로 다른 목표 구간을 쓰는 화면이 반복되면 다시 검토합니다."],
   ["10 히트맵", "—", "보류", "두 축의 구간 비교가 두 화면 이상에서 필요하면 색 단계와 셀 이동 방식을 정합니다."],
-  ["11 폭포 차트", "—", "보류", "증감 기여도 분석이 두 화면 이상에서 필요하면 음수, 소계와 합계 규칙을 정합니다."],
+  ["11 폭포 차트", "4순위", "WaterfallChart", "시작값에서 증감 내역을 따라가며 소계와 마지막 잔액을 확인합니다."],
   ["12 산점도", "—", "보류", "두 수치의 관계를 탐색하는 화면이 생기면 점 겹침과 선택 방식을 정합니다."],
+  ["13 막대와 선의 복합 차트", "4순위", "ComboChart", "같은 기간의 수량과 처리율을 비교합니다. 단위가 다를 때만 축을 나눕니다."],
+  ["14 게이지", "4순위", "GaugeChart", "현재값을 목표값 및 정상·주의 구간과 비교합니다."],
 ];
 
 export function ChartDecisionTable() {
   return (
     <TableContainer label="유형별 우선순위와 선정 근거">
       <Table size="sm" className="chart-decisions">
-        <caption className="sr-only">차트 12종의 우선순위, 제공 방식과 판단 근거</caption>
+        <caption className="sr-only">차트 14종의 우선순위, 제공 방식과 판단 근거</caption>
         <TableHeader>
           <TableRow>
             <TableHeaderCell scope="col">유형</TableHeaderCell>

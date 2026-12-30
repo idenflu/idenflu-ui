@@ -386,7 +386,7 @@ test('Table and DataGrid share selected, selected-hover and hover rows across pi
     label:'프로젝트 그리드', className:'app-grid', getRowId:row => row.id, selectable:true, defaultSelectedRowIds:['a'],
     rows:[{id:'a', name:'디자인 시스템', updated:'3일 전'}, {id:'b', name:'브랜드 가이드', updated:'어제'}, {id:'c', name:'웹사이트 개선', updated:'오늘'}],
     columns:[
-      {id:'name', header:'이름', accessor:row => row.name, pinned:'start', width:160},
+      {id:'name', header:'이름', accessor:row => row.name, cell:row => h('span', {className:'accent'}, row.name), pinned:'start', width:160},
       {id:'updated', header:'수정일', accessor:row => row.updated, cell:row => h('span', {className:'secondary'}, row.updated), width:160},
     ],
   });
@@ -408,6 +408,7 @@ test('Table and DataGrid share selected, selected-hover and hover rows across pi
     }
   };
   await expectTableRow(selected, t['surface-selected'], 'selected');
+  const defaultAccent = await selected.locator('.accent').evaluate(el => getComputedStyle(el).color);
   expect(await boxShadow(selected.getByRole('cell').first())).toContain(rgb(t.primary));
   if (hover) {
     await other.hover();
@@ -415,6 +416,9 @@ test('Table and DataGrid share selected, selected-hover and hover rows across pi
     await expectTableRow(selected, t['surface-selected'], 'selected next to a hovered row');
     await selected.hover();
     await expectTableRow(selected, t['surface-selected-hover'], 'selected and hovered');
+    if (theme === 'dark') await expectReadable(selected.locator('.accent'), 'dark Table link over selected hover', 5);
+    else await expect(selected.locator('.accent')).toHaveCSS('color', defaultAccent);
+    await expect(other.locator('.accent')).toHaveCSS('color', defaultAccent);
   }
 
   const gridRoot = page.getByRole('group', {name:'프로젝트 그리드', exact:true});
@@ -439,8 +443,11 @@ test('Table and DataGrid share selected, selected-hover and hover rows across pi
     await gridRow('a').hover();
     // Same rule as Table: a hovered selected row takes the selected hover tone.
     await expectGridRow('a', t['surface-selected-hover'], 'selected and hovered');
+    if (theme === 'dark') await expectReadable(gridRow('a').locator('.accent'), 'dark pinned link over selected hover', 5);
     await gridRow('c').hover();
     await expectGridRow('c', t['surface-hover'], 'hovered');
+    await expect(gridRow('a').locator('.accent')).toHaveCSS('color', defaultAccent);
+    await expect(gridRow('c').locator('.accent')).toHaveCSS('color', defaultAccent);
     await page.mouse.move(0, 0);
   }
 

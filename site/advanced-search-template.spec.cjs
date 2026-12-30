@@ -270,6 +270,118 @@ test('a failed search keeps the conditions and unreadable storage is ignored', b
   await expect(button(page, '저장한 조건 3개')).toBeVisible();
 });
 
+const opened = page => page.locator('.adv-detail');
+const titles = page => page.locator('.adv-search [data-ticket]');
+/** Sorts by title, opens the second page and returns the row in the middle of it. */
+const secondPage = async page => {
+  await button(page, '조건 추가').click();
+  await chooseMany(page, row(page, '1번째 조건'), '상태 값', ['대기', '처리 중']);
+  await button(page, '적용').click();
+  await expect(applied(page)).toContainText('상태: 대기, 처리 중');
+  await expect(result(page)).toHaveText(/ \d+건$/);
+  const total = Number((await result(page).textContent()).match(/\d+/)[0]);
+  expect(total).toBeGreaterThan(13);
+  const sort = page.getByRole('combobox', {name: /정렬/}).first();
+  if (await sort.isVisible()) {
+    await sort.click();
+    await page.getByRole('option', {name: /문의/}).first().click();
+  } else await page.getByRole('columnheader', {name: /문의/}).getByRole('button').first().click();
+  await button(page, /다음 페이지|^다음$/).click();
+  await expect(page.getByText(new RegExp(`^11–\\d+ / ${total}개 항목`))).toBeVisible();
+  return {order: await titles(page).allTextContents(), target: titles(page).nth(2)};
+};
+
+test('a ticket opened from the second page returns to the same conditions, order, place and row', both, async ({page}) => {
+  await open(page);
+  const {order, target} = await secondPage(page), name = await target.textContent();
+  // A condition being edited and an amount that cannot be read are not applied and not lost.
+  await button(page, '조건 추가').click();
+  const draft = row(page, '2번째 조건');
+  await choose(page, draft, '항목', '주문 금액');
+  const amount = draft.getByRole('spinbutton', {name: '주문 금액 값'});
+  await amount.fill('많이');
+  await target.focus();
+  await target.evaluate(node => node.scrollIntoView({block: 'center'}));
+  const top = await page.evaluate(() => scrollY);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', {level: 1, name})).toBeFocused();
+  await expect(opened(page)).toContainText('문의 내용');
+  await expect(result(page)).toHaveCount(0);
+  await noOverflow(page);
+
+  await button(page, '검색 결과로').press('Enter');
+  await expect(target).toBeFocused();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top - 4);
+  expect(await page.evaluate(() => scrollY)).toBeLessThan(top + 4);
+  expect(await titles(page).allTextContents()).toEqual(order);
+  await expect(amount).toHaveValue('많이');
+  await expect(applied(page)).not.toContainText('주문 금액');
+  await expect(page.getByText('아직 적용하지 않은 변경이 있습니다.')).toBeVisible();
+
+  // The browser's own back button and a reload in the detail lead to the same place.
+  await target.click();
+  await expect(page.getByRole('heading', {level: 1, name})).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', {level: 1, name})).toBeVisible();
+  await page.goBack();
+  await expect(target).toBeFocused();
+  expect(await titles(page).allTextContents()).toEqual(order);
+
+  // Applying other conditions starts at the first page; the order stays.
+  await button(page, '초기화').click();
+  await expect(page.getByText('1–10 / 48개 항목')).toBeVisible();
+});
+
+test('a ticket that cannot be loaded offers a retry and the way back', both, async ({page}) => {
+  await open(page);
+  const target = titles(page).nth(1), name = await target.textContent();
+  await target.click();
+  await expect(page.getByRole('heading', {level: 1, name})).toBeVisible();
+  await situation(page, '조회 실패로 다시 열기');
+  await expect(opened(page).getByRole('alert')).toContainText('문의를 불러오지 못했습니다');
+  await button(page, '검색 결과로').click();
+  await expect(target).toBeFocused();
+  await target.click();
+  await situation(page, '조회 실패로 다시 열기');
+  await button(opened(page), '다시 조회').click();
+  await expect(page.getByRole('heading', {level: 1, name})).toBeFocused();
+  await expect(opened(page)).toContainText('문의 내용');
+});
+
+test('a ticket removed meanwhile leaves the focus on the next row or the result heading', both, async ({page}) => {
+  await open(page);
+  const names = await titles(page).allTextContents(), ids = await titles(page).evaluateAll(all => all.map(one => one.dataset.ticket));
+  await titles(page).nth(1).click();
+  await button(page, '다른 담당자가 삭제하게 하기').click();
+  await button(page, '검색 결과로').click();
+  await expect(result(page)).toHaveText('검색 결과 47건');
+  await expect(page.locator(`[data-ticket="${ids[2]}"]`)).toBeFocused();
+  await expect(page.getByText(`‘${names[1]}’ 문의는 조건에 맞지 않거나 삭제되어 결과에서 뺐습니다.`)).toBeVisible();
+
+  // An address that points to the removed ticket explains itself. Example data starts over on a reload, so an unknown one is used.
+  await page.goto('/index.html?template=advanced-search#tickets/Q-1');
+  await page.reload();
+  await expect(opened(page).getByRole('alert')).toContainText('문의를 찾을 수 없습니다');
+  await button(page, '검색 결과로').click();
+  await expect(result(page)).toBeFocused();
+
+  // Wait for the new rows before removing matches until there is no row to focus.
+  await button(page, '조건 추가').click();
+  await choose(page, row(page, '1번째 조건'), '항목', '제목');
+  const title = row(page, '1번째 조건').getByRole('textbox', {name: '제목 값'});
+  await title.fill(names[0]);
+  await title.press('Enter');
+  await expect(applied(page)).toContainText(names[0]);
+  await expect(titles(page).first()).toHaveText(names[0]);
+  for (let left = await titles(page).count(); left > 0; left -= 1) {
+    await titles(page).first().click();
+    await button(page, '다른 담당자가 삭제하게 하기').click();
+    await button(page, '검색 결과로').click();
+    await expect(result(page)).toHaveText(`검색 결과 ${left - 1}건`);
+  }
+  await expect(result(page)).toBeFocused();
+});
+
 test('conditions, errors and saved searches pass axe in each theme', {tag: ['@theme', '@mobile']}, async ({page}) => {
   await open(page);
   await button(page, '먼저 볼 문의').click();
@@ -281,5 +393,9 @@ test('conditions, errors and saved searches pass axe in each theme', {tag: ['@th
   await noOverflow(page);
   await button(page, '저장한 조건 3개').click();
   await expect(page.getByRole('dialog', {name: '저장한 조건', exact: true})).toBeVisible();
+  await audit(page);
+  await page.keyboard.press('Escape');
+  await titles(page).first().click();
+  await expect(opened(page)).toContainText('문의 내용');
   await audit(page);
 });

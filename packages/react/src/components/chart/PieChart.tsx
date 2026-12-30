@@ -1,3 +1,4 @@
+import { chartNumber, chartPercent } from "./chart-numbers";
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { useLocale } from "../locale/LocaleProvider";
@@ -169,10 +170,11 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
   if (problem) return <div {...root}>{exporter(null)}<p className="idsChart-empty" style={{ height: size }}>{problem}</p></div>;
 
   const em = measured || 12;
-  const percent = (digits: number) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: digits }).format;
+  const percent = (digits: number) => chartPercent(locale, digits);
   const writeShare = formatShare ?? percent(1);
   const shareOf = (index: number) => writeShare(parts[index] ?? 0);
-  const amountOf = (index: number) => formatValue?.(items[index].value) ?? items[index].value.toLocaleString(locale);
+  const amount = formatValue ?? chartNumber(locale);
+  const amountOf = (index: number) => amount(items[index].value);
   const describe = (index: number) => `${amountOf(index)} · ${shareOf(index)}`;
   const listsShare = legend !== "none" && (legendValues === "share" || legendValues === "both");
   const listsAmount = legend !== "none" && (legendValues === "value" || legendValues === "both");

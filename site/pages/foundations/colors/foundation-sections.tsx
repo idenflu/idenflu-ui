@@ -41,7 +41,7 @@ const pairs = [
   { foreground: "--ids-text-secondary", background: "--ids-surface-raised", use: "카드 안의 보조 문구" },
   { foreground: "--ids-text-muted", background: "--ids-surface", use: "회색 영역의 부가 문구" },
   { foreground: "--ids-text-danger", background: "--ids-canvas", use: "오류 문구" },
-  { foreground: "--ids-text-on-color", background: "--ids-primary", use: "주요 버튼 레이블" },
+  { foreground: "--ids-text-on-color", background: "--ids-primary", use: "선택한 날짜의 숫자" },
   { foreground: "--ids-text-on-color", background: "--ids-surface-inverse", use: "반전 영역의 문구" },
 ] as const;
 
@@ -109,7 +109,7 @@ export function ColorsFoundationSections() {
         id="colors-palette"
         title="원시 팔레트"
         numbered={false}
-        description="역할 토큰이 참조하는 단계입니다. 팔레트 값은 테마와 관계없이 같고, 테마는 역할 토큰이 다른 단계를 고르는 방식으로 바뀝니다."
+        description="역할 토큰이 참조하는 단계입니다. 팔레트 값은 테마와 관계없이 같습니다. 다크 테마의 배경과 상태색은 역할에 맞춰 별도 값을 사용합니다."
       >
         <div className="foundation-palettes">
           {families.map((family) => (
@@ -132,7 +132,7 @@ export function ColorsFoundationSections() {
           주의 상태에는 <code>--ids-warning</code>을 사용합니다.
         </p>
         <p className="site-caption">
-          <code>--ids-color-brand-100</code>~<code>--ids-color-brand-900</code>은 기본적으로 같은 번호의 Blue 단계를 따릅니다. 다크에서는 강조색(300), 선택 호버(800), 선택 배경(900)을 더 밝게 표시합니다. 라이트의 Chip 테두리(350)는 Blue 300을 유지합니다.
+          <code>--ids-color-brand-100</code>~<code>--ids-color-brand-900</code>은 기본적으로 같은 번호의 Blue 단계를 따릅니다. 다크에서는 강조색(300), 선택 호버(800), 선택 배경(900)에 전용 값을 씁니다. 라이트의 Chip 테두리(350)는 Blue 300을 유지합니다.
         </p>
       </Section>
       <Section

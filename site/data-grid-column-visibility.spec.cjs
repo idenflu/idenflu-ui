@@ -126,8 +126,8 @@ test('the column popover closes from outside, Escape and its button, and the key
     window.scrollBy({top:heading.getBoundingClientRect().top - innerHeight / 5, behavior:'instant'});
   });
   let {grid, popover, trigger, checkbox, header} = await openColumns(page);
-  // The grid title is outside the popover, inside the grid's tabIndex={-1} root.
-  await grid.locator('.idsDataGrid-heading strong').click();
+  // The grid count is outside the popover, inside the grid's tabIndex={-1} root.
+  await grid.locator('.idsDataGrid-heading span').click();
   await expect(popover).toBeHidden();
 
   ({popover, trigger, checkbox, header} = await openColumns(page));

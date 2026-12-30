@@ -177,11 +177,11 @@ const newEntryId = () => `${Date.now()}-${entries++}`;
  * editor, so give each editor its own Section whose id ends in -playground. The editor itself is documentation only: code() returns a
  * standalone module that does not include it.
  *
- * With editable, 코드 직접 수정 opens that code in an editor and the preview runs what the
- * reader writes. The controls are locked meanwhile, because written code cannot be read back
- * into values. 되돌리기 drops it. A shared link never carries it.
+ * 코드 직접 수정 opens that code in an editor and the preview runs what the reader writes, so
+ * the code of every editor must run on its own, with only public imports. The controls are
+ * locked meanwhile, because written code cannot be read back into values. 되돌리기 drops it. A shared link never carries it.
  *
- * On the playground page every editor is editable and has a second view, 상태 비교, with the
+ * On the playground page every editor has a second view, 상태 비교, with the
  * states of the component for the same values.
  */
 export function PropsPlayground<V extends PlaygroundValues>({
@@ -191,7 +191,6 @@ export function PropsPlayground<V extends PlaygroundValues>({
   controls,
   defaults,
   code,
-  editable = false,
   children,
 }: {
   /** Component name, such as Button. Names the editor, its preview and its code. */
@@ -205,11 +204,6 @@ export function PropsPlayground<V extends PlaygroundValues>({
   defaults: V;
   /** Copy-ready TSX for the values, with its imports, state and events. */
   code: (values: V) => string;
-  /**
-   * Lets readers rewrite the code in the component's document too. The playground page always
-   * does, so the code of every editor must run on its own, with only public imports.
-   */
-  editable?: boolean;
   /** The live example for the values. It is mounted again when the values are reset. */
   children: (values: V) => React.ReactNode;
 }) {
@@ -338,13 +332,15 @@ export function PropsPlayground<V extends PlaygroundValues>({
 
   const draft = editing ? undefined : host?.drafts.get(label);
   /** Opens the code of the chosen props, or what the reader wrote before. */
-  const edit = async ({ code: text, worked }: PlaygroundDraft = { code: code(values), worked: code(values) }) => {
+  const edit = async (draft?: PlaygroundDraft) => {
     setToolMessage("");
     setLoadingTools(true);
     try {
       const tools = await import("./playground-code");
       setProblem(null);
-      setEditing({ tools, code: text, worked });
+      // The props may have changed while the editor was downloading.
+      const chosen = code(latest.current.values);
+      setEditing({ tools, ...(draft ?? { code: chosen, worked: chosen }) });
     } catch {
       setToolMessage("편집기를 불러오지 못했습니다. 다시 시도해주세요.");
     }
@@ -525,19 +521,17 @@ export function PropsPlayground<V extends PlaygroundValues>({
         </div>
       ) : (
         <div className="site-playground-source">
-          {(editable || host) && (
-            <div className="site-playground-edit">
-              {draft && <span className="site-caption">이 컴포넌트에서 고치던 코드가 있습니다. 이어서 수정하면 그 코드를 다시 실행합니다.</span>}
-              {draft && <Button variant="outline" size="sm" loading={loadingTools} onClick={() => edit(draft)}>이어서 수정</Button>}
-              <Button ref={editButton} variant="outline" color="secondary" size="sm" loading={loadingTools} onClick={() => {
-                host?.drafts.delete(label);
-                void edit();
-              }}>
-                {draft ? "고친 코드를 버리고 새로 수정" : "코드 직접 수정"}
-              </Button>
-              <span className="site-caption" role="status">{toolMessage}</span>
-            </div>
-          )}
+          <div className="site-playground-edit">
+            {draft && <span className="site-caption">이 컴포넌트에서 고치던 코드가 있습니다. 이어서 수정하면 그 코드를 다시 실행합니다.</span>}
+            {draft && <Button variant="outline" size="sm" loading={loadingTools} onClick={() => edit(draft)}>이어서 수정</Button>}
+            <Button ref={editButton} variant="outline" color="secondary" size="sm" loading={loadingTools} onClick={() => {
+              host?.drafts.delete(label);
+              void edit();
+            }}>
+              {draft ? "고친 코드를 버리고 새로 수정" : "코드 직접 수정"}
+            </Button>
+            <span className="site-caption" role="status">{toolMessage}</span>
+          </div>
           <CodeBlock code={code(values)} language="tsx" copy maxHeight={480} aria-label={`${label} 조합 코드`} />
         </div>
       )}

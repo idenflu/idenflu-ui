@@ -2,45 +2,32 @@ import * as React from "react";
 import {
   Button, Card, Chip, DataGrid, EmptyState, Heading, LineChart, Progress, Segmented, Select, Skeleton, type DataGridColumn,
 } from "@idenflu/idf-ui-react";
-import { RotateIcon } from "@idenflu/idf-ui-react/icons";
+import { KeyboardArrowRightIcon, RotateIcon } from "@idenflu/idf-ui-react/icons";
 import { LoadError, PageHead } from "../shared/AppFrame";
-import { manwon, number, won } from "../shared/format";
+import { manwon } from "../shared/format";
 import { useLoad, type Loaded } from "../shared/hooks";
-import type { BranchResult, DashboardApi, Summary, Totals } from "./api";
+import type { BranchResult, DashboardApi, Summary } from "./api";
 import { BranchDrawer } from "./BranchDrawer";
 import { branches, closedOn, type Task } from "./data";
 import { branchName, taskKinds } from "./labels";
+import { MetricDrawer } from "./MetricDrawer";
+import { compare, metricIds, metrics, ratio, show, type MetricId } from "./rules";
 
 const periods = [{ value: "7", label: "최근 7일" }, { value: "28", label: "최근 4주" }, { value: "84", label: "최근 12주" }];
 const branchOptions = [{ value: "all", label: "전체 매장" }, ...branches.map(({ id, name }) => ({ value: id, label: name }))];
 
-const ratio = (part: number, whole: number) => (whole ? (part / whole) * 100 : 0);
-const average = (totals: Totals) => (totals.orders ? Math.round(totals.amount / totals.orders) : 0);
-
-/** 증감을 색이나 화살표가 아닌 말로 적습니다. */
-function difference(current: number, previous: number) {
-  const change = Math.round(ratio(current - previous, previous) * 10) / 10;
-  return change === 0 ? "이전 기간과 같음" : `이전 기간보다 ${Math.abs(change)}% ${change > 0 ? "증가" : "감소"}`;
-}
-
-function Metrics({ data }: { data: Summary }) {
-  const { total, previous } = data;
-  const canceled = ratio(total.canceled, total.orders), before = ratio(previous.canceled, previous.orders);
-  const gap = Math.round((canceled - before) * 10) / 10;
-  const items = [
-    { label: "매출", value: manwon(total.amount), note: difference(total.amount, previous.amount) },
-    { label: "주문", value: `${number(total.orders)}건`, note: difference(total.orders, previous.orders) },
-    { label: "주문당 금액", value: won(average(total)), note: difference(average(total), average(previous)) },
-    { label: "취소율", value: `${canceled.toFixed(1)}%`, note: gap === 0 ? "이전 기간과 같음" : `이전 기간보다 ${Math.abs(gap)}%p ${gap > 0 ? "증가" : "감소"}` },
-  ];
+function Metrics({ data, onOpen }: { data: Summary; onOpen: (id: MetricId) => void }) {
   return (
     <dl className="dash-metrics">
-      {items.map((item) => (
-        <div key={item.label}>
-          <dt>{item.label}</dt>
-          <dd><strong className="app-number">{item.value}</strong><span className="app-sub">{item.note}</span></dd>
-        </div>
-      ))}
+      {metricIds.map((id) => {
+        const metric = metrics[id];
+        return (
+          <div key={id}>
+            <dt><button type="button" className="app-text-button" onClick={() => onOpen(id)}>{metric.label}<span className="app-hidden"> 상세 보기</span><KeyboardArrowRightIcon /></button></dt>
+            <dd><strong className="app-number">{show(metric, data.total, true)}</strong><span className="app-sub">{compare(metric, data.total, data.previous)}</span></dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }
@@ -82,6 +69,7 @@ export function Overview({ api, tasks, days, onDaysChange, branch, onBranchChang
   const load = React.useCallback((signal: AbortSignal) => api.summary(days, branch, signal), [api, days, branch]);
   const summary = useLoad(load);
   const [opened, setOpened] = React.useState<string | null>(null);
+  const [metric, setMetric] = React.useState<MetricId | null>(null);
   const period = periods.find((item) => item.value === String(days))!.label;
   const data = summary.data;
   const hasSales = !!data?.points.length;
@@ -94,9 +82,11 @@ export function Overview({ api, tasks, days, onDaysChange, branch, onBranchChang
     { id: "amount", header: "매출", accessor: (row) => row.amount, align: "end", minWidth: 120, flex: 1, cell: (row) => manwon(row.amount) },
     {
       id: "change", header: "이전 대비", align: "end", minWidth: 110, flex: 1,
-      accessor: (row) => Math.round(ratio(row.amount - row.previousAmount, row.previousAmount) * 10) / 10,
+      // 나눌 이전 매출이 없으면 0%가 아니라 빈 값입니다. 정렬할 때도 마지막에 둡니다.
+      accessor: (row) => (row.previous.amount ? Math.round(ratio(row.amount - row.previous.amount, row.previous.amount) * 10) / 10 : null),
       cell: (row) => {
-        const change = ratio(row.amount - row.previousAmount, row.previousAmount);
+        if (!row.previous.amount) return row.previous.records ? "이전 0원" : "이전 없음";
+        const change = ratio(row.amount - row.previous.amount, row.previous.amount);
         return `${change > 0 ? "+" : ""}${change.toFixed(1)}%`;
       },
     },
@@ -139,7 +129,7 @@ export function Overview({ api, tasks, days, onDaysChange, branch, onBranchChang
           description={branch === "all" ? "첫 영업일을 마감하면 실적이 나타납니다." : `${branchName(branch)}은 아직 영업을 시작하지 않았습니다.`}
           actions={branch !== "all" && <Button variant="outline" color="secondary" onClick={() => onBranchChange("all")}>전체 매장 보기</Button>} />
       )}
-      {data && hasSales && <Metrics data={data} />}
+      {data && hasSales && <Metrics data={data} onOpen={setMetric} />}
       <div className="dash-main">
         {data && hasSales && (
           <Card className="dash-chart app-stack">
@@ -158,6 +148,7 @@ export function Overview({ api, tasks, days, onDaysChange, branch, onBranchChang
           showColumnFilterToggle={false} showDensityToggle={false} showColumnVisibility={false}
           exportable exportFormats={["csv"]} exportFileName={`매장별-실적-${closedOn}`} />
       )}
+      <MetricDrawer api={api} id={metric} days={days} branch={branch} onClose={() => setMetric(null)} />
       <BranchDrawer api={api} id={opened} days={days} period={period} onClose={() => setOpened(null)}
         onSelect={(id) => { onBranchChange(id); setOpened(null); }} />
     </>

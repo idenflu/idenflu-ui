@@ -3,6 +3,7 @@ import { Chip } from "@idenflu/idf-ui-react";
 import { usePreferences } from "../../../controls";
 import { documentHref } from "../../../document-routes";
 import { packageVersionLabel } from "../../../published-version";
+import { templates } from "../../../templates/catalog";
 import overview from "../../../dist/design-principles.json";
 import { InterfaceLayers, PrincipleMark } from "./illustrations";
 
@@ -100,7 +101,7 @@ export function OverviewPage() {
           <a href="#/templates">
             <span>04 / Templates</span>
             <h3>템플릿</h3>
-            <p>실행해 보고 프로젝트로 내려받는 업무 화면 17종.</p>
+            <p>실행해 보고 프로젝트로 내려받는 업무 화면 {templates.length}종.</p>
           </a>
         </div>
       </section>

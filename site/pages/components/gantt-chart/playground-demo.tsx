@@ -280,7 +280,6 @@ export function GanttChartPlaygroundDemos() {
         controls={ganttChartPlaygroundControls}
         defaults={ganttChartPlaygroundDefaults}
         code={ganttChartPlaygroundCode}
-        editable
       >
         {(values) => <GanttChartPlaygroundExample values={values} />}
       </PropsPlayground>

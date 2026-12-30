@@ -7,6 +7,10 @@ export type Branch = {
   dailyTarget: number;
   /** 아직 영업을 시작하지 않은 매장은 실적이 없습니다. */
   opened: boolean;
+  /** 이 날부터 실적이 있습니다. 생략하면 처음부터 있습니다. */
+  openedOn?: string;
+  /** 문을 닫은 기간입니다. 마감은 하므로 내역은 남고 값만 0입니다. */
+  paused?: readonly [from: string, to: string];
 };
 
 export type Day = { date: string; branch: string; amount: number; orders: number; canceled: number };
@@ -33,6 +37,8 @@ export const branches: Branch[] = [
   { id: "pangyo", name: "판교점", manager: "서예린", phone: "031-701-0123", dailyTarget: 3900000, opened: true },
   { id: "seomyeon", name: "부산 서면점", manager: "강도윤", phone: "051-808-0156", dailyTarget: 2900000, opened: true },
   { id: "dongseong", name: "대구 동성로점", manager: "윤서아", phone: "053-424-0119", dailyTarget: 2600000, opened: true },
+  { id: "songdo", name: "인천 송도점", manager: "백유나", phone: "032-831-0164", dailyTarget: 2400000, opened: true, paused: ["2026-12-12", "2026-12-18"] },
+  { id: "hyeopjae", name: "제주 협재점", manager: "남도윤", phone: "064-796-0127", dailyTarget: 2100000, opened: true, openedOn: "2026-12-19" },
   { id: "sejong", name: "세종점", manager: "임하준", phone: "044-868-0135", dailyTarget: 2200000, opened: false },
 ];
 
@@ -42,11 +48,13 @@ export const popularItems: Record<string, { name: string; count: number }[]> = {
   pangyo: [{ name: "아메리카노", count: 520 }, { name: "오트 라테", count: 298 }, { name: "에그 샐러드 샌드위치", count: 241 }],
   seomyeon: [{ name: "아메리카노", count: 316 }, { name: "흑임자 라테", count: 187 }, { name: "앙버터", count: 164 }],
   dongseong: [{ name: "콜드브루", count: 288 }, { name: "아메리카노", count: 262 }, { name: "크로플", count: 175 }],
+  songdo: [{ name: "아메리카노", count: 241 }, { name: "콜드브루", count: 196 }, { name: "에그 샐러드 샌드위치", count: 133 }],
+  hyeopjae: [{ name: "한라봉 에이드", count: 214 }, { name: "아메리카노", count: 188 }, { name: "당근 케이크", count: 121 }],
 };
 
 const dayTime = 24 * 60 * 60 * 1000;
-const orderBase: Record<string, number> = { gangnam: 372, hongdae: 305, pangyo: 318, seomyeon: 236, dongseong: 219 };
-const averagePrice: Record<string, number> = { gangnam: 12600, hongdae: 11200, pangyo: 12100, seomyeon: 11900, dongseong: 11500 };
+const orderBase: Record<string, number> = { gangnam: 372, hongdae: 305, pangyo: 318, seomyeon: 236, dongseong: 219, songdo: 204, hyeopjae: 187 };
+const averagePrice: Record<string, number> = { gangnam: 12600, hongdae: 11200, pangyo: 12100, seomyeon: 11900, dongseong: 11500, songdo: 11700, hyeopjae: 12300 };
 // 일요일부터 토요일까지의 비율입니다. 판교점은 평일에, 나머지는 주말에 손님이 많습니다.
 const weekend = [1.16, 0.86, 0.88, 0.92, 0.96, 1.08, 1.24];
 const weekday = [0.62, 1.1, 1.14, 1.12, 1.08, 1.04, 0.7];
@@ -59,15 +67,17 @@ export function createDays(): Day[] {
       const date = new Date(last - offset * dayTime);
       const wave = 1 + 0.05 * Math.sin((offset + index * 5) / 3.1) + 0.04 * Math.cos((offset * (index + 2)) / 7);
       const growth = 1 - offset * (index === 3 ? -0.0006 : 0.0009);
-      const orders = Math.round(orderBase[branch.id] * (branch.id === "pangyo" ? weekday : weekend)[date.getUTCDay()] * wave * growth);
+      const day = date.toISOString().slice(0, 10);
+      const closed = !!branch.paused && day >= branch.paused[0] && day <= branch.paused[1];
+      const orders = closed ? 0 : Math.round(orderBase[branch.id] * (branch.id === "pangyo" ? weekday : weekend)[date.getUTCDay()] * wave * growth);
       return {
-        date: date.toISOString().slice(0, 10),
+        date: day,
         branch: branch.id,
         orders,
         amount: Math.round((orders * averagePrice[branch.id] * (1 + 0.03 * Math.sin(offset / 5))) / 100) * 100,
         canceled: Math.round(orders * (0.018 + 0.008 * Math.abs(Math.sin(offset / 4 + index)))),
       };
-    }),
+    }).filter((day) => !branch.openedOn || day.date >= branch.openedOn),
   );
 }
 

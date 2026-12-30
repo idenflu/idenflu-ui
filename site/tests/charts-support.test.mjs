@@ -33,6 +33,8 @@ const items=[{id:'a',label:'가',value:5},{id:'b',label:'나',value:3},{id:'c',l
 const series=[{key:'x',label:'엑스'},{key:'y',label:'와이'}];
 const axes={label:'차트',data:rows,categoryKey:'id',motion:false};
 const base={
+  WaterfallChart:{label:"재고",items,motion:false},
+  GaugeChart:{label:"부하",value:54,motion:false},
   BarChart:{...axes,series},
   LineChart:{...axes,series},
   ComboChart:{...axes,series:[{...series[0],type:'bar'},{...series[1],type:'line'}]},
@@ -91,7 +93,16 @@ test('a chart that has the property of a feature is not marked as unsupported',(
     const properties=new Set(chartNames.flatMap(name=>Object.keys(feature.charts[name].defaults)));
     for(const name of chartNames) {
       const {state,defaults}=feature.charts[name];
-      for(const property of properties) assert.equal(property in defaults,declared[name].has(property),`${feature.name}: ${name} ${property}`);
+      for(const property of properties) {
+        // A meter's numeric reading is not the id of an interactive selection.
+        const reading=name==='GaugeChart' && property==='value' && feature.name==='항목 선택';
+        assert.equal(property in defaults,!reading && declared[name].has(property),`${feature.name}: ${name} ${property}`);
+      }
+      if(name==='ComboChart' && feature.name==='목표선과 구간') {
+        assert.equal(state,'partial');
+        assert.deepEqual(Object.keys(defaults),[]);
+        continue; // These settings belong to each value axis. See the rendering check below.
+      }
       if(properties.size) assert.equal(state==='no',!Object.keys(defaults).length,`${feature.name}: ${name} state`);
     }
   }
@@ -133,7 +144,7 @@ test('the API tables write the same defaults',()=>{
 
 // Another value for every property with a default, so a default that does nothing is not taken for a match.
 const others={
-  legend:'bottom',legendAlign:'end',legendToggle:true,defaultHiddenSeries:['x'],rangeSelection:true,defaultRange:{start:'a',end:'b'},
+  min:-10,max:120,legend:'bottom',legendAlign:'end',legendToggle:true,defaultHiddenSeries:['x'],rangeSelection:true,defaultRange:{start:'a',end:'b'},
   domain:[-20,20],leftAxis:{label:'건'},rightAxis:{label:'%'},grid:false,valueLabels:'none',color:'series-3',markers:'none',endMarker:false,
   bordered:true,exportable:true,curve:'step',area:true,defaultValue:'b',height:90,size:90,maxBarSize:9,
 };
@@ -190,7 +201,7 @@ test('the keyboard, tooltip and controls exist exactly where the table says',asy
 
 test('a choice leaves with its item, stays through empty data and never calls back by itself',async()=>{
   for(const name of chartNames.filter(name=>features.find(item=>item.name==='항목 선택').charts[name].state==='yes')) {
-    const from=name==='PieChart' ? 'items' : 'data', all=base[name][from], calls=[];
+    const from='items' in base[name] ? 'items' : 'data', all=base[name][from], calls=[];
     const props={defaultValue:'b',onValueChange:value=>calls.push(value)};
     const view=await mount(name,props);
     const chosen=()=>view.slider()?.getAttribute('aria-valuetext');
@@ -211,4 +222,13 @@ test('every feature and chart links to a section of the page',()=>{
   const ids=new Set(readdirSync(folder).filter(name=>name.endsWith('.tsx')).flatMap(name=>
     [...readFileSync(join(folder,name),'utf8').matchAll(/<Section\s+id="([^"]+)"/g)].map(match=>match[1])));
   for(const id of [...Object.values(chartExamples),...features.map(feature=>feature.example)]) assert.ok(ids.has(id),id);
+});
+
+test('a composite axis owns its references and a gauge reads its value as a measurement',async()=>{
+  const combo=await mount('ComboChart',{leftAxis:{referenceLines:[{value:2,label:'기준'}],referenceBands:[{from:1,to:5,label:'정상'}]}});
+  assert.match(combo.container.querySelector('.idsChart-limits').textContent,/정상 1 – 5.*기준 2/);
+  await combo.dispose();
+  const gauge=await mount('GaugeChart');
+  assert.equal(gauge.container.querySelector('[role=meter]').getAttribute('aria-valuenow'),'54');
+  await gauge.dispose();
 });

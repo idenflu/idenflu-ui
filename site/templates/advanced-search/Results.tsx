@@ -5,16 +5,17 @@ import { won } from "../shared/format";
 import { useFocusFallback, type Loaded } from "../shared/hooks";
 import { messageOf } from "../shared/server";
 import type { SearchResult } from "./api";
-import { assignees, statuses, topics, type SavedQuery, type Status, type Ticket } from "./data";
+import { assignees, statuses, topics, type SavedQuery, type SortId, type Status, type Ticket } from "./data";
 import { describe, joiners, sameQuery, type Query } from "./query";
+import { pageSizes, type ResultView } from "./storage";
 
-const labelOf = (options: readonly { value: string; label: string }[], value: string) => options.find((option) => option.value === value)?.label ?? value;
-const statusColors: Record<Status, "warning" | "info" | "neutral" | "success"> = { waiting: "warning", working: "info", hold: "neutral", done: "success" };
+export const labelOf = (options: readonly { value: string; label: string }[], value: string) => options.find((option) => option.value === value)?.label ?? value;
+export const statusColors: Record<Status, "warning" | "info" | "neutral" | "success"> = { waiting: "warning", working: "info", hold: "neutral", done: "success" };
 
-const columns: DataGridColumn<Ticket>[] = [
+const createColumns = (onOpen: (id: string) => void): DataGridColumn<Ticket>[] => [
   {
     id: "title", header: "문의", accessor: (row) => row.title, card: "title", minWidth: 250, flex: 2,
-    cell: (row) => <span>{row.title}<span className="app-sub">{row.id}</span></span>,
+    cell: (row) => <span><button type="button" className="app-text-button" data-ticket={row.id} onClick={() => onOpen(row.id)}>{row.title}</button><span className="app-sub">{row.id}</span></span>,
   },
   {
     id: "status", header: "상태", accessor: (row) => labelOf(statuses, row.status), card: "aside", width: 100,
@@ -28,25 +29,25 @@ const columns: DataGridColumn<Ticket>[] = [
   { id: "reopened", header: "재문의", accessor: (row) => row.reopened, align: "end", width: 90, cell: (row) => `${row.reopened}회` },
 ];
 
-export function Results({ result, applied, current, onRemove, onReset, onSave, onUpdate }: {
+export function Results({ result, applied, current, heading, view, onViewChange, onOpen, onRemove, onReset, onSave, onUpdate }: {
   result: Loaded<SearchResult>;
   applied: Query;
   /** 불러온 뒤 이어서 쓰고 있는 저장한 조건입니다. */
   current: SavedQuery | undefined;
+  heading: React.RefObject<HTMLHeadingElement | null>;
+  view: ResultView;
+  onViewChange: (change: Partial<ResultView>) => void;
+  onOpen: (id: string) => void;
   onRemove: (groupKey: string, key: string) => void;
   onReset: () => void;
   onSave: () => void;
   onUpdate: (item: SavedQuery) => Promise<void>;
 }) {
-  const heading = React.useRef<HTMLHeadingElement>(null);
   const keepFocus = useFocusFallback(heading);
-  const [page, setPage] = React.useState(1);
   const [pending, setPending] = React.useState(false);
   const [failure, setFailure] = React.useState("");
-  React.useEffect(() => {
-    setPage(1);
-    setFailure("");
-  }, [applied]);
+  React.useEffect(() => setFailure(""), [applied]);
+  const columns = React.useMemo(() => createColumns(onOpen), [onOpen]);
   const { groups, match } = applied;
   const edited = current && !sameQuery(current.query, applied);
   const update = async () => {
@@ -103,8 +104,9 @@ export function Results({ result, applied, current, onRemove, onReset, onSave, o
         : (
           // 제목과 건수는 위에 있으므로 표의 도구 모음을 숨깁니다. 좁은 화면의 정렬과 페이지 이동은 그대로 남습니다.
           <DataGrid label="문의 목록" slots={{ toolbar: null }} rows={result.data?.rows ?? []} columns={columns} getRowId={(row) => row.id} getRowLabel={(row) => `${row.id} ${row.title}`}
-            loading={result.loading} defaultSort={{ columnId: "receivedOn", direction: "desc" }} page={page} onPageChange={setPage}
-            defaultPageSize={10} pageSizeOptions={[10, 20, 50]} cardBreakpoint={640}
+            loading={result.loading} sort={view.sort} onSortChange={(sort) => onViewChange({ sort: sort && { ...sort, columnId: sort.columnId as SortId } })}
+            page={view.page} onPageChange={(page) => onViewChange({ page })} pageSize={view.pageSize} onPageSizeChange={(pageSize) => onViewChange({ pageSize })}
+            pageSizeOptions={pageSizes} cardBreakpoint={640}
             emptyMessage={result.data?.total === 0 ? "접수된 문의가 없습니다." : (
               <span className="adv-empty">
                 조건에 맞는 문의가 없습니다. 조건을 줄이거나 AND를 OR로 바꿔 보세요.

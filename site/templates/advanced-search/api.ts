@@ -1,6 +1,6 @@
 import { dateOf } from "../shared/format";
 import { Rejection, respond } from "../shared/server";
-import { createTickets, savedQueries, type SavedQuery, type Ticket } from "./data";
+import { createTickets, detailOf, savedQueries, type SavedQuery, type Ticket } from "./data";
 import { fields, isQuery, isReady, type Condition, type Match, type Query } from "./query";
 import { readJson, writeJson } from "./storage";
 
@@ -40,7 +40,7 @@ const isSaved = (value: unknown): value is SavedQuery => {
  * 사용자를 확인하고 저장하세요. 그러면 다른 기기에서도 같은 조건을 씁니다.
  */
 export function createSearchApi(empty: boolean) {
-  const tickets = empty ? [] : createTickets();
+  let tickets = empty ? [] : createTickets();
   // '데이터 없이 시작'에서는 브라우저에 저장해 둔 조건을 건드리지 않습니다.
   const memory = new Map<string, SavedQuery[]>();
   const read = (user: string): SavedQuery[] => {
@@ -63,6 +63,15 @@ export function createSearchApi(empty: boolean) {
       rows: tickets.filter((ticket) => !groups.length || combine(match, groups, (group) => combine(group.match, group.conditions, (condition) => meets(ticket, condition)))),
       total: tickets.length,
     }), signal),
+
+    /** 삭제된 문의는 조회 실패와 구분하도록 ticket이 null입니다. */
+    detail: (id: string, signal: AbortSignal) => respond("read", () => {
+      const ticket = tickets.find((item) => item.id === id);
+      return { ticket: ticket ? detailOf(ticket) : null };
+    }, signal),
+
+    /** 예제에만 있는 기능입니다. 다른 담당자가 문의를 삭제한 상황을 만들고 이 화면에는 알리지 않습니다. */
+    removeElsewhere: (id: string) => { tickets = tickets.filter((ticket) => ticket.id !== id); },
 
     saved: (user: string, signal: AbortSignal) => respond("read", () => read(user), signal),
 

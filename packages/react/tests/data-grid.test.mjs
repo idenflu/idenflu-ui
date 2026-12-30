@@ -592,6 +592,21 @@ test('scroll reset requests preserve density, sorting, selection and the mounted
   } finally {await f.dispose();}
 });
 
+test('hideLabel keeps the grid name and the total or selection count', async () => {
+  const f=fixture();
+  try {
+    await f.render(h(DataGrid,props));
+    const heading=f.node.querySelector('.idsDataGrid-heading');
+    assert.equal(heading.querySelector('strong').textContent,props.label);
+    const count=heading.querySelector('span').textContent;
+    await f.render(h(DataGrid,{...props,hideLabel:true,selectable:true}));
+    assert.equal(f.node.querySelector('.idsDataGrid-root').getAttribute('aria-label'),props.label);
+    assert.equal(heading.textContent,count);
+    await click(control(f.node,'Alpha 선택'));
+    assert.equal(heading.textContent,'1개 선택됨');
+  } finally {await f.dispose();}
+});
+
 test('selection summary and actions stay in the header and clearing restores checkbox focus', async () => {
   const f=fixture();
   try {
@@ -1034,6 +1049,8 @@ test('custom toolbar keeps search and export controls, action order, focus and s
     assert.equal(received.canExportSelected, false);
     await act(async () => search.focus());
     await input(search, 'Alpha');
+    assert.equal(received.totalCount, rows.length);
+    assert.equal(received.filteredCount, 1);
     assert.equal(document.activeElement, search);
     await click(f.node.querySelector('tbody input[type=checkbox]'));
     assert.equal(received.selectedCount, 1);
@@ -1042,6 +1059,7 @@ test('custom toolbar keeps search and export controls, action order, focus and s
     assert.equal(tools.querySelector('.search input'), search);
     await f.render(grid({ loading: true }));
     assert.equal(received.loading, true);
+    assert.equal(received.filteredCount, 0);
     assert.equal(received.canExport, false);
     assert.equal(received.canExportSelected, false);
     assert.equal(button(tools, 'CSV 내보내기').disabled, true);

@@ -175,6 +175,10 @@ test('the in-progress status stays independent of the selected row and its brand
       --ids-color-brand-500: #6d28d9;
       --ids-color-brand-900: #261050;
     }
+    [data-theme="dark"] {
+      --ids-primary-control: var(--ids-color-brand-500);
+      --ids-text-on-primary: var(--ids-color-white);
+    }
   ` });
   await expect.poll(() => colors(action)).not.toEqual(originalAction);
   expect(await colors(status)).toEqual(originalStatus);

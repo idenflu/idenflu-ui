@@ -1,3 +1,4 @@
+import { chartNumber, chartPercent } from "./chart-numbers";
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { useLocale } from "../locale/LocaleProvider";
@@ -82,9 +83,9 @@ export const ProportionBar = React.forwardRef<HTMLDivElement, ProportionBarProps
   const problem = !items.length ? text.noData : wrong.length ? text.invalidShare : parts[0] === null ? text.zeroTotal : null;
   if (problem) return <div {...root}><p className="idsChart-note" style={{ minHeight: height }}>{problem}</p></div>;
 
-  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
-  const describe = (value: number) => formatValue?.(value) ?? value.toLocaleString(locale);
-  const percentOf = (index: number) => percent.format(parts[index] ?? 0);
+  const percent = chartPercent(locale, 1);
+  const describe = formatValue ?? chartNumber(locale);
+  const percentOf = (index: number) => percent(parts[index] ?? 0);
   const open = selection.openIndex;
   const mark = (item: ProportionBarItem) => slotMark(slotOf(item.id), item.color);
   const place = legendPlace(legend, rootWidth, items.map((item) => item.label), measured || 12);

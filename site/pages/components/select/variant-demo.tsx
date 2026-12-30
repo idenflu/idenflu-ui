@@ -72,7 +72,7 @@ export function SelectVariantDemo() {
     <Section
       id="select-variant"
       title="기본과 채움 스타일"
-      description={'variant="fill"은 입력 영역에만 적용합니다. Select와 MultiSelect는 트리거, SearchSelect는 아이콘을 포함한 검색 입력, 태그형 MultiSelect는 태그와 지우기·열기 버튼을 감싼 영역을 채우고, 편집할 수 있으면 얇은 하단선을 함께 표시합니다. 옵션 목록과 팝업 검색창, 키보드 조작은 기본과 같습니다.'}
+      description={'variant="fill"은 입력 영역에만 적용합니다. Select와 MultiSelect는 트리거, SearchSelect는 아이콘을 포함한 검색 입력, 태그형 MultiSelect는 태그와 지우기·열기 버튼을 감싼 영역을 채우고, 편집할 수 있으면 얇은 하단선을 함께 표시합니다. 읽기 전용은 두 스타일 모두 같은 옅은 배경과 테두리로 표시합니다. 옵션 목록과 팝업 검색창, 키보드 조작은 기본과 같습니다.'}
     >
       <Grid
         container

@@ -9,9 +9,10 @@ import {
 } from "./chart-parts";
 import { ChartMarker } from "./ChartMarker";
 import { chartTable, useChartExport } from "./ChartExport";
+import { ReferenceKey, ReferenceMarks, references } from "./ChartReferences";
 import { ChartShapes } from "./ChartShapes";
 import { ChartKey, ChartRangeControls, ShowAllSeries, togglePadding, useSeriesView } from "./chart-view";
-import type { ChartBaseProps, ChartCurve, ChartExportProps, ChartMarkerShape, ChartViewClassNames, ChartViewProps } from "./chart-types";
+import type { ChartBaseProps, ChartReferences, ChartCurve, ChartExportProps, ChartMarkerShape, ChartViewClassNames, ChartViewProps } from "./chart-types";
 
 export interface LineChartSeries<Key extends string = string> {
   /** Property of each row that holds the value. null breaks the line, 0 does not. */
@@ -25,7 +26,7 @@ export interface LineChartSeries<Key extends string = string> {
   dash?: "solid" | "dashed" | "dotted" | "dash-dot";
 }
 
-export interface LineChartProps<T> extends ChartBaseProps<T>, ChartViewProps, ChartExportProps {
+export interface LineChartProps<T> extends ChartBaseProps<T>, ChartReferences, ChartViewProps, ChartExportProps {
   classNames?: ChartViewClassNames;
   series: readonly LineChartSeries<Extract<keyof T, string>>[];
   /** Value axis. auto narrows it to the data and a pair sets both ends. Values outside a pair widen it. */
@@ -51,7 +52,7 @@ const lineChart = cva("idsChart-root idsLineChart-root");
 export const LineChart = React.forwardRef(function LineChart<T>(props: LineChartProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const {
     label, data, categoryKey, series: allSeries, domain = "zero", curve = "linear", area = false, emphasizedKey, markers = "auto", legend = "auto", legendAlign, summary,
-    grid = true, referenceLine, height: plotHeight = 150, motion = true, className, classNames, tooltip: _tooltip,
+    grid = true, referenceLine, referenceLines, referenceBands, height: plotHeight = 150, motion = true, className, classNames, tooltip: _tooltip,
     legendToggle = false, hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange, rangeSelection = false,
     exportable, exportFormats, exportFileName,
     // Read by useChartData. Listed here so they stay off the root element.
@@ -81,6 +82,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   }
 
   const last = ids.length - 1;
+  const limits = references({ referenceLines, referenceBands });
   const reference = referenceLine && Number.isFinite(referenceLine.value) ? referenceLine : null;
   const mark = (item: LineChartSeries) => <ChartMarker marker={markerShapes[slotOf(item.key)]} color={item.color} />;
   // Hidden series stay in a legend that can bring them back.
@@ -130,7 +132,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
     );
   }
   const observed = values.flat().filter((item): item is number => item !== null);
-  const drawn = reference ? [...observed, reference.value] : observed;
+  const drawn = [...observed, ...(reference ? [reference.value] : []), ...limits.values];
   const scale = valueScale(drawn, domain);
 
   const labelGap = 1.7 * em;
@@ -144,10 +146,11 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   // A single category sits in the middle instead of on the axis.
   const x = (index: number) => (last ? left + index * step : (left + right) / 2);
   const y = (number: number) => base - ((number - scale.min) / (scale.max - scale.min)) * plotHeight;
-  const drawnRuns = values.map((item) => runPoints(item, x, y));
+  const drawnRuns = reference ? values.map((item) => runPoints(item, x, y)) : [];
   const ends = values.map((item) => y(item[last] ?? 0));
   const places = spreadLabels(ends, labelGap, base - 4);
-  const marked = markedPoints(values);
+  const dense = step < 4 && ids.length > 100 && markers !== "all";
+  const marked = dense ? values.map(() => new Set<number>()) : markedPoints(values);
   const alone = values.map((item) => new Set(runs(item).filter((run) => run.length === 1).map(([index]) => index)));
   const active = range.draft || plain ? null : selection.index;
   const describe = (index: number) => series.map((item, column) => `${item.label} ${formatFull(values[column][index])}`).join(", ");
@@ -217,7 +220,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
       <ChartPlot
         ref={plotRef}
         className={classNames?.plot}
-        describedBy={[describedBy, reference && referenceId, (rangeSelection || range.zoomed) && rangeId].filter(Boolean).join(" ") || undefined}
+        describedBy={[describedBy, reference && referenceId, limits.values.length && id + "-limits", (rangeSelection || range.zoomed) && rangeId].filter(Boolean).join(" ") || undefined}
         itemAt={(at) => Math.round((at.x - left) / (step || 1))}
         range={rangeSelection ? range : undefined}
         height={total}
@@ -228,6 +231,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
         tooltipClassName={classNames?.tooltip}
         {...{ label, chart, describe, width }}
       >
+        <ReferenceMarks limits={limits} position={y} start={left} end={right} />
         {range.draft && <rect className="idsChart-band" {...bandBetween(...range.draft)} y={1} height={Math.max(0, base - 1)} />}
         <ChartGuides from={left} to={right} position={y} format={formatTick} {...{ scale, grid }} />
         <ChartShapes
@@ -265,7 +269,8 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
                       style={seriesColor(item.color)}
                     >
                       <path className="idsLineChart-line" d={linePath(runPoints(lines[column], x, y), curve)} clipPath={clipPath} />
-                      {lines[column].map((number, index) => number !== null && (
+                      {lines[column].map((number, index) => number !== null &&
+                        (!dense || index === active || alone[column].has(index) || index === 0 || index === last || index % Math.ceil(28 / step) === 0) && (
                         <path
                           key={index}
                           className="idsChart-marker"
@@ -293,6 +298,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
           <text className="idsChart-referenceLabel" x={referencePlace.x} y={referencePlace.y + 1.05 * em}>{reference.label}</text>
         )}
       </ChartPlot>
+      <ReferenceKey id={id + "-limits"} limits={limits} format={formatFull} />
       {rangeControls}
     </div>
   );

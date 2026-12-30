@@ -145,7 +145,7 @@ test('one set of public variables restyles Button, TextField and Select in light
   for (const theme of ['light', 'dark']) {
     await setTheme(page, theme);
     const {focus} = await resolve(scope(page, 'global'), ['focus']);
-    expect(focus, `${theme} package focus`).toBe(theme === 'dark' ? 'rgb(143, 189, 255)' : 'rgb(16, 98, 211)');
+    expect(focus, `${theme} package focus`).toBe(theme === 'dark' ? 'rgb(118, 175, 255)' : 'rgb(16, 98, 211)');
     defaults[theme] = await sharedControls(page, 'global', ['저장', '이름', '팀']);
     for (const [name, state] of Object.entries(defaults[theme])) {
       expect([state.radius, state.ring, state.height], `${theme} ${name} package default`).toEqual(['0px', focus, 36]);
@@ -220,7 +220,7 @@ test('Button tokens set the default, hover, pressed and outline colors without r
     expect(await paint(button(page, 'global', '보조 비활성')), `${theme} secondary disabled`).toMatchObject({background:tokens['surface-disabled'], color:tokens['text-disabled']});
     expect(await paint(button(page, 'global', '보조')), `${theme} secondary enabled`).toMatchObject({background:tokens.secondary, color:tokens.text});
     // Buttons without the class keep the package fill.
-    expect((await paint(button(page, 'global', '저장'))).background, `${theme} other Buttons`).toBe(tokens.primary);
+    expect((await paint(button(page, 'global', '저장'))).background, `${theme} other Buttons`).toBe(theme === 'dark' ? 'rgb(31, 111, 235)' : tokens.primary);
   }
 });
 

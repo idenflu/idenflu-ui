@@ -21,8 +21,14 @@ const commonProps: readonly APIPropertyRow[] = [
   ["motion", "true", "첫 표시와 값 변경 때 도형을 움직입니다. 항목은 categoryKey의 값과 계열 key로 비교하며, 구성이나 순서가 달라지면 바로 바꿉니다. false면 첫 표시와 값 변경을 바로 표시합니다. 동작 줄이기와 인쇄에서는 true여도 바로 표시합니다."],
   ["ref", "undefined", "차트의 바깥 div를 가리킵니다."],
 ];
+const limits: readonly APIPropertyRow[] = [
+  ["referenceLines", "undefined", "ChartReferenceLine 목록입니다. 기준값을 축 범위에 포함하고 선 모양과 이름, 값을 그림 아래에 표시합니다."],
+  ["referenceBands", "undefined", "ChartReferenceBand 목록입니다. 정상이나 주의 범위를 계열 뒤에 그리고 양 끝을 축 범위에 포함합니다."],
+];
+
 const sharedProps: readonly APIPropertyRow[] = [
   ...commonProps,
+  ...limits,
   ["referenceLine", "undefined", "{ value, label }로 목표나 기준값을 선으로 표시합니다. 이름을 놓을 자리가 없으면 범례에 적고, 값은 스크린 리더에도 전달합니다."],
   ["classNames", "undefined", "legend는 계열 이름, plot은 포커스를 받는 그림 영역, tooltip은 떠 있는 값, range는 rangeSelection의 시작·끝 선택 영역에 클래스를 추가합니다. legendToggle을 켜면 legend 안의 버튼에서 aria-pressed로 표시(true)와 숨김(false)을 구분할 수 있습니다."],
 ];
@@ -164,10 +170,71 @@ export function APIReference() {
         label="ComboChartAxis"
         contracts="ComboChartAxis"
         rows={[
+          ...limits,
           ["label", "undefined", "축 위에 적을 단위나 짧은 이름입니다. 차트 폭의 절반을 넘으면 줄여서 표시합니다."],
           ["domain", "zero", "값 축의 범위입니다. auto는 값에 맞춰 좁히고 [0, 100]처럼 직접 지정할 수 있습니다. 벗어난 값이 있으면 그 값까지 넓히고, 막대가 있는 축은 항상 0을 포함합니다."],
           ["formatValue", "차트의 formatValue", "이 축의 값을 툴팁과 스크린 리더에 적는 형식입니다. 단위를 포함합니다."],
           ["formatTick", "차트의 formatTick", "이 축의 눈금에 쓸 짧은 값입니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="ChartReferenceLine"
+        contracts="ChartReferenceLine"
+        rows={[
+          ["value", "필수", "기준선의 수치입니다. 유한한 값만 표시합니다."],
+          ["label", "필수", "목표나 기준의 이름입니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="ChartReferenceBand"
+        contracts="ChartReferenceBand"
+        rows={[
+          ["from", "필수", "시작값입니다. 양 끝이 유한하고 from이 to보다 작을 때만 표시합니다."],
+          ["to", "필수", "끝값입니다."],
+          ["label", "필수", "범위의 이름입니다."],
+          ["tone", "neutral", "neutral, success, warning, danger 중 구간의 의미에 맞게 선택합니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="WaterfallChart 속성"
+        contracts="WaterfallChart"
+        rows={[
+          ["label", "필수", "차트의 접근 가능한 이름입니다."],
+          ["items", "필수", "WaterfallChartItem 목록입니다. 고유 id와 label을 지정합니다. 첫 항목에 type을 start로 쓰면 value에서 시작하고, 생략하면 0에서 시작합니다. change(기본)는 부호 있는 value를 더하고 total은 value 없이 현재 누계를 표시합니다. 중복 id, 잘못된 시작 위치나 유효하지 않은 값은 데이터 없음으로 처리합니다."],
+          ["colors", "undefined", "합계, 증가, 감소 순서의 색 목록입니다. light와 dark로 나눌 수 있습니다."],
+          ["height", "160", "축을 뺀 그림 높이(px)입니다."],
+          ["maxBarSize", "44", "막대의 최대 폭(px)입니다."],
+          ["grid", "true", "보조 눈금선을 표시합니다."],
+          ["legend", "top", "범례를 위(top) 또는 아래(bottom)에 두거나 숨깁니다(none)."],
+          ["legendAlign", "start", "범례를 왼쪽, 가운데, 오른쪽에 맞춥니다."],
+          ["valueLabels", "auto", "자리가 있으면 증감과 합계를 표시합니다. none은 숫자를 숨깁니다."],
+          ["formatTick", "로케일 숫자", "축과 막대의 짧은 값입니다."],
+          ["formatValue", "로케일 숫자", "툴팁과 스크린 리더용 숫자입니다. 양의 증감에는 +가 붙습니다."],
+          ["tooltip", "axis", "항목의 증감과 누계를 표시합니다. none이면 숨깁니다."],
+          ["value", "undefined", "앱이 관리하는 선택 id입니다."],
+          ["defaultValue", "null", "처음 선택할 id입니다. 사라진 항목은 콜백 없이 해제됩니다."],
+          ["onValueChange", "undefined", "선택한 id 또는 해제 시 null을 전달합니다."],
+          ["motion", "true", "처음 나타날 때와 같은 항목의 값이 바뀔 때 움직입니다."],
+          ["classNames", "undefined", "legend, plot, tooltip에 클래스를 지정합니다."],
+          ...exportProps,
+          ["ref", "undefined", "바깥 div를 가리킵니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="GaugeChart 속성"
+        contracts="GaugeChart"
+        rows={[
+          ["label", "필수", "수치의 의미를 나타내는 이름입니다."],
+          ["value", "필수", "실제 측정값입니다. 범위를 넘으면 호만 끝에 멈춥니다. null과 유한하지 않은 값은 없음으로 표시합니다."],
+          ["min", "0", "최솟값입니다. max보다 작아야 합니다."],
+          ["max", "100", "최댓값입니다."],
+          ["target", "undefined", "목표값입니다. 범위 안이면 눈금으로도 표시합니다."],
+          ["bands", "undefined", "ChartReferenceBand 목록입니다. 양 끝을 포함하며 여러 구간에 해당하면 마지막 구간 이름을 표시합니다."],
+          ["size", "240", "최대 너비(px)입니다."],
+          ["color", "undefined", "현재값의 호에 쓸 CSS 색입니다. 기본은 첫 계열색입니다."],
+          ["formatValue", "로케일 숫자", "현재값과 목표, 양 끝에 쓸 숫자와 단위입니다."],
+          ["motion", "true", "처음 나타날 때와 값이 바뀔 때 움직입니다."],
+          ["ref", "undefined", "바깥 div를 가리킵니다."],
         ]}
       />
       <ReferenceTable

@@ -68,15 +68,23 @@ function TextFieldHelpers() {
         error={invalidEmail ? "올바른 이메일 주소를 입력해주세요." : undefined}
         suffix={validEmail && <CheckIcon className="input-status" />}
       />
-      <Grid size="full" className="site-field-wide">
-        <TextField
-          label="비밀번호"
-          type="password"
-          defaultValue="idenflu-ui"
-          prefixDecorative
-          prefix={<LockIcon />}
-        />
-      </Grid>
+      <TextField
+        label="사번"
+        prefix={
+          <>
+            <UserIcon style={{ marginInlineEnd: "var(--ids-space-01)" }} />
+            EMP-
+          </>
+        }
+        placeholder="0001"
+      />
+      <TextField
+        label="비밀번호"
+        type="password"
+        defaultValue="idenflu-ui"
+        prefixDecorative
+        prefix={<LockIcon />}
+      />
       <Grid size="full" className="site-field-wide">
         <TextArea
           label="설명"
@@ -407,7 +415,7 @@ const [error, setError] = useState("");
       </Section>
       <Section
         title="아이콘과 입력 보조"
-        description="검색 초기화, 이메일 검증, 비밀번호 표시와 글자 수를 직접 확인할 수 있습니다."
+        description="검색 초기화, 이메일 검증, 비밀번호 표시와 글자 수를 직접 확인할 수 있습니다. 사번의 EMP-는 고정 표시이므로 0001처럼 뒤의 번호만 입력하며, 입력값에도 번호만 담깁니다. 뜻이 있는 prefix에는 prefixDecorative를 생략해 스크린 리더에 입력의 설명으로 전달합니다."
       >
         <TextFieldHelpers />
         <CodeBlock
@@ -434,6 +442,11 @@ const [description, setDescription] = useState("");
     setEmailError(event.currentTarget.validity.valid ? "" : "올바른 이메일 주소를 입력해주세요.")
   }
   error={emailError || undefined}
+/>
+<TextField
+  label="사번"
+  prefix={<><UserIcon style={{ marginInlineEnd: "var(--ids-space-01)" }} />EMP-</>}
+  placeholder="0001"
 />
 <TextField label="비밀번호" type="password" prefix={<LockIcon />} prefixDecorative />
 <TextArea

@@ -33,8 +33,230 @@
   gap: var(--ids-space-03);
 }
 
-.template-source > :first-child {
-  max-width: 420px;
+/* The source covers a running preview. Zero height instead of display: none keeps the frame at its
+   width, so the screen inside does not switch its layout and lose what the reader typed. */
+.template-running[data-covered] {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.template-source-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-03);
+
+  & > :first-child {
+    flex: 0 1 420px;
+    min-width: 0;
+  }
+}
+
+.template-works {
+  margin-top: var(--ids-space-08);
+
+  & > h3,
+  & > p {
+    margin: 0;
+  }
+
+  & > p {
+    margin-top: var(--ids-space-02);
+  }
+
+  & > ul {
+    margin: var(--ids-space-04) 0 0;
+    padding: 0;
+    border-top: 1px solid var(--ids-border);
+    list-style: none;
+  }
+
+  & li {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 8fr);
+    align-items: baseline;
+    gap: var(--ids-space-02) var(--ids-space-04);
+    padding-block: var(--ids-space-03);
+    border-bottom: 1px solid var(--ids-border-subtle);
+  }
+
+  & strong {
+    font-weight: var(--ids-font-weight-medium);
+  }
+}
+
+.template-work-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ids-space-01) var(--ids-space-04);
+  min-width: 0;
+
+  &:empty {
+    display: none;
+  }
+}
+
+/* The row keeps its columns when a task uses no component worth naming. */
+.template-works li:has(.template-work-links:empty) > :last-child {
+  grid-column: 3;
+}
+
+.template-work-links small {
+  margin-inline-start: var(--ids-space-01);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+}
+
+.template-file {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ids-text-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--ids-focus);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 720px) {
+  .template-works li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .template-works li:has(.template-work-links:empty) > :last-child {
+    grid-column: 1;
+  }
+}
+
+/* Finding a template: the search, the category and what they leave. */
+.template-finder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-03);
+}
+
+.template-finder-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--ids-space-03) var(--ids-space-04);
+
+  & > :last-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+.template-finder-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-02) var(--ids-space-03);
+  min-height: 32px;
+
+  /* Keep the live region mounted while the list is unfiltered. */
+  &:has(> p:empty) {
+    position: absolute;
+    min-height: 0;
+  }
+
+  & > p {
+    margin: 0;
+    color: var(--ids-text-secondary);
+  }
+}
+
+.template-card {
+  display: grid;
+  grid-template-columns: minmax(80px, 28%) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  gap: var(--ids-space-02) var(--ids-space-04);
+
+  & > .template-scene {
+    grid-row: span 2;
+  }
+
+  & > .template-card-note {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-top: var(--ids-space-03);
+    border-top: 1px solid var(--ids-border-subtle);
+  }
+}
+
+.template-card-text {
+  display: grid;
+  gap: var(--ids-space-01);
+  min-width: 0;
+
+  & > * {
+    margin: 0;
+  }
+}
+
+.template-card-note {
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.template-card-description {
+  margin: 0;
+}
+
+.template-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ids-border);
+  background: var(--ids-canvas);
+
+  & [data-tone="soft"] {
+    fill: color-mix(in srgb, var(--ids-primary) 12%, var(--ids-canvas));
+  }
+
+  & [data-tone="line"] {
+    fill: color-mix(in srgb, var(--ids-primary) 32%, var(--ids-canvas));
+  }
+
+  & [data-stroke] {
+    fill: none;
+    stroke: var(--ids-primary);
+  }
+
+  & [data-tone="accent"] {
+    fill: var(--ids-primary);
+  }
+}
+
+@media (max-width: 720px) {
+  .template-card {
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--ids-space-03);
+
+    & > .template-scene {
+      grid-row: auto;
+    }
+
+    & > .template-card-description {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .template-finder-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .template-theme,
@@ -58,55 +280,76 @@
   gap: var(--ids-space-03) var(--ids-space-04);
 }
 
-/* Wide screens show the settings themselves; the summary line is for narrow ones. */
+#templates-theme {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ids-space-02);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+
+  & .idenflu-ui-section-title {
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+    font-weight: var(--ids-font-weight-medium);
+    letter-spacing: normal;
+  }
+
+  & > .idenflu-ui-section-content {
+    min-width: 0;
+    margin: 0;
+  }
+
+  &:has(.template-theme-panel:not([hidden]), [role="alert"]) {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--ids-space-04);
+    background: var(--ids-surface);
+  }
+}
+
+#templates-list {
+  padding-top: var(--ids-space-05);
+
+  & > .idenflu-ui-section-content {
+    margin-top: var(--ids-space-03);
+  }
+}
+
 .template-theme-summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ids-space-03);
+  min-width: 0;
+
+  & > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & > button {
+    flex: none;
+  }
+}
+
+.template-theme-panel[hidden] {
   display: none;
+}
+
+@media (width > 720px) {
+  #templates-theme:has(.template-theme-panel[hidden]):not(:has([role="alert"])) {
+    justify-self: end;
+    max-width: 100%;
+  }
 }
 
 @media (max-width: 720px) {
   .template-theme-summary {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: var(--ids-space-03);
-    min-width: 0;
-
-    & > span {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    & > button {
-      flex: none;
-    }
-  }
-
-  /* Focus left inside, such as after turning the screen, keeps the settings in place. */
-  .template-theme-panel:not([data-open], :focus-within) {
-    display: none;
-  }
-
-  #templates-theme:not(:has(.template-theme-panel[data-open])) .idenflu-ui-section-description {
-    display: none;
-  }
-
-  /* The contents above already end with a line, and the list follows the one line of the theme. */
-  .docs-content:has(> .route-templates) > .docs-toc {
-    margin-bottom: 0;
-  }
-
-  .route-templates > :is(#templates-theme, #templates-list) {
-    padding-block: var(--ids-space-05);
-
-    & > .idenflu-ui-section-content {
-      margin-top: var(--ids-space-03);
-    }
-  }
-
-  .route-templates > #templates-theme {
-    border-top: 0;
   }
 }
 

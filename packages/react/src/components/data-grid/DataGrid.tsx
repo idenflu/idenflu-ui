@@ -75,7 +75,7 @@ const gridClasses = cva('idsDataGrid-root', {
  */
 // forwardRef drops type parameters, so the cast keeps DataGrid generic over its row type.
 export const DataGrid = React.forwardRef(function DataGrid<T>({
-  id: rootId, label, rows, server, columns, getRowId, getRowLabel,
+  id: rootId, label, hideLabel = false, rows, server, columns, getRowId, getRowLabel,
   selectable = false, selectOnRowClick = true, isRowSelectable, selectedRowIds, defaultSelectedRowIds = [], onSelectedRowIdsChange, showSelectAllResults = false, selectionActions, toolbarActions,
   toolbarSize = 'sm', toolbarOrder,
   searchable = true, searchLabel: searchLabelProp, query: controlledQuery, defaultQuery = '', onQueryChange,
@@ -459,7 +459,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   // While a query runs or after it failed, the rows and the count still belong to the previous one.
   const knownCount = remote ? total : rows.length;
   const headingCount = selectedCount ? text.selectedCount(selectedCount) : !blocked ? text.itemCount(knownCount) : knownCount ? text.previousItemCount(knownCount) : '';
-  const heading = <div className="idsDataGrid-heading"><strong>{label}</strong><span className={selectedCount ? 'idsDataGrid-selectionCount' : undefined}>{headingCount}</span></div>;
+  const heading = <div className="idsDataGrid-heading">{!hideLabel && <strong>{label}</strong>}<span className={selectedCount ? 'idsDataGrid-selectionCount' : undefined}>{headingCount}</span></div>;
   const order = resolveDataGridToolbarOrder(toolbarOrder);
   const showToolbar = Toolbar !== null || hiddenFilters.length > 0 || scope || exportError;
 
@@ -473,7 +473,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
       {Toolbar !== null && <div className={joinClass('idsControl idsDataGrid-tools', classNames.tools)} data-size={toolbarSize}>
         <ControlSizeContext.Provider value={toolbarSize}>
           {Toolbar ? (
-            <Toolbar heading={heading} tools={toolbarItems} order={order} selectedCount={selectedCount}
+            <Toolbar heading={heading} tools={toolbarItems} order={order} totalCount={knownCount} filteredCount={count} selectedCount={selectedCount}
               loading={loading} hasError={hasError} canExport={canExport} canExportSelected={canExportSelected} />
           ) : order.map(item => <React.Fragment key={item}>{toolbarItems[item]}</React.Fragment>)}
         </ControlSizeContext.Provider>

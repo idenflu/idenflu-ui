@@ -50,7 +50,7 @@ export function NumberFieldVariantDemo() {
     <Section
       id="number-field-variant"
       title="기본과 채움 스타일"
-      description={'variant="fill"은 숫자·단위·증감 버튼을 하나의 채운 영역과 하단선으로 표시합니다. 최댓값에서 증가 버튼만 비활성화되어도 필드 전체는 흐려지지 않습니다.'}
+      description={'variant="fill"은 숫자·단위·증감 버튼을 하나의 채운 영역과 하단선으로 표시합니다. 읽기 전용은 두 스타일 모두 같은 옅은 배경과 테두리로 표시합니다. 최댓값에서 증가 버튼만 비활성화되어도 필드 전체는 흐려지지 않습니다.'}
     >
       <Grid
         container

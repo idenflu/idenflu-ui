@@ -1,3 +1,17 @@
+/* Defaults behind the optional control overrides, also used by the color picker. */
+:where(:root, [data-theme="light"]) {
+  --site-primary-fill: var(--ids-primary);
+  --site-primary-hover: var(--ids-primary-hover);
+  --site-primary-pressed: var(--ids-primary-pressed);
+  --site-primary-label: var(--ids-text-on-color);
+}
+:where([data-theme="dark"]) {
+  --site-primary-fill: #1f6feb;
+  --site-primary-hover: #175fce;
+  --site-primary-pressed: #154fa9;
+  --site-primary-label: var(--ids-color-white);
+}
+
 .site-menu-button {
   display: none;
 }
@@ -41,6 +55,71 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ids-space-02);
+}
+/* The menu filter stays above the scrolling document menu. */
+.docs-menu-filter {
+  flex-shrink: 0;
+  padding: var(--ids-space-03);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+.docs-menu-filter + .docs-navigation {
+  padding-block-start: var(--ids-space-03);
+}
+/* iOS zooms in on a focused field under 16px. Narrow windows keep the size without a coarse pointer too. */
+@media (max-width: 900px), (any-pointer: coarse) {
+  .docs-menu-filter .docs-menu-filter-input {
+    font-size: max(16px, var(--ids-font-size-body));
+  }
+}
+.docs-menu-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-01) var(--ids-space-03);
+  margin-block-start: var(--ids-space-02);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+.docs-menu-match {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--ids-space-02);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.docs-menu-note {
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+  font-weight: var(--ids-font-weight-regular);
+}
+.docs-menu-mark {
+  background: color-mix(in srgb, var(--ids-primary) 18%, transparent);
+  color: var(--ids-text);
+  font-weight: var(--ids-font-weight-semibold);
+}
+/* The current document already has a tinted row, so its match is underlined instead. */
+.docs-tree-item[aria-current] .docs-menu-mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+@media (forced-colors: active) {
+  .docs-menu-mark {
+    background: none;
+    text-decoration: underline 2px;
+  }
+}
+.docs-menu-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--ids-space-02);
+  padding: var(--ids-space-03);
+  overflow-wrap: anywhere;
 }
 /* Four entries stand in one row or pair up, so none is left alone. */
 .site-app .overview-links {
@@ -328,13 +407,24 @@
 .site-sample-grid > .site-example {
   align-self: stretch;
 }
+.site-button-states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ids-space-04) var(--ids-space-06);
+
+  & > div {
+    display: grid;
+    justify-items: start;
+    gap: var(--ids-space-02);
+  }
+}
 /* 정적 상태 미리보기. 실제 조작과의 일치는 interaction-states와 상태 비교 검사에서 확인한다. */
 button:is(.site-state-preview-hover, .site-state-preview-pressed) {
   --site-accent: var(--ids-primary);
   --site-accent-pressed: var(--ids-primary-pressed);
-  --site-fill-hover: var(--ids-primary-control-hover, var(--ids-primary-hover));
-  --site-fill-pressed: var(--ids-primary-control-pressed, var(--ids-primary-pressed));
-  --site-on-fill: var(--ids-text-on-primary, var(--ids-text-on-color));
+  --site-fill-hover: var(--ids-primary-control-hover, var(--site-primary-hover));
+  --site-fill-pressed: var(--ids-primary-control-pressed, var(--site-primary-pressed));
+  --site-on-fill: var(--ids-text-on-primary, var(--site-primary-label));
   --site-tint-hover: var(--ids-primary-lightest);
   --site-tint-pressed: var(--ids-primary-lighter);
 

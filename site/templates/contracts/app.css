@@ -91,6 +91,17 @@
   margin-inline-start: auto;
 }
 
+.con-conflicts {
+  border-top: 1px solid var(--ids-border);
+}
+
+.con-conflicts > div {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  padding-block: var(--ids-space-04);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
 @media (max-width: 860px) {
   .con-items {
     gap: 0;

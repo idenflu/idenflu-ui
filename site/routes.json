@@ -306,7 +306,7 @@
       "실험"
     ],
     "description": "실험 단계의 차트로 주별 실적과 채널별 추이를 비교합니다.",
-    "searchTerms": "개발 중 그래프 시각화 막대 꺾은선 스파크라인 비율 구성비 파이 도넛 원형 BarChart LineChart Sparkline ProportionBar PieChart ChartMarker pie donut 계열 숨기기 범례 토글 구간 확대 기간 확대 복합 차트 이중 축 ComboChart 차트별 지원 기능 비교"
+    "searchTerms": "개발 중 그래프 시각화 막대 꺾은선 스파크라인 비율 구성비 파이 도넛 원형 폭포 게이지 누계 부하율 WaterfallChart GaugeChart 기준선 정상 구간 대량 데이터 BarChart LineChart Sparkline ProportionBar PieChart ChartMarker pie donut 계열 숨기기 범례 토글 구간 확대 기간 확대 복합 차트 이중 축 ComboChart 차트별 지원 기능 비교"
   },
   {
     "route": "components/chips",
@@ -691,7 +691,7 @@
       "화면 템플릿",
       "업무 화면 템플릿"
     ],
-    "description": "바로 실행해 볼 수 있는 업무 화면 17종을 고르고, 적용할 테마와 내려받은 프로젝트의 실행 방법을 확인합니다.",
+    "description": "업무별로 예시를 찾아 화면 구성을 비교하고, 적용할 테마와 내려받은 프로젝트의 실행 방법을 확인합니다.",
     "searchTerms": "업무 화면 관리자 어드민 예제 앱 소스 내려받기 다운로드 스타터 시작 프로젝트 admin dashboard template starter boilerplate download zip"
   },
   {
@@ -701,8 +701,8 @@
     "aliases": [
       "대시보드 템플릿"
     ],
-    "description": "여러 매장의 매출을 기간별로 비교하고, 매장에서 올린 요청을 승인하거나 반려합니다.",
-    "searchTerms": "어드민 관리 화면 매장 매출 실적 지표 추이 승인 요청 반려 admin dashboard sales store approval"
+    "description": "매장별 지표와 이전 기간의 차이를 확인하고, 매장에서 올린 요청을 승인하거나 반려합니다.",
+    "searchTerms": "어드민 관리 화면 매장 매출 실적 지표 추이 승인 요청 반려 admin dashboard sales store approval 기간 비교 지표 상세 주문 내역"
   },
   {
     "route": "templates/members",
@@ -713,8 +713,8 @@
       "조직 관리",
       "구성원 관리"
     ],
-    "description": "조직을 골라 구성원을 찾고, 초대·정보 수정·조직 이동과 이용 중지를 처리합니다.",
-    "searchTerms": "사용자 회원 구성원 초대 조직도 하위 조직 조직 이동 이용 중지 member user organization invite"
+    "description": "조직도에서 구성원을 찾고, 여러 명의 정보를 한 번에 바꾸거나 이용을 중지합니다.",
+    "searchTerms": "사용자 회원 구성원 초대 조직도 하위 조직 조직 이동 이용 중지 member user organization invite 일괄 편집 조직 트리"
   },
   {
     "route": "templates/orders",
@@ -725,7 +725,7 @@
       "재고 관리"
     ],
     "description": "주문을 출고하면 재고가 줄고, 재고가 모자란 주문은 이유와 함께 남습니다.",
-    "searchTerms": "출고 입고 재고 부족 재고 조정 주문 취소 입출고 이력 order inventory stock shipment"
+    "searchTerms": "출고 입고 재고 부족 재고 조정 주문 취소 입출고 이력 order inventory stock shipment 실패 주문 재시도"
   },
   {
     "route": "templates/permissions",
@@ -735,8 +735,8 @@
       "역할 관리",
       "권한 템플릿"
     ],
-    "description": "역할마다 메뉴별 권한을 정하고, 저장하기 전에 바뀌는 권한과 영향받는 구성원을 확인합니다.",
-    "searchTerms": "역할 복제 메뉴별 권한 권한 저장 변경 이력 영향받는 구성원 role permission access"
+    "description": "두 역할의 메뉴별 권한을 비교하고, 저장하기 전에 바뀌는 권한과 영향받는 구성원을 확인합니다.",
+    "searchTerms": "역할 복제 메뉴별 권한 권한 저장 변경 이력 영향받는 구성원 role permission access 역할 비교 권한 차이"
   },
   {
     "route": "templates/contracts",
@@ -746,8 +746,8 @@
       "계약 등록",
       "단계별 등록"
     ],
-    "description": "계약의 기본 정보, 품목, 첨부를 단계별로 입력하고 초안을 저장해 이어서 작성합니다.",
-    "searchTerms": "계약 품목 첨부 초안 임시 저장 오류 요약 세액 합계 contract wizard draft"
+    "description": "계약 정보를 단계별로 입력하고 자동 저장한 초안을 이어 쓰거나 다른 사람의 수정 내용과 비교합니다.",
+    "searchTerms": "계약 품목 첨부 초안 임시 저장 오류 요약 세액 합계 contract wizard draft 자동 저장 동시 수정 버전 충돌"
   },
   {
     "route": "templates/approvals",
@@ -757,8 +757,8 @@
       "결재 템플릿",
       "기안서"
     ],
-    "description": "기안을 올려 승인하거나 사유와 함께 반려하고, 고쳐서 다시 올립니다.",
-    "searchTerms": "결재함 결재선 상신 기안 승인 반려 사유 재상신 회수 의견 처리 이력 approval workflow approve reject resubmit"
+    "description": "순차·병렬 결재선을 정해 문서를 올리고, 처리 권한에 따라 승인하거나 반려합니다.",
+    "searchTerms": "결재함 결재선 상신 기안 승인 반려 사유 재상신 회수 의견 처리 이력 approval workflow approve reject resubmit 병렬 결재 전결 대결 위임"
   },
   {
     "route": "templates/jobs",
@@ -768,8 +768,8 @@
       "작업 관리 템플릿",
       "백그라운드 작업"
     ],
-    "description": "오래 걸리는 작업을 맡겨 두고 진행률을 확인하며, 취소하거나 실패한 항목만 다시 처리합니다.",
-    "searchTerms": "대량 처리 백그라운드 작업 진행률 대기열 취소 부분 실패 재시도 오래 걸리는 작업 batch background job queue progress cancel retry"
+    "description": "거래처에 보낸 안내의 진행률을 확인하고 응답이 끊기면 접수 여부를 확인해 중복 발송을 막습니다.",
+    "searchTerms": "대량 처리 백그라운드 작업 진행률 대기열 취소 부분 실패 재시도 오래 걸리는 작업 batch background job queue progress cancel retry 응답 유실 접수 확인 중복 발송"
   },
   {
     "route": "templates/excel-import",
@@ -801,8 +801,8 @@
       "조건 검색",
       "검색 조건 저장"
     ],
-    "description": "여러 조건을 AND나 OR로 연결해 찾고, 자주 쓰는 조건을 저장합니다.",
-    "searchTerms": "상세 조건 조합 AND OR 조건 저장 즐겨찾기 저장한 검색 query builder advanced search filter saved favorite"
+    "description": "여러 조건을 조합해 문의를 찾고, 상세를 확인한 뒤 같은 조건과 정렬, 페이지로 돌아옵니다.",
+    "searchTerms": "상세 조건 조합 AND OR 조건 저장 즐겨찾기 저장한 검색 query builder advanced search filter saved favorite 문의 상세 정렬 페이지 복원"
   },
   {
     "route": "templates/calendar",
@@ -823,8 +823,8 @@
       "상담 관리",
       "고객 상담"
     ],
-    "description": "고객 정보와 지난 상담을 보며 답변하고, 사유를 남겨 다른 담당자에게 넘깁니다.",
-    "searchTerms": "고객센터 문의 응대 상담 이력 고객 정보 담당자 이관 배정 내부 메모 답변 customer support ticket helpdesk inbox transfer handoff"
+    "description": "상담 목록에서 처리 기한을 확인하고 고객별 답변과 내부 메모를 작성하거나 다른 담당자에게 넘깁니다.",
+    "searchTerms": "고객센터 문의 응대 상담 이력 고객 정보 담당자 이관 배정 내부 메모 답변 customer support ticket helpdesk inbox transfer handoff 기한 임박 답변 예문 상담 전환"
   },
   {
     "route": "templates/reservations",
@@ -880,5 +880,93 @@
     ],
     "description": "출퇴근을 기록하고 교대근무와 휴가를 직원별로 집계합니다.",
     "searchTerms": "출근 퇴근 출퇴근 기록 근무 시간 지각 교대 근무 근무표 휴가 연차 집계 정정 attendance time clock shift schedule leave vacation timesheet"
+  },
+  {
+    "route": "templates/settlement",
+    "title": "매출 정산·대사",
+    "group": "Templates",
+    "aliases": [
+      "매출 정산",
+      "입금 대사"
+    ],
+    "description": "거래별 매출과 입금을 대조하고 차액의 원인을 기록한 뒤 정산을 마감합니다.",
+    "searchTerms": "정산 내역 거래처 거래 대조 입금액 미입금 불일치 차액 조정 마감 settlement reconciliation"
+  },
+  {
+    "route": "templates/budget",
+    "title": "예산 편성·집행",
+    "group": "Templates",
+    "aliases": [
+      "예산 관리",
+      "부서 예산"
+    ],
+    "description": "부서별 한도에 맞춰 예산을 배분하고 지출을 기록해 집행률과 잔액을 확인합니다.",
+    "searchTerms": "예산 배분 편성 한도 초과 본부 집행액 지출 내역 잔액 집행률 조직 계층 budget allocation"
+  },
+  {
+    "route": "templates/cms",
+    "title": "콘텐츠 관리",
+    "group": "Templates",
+    "aliases": [
+      "CMS",
+      "공지 관리"
+    ],
+    "description": "서식과 이미지를 넣어 공지를 작성하고 독자에게 보일 화면을 확인해 게시를 예약합니다.",
+    "searchTerms": "글쓰기 콘텐츠 관리 게시물 공지사항 서식 편집 이미지 첨부 미리보기 예약 게시 발행 content management"
+  },
+  {
+    "route": "templates/sales",
+    "title": "영업 파이프라인",
+    "group": "Templates",
+    "aliases": [
+      "CRM",
+      "영업 관리"
+    ],
+    "description": "영업 기회를 단계별로 옮기고 고객별 활동과 예상 매출을 확인합니다.",
+    "searchTerms": "거래처 영업 기회 고객 관리 수주 실주 단계별 금액 칸반 활동 이력 sales pipeline opportunity"
+  },
+  {
+    "route": "templates/audit",
+    "title": "감사 로그",
+    "group": "Templates",
+    "aliases": [
+      "감사 기록",
+      "활동 로그"
+    ],
+    "description": "여러 업무의 변경 기록을 검색하고 작업자와 변경 전후 값을 비교합니다.",
+    "searchTerms": "감사 이력 활동 기록 처리자 작업 유형 변경 내역 이전 값 이후 값 추적 audit log history"
+  },
+  {
+    "route": "templates/projects",
+    "title": "프로젝트 관리",
+    "group": "Templates",
+    "aliases": [
+      "프로젝트 템플릿",
+      "작업 보드"
+    ],
+    "description": "같은 프로젝트의 일정과 담당자, 진행 상태를 간트 차트와 칸반 보드, 표에서 관리합니다.",
+    "searchTerms": "프로젝트 계획 작업 관리 일정 변경 선행 작업 담당자 진행률 보드 표 project management planning gantt kanban"
+  },
+  {
+    "route": "templates/assets",
+    "title": "자산 관리",
+    "group": "Templates",
+    "aliases": [
+      "자산 대여",
+      "자산 실사"
+    ],
+    "description": "자산 번호별 보유자를 확인하고 대여와 반납, 실사와 폐기 이력을 관리합니다.",
+    "searchTerms": "자산 등록 자산 번호 장비 보유자 대여 반납 실사 불일치 폐기 asset management checkout"
+  },
+  {
+    "route": "templates/settings",
+    "title": "시스템 환경설정",
+    "group": "Templates",
+    "aliases": [
+      "시스템 설정",
+      "운영 설정"
+    ],
+    "description": "설정 그룹별로 바뀐 값을 확인하고 기본값을 복원하거나 변경 사항을 적용합니다.",
+    "searchTerms": "시스템 환경 설정 그룹 변경 감지 기본값 복원 미저장 설정 적용 이력 system settings configuration"
   }
 ]

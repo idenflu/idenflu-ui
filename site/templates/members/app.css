@@ -40,6 +40,112 @@
   color: var(--ids-text-secondary);
 }
 
+.mem-tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mem-tree-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  border-inline-start: 2px solid transparent;
+}
+
+.mem-tree-row:hover {
+  background: var(--ids-surface-hover);
+}
+
+.mem-tree-row[data-selected] {
+  border-inline-start-color: var(--ids-primary);
+  background: var(--ids-surface-selected);
+}
+
+.mem-tree-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-03);
+  min-height: 40px;
+  padding: var(--ids-space-01) var(--ids-space-03) var(--ids-space-01) var(--ids-space-01);
+  border: 0;
+  background: transparent;
+  color: var(--ids-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.mem-tree-item[aria-pressed="true"] {
+  color: var(--ids-text-accent);
+  font-weight: var(--ids-font-weight-semibold);
+}
+
+.mem-tree-item > .app-sub {
+  flex: none;
+  font-weight: var(--ids-font-weight-regular);
+}
+
+.mem-tree-item[aria-pressed="true"] > .app-sub {
+  color: var(--ids-text);
+}
+
+.mem-tree-item:focus-visible {
+  outline: 2px solid var(--ids-focus);
+  outline-offset: -2px;
+}
+
+/* 긴 목록을 내려도 고른 인원과 할 일이 화면에 남습니다. */
+.mem-selection {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-02) var(--ids-space-04);
+  padding: var(--ids-space-03) var(--ids-space-04);
+  border: 1px solid var(--ids-border-strong);
+  background: var(--ids-surface-raised);
+}
+
+.mem-bulk {
+  gap: var(--ids-space-05);
+}
+
+.mem-bulk-field {
+  display: grid;
+  gap: var(--ids-space-02);
+  padding-bottom: var(--ids-space-04);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+.mem-targets {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ids-border);
+  list-style: none;
+}
+
+.mem-targets > li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--ids-space-02) var(--ids-space-04);
+  padding-block: var(--ids-space-03);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+.mem-diff {
+  display: grid;
+  gap: var(--ids-space-02);
+}
+
+.mem-diff strong {
+  font-weight: var(--ids-font-weight-semibold);
+}
+
 @media (max-width: 480px) {
   .mem-person > [aria-hidden] {
     display: none;

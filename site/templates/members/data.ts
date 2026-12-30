@@ -1,5 +1,6 @@
 export type Organization = { id: string; name: string; parent: string | null };
 export type Role = "owner" | "manager" | "staff" | "viewer";
+export type Workplace = "head" | "factory" | "remote";
 export type Status = "active" | "invited" | "suspended";
 export type Member = {
   id: string;
@@ -7,6 +8,7 @@ export type Member = {
   email: string;
   organization: string;
   role: Role;
+  workplace: Workplace;
   status: Status;
   phone: string;
   joinedAt: string;
@@ -14,6 +16,7 @@ export type Member = {
 };
 
 export const roles: Record<Role, string> = { owner: "전체 관리자", manager: "조직 관리자", staff: "일반 구성원", viewer: "조회 전용" };
+export const workplaces: Record<Workplace, string> = { head: "본사", factory: "성수 공장", remote: "재택" };
 export const statuses: Record<Status, string> = { active: "이용 중", invited: "초대 대기", suspended: "이용 중지" };
 export const toOptions = <T extends string>(names: Record<T, string>) =>
   (Object.entries(names) as [T, string][]).map(([value, label]) => ({ value, label }));
@@ -52,6 +55,7 @@ export const members: Member[] = names.map((name, index) => {
     email: `${letters[index]}@hangyeol.example`,
     organization: places[index % places.length],
     role: index === 0 ? "owner" : index < 4 ? "manager" : index % 9 === 5 ? "viewer" : "staff",
+    workplace: places[index % places.length] === "quality" ? "factory" : index % 8 === 6 ? "remote" : "head",
     status,
     phone: `010-${3100 + index * 37}-${5200 + index * 53}`,
     joinedAt: `202${3 + (index % 4)}-${two(1 + ((index * 5) % 12))}-${two(1 + ((index * 7) % 28))}`,

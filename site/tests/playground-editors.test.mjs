@@ -45,11 +45,13 @@ test('every props editor of the component documents is in the playground under i
   assert.deepEqual(playgroundEditors.map(({id})=>id).sort(),documented.sort());
 });
 
-test('each entry renders one section with the id shared links use and the editor of that component',()=>{
+test('each entry renders one section with the id shared links use and the editor of that component, whose code can be rewritten in the document',()=>{
   for(const {id,name,Demo} of playgroundEditors) {
     const markup=renderToStaticMarkup(React.createElement(Demo));
     assert.deepEqual([...markup.matchAll(/<section[^>]*\bid="([^"]+)"/g)].map(([,value])=>value).filter(value=>value.endsWith('-playground')),[id],name);
     assert.ok(markup.includes(`aria-label="${name} 조합 편집기"`),name);
+    // Rendered without the playground page around it, as the document does.
+    assert.equal(markup.split('코드 직접 수정</').length-1,1,name);
   }
 });
 

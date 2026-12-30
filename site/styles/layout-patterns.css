@@ -134,8 +134,8 @@
  */
 @media (min-width:601px) {
   .layout-floating-settings { position:fixed; right:calc(var(--ids-space-06) + var(--ids-scroll-lock-right, 0px)); bottom:var(--ids-space-06); z-index:20; }
-  .layout-floating-settings .site-settings-open { width:48px; height:48px; padding:14px; border-radius:50%; background:var(--ids-primary-control, var(--ids-primary)); color:var(--ids-text-on-primary, var(--ids-text-on-color)); box-shadow:var(--ids-shadow-popup); }
-  .layout-floating-settings .site-settings-open:hover { background:var(--ids-primary-control-hover, var(--ids-primary-hover)); }
+  .layout-floating-settings .site-settings-open { width:48px; height:48px; padding:14px; border-radius:50%; background:var(--ids-primary-control, var(--site-primary-fill)); color:var(--ids-text-on-primary, var(--site-primary-label)); box-shadow:var(--ids-shadow-popup); }
+  .layout-floating-settings .site-settings-open:hover { background:var(--ids-primary-control-hover, var(--site-primary-hover)); }
   .layout-floating-settings .site-settings-open:focus-visible { outline:2px solid var(--ids-focus); outline-offset:3px; }
 }
 @media (max-width:600px) {

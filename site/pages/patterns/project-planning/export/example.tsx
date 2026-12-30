@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Box, GanttChart, Heading, KanbanBoard, type GanttChartTask, type KanbanBoardAssignee, type KanbanBoardCard, type KanbanBoardColumn } from "@idenflu/idf-ui-react";
-import { boardPages, ganttPages } from "./output-drawing";
-import { ExportMenu, ExportStatus, useExport } from "./export-menu";
+import { boardPages, ganttPages } from "../../../../templates/projects/output-drawing";
+import { ExportMenu, ExportStatus, useExport } from "../../../../templates/projects/ExportMenu";
 
 const releaseTasks: GanttChartTask[] = [
   { id: "spec", name: "요구 사항 정리", start: "2026-12-07", end: "2026-12-11", progress: 100, assignee: "김민수", status: "done" },

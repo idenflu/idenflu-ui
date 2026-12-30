@@ -207,13 +207,14 @@
   --field-background: var(--ids-canvas);
 }
 :root[data-theme="dark"] #site-settings-dialog {
-  --ids-canvas: var(--ids-color-neutral-900);
-  --ids-surface: var(--ids-color-neutral-850);
-  --ids-surface-hover: var(--ids-color-neutral-800);
+  --ids-canvas: #141414;
+  --ids-surface: #1c1c1c;
+  --ids-surface-raised: #262626;
+  --ids-surface-hover: #363636;
   --ids-surface-pressed: var(--ids-color-neutral-750);
   --ids-text: var(--ids-color-neutral-100);
-  --ids-text-secondary: var(--ids-color-neutral-400);
-  --ids-text-muted: var(--ids-color-neutral-450);
+  --ids-text-secondary: var(--ids-color-neutral-350);
+  --ids-text-muted: var(--ids-color-neutral-400);
   --ids-border: var(--ids-color-neutral-600);
   --ids-border-hover: var(--ids-color-neutral-750);
   --ids-border-subtle: var(--ids-color-neutral-700);

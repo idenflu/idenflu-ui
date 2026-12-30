@@ -1,5 +1,25 @@
 # 변경 이력
 
+## 0.27.0
+
+### 호환성 변경
+
+- CSS로 다크 버튼을 브랜드 색에 맞추는 앱은 --ids-primary-control과 그 hover, pressed 변수를 지정하고 --ids-text-on-primary로 글자색을 맞춘다. (`c9a671e`)
+
+### 추가
+
+- 그리드의 제목 표시와 칸반 열 요약을 지원한다 (`1b53f7d`)
+- 차트의 값과 선택을 바로잡고 폭포와 게이지를 추가한다 (`e300bc3`)
+
+### 수정
+
+- 다크 모드에서 선택한 칸반 카드의 글자 대비를 높인다 (`4a44dd6`)
+- 다크 테마의 게이지와 선택 행, 칸반 열 대비를 높인다 (`ea93c76`)
+
+### 기타
+
+- 읽기 전용 필드를 통일하고 다크 채움 배경을 조정한다 (`91d2fbf`)
+
 ## 0.26.0 — 2026-12-29
 
 게시일 2026-12-29 (KST) · 원본 main [`27fe1a0`](https://github.com/idenflu/idenflu-ui/commit/27fe1a076c70ca0c5bfdaf27303e87e417f564c0) · 게시 커밋 [`2ecde6b`](https://github.com/idenflu/idenflu-ui/commit/2ecde6bd8a75518506806b7e18953bd55077ba3e) · [실행 기록](https://github.com/idenflu/idenflu-ui/actions/runs/52448720329)

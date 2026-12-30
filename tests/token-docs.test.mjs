@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { evaluateToken } from '../packages/react/scripts/css-tokens.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -29,7 +30,7 @@ test('published color and scale defaults match styles.css', () => {
 test('the styles.css color table lists every documented role', () => {
   const rows = tableRows(markdown.match(ownedBlock('style-colors'))[1]);
   assert.deepEqual(rows.map(row => row[0]), styleRoles.map(([name]) => name));
-  assert.deepEqual(rows.find(row => row[0] === '--ids-canvas').slice(1, 3), ['#FFFFFF', '#1D1D1D']);
+  assert.deepEqual(rows.find(row => row[0] === '--ids-canvas').slice(1, 3), ['#FFFFFF', '#141414']);
 });
 
 test('the public color role list names exactly the roles colors.css declares', () => {
@@ -46,12 +47,21 @@ test('the public color role list names exactly the roles colors.css declares', (
 
 test('tinted steps move toward the canvas in both themes and dark primary states differ', () => {
   const tokens = rootTokens(sources.styleCss);
-  const step = (theme, name) => Number(tokens[theme].get(name).match(/^var\(--ids-color-\w+-(\d+)\)$/)[1]);
+  // A tint can be a palette step, a literal or a mix. Check the rendered lightness.
+  const luminance = (theme, name) => {
+    const { value } = evaluateToken(tokens[theme], name, 'color');
+    return value.slice(1).match(/../g).reduce((sum, hex, i) => {
+      const c = parseInt(hex, 16) / 255;
+      return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    }, 0);
+  };
   for (const role of ['primary', 'info', 'success', 'warning', 'danger']) {
     const names = ['', '-light', '-lighter', '-lightest'].map(suffix => `--ids-${role}${suffix}`);
-    const light = names.map(name => step('light', name)), dark = names.map(name => step('dark', name));
-    assert.deepEqual(light, [...light].sort((a, b) => b - a), `light ${role}`);
-    assert.deepEqual(dark, [...dark].sort((a, b) => a - b), `dark ${role}`);
+    for (const theme of ['light', 'dark']) {
+      const canvas = luminance(theme, '--ids-canvas');
+      const distances = names.map(name => Math.abs(luminance(theme, name) - canvas));
+      assert.ok(distances.slice(1).every((value, i) => value < distances[i]), theme + ' ' + role);
+    }
   }
   assert.notEqual(tokens.dark.get('--ids-primary-hover'), tokens.dark.get('--ids-primary'));
   assert.notEqual(tokens.dark.get('--ids-primary-pressed'), tokens.dark.get('--ids-primary-hover'));
@@ -61,7 +71,7 @@ test('the styles.css table resolves both themes with the root cascade', () => {
   const tokens = rootTokens(sources.styleCss);
   // colors.css uses :where() defaults, so the dark overrides apply on top of the light roles.
   assert.equal(tokens.light.get('--ids-canvas'), 'var(--ids-color-white)');
-  assert.equal(tokens.dark.get('--ids-canvas'), 'var(--ids-color-neutral-900)');
+  assert.equal(tokens.dark.get('--ids-canvas'), '#141414');
   const css = `:root { --a: #111111; }\n:where(:root) { --a: #222222; --b: #333333; }\n:where([data-theme="dark"]) { --a: #444444; --b: #555555; }\n:root[data-theme="dark"] { --c: var(--b); }`;
   const resolved = rootTokens(css);
   assert.equal(resolved.light.get('--a'), '#111111');

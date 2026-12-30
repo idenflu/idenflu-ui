@@ -1,4 +1,5 @@
 import * as React from "react";
+import { flushSync } from "react-dom";
 import {
   Button,
   Chip,
@@ -10,7 +11,9 @@ import { XIcon } from "@idenflu/idf-ui-react/icons";
 import { SiteSettings, ThemeControl, usePreferences } from "./controls";
 import { DensityControl } from "./density-control";
 import { DocumentContents } from "./components/DocumentContents";
-import { DocumentSearch } from "./components/DocumentSearch";
+import { DocumentSearch, type DocumentSearchHandle } from "./components/DocumentSearch";
+import { MenuFilter, MenuFilterEmpty, filteredMenuItems } from "./components/MenuFilter";
+import { filterMenu, hasMenuFilter, menuGroup } from "./menu-filter";
 import { holdInert } from "./inert";
 import { documentationCommit, installedVersionLabel } from "./published-version";
 import { VersionNotice } from "./published-version-notice";
@@ -32,7 +35,6 @@ const menuRoutes = navigation
 const startGroup = menuRoutes[0].group;
 // Keep the full category for search and breadcrumbs. The sidebar lists documents
 // directly under their top-level menu, in the same order as previous/next.
-const menuGroup = (group: string) => group.split(" / ")[0];
 const menuGroups = [...new Set(menuRoutes.map((item) => menuGroup(item.group)))];
 const navigationItems = menuGroups.flatMap<TreeNode>((group) => {
   const children = menuRoutes
@@ -282,17 +284,32 @@ export function DocumentShell({
   const wide = useMedia("(min-width: 1280px)");
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [expanded, setExpanded] = React.useState(() => openCurrentGroup([], current.group));
+  const [menuQuery, setMenuQuery] = React.useState("");
+  // Menus closed among the results. The full menu keeps its own expanded state.
+  const [collapsedResults, setCollapsedResults] = React.useState<readonly string[]>([]);
+  const filtering = hasMenuFilter(menuQuery);
+  const matches = React.useMemo(() => filterMenu(menuRoutes, menuQuery), [menuQuery]);
+  const menuItems = React.useMemo(
+    () => (filtering ? filteredMenuItems(matches, startGroup) : navigationItems),
+    [filtering, matches]
+  );
   const [toc, setToc] = React.useState<DocumentSection[]>([]);
   const layout = React.useRef<HTMLDivElement>(null),
     topbar = React.useRef<HTMLElement>(null),
     // The last section opened from the contents or a link, until the reader scrolls.
     alignTarget = React.useRef<AlignedSection | null>(null);
-  const sidebar = React.useRef<HTMLElement>(null),
+  const sidebar = React.useRef<HTMLDivElement>(null),
     surface = React.useRef<HTMLDivElement>(null),
     closeButton = React.useRef<HTMLButtonElement>(null),
     menuButton = React.useRef<HTMLButtonElement>(null),
     body = React.useRef<HTMLDivElement>(null),
-    nav = React.useRef<HTMLElement>(null);
+    nav = React.useRef<HTMLElement>(null),
+    menuFilter = React.useRef<HTMLInputElement>(null),
+    documentSearch = React.useRef<DocumentSearchHandle>(null);
+  // Where the full menu was scrolled before it was filtered, and for which document.
+  const menuPlace = React.useRef<{ top: number; route: string } | null>(null),
+    wasFiltering = React.useRef(false),
+    focusCurrentItem = React.useRef(false);
   const restoreFocus = React.useRef(true),
     wasOpen = React.useRef(false),
     initialRoute = React.useRef(true);
@@ -422,7 +439,8 @@ export function DocumentShell({
       // A wide example covering the document makes the header inert; keep it closed.
       if (!menuOpen && topbar.current?.closest("[inert]")) return;
       if (!mobile || !menuOpen) return;
-      if (event.key === "Escape") {
+      // The menu filter uses the first Escape to clear its query.
+      if (event.key === "Escape" && !event.defaultPrevented) {
         event.preventDefault();
         closeMenu();
       }
@@ -472,6 +490,68 @@ export function DocumentShell({
   };
   // Another density resizes every item above the current document.
   React.useLayoutEffect(showCurrentDocument, [values.controlHeight, values.spacing]);
+
+  const changeMenuQuery = (query: string) => {
+    // Read the place while the full menu is still rendered.
+    if (!filtering && nav.current)
+      menuPlace.current = { top: nav.current.scrollTop, route: current.route };
+    setMenuQuery(query);
+    setCollapsedResults([]);
+  };
+  const clearMenuFilter = () => {
+    changeMenuQuery("");
+    menuFilter.current?.focus();
+  };
+  const showCurrentInMenu = () => {
+    changeMenuQuery("");
+    menuPlace.current = null;
+    focusCurrentItem.current = true;
+    setExpanded((previous) => openCurrentGroup(previous, current.group));
+  };
+  // Results start at the top. Clearing returns to the earlier place, or to the document opened meanwhile.
+  React.useLayoutEffect(() => {
+    if (!nav.current) return;
+    if (filtering) nav.current.scrollTop = 0;
+    else if (wasFiltering.current) {
+      if (menuPlace.current?.route === current.route)
+        nav.current.scrollTop = menuPlace.current.top;
+      else showCurrentDocument();
+      if (focusCurrentItem.current)
+        nav.current
+          .querySelector<HTMLElement>('[aria-current="page"]')
+          ?.focus({ preventScroll: true });
+    }
+    wasFiltering.current = filtering;
+    focusCurrentItem.current = false;
+  }, [menuQuery]);
+  const enterMenu = () => {
+    const items = [
+      ...(nav.current?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? []),
+    ].filter((item) => item.getClientRects().length > 0);
+    // The first matching document, or the item Tab would reach in the full menu.
+    const target = filtering
+      ? items.find((item) => item.matches("a")) ?? items[0]
+      : items.find((item) => item.tabIndex === 0);
+    target?.focus();
+  };
+  const menuKeyDown = (event: React.KeyboardEvent) => {
+    if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === "Escape" && menuQuery) {
+      event.preventDefault();
+      clearMenuFilter();
+    } else if (
+      event.key === "ArrowUp" &&
+      event.target === nav.current?.querySelector('[role="treeitem"]')
+    ) {
+      event.preventDefault();
+      menuFilter.current?.focus();
+    }
+  };
+  const searchMenuQuery = () => {
+    // The mobile menu makes the top bar inert, so it closes before the search takes focus there.
+    flushSync(() => closeMenu(false));
+    documentSearch.current?.open(menuQuery.trim());
+  };
 
   React.useLayoutEffect(() => {
     setExpanded((previous) => openCurrentGroup(previous, current.group));
@@ -529,12 +609,12 @@ export function DocumentShell({
       >
         본문 바로가기
       </a>
-      <aside
+      <div
         className="sidebar"
         id="sidebar"
         ref={sidebar}
         aria-label="문서 메뉴"
-        role={mobile && menuOpen ? "dialog" : undefined}
+        role={mobile && menuOpen ? "dialog" : "complementary"}
         aria-modal={mobile && menuOpen ? true : undefined}
         aria-hidden={mobile && !menuOpen ? true : undefined}
       >
@@ -561,21 +641,44 @@ export function DocumentShell({
             <span>React</span> · {installedVersionLabel}
           </p>
         </div>
+        <MenuFilter
+          ref={menuFilter}
+          query={menuQuery}
+          onQueryChange={changeMenuQuery}
+          onEnterMenu={enterMenu}
+          filtering={filtering}
+          count={matches.length}
+          hiddenDocument={
+            filtering && index >= 0 && !matches.some(({ item }) => item.route === current.route)
+              ? current.title
+              : undefined
+          }
+          onShowCurrent={showCurrentInMenu}
+        />
         <nav
           className="docs-navigation"
           id="site-nav"
           ref={nav}
           aria-label="문서 탐색"
+          onKeyDown={menuKeyDown}
         >
-          <Tree
-            classNames={{ children: "docs-tree-children", summary: "docs-tree-summary", item: "docs-tree-item" }}
-            label="문서 목록"
-            items={navigationItems}
-            value={current.route}
-            expanded={expanded}
-            onValueChange={navigate}
-            onExpandedChange={setExpanded}
-          />
+          {filtering && !matches.length ? (
+            <MenuFilterEmpty query={menuQuery} onClear={clearMenuFilter} onSearch={searchMenuQuery} />
+          ) : (
+            <Tree
+              classNames={{ children: "docs-tree-children", summary: "docs-tree-summary", item: "docs-tree-item" }}
+              label={filtering ? "필터한 문서 목록" : "문서 목록"}
+              items={menuItems}
+              value={current.route}
+              expanded={filtering ? menuGroups.filter((group) => !collapsedResults.includes(group)) : expanded}
+              onValueChange={navigate}
+              onExpandedChange={(groups) =>
+                filtering
+                  ? setCollapsedResults(menuGroups.filter((group) => !groups.includes(group)))
+                  : setExpanded(groups)
+              }
+            />
+          )}
         </nav>
         <div className="sidebar-footer">
           <p>
@@ -585,7 +688,7 @@ export function DocumentShell({
             {values.radius}px radius · {spacing}px spacing
           </p>
         </div>
-      </aside>
+      </div>
       <button
         className="sidebar-backdrop"
         type="button"
@@ -612,7 +715,7 @@ export function DocumentShell({
             </span>
           </nav>
           <div className="docs-topbar-tools">
-            <DocumentSearch documents={menuRoutes} onSelect={openSearchResult} />
+            <DocumentSearch ref={documentSearch} documents={menuRoutes} onSelect={openSearchResult} />
             <DensityControl values={values} />
             <SiteSettings tooltipPlacement="bottom" />
             <ThemeControl tooltipPlacement="bottom" />
@@ -637,7 +740,6 @@ export function DocumentShell({
         >
           {current.route !== "overview" && (
             <header className="doc-heading">
-              <p className="doc-kicker">{current.group}</p>
               <h1 id="doc-title" tabIndex={-1}>
                 {current.title}
               </h1>

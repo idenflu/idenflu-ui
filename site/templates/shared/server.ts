@@ -11,6 +11,11 @@ export function failNext(kind: Kind) {
   failures.add(kind);
 }
 
+/** 예약한 실패를 모두 지웁니다. 데이터를 처음으로 되돌린 뒤의 첫 요청이 앞서 고른 상황 때문에 실패하지 않게 합니다. */
+export function clearFailures() {
+  failures.clear();
+}
+
 /** 서버가 업무 규칙에 따라 거절한 요청입니다. field가 있으면 그 입력 아래에 문구를 표시합니다. */
 export class Rejection extends Error {
   constructor(message: string, readonly field?: string) {
