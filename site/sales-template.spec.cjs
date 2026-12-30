@@ -20,7 +20,11 @@ const choose = async (page, scope, label, option) => {
   await scope.getByRole('combobox', {name: typeof label === 'string' ? new RegExp(`^${label}`) : label}).click();
   await page.getByRole('option', {name: option, exact: true}).click();
 };
-const stage = (page, id, count, amount) => expect(page.locator(`[data-stage="${id}"]`)).toHaveText(`${count}${amount}`);
+const stage = async (page, id, count, amount) => {
+  // Inspect both totals without moving focus after a save.
+  await expect(page.locator(`[data-stage="${id}"]`)).toHaveText(`${count}${amount}`);
+  await expect(page.locator(`[data-kanban-column="${id}"] .sal-subtotal`)).toHaveText(amount);
+};
 /** The column a card is in, read from the board itself. */
 const card = (page, title) => page.locator('[data-kanban-card]').filter({has: page.getByRole('button', {name: title, exact: true})});
 const inColumn = (page, title, column) => expect(page.getByRole('list', {name: column}).or(page.getByRole('region', {name: column})).or(page.getByRole('group', {name: column})).getByRole('button', {name: title, exact: true})).toHaveCount(1);
@@ -32,12 +36,28 @@ const moveTo = async (page, title, column) => {
 };
 const noOverflow = page => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
+test('sales: the first activity and the stage totals are reachable on a phone', {tag: ['@mobile', '@mobile-only']}, async ({page}) => {
+  await page.setViewportSize({width: 375, height: 812});
+  await open(page);
+  const first = card(page, '배차 관리 도입');
+  await expect(first.locator('.sal-next')).toBeInViewport({ratio: 1});
+  const toggle = page.getByText('단계별 금액', {exact: true});
+  const lead = page.locator('[data-stage="lead"]');
+  await expect(lead).toBeHidden();
+  await toggle.press('Enter');
+  await expect(lead).toBeVisible();
+  await stage(page, 'lead', '발굴 2건', '36,000,000원');
+  await toggle.press('Space');
+  await expect(lead).toBeHidden();
+  await noOverflow(page);
+});
+
 test('sales: a move keeps cards, counts and amounts in step, and a failed one is retried on its card', both, async ({page}) => {
   await open(page);
-  await stage(page, 'lead', '발굴 2건', '3,600만원');
+  await stage(page, 'lead', '발굴 2건', '36,000,000원');
   await moveTo(page, '배차 관리 도입', '상담');
-  await stage(page, 'lead', '발굴 1건', '2,400만원');
-  await stage(page, 'meeting', '상담 3건', '6,600만원');
+  await stage(page, 'lead', '발굴 1건', '24,000,000원');
+  await stage(page, 'meeting', '상담 3건', '66,000,000원');
   await inColumn(page, '배차 관리 도입', /상담/);
   await total(page, '진행 중 7건 · 214,000,000원');
   await expect(card(page, '배차 관리 도입')).not.toHaveAttribute('aria-busy', 'true');
@@ -47,11 +67,11 @@ test('sales: a move keeps cards, counts and amounts in step, and a failed one is
   const failed = card(page, '배차 관리 도입');
   await expect(failed.getByRole('alert')).toContainText('‘제안’ 단계로 옮기지 못했습니다');
   await inColumn(page, '배차 관리 도입', /상담/);
-  await stage(page, 'meeting', '상담 3건', '6,600만원');
-  await stage(page, 'proposal', '제안 2건', '8,100만원');
+  await stage(page, 'meeting', '상담 3건', '66,000,000원');
+  await stage(page, 'proposal', '제안 2건', '81,000,000원');
   await button(page, '‘배차 관리 도입’ 다시 시도').press('Enter');
   await expect(failed.getByRole('alert')).toHaveCount(0);
-  await stage(page, 'proposal', '제안 3건', '9,300만원');
+  await stage(page, 'proposal', '제안 3건', '93,000,000원');
   await inColumn(page, '배차 관리 도입', /제안/);
   await expect(failed.locator(':focus')).toHaveCount(1);
   await expect(failed).not.toHaveAttribute('aria-busy', 'true');
@@ -75,8 +95,8 @@ test('sales: a card can be dragged to another stage', async ({page}) => {
   await page.mouse.down();
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {steps: 12});
   await page.mouse.up();
-  await stage(page, 'negotiation', '협상 0건', '0만원');
-  await stage(page, 'meeting', '상담 3건', '9,700만원');
+  await stage(page, 'negotiation', '협상 0건', '0원');
+  await stage(page, 'meeting', '상담 3건', '97,000,000원');
   await inColumn(page, '창고 재고 연동', /상담/);
 });
 
@@ -84,7 +104,7 @@ test('sales: several filtered deals change together or not at all', both, async 
   await open(page);
   await choose(page, page, '담당자', '박민재');
   await total(page, '진행 중 2건 · 76,000,000원');
-  await stage(page, 'lost', '실주 1건', '900만원');
+  await stage(page, 'lost', '실주 1건', '9,000,000원');
   await page.getByRole('checkbox', {name: '‘환자 안내 화면 개편’ 선택'}).check();
   await page.getByRole('checkbox', {name: '‘현장 점검 앱’ 선택'}).check();
   const bulk = page.getByRole('group', {name: '선택한 기회 바꾸기'});
@@ -92,12 +112,12 @@ test('sales: several filtered deals change together or not at all', both, async 
   await situation(page, '다음 저장 실패');
   await choose(page, bulk, '옮길 단계', '협상');
   await expect(page.getByRole('alert')).toContainText('2건을 ‘협상’ 단계로 옮기지 못했습니다');
-  await stage(page, 'lead', '발굴 1건', '2,400만원');
-  await stage(page, 'proposal', '제안 1건', '5,200만원');
+  await stage(page, 'lead', '발굴 1건', '24,000,000원');
+  await stage(page, 'proposal', '제안 1건', '52,000,000원');
   await expect(bulk.getByText('2건 선택')).toBeVisible();
   await choose(page, bulk, '옮길 단계', '협상');
-  await stage(page, 'negotiation', '협상 2건', '7,600만원');
-  await stage(page, 'lead', '발굴 0건', '0만원');
+  await stage(page, 'negotiation', '협상 2건', '76,000,000원');
+  await stage(page, 'lead', '발굴 0건', '0원');
   await total(page, '진행 중 2건 · 76,000,000원');
   await expect(page.getByRole('heading', {level: 2, name: /^진행 중/})).toBeFocused();
 
@@ -127,7 +147,7 @@ test('sales: closing a deal asks what it needs first and takes it out of the ope
   await button(won, '수주로 마감').click();
   await expect(won).toBeHidden();
   await total(page, '진행 중 6건 · 171,000,000원');
-  await stage(page, 'won', '수주 2건', '5,600만원');
+  await stage(page, 'won', '수주 2건', '56,000,000원');
   await expect(card(page, '창고 재고 연동').locator(':focus').or(page.getByRole('heading', {level: 2, name: /^진행 중/}).and(page.locator(':focus')))).toHaveCount(1);
 
   await situation(page, '다음 저장 실패');
@@ -157,7 +177,7 @@ test('sales: closing a deal asks what it needs first and takes it out of the ope
 test('sales: follow-ups and stage changes are read per customer', both, async ({page}) => {
   await open(page);
   await moveTo(page, '수강생 앱 구축', '제안');
-  await stage(page, 'proposal', '제안 3건', '11,700만원');
+  await stage(page, 'proposal', '제안 3건', '117,000,000원');
   await expect(card(page, '수강생 앱 구축')).not.toHaveAttribute('aria-busy', 'true');
   await menu(page, '고객별 활동');
   await button(page.getByRole('navigation', {name: '고객', exact: true}), /^다온교육/).press('Enter');

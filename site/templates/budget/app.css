@@ -63,7 +63,19 @@
   background: var(--ids-primary);
 }
 
-.bud-meter > [data-near] {
+.bud-near {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ids-space-01);
+  font-weight: var(--ids-font-weight-semibold);
+  color: var(--ids-text);
+}
+
+.bud-near > span {
+  display: inline-flex;
+}
+
+.bud-rate:has(.bud-near) .bud-meter > span {
   background: var(--ids-warning);
 }
 

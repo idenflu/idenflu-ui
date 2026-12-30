@@ -48,6 +48,15 @@ const audit = async page => {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 };
 
+test('budget: high rates carry a readable threshold even without the meter', all, async ({page}) => {
+  await open(page);
+  const mark = page.getByRole('img', {name: '집행률 85% 이상'});
+  await expect(row(page, '디자인팀').filter({has: mark})).toBeVisible();
+  await expect(row(page, '개발팀').filter({has: mark})).toHaveCount(0);
+  await expect(row(page, '신사업팀')).toContainText('예산 없음');
+  await expect(row(page, '신사업팀').filter({has: mark})).toHaveCount(0);
+});
+
 test('budget: going over the limit names the amount and the teams, and corrected amounts survive an error', all, async ({page}) => {
   await open(page);
   await pick(page, '마케팅본부');

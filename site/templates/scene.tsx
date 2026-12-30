@@ -13,10 +13,10 @@ const cells = (x: number, y: number, columns: number, lines: number, width: numb
 
 /** Each screen on a 120 × 72 page, below the same 10px app header. */
 const scenes: Record<TemplateScene, readonly Shape[]> = {
-  chart: [...cells(8, 16, 4, 1, 24, 10, () => "soft"), ...[14, 20, 12, 26, 22, 30].map((height, index): Shape => [10 + index * 11, 64 - height, 7, height, index === 5 ? "accent" : "line"]), ...rows(80, 34, 32, 4)],
+  chart: [...cells(8, 16, 4, 1, 24, 10, () => "soft"), ...rows(80, 34, 32, 4)],
   table: [[8, 16, 40, 6, "line"], [96, 16, 16, 6, "accent"], [8, 27, 104, 5, "soft"], ...[37, 45, 53, 61].flatMap((y): Shape[] => [[8, y, 4, 4, "line"], [18, y, 34, 4, "soft"], [60, y, 22, 4, "soft"], [94, y, 18, 4, "soft"]])],
-  split: [...rows(8, 17, 30, 6), [8, 25, 30, 4, "accent"], [44, 16, 1, 50, "line"], [52, 16, 34, 6, "line"], ...rows(52, 28, 60, 3), [52, 54, 60, 10, "soft"]],
-  matrix: [[8, 16, 28, 6, "line"], ...rows(8, 28, 26, 5), ...cells(42, 27, 5, 5, 12, 6, (column, line) => ((column * 2 + line) % 4 === 0 ? "accent" : "soft"))],
+  split: [[8, 17, 25, 4, "line"], [18, 28, 18, 4, "line"], [25, 39, 14, 4, "accent"], [25, 50, 14, 4, "soft"], [18, 61, 18, 4, "line"], [46, 16, 1, 50, "line"], [54, 16, 34, 6, "line"], ...rows(54, 28, 58, 3), [54, 54, 58, 10, "soft"]],
+  matrix: [[8, 16, 28, 6, "line"], ...rows(8, 28, 26, 5), ...cells(42, 27, 5, 5, 12, 6, (column, line) => column === 2 && line === 1 ? "accent" : column === 2 || line === 1 ? "line" : "soft")],
   steps: [[8, 18, 22, 4, "accent"], [35, 18, 22, 4, "accent"], [62, 18, 22, 4, "line"], [89, 18, 22, 4, "line"], [8, 30, 48, 8, "soft"], [64, 30, 48, 8, "soft"], [8, 43, 104, 8, "soft"], [92, 58, 20, 7, "accent"]],
   document: [[28, 16, 64, 52, "soft"], [34, 21, 26, 5, "line"], ...rows(34, 32, 52, 3, 7, "line"), [66, 57, 20, 6, "accent"]],
   feed: [17, 31, 45, 59].flatMap((y, index): Shape[] => [[8, y, 5, 5, index < 2 ? "accent" : "line"], [18, y, 52, 4, "line"], [18, y + 6, 78, 3, "soft"], [100, y, 12, 4, "soft"]]),
@@ -34,8 +34,17 @@ const scenes: Record<TemplateScene, readonly Shape[]> = {
 export function SceneImage({ scene }: { scene: TemplateScene }) {
   return (
     <svg className="template-scene" viewBox="0 0 120 72" aria-hidden="true" focusable="false">
-      <rect width="120" height="10" data-tone="soft" />
-      <rect x="8" y="3" width="18" height="4" data-tone="line" />
+      <rect y="9" width="120" height="1" data-tone="line" />
+      <rect x="8" y="3" width="18" height="3" data-tone="line" />
+      <rect x="100" y="3" width="12" height="3" data-tone="line" />
+      {scene === "chart" && (
+        <>
+          {[33, 43, 53, 63].map((y) => <rect key={y} x="8" y={y} width="62" height="1" data-tone="soft" />)}
+          <path d="M8 58 L21 48 L32 53 L46 38 L56 43 L69 32" strokeWidth="2" data-stroke="" />
+          <circle cx="69" cy="32" r="2.5" data-tone="accent" />
+        </>
+      )}
+      {scene === "split" && <path d="M10 21 V63 H16 M10 30 H16 M19 32 V52 H23 M19 41 H23" data-stroke="" />}
       {scenes[scene].map(([x, y, width, height, tone], index) => <rect key={index} x={x} y={y} width={width} height={height} data-tone={tone} />)}
     </svg>
   );

@@ -1,7 +1,7 @@
 import * as React from "react";
 import {
   Avatar, Button, Checkbox, Chip, DataGrid, Dialog, DialogActions, DialogContent, DialogTitle, Heading, SearchSelect, Alert, useToast,
-  type DataGridColumn,
+  type DataGridColumn, type DataGridToolbarProps,
 } from "@idenflu/idf-ui-react";
 import { UserPlusIcon } from "@idenflu/idf-ui-react/icons";
 import { ConfirmAction } from "../shared/ConfirmAction";
@@ -15,6 +15,18 @@ import { OrganizationTree } from "./OrganizationTree";
 import { pathOf, toChoices, withDescendants } from "./tree";
 
 const statusColors = { active: "success", invited: "info", suspended: "neutral" } as const;
+
+// 조직 인원은 목록 제목에 있습니다. 검색이나 필터로 줄었을 때만 결과 건수를 덧붙입니다.
+// 건수를 제공하지 않는 이전 패키지에서도 검색과 내보내기는 그대로 표시합니다.
+type MemberTools = Pick<DataGridToolbarProps, "tools" | "order"> & { totalCount?: number; filteredCount?: number };
+function MemberToolbar({ tools, order, totalCount = 0, filteredCount = 0 }: MemberTools) {
+  return (
+    <>
+      {filteredCount < totalCount && <span className="app-note" role="status">전체 {totalCount}명 중 {filteredCount}명</span>}
+      {order.map((key) => <React.Fragment key={key}>{tools[key]}</React.Fragment>)}
+    </>
+  );
+}
 
 function MoveDialog({ api, data, ids, open, onClose, onMoved }: {
   api: MembersApi; data: Directory; ids: readonly string[]; open: boolean; onClose: () => void; onMoved: (data: Directory, name: string) => void;
@@ -151,7 +163,7 @@ export function Members({ api, data, onChange }: { api: MembersApi; data: Direct
             <Button onClick={() => setTarget({ organization })}><UserPlusIcon />구성원 초대</Button>
           </div>
         </div>
-        <DataGrid key={organization} label="구성원" rows={rows} columns={columns} getRowId={(row) => row.id} getRowLabel={(row) => row.name}
+        <DataGrid key={organization} label="구성원" slots={{ toolbar: MemberToolbar }} rows={rows} columns={columns} getRowId={(row) => row.id} getRowLabel={(row) => row.name}
           searchLabel="이름이나 이메일 검색" defaultSort={{ columnId: "name", direction: "asc" }} defaultPageSize={10} pageSizeOptions={[10, 20, 50]}
           cardBreakpoint={640} showDensityToggle={false} selectable selectedRowIds={selected} onSelectedRowIdsChange={choose}
           exportable exportFormats={["csv", "xlsx"]} exportFileName={`구성원-${name}`}

@@ -15,6 +15,11 @@
   top: 80px;
 }
 
+.set-group {
+  padding-block: var(--ids-space-05);
+  border-top: 1px solid var(--ids-border);
+}
+
 .set-title {
   margin: 0;
   font-size: var(--ids-font-size-title);
@@ -54,19 +59,13 @@
   overflow-wrap: anywhere;
 }
 
-/* 편집 중인 값은 점선으로 둘러 실제로 적용된 화면과 구분합니다. */
 .set-preview {
   display: grid;
   justify-items: start;
   gap: var(--ids-space-03);
   padding: var(--ids-space-05);
-  border: 1px solid var(--ids-border-strong);
   background: var(--ids-surface);
   overflow-wrap: anywhere;
-}
-
-.set-preview[data-source="draft"] {
-  border-style: dashed;
 }
 
 .set-preview p {

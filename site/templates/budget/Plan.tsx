@@ -2,7 +2,7 @@ import * as React from "react";
 import {
   Button, Drawer, DrawerContent, DrawerTitle, Heading, IconButton, Segmented, Select, TreeGrid, useToast, type TreeGridColumn,
 } from "@idenflu/idf-ui-react";
-import { XIcon } from "@idenflu/idf-ui-react/icons";
+import { ArrowUpIcon, XIcon } from "@idenflu/idf-ui-react/icons";
 import { manwon, won } from "../shared/format";
 import { useFocusFallback, useMedia } from "../shared/hooks";
 import { AllocateDrawer } from "./AllocateDrawer";
@@ -14,11 +14,22 @@ import { childrenOf, filterRows, leftText, nearRate, parentsOf, rateText, rowOf,
 export type PlanState = { filter: Filter; expanded: string[]; selected: string };
 export const initialPlan: PlanState = { filter: "all", expanded: ["all", "product", "marketing", "support"], selected: "all" };
 
+function RateValue({ row }: { row: Row }) {
+  if (row.rate === null || row.rate < nearRate) return <>{rateText(row)}</>;
+  const label = `집행률 ${nearRate}% 이상`;
+  return (
+    <strong className="bud-near">
+      <span role="img" aria-label={label} title={label}><ArrowUpIcon size={14} /></span>
+      {rateText(row)}
+    </strong>
+  );
+}
+
 function Rate({ row }: { row: Row }) {
   return (
     <span className="bud-rate">
-      <span>{rateText(row)}</span>
-      <span className="bud-meter" aria-hidden="true"><span style={{ width: `${Math.min(100, row.rate ?? 0)}%` }} data-near={row.rate !== null && row.rate >= nearRate ? "" : undefined} /></span>
+      <span><RateValue row={row} /></span>
+      <span className="bud-meter" aria-hidden="true"><span style={{ width: `${Math.min(100, row.rate ?? 0)}%` }} /></span>
     </span>
   );
 }
@@ -67,7 +78,7 @@ export function Plan({ api, budget, state, onStateChange, onChange }: {
     {
       id: "left", header: "잔액", accessor: (row) => row.left, align: "end", width: roomy ? 126 : 98, sortable: true,
       // 좁은 화면에서는 만 원 단위로 줄입니다. 정확한 금액은 상세에 있습니다.
-      cell: (row) => (roomy ? <span className="app-number">{leftText(row.left)}</span> : <span className="app-number">{row.left ? manwon(row.left) : won(0)}<span className="app-sub">{rateText(row)}</span></span>),
+      cell: (row) => (roomy ? <span className="app-number">{leftText(row.left)}</span> : <span className="app-number">{row.left ? manwon(row.left) : won(0)}<span className="app-sub"><RateValue row={row} /></span></span>),
     },
     ...(roomy ? [{ id: "rate", header: "집행률", accessor: (row: Row) => row.rate, align: "end" as const, width: 120, sortable: true, cell: (row: Row) => <Rate row={row} /> }] : []),
   ];

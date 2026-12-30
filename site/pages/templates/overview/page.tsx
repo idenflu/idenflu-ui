@@ -14,7 +14,7 @@ const install = `npm login --scope=@idenflu --registry=https://npm.pkg.github.co
 npm install
 npm run dev`;
 
-/** On a narrow screen the settings fold to one line, so the list comes sooner. */
+/** Keep the current theme visible while browsing the list. */
 function ThemeChoice({ section }: { section?: string }) {
   // A link to this section, such as from a template or the theme editor, asks for the settings.
   const linked = !!section?.startsWith("templates-theme");
@@ -30,13 +30,13 @@ function ThemeChoice({ section }: { section?: string }) {
   return (
     <div className="template-theme">
       <div className="template-theme-summary">
-        <span>적용 중: <strong>{theme === "default" ? "기본 테마" : `편집한 테마 · ${settings.name}`}</strong></span>
+        <span><strong>{theme === "default" ? "기본 테마" : `편집한 테마 · ${settings.name}`}</strong></span>
         <Button variant="outline" color="secondary" size="sm" aria-expanded={open} aria-controls={panel} onClick={() => setOpen((value) => !value)}>
           테마 설정
         </Button>
       </div>
-      <div id={panel} className="template-theme-panel" data-open={open ? "" : undefined}
-        onFocusCapture={() => setOpen(true)}>
+      <div id={panel} className="template-theme-panel" hidden={!open}>
+        <p>고른 테마는 미리보기, 새 탭과 내려받는 프로젝트에 함께 적용됩니다.</p>
         <div className="template-theme-controls">
           <Segmented label="적용할 테마" value={theme} onValueChange={(value) => setTemplateTheme(value as TemplateTheme)} options={themeOptions} />
           <ButtonLink variant="outline" color="secondary" href={documentHref("theme-editor")}>Theme editor에서 편집</ButtonLink>
@@ -58,13 +58,12 @@ function ThemeChoice({ section }: { section?: string }) {
 export function TemplatesPage({ section }: { section?: string }) {
   return (
     <>
-      <Section id="templates-theme" title="적용할 테마" numbered={false}
-        description="고른 테마를 모든 템플릿의 미리보기, 새 탭과 내려받는 프로젝트에 함께 적용합니다.">
-        <ThemeChoice section={section} />
-      </Section>
-      <Section id="templates-list" title="템플릿 목록" numbered={false} className="patterns-group"
-        description="업무나 동작으로 찾거나 분류를 골라 화면 구성과 대표 컴포넌트를 비교합니다. 템플릿을 열면 실행해 보고 소스를 내려받을 수 있습니다.">
-        <TemplateList />
+      <Section id="templates-list" title="템플릿 목록" numbered={false} className="patterns-group">
+        <TemplateList theme={
+          <Section id="templates-theme" title="적용할 테마" numbered={false}>
+            <ThemeChoice section={section} />
+          </Section>
+        } />
       </Section>
       <Section id="templates-run" title="내려받은 프로젝트 실행" numbered={false}
         description="Node.js 22.12 이상이 필요합니다. 압축을 푼 폴더에서 아래 명령을 실행하세요. GitHub Packages에 이미 로그인한 컴퓨터에서는 첫 줄을 건너뜁니다.">

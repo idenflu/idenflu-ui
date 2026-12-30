@@ -19,6 +19,7 @@ const situation = async (page, name) => {
 const open = async page => {
   await page.goto('/index.html?template=members');
   await expect(title(page)).toHaveText('한결제작소 36명');
+  await expect(page.getByRole('group', {name: '구성원', exact: true}).getByText('36개 항목', {exact: true})).toHaveCount(0);
 };
 const choose = async (page, scope, label, option) => {
   await scope.getByRole('combobox', {name: label}).click();
@@ -121,6 +122,8 @@ test('members: a bulk edit across organizations survives an error and changes on
   await expect(info.getByRole('combobox', {name: /소속 조직/})).toHaveValue('영업팀');
   await page.keyboard.press('Escape');
   await page.getByRole('searchbox', {name: '이름이나 이메일 검색'}).or(page.getByRole('textbox', {name: '이름이나 이메일 검색'})).fill('오태윤');
+  const size = (await title(page).innerText()).split(' ').pop();
+  await expect(page.getByText(`전체 ${size} 중 1명`, {exact: true})).toBeVisible();
   await button(page, '오태윤').click();
   await expect(info.getByRole('combobox', {name: /근무지/})).toContainText('본사');
 });

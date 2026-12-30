@@ -93,7 +93,7 @@ export function Settings({ api, applied, onApplied, onDirtyChange }: {
             const count = group.settings.filter((setting) => pending.includes(setting)).length;
             const isDefault = !changedSettings(defaultSettings, draft, group.id).length && !group.settings.some(({ key }) => unread.has(key));
             return (
-              <section key={group.id} className="app-panel app-stack" aria-labelledby={`settings-${group.id}`}>
+              <section key={group.id} className="set-group app-stack" aria-labelledby={`settings-${group.id}`}>
                 <div className="set-head">
                   <div className="app-row">
                     <h2 className="set-title" id={`settings-${group.id}`} tabIndex={-1}
@@ -105,7 +105,7 @@ export function Settings({ api, applied, onApplied, onDirtyChange }: {
                     {count > 0 && <Chip size="sm" color="warning">변경 {count}건</Chip>}
                     <p className="app-note">{group.description}</p>
                   </div>
-                  <Button size="sm" variant="outline" color="secondary" disabled={isDefault} aria-label={`${group.title} 기본값으로 복원`}
+                  <Button size="sm" variant="ghost" color="secondary" disabled={isDefault} aria-label={`${group.title} 기본값으로 복원`}
                     onClick={() => restoreGroup(group)}>기본값으로 복원</Button>
                 </div>
                 <div className="app-fields">

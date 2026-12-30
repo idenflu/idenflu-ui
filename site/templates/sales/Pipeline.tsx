@@ -2,7 +2,7 @@ import * as React from "react";
 import {
   Alert, Button, EmptyState, Heading, KanbanBoard, Select, TextField, useToast, type KanbanBoardActions, type KanbanBoardCard, type KanbanBoardChange,
 } from "@idenflu/idf-ui-react";
-import { manwon, won } from "../shared/format";
+import { won } from "../shared/format";
 import { useFocusFallback } from "../shared/hooks";
 import { messageOf } from "../shared/server";
 import type { DealPatch, SalesApi } from "./api";
@@ -48,6 +48,11 @@ export function Pipeline({ api, deals, filter, onFilterChange, onSaved, onOpen, 
   const cards: Card[] = deals.map((deal) => ({ ...deal, ...saving[deal.id], busy: deal.id in saving, disabled: !isOpen(deal.columnId) }));
   // 보드에 보이는 기회만 더해 카드, 건수와 금액이 항상 같은 대상을 가리킵니다.
   const shown = cards.filter(shows), totals = totalsOf(shown);
+  // 이전 패키지로 내려받은 프로젝트에서도 ‘단계별 금액’으로 같은 합계를 확인할 수 있습니다.
+  const columns = stages.map((stage) => ({
+    ...stage,
+    headerSummary: <strong className="sal-subtotal app-number">{won(totals.byStage[stage.id].amount)}</strong>,
+  }));
   const picked = shown.filter((card) => selected.includes(card.id) && isOpen(card.columnId)).map((card) => card.id);
 
   React.useEffect(() => {
@@ -118,18 +123,21 @@ export function Pipeline({ api, deals, filter, onFilterChange, onSaved, onOpen, 
       </div>
       <div className="sal-summary">
         <Heading as="h2" size="sm" id="sal-title" ref={heading} tabIndex={-1}>진행 중 {totals.open.count}건 · {won(totals.open.amount)}</Heading>
-        <p className="app-note">발굴부터 협상까지의 예상 금액입니다. 수주와 실주로 마감한 기회는 넣지 않습니다.</p>
-        <dl className="sal-stages">
-          {stages.map((stage) => (
-            <div key={stage.id} data-stage={stage.id}>
-              <dt>{stage.title} {totals.byStage[stage.id].count}건</dt>
-              <dd className="app-number">{manwon(totals.byStage[stage.id].amount)}</dd>
-            </div>
-          ))}
-        </dl>
+        <details className="sal-breakdown">
+          <summary>단계별 금액</summary>
+          <p className="app-note">진행 중 합계에는 수주와 실주로 마감한 기회를 제외합니다.</p>
+          <dl className="sal-stages">
+            {stages.map((stage) => (
+              <div key={stage.id} data-stage={stage.id}>
+                <dt>{stage.title} {totals.byStage[stage.id].count}건</dt>
+                <dd className="app-number">{won(totals.byStage[stage.id].amount)}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       </div>
       <div className="sal-bulk" role="group" aria-label="선택한 기회 바꾸기">
-        <span role="status">{picked.length ? `${picked.length}건 선택` : "카드를 선택하면 단계나 담당자를 한 번에 바꿀 수 있습니다."}</span>
+        <span role="status">{picked.length ? `${picked.length}건 선택` : "카드를 선택해 단계나 담당자를 일괄 변경하세요."}</span>
         {picked.length > 0 && (
           <>
             <Select label="옮길 단계" hideLabel size="sm" className="sal-bulk-field" placeholder="단계 변경" options={openStages.map(({ id, title }) => ({ value: id, label: title }))} value="" readOnly={bulk.pending}
@@ -141,7 +149,7 @@ export function Pipeline({ api, deals, filter, onFilterChange, onSaved, onOpen, 
         )}
       </div>
       {bulk.message && <Alert severity="danger" role="alert">{bulk.message}</Alert>}
-      <KanbanBoard<Card> label="영업 단계 보드" columns={stages} cards={cards} actionsRef={board} assignees={reps} filterCard={shows}
+      <KanbanBoard<Card> label="영업 단계 보드" columns={columns} cards={cards} actionsRef={board} assignees={reps} filterCard={shows}
         compareCards={(a, b) => a.expectedOn.localeCompare(b.expectedOn)} selectable selectedCardIds={picked} onSelectedCardIdsChange={setSelected}
         onCardsChange={change} onCardOpen={(card) => onOpen(card.id)}
         renderCard={(card) => {

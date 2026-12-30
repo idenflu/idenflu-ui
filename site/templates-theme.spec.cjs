@@ -278,6 +278,7 @@ test('edits show at once in the business screen of the editor and in a tab opene
   await expect(typed(frame)).toHaveValue('홍길동');
 
   await page.goto('/index.html#/templates');
+  await button(page.locator('#templates-theme'), '테마 설정').click();
   await button(page.locator('#templates-theme'), '편집한 테마').click();
   const members = await openDocument(page, 'members');
   const [tab] = await Promise.all([context.waitForEvent('page'), members.getByRole('link', {name: '회원·조직 관리 새 탭에서 열기'}).click()]);

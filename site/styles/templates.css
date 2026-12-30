@@ -143,17 +143,14 @@
 }
 
 .template-finder-fields {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: end;
   gap: var(--ids-space-03) var(--ids-space-04);
 
-  & > :first-child {
-    flex: 0 1 320px;
-    min-width: 0;
-  }
-
   & > :last-child {
+    grid-column: 1 / -1;
+    justify-self: start;
     min-width: 0;
     max-width: 100%;
   }
@@ -166,6 +163,12 @@
   gap: var(--ids-space-02) var(--ids-space-03);
   min-height: 32px;
 
+  /* Keep the live region mounted while the list is unfiltered. */
+  &:has(> p:empty) {
+    position: absolute;
+    min-height: 0;
+  }
+
   & > p {
     margin: 0;
     color: var(--ids-text-secondary);
@@ -174,9 +177,21 @@
 
 .template-card {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
+  grid-template-columns: minmax(80px, 28%) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
   align-items: start;
-  gap: var(--ids-space-04);
+  gap: var(--ids-space-02) var(--ids-space-04);
+
+  & > .template-scene {
+    grid-row: span 2;
+  }
+
+  & > .template-card-note {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-top: var(--ids-space-03);
+    border-top: 1px solid var(--ids-border-subtle);
+  }
 }
 
 .template-card-text {
@@ -195,8 +210,8 @@
   line-height: var(--ids-line-height-caption);
 }
 
-.template-card-text > .template-card-note:last-child {
-  margin-top: var(--ids-space-01);
+.template-card-description {
+  margin: 0;
 }
 
 .template-scene {
@@ -207,11 +222,16 @@
   background: var(--ids-canvas);
 
   & [data-tone="soft"] {
-    fill: var(--ids-border-subtle);
+    fill: color-mix(in srgb, var(--ids-primary) 12%, var(--ids-canvas));
   }
 
   & [data-tone="line"] {
-    fill: var(--ids-border-strong);
+    fill: color-mix(in srgb, var(--ids-primary) 32%, var(--ids-canvas));
+  }
+
+  & [data-stroke] {
+    fill: none;
+    stroke: var(--ids-primary);
   }
 
   & [data-tone="accent"] {
@@ -222,11 +242,20 @@
 @media (max-width: 720px) {
   .template-card {
     grid-template-columns: 72px minmax(0, 1fr);
+    align-items: center;
     gap: var(--ids-space-03);
+
+    & > .template-scene {
+      grid-row: auto;
+    }
+
+    & > .template-card-description {
+      grid-column: 1 / -1;
+    }
   }
 
-  .template-finder-fields > * {
-    flex: 1 1 100%;
+  .template-finder-fields {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -251,55 +280,76 @@
   gap: var(--ids-space-03) var(--ids-space-04);
 }
 
-/* Wide screens show the settings themselves; the summary line is for narrow ones. */
+#templates-theme {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ids-space-02);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+
+  & .idenflu-ui-section-title {
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+    font-weight: var(--ids-font-weight-medium);
+    letter-spacing: normal;
+  }
+
+  & > .idenflu-ui-section-content {
+    min-width: 0;
+    margin: 0;
+  }
+
+  &:has(.template-theme-panel:not([hidden]), [role="alert"]) {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--ids-space-04);
+    background: var(--ids-surface);
+  }
+}
+
+#templates-list {
+  padding-top: var(--ids-space-05);
+
+  & > .idenflu-ui-section-content {
+    margin-top: var(--ids-space-03);
+  }
+}
+
 .template-theme-summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ids-space-03);
+  min-width: 0;
+
+  & > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & > button {
+    flex: none;
+  }
+}
+
+.template-theme-panel[hidden] {
   display: none;
+}
+
+@media (width > 720px) {
+  #templates-theme:has(.template-theme-panel[hidden]):not(:has([role="alert"])) {
+    justify-self: end;
+    max-width: 100%;
+  }
 }
 
 @media (max-width: 720px) {
   .template-theme-summary {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: var(--ids-space-03);
-    min-width: 0;
-
-    & > span {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    & > button {
-      flex: none;
-    }
-  }
-
-  /* Focus left inside, such as after turning the screen, keeps the settings in place. */
-  .template-theme-panel:not([data-open], :focus-within) {
-    display: none;
-  }
-
-  #templates-theme:not(:has(.template-theme-panel[data-open])) .idenflu-ui-section-description {
-    display: none;
-  }
-
-  /* The contents above already end with a line, and the list follows the one line of the theme. */
-  .docs-content:has(> .route-templates) > .docs-toc {
-    margin-bottom: 0;
-  }
-
-  .route-templates > :is(#templates-theme, #templates-list) {
-    padding-block: var(--ids-space-05);
-
-    & > .idenflu-ui-section-content {
-      margin-top: var(--ids-space-03);
-    }
-  }
-
-  .route-templates > #templates-theme {
-    border-top: 0;
   }
 }
 

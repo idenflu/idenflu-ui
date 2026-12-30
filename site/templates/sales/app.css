@@ -2,7 +2,6 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
 }
 
-.sal-pipeline,
 .sal-detail {
   gap: var(--ids-space-06);
 }
@@ -13,9 +12,40 @@
   gap: var(--ids-space-04);
 }
 
+/* 한 단계만 보이는 폭에서도 모든 소계를 한 번에 비교할 수 있습니다. */
+.sal-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-01) var(--ids-space-04);
+}
+
+.sal-breakdown[open] {
+  flex-basis: 100%;
+}
+
+.sal-breakdown summary {
+  width: fit-content;
+  padding-block: var(--ids-space-02);
+  color: var(--ids-text-accent);
+  cursor: pointer;
+}
+
+.sal-breakdown summary:focus-visible {
+  outline: 2px solid var(--ids-focus);
+  outline-offset: 2px;
+}
+
+.sal-subtotal {
+  display: block;
+  padding: 0 var(--ids-space-03) var(--ids-space-02);
+  overflow-wrap: anywhere;
+}
+
 .sal-stages {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(144px, 1fr));
   margin: var(--ids-space-04) 0 0;
   border-block: 1px solid var(--ids-border);
 }
@@ -31,6 +61,7 @@
 .sal-stages dd {
   margin: var(--ids-space-01) 0 0;
   font-weight: var(--ids-font-weight-semibold);
+  overflow-wrap: anywhere;
 }
 
 .sal-bulk {
@@ -123,6 +154,11 @@
 }
 
 @media (max-width: 720px) {
+  .sal-pipeline,
+  .sal-filter {
+    gap: var(--ids-space-03);
+  }
+
   .sal-filter {
     grid-template-columns: minmax(0, 1fr);
   }

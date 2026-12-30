@@ -36,7 +36,7 @@ function findTemplates({ query, category }: Filter) {
   return templates.filter(({ id }) => (category === "all" || templateGuides[id].category === category) && words.every((word) => searchTexts.get(id)!.includes(word)));
 }
 
-export function TemplateList() {
+export function TemplateList({ theme }: { theme: React.ReactNode }) {
   const [filter, setFilter] = React.useState<Filter>(() => {
     const saved = savedList();
     return saved ? { query: saved.query, category: saved.category } : everything;
@@ -78,6 +78,7 @@ export function TemplateList() {
       <div className="template-finder-fields">
         <TextField ref={search} type="search" label="업무나 동작으로 찾기" placeholder="예: 입고, 승인, 예약" autoComplete="off"
           value={filter.query} onChange={(event) => change({ query: event.target.value })} />
+        {theme}
         <Segmented label="업무 분류" value={filter.category} onValueChange={(category) => change({ category: category as Filter["category"] })}
           options={[
             { value: "all", label: `전체 ${templates.length}` },
@@ -85,7 +86,7 @@ export function TemplateList() {
           ]} />
       </div>
       <div className="template-finder-result">
-        <p role="status">{filtered ? `전체 ${templates.length}종 중 ${shown.length}종이 조건에 맞습니다.` : `업무 화면 ${templates.length}종`}</p>
+        <p role="status">{filtered && `전체 ${templates.length}종 중 ${shown.length}종이 조건에 맞습니다.`}</p>
         {filtered && shown.length > 0 && <Button size="sm" variant="ghost" color="secondary" onClick={clear}>조건 지우기</Button>}
       </div>
       {shown.length === 0 ? (
@@ -101,9 +102,9 @@ export function TemplateList() {
                 <div className="template-card-text">
                   <p className="template-card-note">{templateCategories[category]}</p>
                   <CardTitle as="h3"><a href={documentHref(`templates/${id}`)}>{title}</a></CardTitle>
-                  <CardDescription>{description}</CardDescription>
-                  <p className="template-card-note">{mainComponents(id).join(" · ")}</p>
                 </div>
+                <CardDescription className="template-card-description">{description}</CardDescription>
+                <p className="template-card-note">{mainComponents(id).join(" · ")}</p>
               </Card>
             );
           })}

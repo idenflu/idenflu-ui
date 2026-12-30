@@ -1,7 +1,7 @@
 const {test, expect} = require('@playwright/test');
 
 // The first screen of a phone: the Playground preview and the template list come before long
-// descriptions and theme settings, which open on request. Wide screens show everything at once.
+// descriptions and theme settings, which open on request.
 const phones = [{width: 390, height: 844}, {width: 320, height: 740}];
 const storageKey = 'idenflu-ui-preferences-v1';
 const comfortable = page => page.addInitScript(key => localStorage.setItem(key, JSON.stringify({controlHeight: 40, spacing: 125, defaultsVersion: 3})), storageKey);
@@ -46,7 +46,7 @@ for (const viewport of phones) for (const density of ['default', 'comfortable'])
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(settings).toBeHidden();
     const summary = choice.locator('.template-theme-summary');
-    await expect(summary).toContainText('적용 중: 기본 테마');
+    await expect(summary).toContainText('기본 테마');
     expect((await box(summary)).height).toBeLessThanOrEqual((await box(toggle)).height + 1);
     const card = page.locator('#templates-list .pattern-card a').first();
     expect((await box(card)).y).toBeLessThan(viewport.height);
@@ -55,7 +55,7 @@ for (const viewport of phones) for (const density of ['default', 'comfortable'])
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await settings.getByRole('button', {name: '편집한 테마', exact: true}).focus();
     await page.keyboard.press('Enter');
-    await expect(summary).toContainText('적용 중: 편집한 테마');
+    await expect(summary).toContainText('편집한 테마');
     await expect(choice.getByRole('link', {name: 'Theme editor에서 편집', exact: true})).toBeVisible();
     await noOverflow(page);
     await toggle.click();
@@ -72,11 +72,23 @@ for (const section of ['templates-theme', 'templates-theme-title']) {
   });
 }
 
-test('a wide screen keeps the description and the theme settings in view', async ({page}) => {
+test('a phone shows two project rows and the first two template titles', async ({page}) => {
+  await page.setViewportSize({width: 375, height: 812});
+  await page.goto('/index.html#/components/data-grid');
+  const grid = page.getByRole('group', {name: '프로젝트 데이터그리드', exact: true});
+  await expect(grid.getByText('120개 항목', {exact: true})).toBeVisible();
+  await expect(grid.locator('tbody tr').nth(1).locator('td').first()).toBeInViewport({ratio: 1});
+  await page.goto('/index.html#/templates');
+  await expect(page.locator('#templates-list .template-card h3').nth(1)).toBeInViewport({ratio: 1});
+});
+
+test('a wide screen shows the current theme and keeps open settings focused across resize', async ({page}) => {
   await page.setViewportSize({width: 1440, height: 1000});
   await page.goto('/index.html#/templates');
-  await expect(page.locator('#templates-theme').getByRole('group', {name: '적용할 테마', exact: true})).toBeVisible();
-  await expect(page.locator('.template-theme-summary')).toBeHidden();
+  const theme = page.locator('#templates-theme');
+  await expect(theme.getByRole('group', {name: '적용할 테마', exact: true})).toBeHidden();
+  await expect(theme.locator('.template-theme-summary')).toContainText('기본 테마');
+  await theme.getByRole('button', {name: '테마 설정', exact: true}).click();
   const active = page.locator('#templates-theme').getByRole('button', {name: '기본 테마', exact: true});
   await active.focus();
   await page.setViewportSize(phones[0]);

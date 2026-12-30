@@ -13,7 +13,7 @@ export function SettingsPreview({ applied, draft }: { applied: SettingValues; dr
       <h2 className="set-title" id="settings-preview">로그인 화면</h2>
       <Segmented label="표시할 값" size="sm" value={source} onValueChange={setSource}
         options={[{ value: "draft", label: "편집 중" }, { value: "applied", label: "현재 적용" }]} />
-      <div className="set-preview" data-source={source}>
+      <div className="set-preview">
         <Chip size="sm" color={source === "draft" ? "warning" : "success"}>{source === "draft" ? "미리보기 · 적용 전" : "현재 적용 중"}</Chip>
         <strong className="set-preview-name">{values.serviceName.trim() || "서비스 이름 없음"}</strong>
         {values.loginNotice.trim() && <p>{values.loginNotice.trim()}</p>}
