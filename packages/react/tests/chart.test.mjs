@@ -1410,6 +1410,51 @@ test('labels outside a circle touch nothing, cross no line and leave the smalles
   }
 });
 
+test('a label that was pushed aside keeps a level line to its bend', () => {
+  const turn = 2 * Math.PI, line = 16;
+  const side = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+  const crosses = (a, b, c, d) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+  const away = (point, a, b) => {
+    const dx = b.x - a.x, dy = b.y - a.y, part = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(point.x - a.x - part * dx, point.y - a.y - part * dy);
+  };
+  const slanted = labels => labels.filter(({ bend, end }) => Math.abs(bend.y - end.y) > 1e-6).length;
+  const place = (values, outer, marked) => {
+    const bend = outer + (marked ? 20 : 10), column = bend + 6, height = 2 * bend + line, center = { x: 200, y: height / 2 };
+    const total = values.reduce((sum, value) => sum + value, 0);
+    let end = 0;
+    const slices = values.map(value => ({ inner: 0, outer, start: end, end: (end += (value / total) * turn) }));
+    const markers = slices.map(slice => (marked && slice.end - slice.start >= 0.06 * turn ? math.onCircle(center, outer + 12, (slice.start + slice.end) / 2) : undefined));
+    const labels = math.sliceLabels(center, slices, { shown: [...values.keys()], markers, bend, column, line, height }), name = `${outer} ${marked}: ${values}`;
+    labels.forEach(({ index, from, bend: at, end: text }, position) => {
+      const parts = [[from, at], [at, text]], marker = markers[index];
+      const edge = Math.hypot(from.x - center.x, from.y - center.y);
+      if (marker) assert.ok(Math.hypot(from.x - marker.x, from.y - marker.y) <= 8 + 0.02, `${name}: ${index} starts apart from its marker`);
+      else assert.ok(Math.abs(edge - outer) < 1e-6, `${name}: ${index} starts apart from its slice`);
+      for (const [a, b] of parts) {
+        assert.ok(away(center, a, b) > outer - 1e-6, `${name}: ${index} runs over a slice`);
+        markers.forEach((other, slice) => assert.ok(!other || slice === index || away(other, a, b) >= 6.4, `${name}: ${index} meets the marker of ${slice}`));
+      }
+      for (const other of labels.slice(position + 1)) for (const one of parts) for (const two of [[other.from, other.bend], [other.bend, other.end]]) assert.ok(!crosses(...one, ...two), `${name}: ${index} crosses ${other.index}`);
+    });
+    return labels;
+  };
+  // The shares of the example in the documentation. The circle has these sizes from a wide window to a narrow one.
+  for (const outer of [36, 48, 60, 72, 94, 120]) for (const marked of [true, false]) {
+    const labels = place([91, 52, 37, 18, 9], outer, marked);
+    assert.equal(labels.length, 5);
+    assert.equal(slanted(labels), 0, `${outer} ${marked}`);
+  }
+  let seed = 7, uneven = 0;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let round = 0; round < 1500; round++) {
+    const values = Array.from({ length: 2 + Math.floor(random() * (round % 5 ? 9 : 30)) }, () => 1 + Math.round(1000 * random() ** (1 + 3 * random())));
+    uneven += slanted(place(values, 36 + Math.round(random() * 120), round % 2 > 0)) > 0;
+  }
+  // 742 before the bends moved. The rest have several thin slices at the very top or bottom, where a level line would cross another.
+  assert.ok(uneven <= 171, String(uneven));
+});
+
 test('slices keep an even gap, a hole and their exact angles', () => {
   const center = { x: 100, y: 100 }, turn = 2 * Math.PI;
   const numbers = path => path.match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/g).map(Number);

@@ -92,6 +92,29 @@ test('channel charts, table markers and sparklines share their palette and count
   await expectNoPageOverflow(page);
 });
 
+/** The lines to the labels outside a pie, in the units of the chart: where each starts, bends and ends. */
+const leaders = pie => pie.locator('.idsPieChart-leader').evaluateAll(lines => lines.map(line => {
+  const points = [...line.getAttribute('d').matchAll(/[ML](\S+) ([^ML]+)/g)].map(([, x, y]) => [Number(x), Number(y)]);
+  return {item:line.parentElement.dataset.item, start:points[0], bend:points.at(-2), end:points.at(-1)};
+}));
+
+test('the lines to the labels outside the donut run level to the text in every window', {tag:'@theme'}, async ({page}) => {
+  await openCharts(page);
+  const donut = page.locator('#charts-share .idsPieChart-root').nth(2);
+  await expect(donut.locator('.idsPieChart-leader')).toHaveCount(5);
+  for (const width of [1920, 1440, 1280, 1024, 768, 390]) {
+    await page.setViewportSize({width, height:900});
+    await expect.poll(async () => (await leaders(donut)).map(({item, bend, end}) => [item, Math.abs(bend[1] - end[1]) < 0.01]), {message:String(width)})
+      .toEqual(['web', 'phone', 'mail', 'visit', 'etc'].map(item => [item, true]));
+  }
+  // A chosen slice grows under its line, which stays where it is with its label.
+  const place = async () => [await leaders(donut), await donut.locator('.idsPieChart-outside').evaluateAll(labels => labels.map(label => [label.getAttribute('x'), label.getAttribute('y')]))];
+  const before = await place();
+  await donut.getByRole('slider').press('End');
+  await expect(donut.locator('[data-selected]')).toHaveCount(1);
+  expect(await place()).toEqual(before);
+});
+
 test('charts stay marked as experimental and document code and props', {tag:['@mobile','@theme']}, async ({page, isMobile}) => {
   await openCharts(page);
   await expect(page.getByText('실험 단계의 차트', {exact:true})).toBeVisible();

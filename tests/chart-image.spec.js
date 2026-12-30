@@ -134,6 +134,24 @@ test('the image has the texts, colors and places of the chart on the page @theme
   expect(colors, 'the colors of the app, written for every program').toEqual([true, true, false]);
 });
 
+test('the lines to the labels outside a pie keep their shape in the file @theme', async ({ page }, testInfo) => {
+  await mount(page, testInfo);
+  const { shown, file } = await page.evaluate(async () => {
+    const text = await (await chartImage(root('pie'), 'svg', '차트')).text();
+    const svg = new DOMParser().parseFromString(text, 'image/svg+xml');
+    return {
+      shown: [...root('pie').querySelectorAll('.idsPieChart-leader')].map(node => node.getAttribute('d')),
+      file: [...svg.querySelectorAll('path')].map(node => node.getAttribute('d')),
+    };
+  });
+  expect(shown).toHaveLength(5);
+  for (const line of shown) {
+    expect(file).toContain(line);
+    const points = [...line.matchAll(/[ML](\S+) ([^ML]+)/g)].map(match => Number(match[2]));
+    expect(points.at(-1)).toBeCloseTo(points.at(-2), 5);
+  }
+});
+
 test('controls, hidden series and the chosen item stay out, and the page stays as it is', async ({ page }, testInfo) => {
   await mount(page, testInfo);
   await page.locator('#hidden').getByRole('slider').hover();

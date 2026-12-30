@@ -239,8 +239,12 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
       sliceHolds(middle, slice, { x: x - 2 - clear, y: y - clear, width: width + 4 + 2 * clear, height: height + 2 * clear })) : undefined;
     return { text, box };
   });
+  const markerOf = (index: number, { start, end }: Slice) => {
+    const share = parts[index] ?? 0;
+    return share >= 0.06 && share < 1 ? onCircle(middle, outer + markerAt, (start + end) / 2) : undefined;
+  };
   const lines = outside
-    ? sliceLabels(middle, slices, { shown: [...texts.keys()].filter((index) => texts[index]), bend: outer + out, column: outer + out + lineAside, line, height: box })
+    ? sliceLabels(middle, slices, { shown: [...texts.keys()].filter((index) => texts[index]), markers: out > lineOut ? slices.map((slice, index) => markerOf(index, slice)) : undefined, bend: outer + out, column: outer + out + lineAside, line, height: box })
     : [];
   let numbers = outside ? [] : place((index) => texts[index]);
   if (!outside && written === "share" && !formatSliceLabel && !formatShare) {
@@ -320,13 +324,12 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
                 const inset = bordered && !thin[index] ? 0.5 : 0;
                 const { text, box } = numbers[index] ?? {};
                 const still = slicePath(middle, slice, gap, { inset });
-                const at = onCircle(middle, outer + markerAt, (slice.start + slice.end) / 2);
-                const marked = share >= 0.06 && share < 1, leader = lines.find((line) => line.index === index);
+                const marker = markerOf(index, slice), leader = lines.find((line) => line.index === index);
                 return (
                   <g key={item.id} data-item={item.id} data-slot={slot + 1} data-active={(active && !plain) || undefined} data-selected={(selected && !plain) || undefined} style={seriesColor(item.color)}>
-                    {/* A marker takes the place of the first part. A grown slice covers the start of the line. */}
+                    {/* A line starts past a marker. A grown slice covers the start of the line. */}
                     {leader && (
-                      <path className="idsPieChart-leader" d={`M${marked && out > lineOut ? "" : `${leader.from.x} ${leader.from.y}L`}${leader.bend.x} ${leader.bend.y}L${leader.end.x} ${leader.end.y}`} />
+                      <path className="idsPieChart-leader" d={`M${leader.from === leader.bend ? "" : `${leader.from.x} ${leader.from.y}L`}${leader.bend.x} ${leader.bend.y}L${leader.end.x} ${leader.end.y}`} />
                     )}
                     {/* Without an outline, slices that touch run a little under each other, or the background shows through between them. */}
                     <PieSlice
@@ -347,7 +350,7 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
                         {texts[index]}
                       </text>
                     )}
-                    {marked && <path className="idsChart-marker" data-quiet={quiet || undefined} d={markerPath(slot, at.x, at.y, 4.5)} clipPath={clipPath} />}
+                    {marker && <path className="idsChart-marker" data-quiet={quiet || undefined} d={markerPath(slot, marker.x, marker.y, 4.5)} clipPath={clipPath} />}
                   </g>
                 );
               });

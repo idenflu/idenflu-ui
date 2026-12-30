@@ -474,9 +474,20 @@ function crosses(a: Point, b: Point, c: Point, d: Point) {
   return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
 }
 
+/** Distance from a position to a straight line between two others. */
+function awayFrom({ x, y }: Point, a: Point, b: Point) {
+  const dx = b.x - a.x, dy = b.y - a.y, length = dx * dx + dy * dy;
+  const part = length ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / length)) : 0;
+  return Math.hypot(x - a.x - part * dx, y - a.y - part * dy);
+}
+
+/** From the middle of a marker to the start of its line, which leaves a little space, and to any other line. */
+const markerSpace = 8, markerClear = 6.5;
+
 /** The line from a slice to its label: it leaves the circle, bends once and ends at the text. */
 export interface SliceLabel {
   index: number;
+  /** The edge of the slice, or just past its marker. */
   from: Point;
   bend: Point;
   end: Point;
@@ -488,10 +499,14 @@ export interface SliceLabel {
  * and stays outside it from there. So it crosses no other line, marker or label.
  * The smallest shares go first while a column is too short, or while a line would run back into the ring or
  * start on the one beside it.
+ * A label that had to move further than its straight part reaches gets its bend at its own height instead, so
+ * the line still runs level to the text. It keeps the slanted line where the level one would meet another.
  */
-export function sliceLabels(center: Point, slices: readonly Slice[], { shown, bend, column, line, height }: {
+export function sliceLabels(center: Point, slices: readonly Slice[], { shown, markers = [], bend, column, line, height }: {
   /** Indexes of the slices with a label. */
   shown: readonly number[];
+  /** The middle of the marker beside each slice that has one, by the index of the slice. */
+  markers?: readonly (Point | undefined)[];
   /** Distance from the center to the bends, and to the ends of the lines on either side. */
   bend: number;
   column: number;
@@ -504,6 +519,39 @@ export function sliceLabels(center: Point, slices: readonly Slice[], { shown, be
   const middle = (index: number) => (sweep(index) > turn - 1e-9 ? turn / 4 : slices[index].start + sweep(index) / 2);
   /** Moves labels down until none touch, and back up from the lower end. */
   const spread = (heights: readonly number[]) => spreadLabels(heights, line, height - line / 2);
+  /** Moves the bends of slanted lines to the height of their labels, wherever nothing is in the way. */
+  const level = (labels: SliceLabel[], side: number) => {
+    /** A line starts past its own marker, and a bend beside the marker leaves nothing to draw before it. */
+    const start = (label: SliceLabel): SliceLabel => {
+      const marker = markers[label.index];
+      if (!marker) return label;
+      const dx = label.bend.x - marker.x, dy = label.bend.y - marker.y, length = Math.hypot(dx, dy);
+      const part = markerSpace / length;
+      return { ...label, from: length > markerSpace + 0.01 ? { x: marker.x + dx * part, y: marker.y + dy * part } : label.bend };
+    };
+    const drawn = labels.map(start);
+    // One that moves may clear the way for another, so all are tried again until none moves.
+    for (let changed = true; changed;) changed = labels.map((label, at) => {
+      const { index, from, bend: slanted, end } = label;
+      if (Math.abs(drawn[at].bend.y - end.y) < 1e-6) return false;
+      const y = end.y - center.y, away = Math.abs(slanted.x - center.x);
+      // On the ring where the label moved toward the middle of the chart, or as far to the side as the straight part went.
+      const inward = Math.abs(slanted.y - center.y) > Math.abs(y);
+      const x = inward ? Math.sqrt(Math.max(0, bend * bend - y * y)) : away;
+      const moved = start({ ...label, bend: { x: center.x + side * x, y: end.y } });
+      // The first part must leave the circle at once, or it would run over the slices beside it.
+      const outward = (from.x - center.x) * (moved.bend.x - from.x) + (from.y - center.y) * (moved.bend.y - from.y) >= 0;
+      const free = x < column && Math.hypot(x, y) >= bend - 1 && outward
+        && markers.every((marker, other) => !marker || other === index
+          || Math.min(awayFrom(marker, moved.from, moved.bend), awayFrom(marker, moved.bend, end)) >= markerClear)
+        && drawn.every((other, place) => place === at || (
+          !crosses(moved.from, moved.bend, other.from, other.bend) && !crosses(moved.from, moved.bend, other.bend, other.end)
+          && !crosses(moved.bend, end, other.from, other.bend) && !crosses(moved.bend, end, other.bend, other.end)));
+      if (free) drawn[at] = moved;
+      return free;
+    }).some(Boolean);
+    return drawn;
+  };
   return [1, -1].flatMap((side) => {
     // From the top down, also where rounding puts two bends at the same height.
     let kept = shown.filter((index) => (middle(index) < Math.PI) === (side > 0)).sort((a, b) => side * (middle(a) - middle(b)));
@@ -527,7 +575,7 @@ export function sliceLabels(center: Point, slices: readonly Slice[], { shown, be
         return (x * dx + y * dy >= 0 || Math.abs(x * dy - y * dx) / Math.hypot(dx, dy) >= bend - 2)
           && !(above && (Math.hypot(from.x - above.from.x, from.y - above.from.y) < 2 || crosses(above.bend, above.end, from, at) || crosses(above.bend, above.end, at, end)));
       };
-      if (kept.length * line <= height && labels.every(clear)) return labels;
+      if (kept.length * line <= height && labels.every(clear)) return level(labels, side);
       const smallest = kept.reduce((least, index) => (sweep(index) < sweep(least) ? index : least));
       kept = kept.filter((index) => index !== smallest);
     }
