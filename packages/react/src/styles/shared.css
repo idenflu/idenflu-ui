@@ -245,6 +245,20 @@
   ) {
     --ids-text-secondary: var(--ids-color-neutral-300);
   }
+
+  /* Blend the row's own accent before applying it to its cells, including app themes. */
+  @media (hover: hover) {
+    :where(
+      .idsTable-root[data-interactive="true"] > .idsTable-body > .idsTable-row,
+      .idsDataGrid-card
+    ):where([data-selected="true"]:hover) {
+      --_ids-row-accent: color-mix(in srgb, var(--ids-text-accent) 80%, var(--ids-color-white));
+
+      & > :where(.idsTable-cell, .idsDataGrid-cardBody) {
+        --ids-text-accent: var(--_ids-row-accent);
+      }
+    }
+  }
 }
 
 /* Anchored popovers are measured by the same positioning helper. */

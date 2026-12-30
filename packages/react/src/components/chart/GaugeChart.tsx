@@ -26,8 +26,10 @@ export interface GaugeChartProps extends Omit<React.HTMLAttributes<HTMLDivElemen
 }
 
 const gauge = cva("idsChart-root idsGaugeChart-root");
+// Degrees clockwise from the top of the dial.
+const rotation = (fraction: number) => fraction * 210 - 105;
 const point = (fraction: number, radius: number) => {
-  const angle = (fraction * 210 - 195) * Math.PI / 180;
+  const angle = (rotation(fraction) - 90) * Math.PI / 180;
   return `${120 + radius * Math.cos(angle)} ${104 + radius * Math.sin(angle)}`;
 };
 const arc = (from: number, to: number, radius: number) => to > from
@@ -67,7 +69,7 @@ export const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>(func
           {([n], _clip, shown) => <path className="idsGaugeChart-reading" style={{ stroke: color }} d={arc(0, n! * shown, 86)} />}
         </ChartShapes>
         {goal !== null && goal >= min && goal <= max && (
-          <path className="idsGaugeChart-target" d={`M${point(part(goal), 71)}L${point(part(goal), 98)}`} />
+          <rect className="idsGaugeChart-target" x="119" y="6" width="2" height="27" transform={`rotate(${rotation(part(goal))} 120 104)`} />
         )}
         <text x="120" y="98" textAnchor="middle" className="idsGaugeChart-value" style={{ fontSize: fit(reading, 134, 28) }}>{reading}</text>
         {note && <text x="120" y="119" textAnchor="middle" style={{ fontSize: fit(note, 118, 13) }}>{note}</text>}

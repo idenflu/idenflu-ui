@@ -318,6 +318,26 @@ const violations = async page => {
 };
 const listOf = (page, title) => page.getByRole('group', { name: new RegExp(`^${title}`) }).locator('.idsKanbanBoard-list');
 
+test('dark columns sit between the canvas and cards and respect the app column class', async ({page}) => {
+  await mountPackage(page, app('classNames={{column:"app-column"}}',
+    '<div data-theme="dark"><div id="area">{board}</div></div>'));
+  const column = page.locator('.app-column').first();
+  // Resolve color-mix to the same sRGB bytes as the solid surfaces.
+  const rgb = element => element.evaluate(node => {
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.fillStyle = getComputedStyle(node).backgroundColor;
+    ctx.fillRect(0, 0, 1, 1);
+    return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  });
+  expect(await rgb(column)).toEqual([31, 31, 31]);
+  expect(await rgb(card(page, 't1'))).toEqual([38, 38, 38]);
+  await page.locator('#area').evaluate(el => { el.dataset.theme = 'light'; });
+  await expect(column).toHaveCSS('background-color', 'rgb(245, 245, 245)');
+  await page.locator('#area').evaluate(el => { delete el.dataset.theme; });
+  await page.addStyleTag({content: '.app-column { background: #202831; }'});
+  await expect(column).toHaveCSS('background-color', 'rgb(32, 40, 49)');
+});
+
 test('dark selected cards keep secondary details legible with the standalone styles', {tag: '@theme'}, async ({page}) => {
   await mountPackage(page, app('selectable defaultSelectedCardIds={["t1"]} renderCardFooter={() => "1월 6일까지"}',
     '<div data-theme="dark" style={{background:"var(--ids-canvas)",color:"var(--ids-text)"}}>{board}</div>'));

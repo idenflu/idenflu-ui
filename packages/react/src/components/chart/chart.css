@@ -1175,9 +1175,18 @@
 }
 
 .idsGaugeChart-target {
-  fill: none;
-  stroke-width: 2;
-  stroke: var(--ids-text);
+  fill: var(--ids-text);
+}
+
+/* Keep the full two-unit tick bright on the track and outline it over light readings. */
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  @media screen and (forced-colors: none) {
+    .idsGaugeChart-target:where(:scope, :scope *) {
+      paint-order: stroke fill;
+      stroke: var(--ids-canvas);
+      stroke-width: 2;
+    }
+  }
 }
 
 .idsGaugeChart-value {
@@ -1193,5 +1202,5 @@
 @media (forced-colors: active) {
   .idsGaugeChart-track { stroke: GrayText; stroke-width: 2; }
   .idsGaugeChart-reading { stroke: Highlight; }
-  .idsGaugeChart-target { stroke: CanvasText; }
+  .idsGaugeChart-target { fill: CanvasText; }
 }

@@ -21,9 +21,9 @@ const bundle = buildSync({
     const referenceBands = [{ label: '적정', from: 10, to: 20, tone: 'success' }, { label: '역순', from: 4, to: 1 }];
     const referenceLines = [{ label:'하한', value: 10 }, { label: '상한', value: 20 }];
     const root = createRoot(document.querySelector('main'));
-    window.draw = name => root.render({
+    window.draw = (name, reading = 16) => root.render({
       stock: h(WaterfallChart, { label:'재고', items, exportable:true }),
-      gauge: h(GaugeChart, { label:'부하', value: 16, min: -10, max: 50, target: 24, bands: referenceBands }),
+      gauge: h(GaugeChart, { label:'부하', value: reading, min: -10, max: 50, target: 24, bands: referenceBands }),
       quarter: h(BarChart, { ...base, data: data.slice(0,90) }),
       dense: h(BarChart, { ...base, exportable:true }),
       week: h(BarChart, { ...base, range: { start:'7일', end:'13일' } }),
@@ -75,13 +75,26 @@ test('gauge keeps its reading and target inside the card without relying on colo
   const meter = page.getByRole('meter', { name:'부하' });
   await expect(meter).toHaveAttribute('aria-valuetext', '16, 적정, 목표 24');
   await expect(meter).toContainText('적정');
-  await expect(meter.locator('.idsGaugeChart-target')).toBeVisible();
+  const tick = meter.locator('.idsGaugeChart-target');
+  await expect(tick).toBeVisible();
   await expect(meter.locator('text')).toHaveText(['16', '목표 24', '-10', '50']);
+  const position = await tick.boundingBox();
+  await page.evaluate(() => window.draw('gauge', 32));
+  await expect(meter).toHaveAttribute('aria-valuenow', '32');
+  expect(await tick.boundingBox()).toEqual(position);
   for (const forcedColors of ['none','active']) {
     await page.emulateMedia({ forcedColors, reducedMotion:'reduce' });
+    if (info.project.use.colorScheme === 'dark' && forcedColors === 'none') {
+      await expect(tick).toHaveCSS('stroke', 'rgb(20, 20, 20)');
+      await expect(tick).toHaveCSS('stroke-width', '2px');
+      await expect(tick).toHaveCSS('paint-order', 'stroke');
+      await expect(tick).toHaveCSS('fill', 'rgb(232, 232, 232)');
+    } else {
+      await expect(tick).toHaveCSS('stroke', 'none');
+    }
     expect(await meter.evaluate(root => {
       const frame = root.getBoundingClientRect();
-      return [...root.querySelectorAll('text,path')].every(el => {
+      return [...root.querySelectorAll('text,path,rect')].every(el => {
         const b = el.getBoundingClientRect();
         return b.left >= frame.left && b.right <= frame.right && b.top >= frame.top && b.bottom <= frame.bottom;
       });
