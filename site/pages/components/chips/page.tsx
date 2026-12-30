@@ -93,8 +93,9 @@ function ChipColorExample({ color, label }: (typeof chipColors)[number]) {
 }
 
 const chipVariants = [
-  { variant: "soft", summary: "연한 배경, 테두리 없음" },
   { variant: "outline", summary: "투명한 배경, 테두리 있음" },
+  { variant: "tintedOutline", summary: "연한 배경, 테두리 있음" },
+  { variant: "soft", summary: "연한 배경, 테두리 없음" },
   { variant: "fill", summary: "진한 배경, 반전 글자색" },
 ] as const;
 
@@ -184,7 +185,7 @@ function ChipVariantDemo() {
   return (
     <Grid
       container
-      columns={{ xs: 1, md: 3 }}
+      columns={{ xs: 1, md: 2 }}
       gap={24}
       alignItems="start"
       className="site-size-grid site-chip-palette"
@@ -517,7 +518,7 @@ const chipDetailSections = [
     id: "chip-variants",
     title: "외형",
     description:
-      "variant는 배경과 테두리만 바꿉니다. 같은 문구와 색의 soft·outline·fill을 비교하고, 각 외형에서 선택과 삭제를 확인합니다.",
+      "테두리만 표시하려면 outline을 사용하세요. 표시만 하는 칩에 선택·삭제형의 기본 외형인 연한 배경과 테두리를 주려면 tintedOutline을 사용하세요. neutral은 배경이 투명합니다. 외형을 바꿔도 선택과 삭제 동작은 같습니다.",
     Demo: ChipVariantDemo,
   },
   {
@@ -664,7 +665,7 @@ import { CircleDashedIcon, CircleDotIcon, CheckCircleIcon, WarningIcon, XCircleI
 import { Box, Chip, type ChipProps } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
-const variants: NonNullable<ChipProps['variant']>[] = ['soft', 'outline', 'fill'];
+const variants: NonNullable<ChipProps['variant']>[] = ['outline', 'tintedOutline', 'soft', 'fill'];
 
 export function ChipVariantExample() {
   const [selected, setSelected] = useState<string[]>([]);

@@ -17,8 +17,8 @@ export type ChipColor =
   | "warning"
   | "danger";
 
-/** soft는 연한 배경, outline은 테두리와 투명한 배경, fill은 진한 배경입니다. */
-export type ChipVariant = "soft" | "outline" | "fill";
+/** soft는 연한 배경, outline은 테두리, tintedOutline은 연한 배경과 테두리, fill은 진한 배경입니다. */
+export type ChipVariant = "soft" | "outline" | "tintedOutline" | "fill";
 
 /**
  * 버튼으로 표시하는 Chip의 속성입니다. 선택(onClick, onClickCapture, aria-pressed), 삭제
@@ -41,8 +41,10 @@ export interface ChipProps
    */
   color?: ChipColor;
   /**
-   * soft는 연한 배경, outline은 테두리, fill은 진한 배경입니다. 모양만 바꾸며 동작은 바꾸지
-   * 않습니다.
+   * outline은 배경이 투명합니다. tintedOutline은 선택·삭제형의 기본 외형과 같은 배경·테두리·글자색을
+   * 쓰며, neutral은 배경이 투명합니다.
+   * soft는 테두리 없이 연한 배경을, fill은 진한 배경을 씁니다.
+   * 모양만 바꾸며 동작은 바꾸지 않습니다.
    * @defaultValue 읽기 전용은 'soft', 선택·삭제형은 기본 테두리
    */
   variant?: ChipVariant;
@@ -121,6 +123,7 @@ const chipClasses = cva("idsChip-root", {
     variant: {
       soft: "idsChip-soft",
       outline: "idsChip-outline",
+      tintedOutline: "idsChip-tintedOutline",
       fill: "idsChip-fill",
     },
     shape: { rounded: null, pill: "idsChip-pill" },

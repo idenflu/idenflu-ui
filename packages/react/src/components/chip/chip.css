@@ -285,6 +285,15 @@
   --_ids-chip-border: var(--ids-chip-border, var(--_ids-chip-line));
 }
 
+/*
+ * The tint with its border: the default each color already sets for selectable
+ * and closable chips, named as a variant so a read-only chip can ask for it.
+ */
+.idsChip-tintedOutline {
+  background: var(--_ids-chip-background);
+  box-shadow: inset 0 0 0 1px var(--_ids-chip-border);
+}
+
 .idsChip-fill {
   --_ids-chip-background: var(--ids-chip-background, var(--_ids-chip-fill));
   --_ids-chip-border: var(--ids-chip-border, transparent);
@@ -309,7 +318,7 @@
 }
 
 /*
- * A selected soft or outline chip takes the solid pressed look above. A fill
+ * A selected soft, outline or tintedOutline chip takes the pressed look above. A fill
  * chip is already solid, so it keeps its fill and adds an inner canvas ring.
  * A disabled chip is left out, so it keeps the disabled background and text
  * above whether or not it is selected.

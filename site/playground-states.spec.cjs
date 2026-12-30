@@ -41,7 +41,7 @@ const interactive = {
   Button: {column: ['default', 'soft', 'outline', 'ghost'], hover: 'button', pressed: 'button', focus: 'button'},
   IconButton: {column: ['default', 'soft', 'outline', 'ghost'], hover: 'button', pressed: 'button', focus: 'button'},
   Link: {column: ['accent', 'inherit'], hover: 'a', focus: 'a'},
-  Chip: {column: ['soft', 'outline', 'fill'], hover: 'button', focus: 'button', selected: 'button'},
+  Chip: {column: ['soft', 'outline', 'tintedOutline', 'fill'], hover: 'button', focus: 'button', selected: 'button'},
   Checkbox: {column: ['md'], hover: 'label', focus: 'input', selected: 'label'},
   Radio: {column: ['md'], hover: 'label:has(input)', focus: 'input', selected: 'label:has(input)'},
   Switch: {column: ['md'], focus: 'input', selected: 'label'},
@@ -187,7 +187,7 @@ test('another component, Back, a reload and a shared link keep the view', {tag: 
   // A document has no such view, but the props of the link still open there.
   await other.goto(link.replace('#/playground?', '#/components/buttons?'));
   const documented = other.getByRole('group', {name: 'Button 조합 편집기', exact: true});
-  await expect(documented.getByRole('group', {name: 'variant', exact: true}).getByRole('button', {name: 'outline', exact: true})).toHaveAttribute('aria-pressed', 'true');
+  await expect(documented.getByRole('combobox', {name: 'variant: outline', exact: true})).toHaveText('outline');
   await expect(documented.getByRole('tab')).toHaveCount(0);
   expect(await option('variant', 'outline').count()).toBeLessThanOrEqual(1);
 });

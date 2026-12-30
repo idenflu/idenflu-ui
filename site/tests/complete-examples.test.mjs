@@ -174,7 +174,7 @@ test('copied Chips include working sort, filter, removal and reset state',async(
     assert.deepEqual([...statusGroup.querySelectorAll('.idsChip-root')].map(node=>node.tagName),['SPAN','SPAN','SPAN','SPAN','SPAN']);
     assert.equal(statusGroup.querySelectorAll('button,[tabindex]').length,0);
     assert.ok(statusGroup.querySelector('.idsChip-root.idsChip-info.idsChip-soft'));
-    for(const variant of ['soft','outline','fill']) {
+    for(const variant of ['soft','outline','tintedOutline','fill']) {
       const variantCard=f.container.querySelector(`[aria-label="${variant} 외형 칩"]`);
       assert.equal(variantCard.querySelectorAll(`span.idsChip-${variant}:not(.idsChip-closable)`).length,3);
       const select=button(variantCard,'선택');

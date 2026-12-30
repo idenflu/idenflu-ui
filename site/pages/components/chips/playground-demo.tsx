@@ -49,7 +49,7 @@ export const chipPlaygroundControls: readonly PlaygroundControl<ChipPlaygroundVa
   },
   {
     name: "variant",
-    options: [{ value: "auto", label: "기본값" }, { value: "soft" }, { value: "outline" }, { value: "fill" }],
+    options: [{ value: "auto", label: "기본값" }, { value: "soft" }, { value: "outline" }, { value: "tintedOutline" }, { value: "fill" }],
   },
   { name: "color", options: chipColors.map((value) => ({ value })) },
   { name: "size", options: [{ value: "sm" }, { value: "md" }, { value: "lg" }] },
