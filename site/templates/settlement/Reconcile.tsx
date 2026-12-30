@@ -1,8 +1,9 @@
 import * as React from "react";
 import {
-  Button, Chip, DataGrid, Dialog, DialogActions, DialogContent, DialogTitle, Heading, Segmented, Select, Skeleton, useToast, type DataGridColumn,
+  Button, Chip, CircleProgress, DataGrid, Dialog, DialogActions, DialogContent, DialogTitle, Heading, Segmented, Select, Skeleton, useToast, type DataGridColumn,
 } from "@idenflu/idf-ui-react";
-import { LoadError, PageHead } from "../shared/AppFrame";
+import { CheckIcon, KeyboardArrowRightIcon } from "@idenflu/idf-ui-react/icons";
+import { LoadError, PageHead, useEnhancedLayout } from "../shared/AppFrame";
 import { ConfirmAction } from "../shared/ConfirmAction";
 import { number, won } from "../shared/format";
 import { useFocusFallback, useLoad, useMedia } from "../shared/hooks";
@@ -17,16 +18,41 @@ const shows = [["all", "전체"], ["open", "미해결"], ...Object.entries(resul
 const filterBy = (matches: readonly Match[], show: Show) =>
   matches.filter((match) => show === "all" || (show === "open" ? match.residual !== 0 : match.result === show));
 
-function Summary({ matches }: { matches: readonly Match[] }) {
+function Summary({ matches, onOpen }: { matches: readonly Match[]; onOpen: () => void }) {
+  const enhanced = useEnhancedLayout();
   const totals = totalsOf(matches);
   const cells = [
     ["원장 합계", won(totals.ledger), `${matches.filter((match) => match.ledger).length}건`],
     ["입금 합계", won(totals.deposit), `${matches.reduce((count, match) => count + match.deposits.length, 0)}건`],
     ["차액", won(totals.difference), "원장 − 입금"],
     ["조정 합계", won(totals.adjusted), "취소한 조정 제외"],
+  ];
+  if (enhanced) {
+    const complete = matches.length - totals.open;
+    return (
+      <section className="ledger-totals pane" aria-label="정산 합계">
+        <div className="closing-stat">
+          <CircleProgress className="progress-ring" label="대사 진행률" color="primary" value={complete} max={matches.length} />
+          <div><span className="dim">대사 진행률</span><strong>{complete}<small> / {matches.length}건</small></strong></div>
+        </div>
+        <dl className="ledger-flow">
+          {cells.map(([label, value, note]) => (
+            <div key={label}><dt>{label}</dt><dd>{value}</dd><dd className="dim">{note}</dd></div>
+          ))}
+        </dl>
+        <div className="unsettled">
+          <div><span>잔여 차액</span><strong>{won(totals.residual)}</strong></div>
+          {totals.open
+            ? <button className="unresolved" onClick={onOpen} type="button">미해결 {totals.open}건<KeyboardArrowRightIcon /></button>
+            : <span className="resolved">{matches.length ? "모두 해결" : "거래 없음"}</span>}
+        </div>
+      </section>
+    );
+  }
+  cells.push(
     ["잔여 차액", won(totals.residual), "차액 − 조정"],
     ["미해결", `${totals.open}건`, `전체 ${matches.length}건 중`],
-  ];
+  );
   return (
     <section className="app-stack" aria-labelledby="stl-summary">
       <Heading as="h2" size="sm" id="stl-summary">정산 합계</Heading>
@@ -83,6 +109,7 @@ export function Reconcile({ api, conditions, onConditionsChange }: {
   api: SettlementApi; conditions: Conditions; onConditionsChange: React.Dispatch<React.SetStateAction<Conditions>>;
 }) {
   const toast = useToast();
+  const enhanced = useEnhancedLayout();
   const wide = useMedia("(min-width: 1080px)");
   const { period, partner, show } = conditions;
   const load = React.useCallback((signal: AbortSignal) => api.book(period, signal), [api, period]);
@@ -98,7 +125,8 @@ export function Reconcile({ api, conditions, onConditionsChange }: {
   const totals = totalsOf(rows);
   const label = periods.find((item) => item.id === period)!.label;
   const change = (next: Partial<Conditions>) => onConditionsChange((current) => ({ ...current, ...next }));
-  const showOptions = shows.map(([value, name]) => ({ value, label: `${name} ${filterBy(own, value).length}` }));
+  const counts = shows.map(([value, name]) => ({ value, name, count: filterBy(own, value).length }));
+  const showOptions = counts.map(({ value, name, count }) => ({ value, label: `${name} ${count}` }));
 
   const columns: DataGridColumn<Match>[] = [
     {
@@ -120,42 +148,65 @@ export function Reconcile({ api, conditions, onConditionsChange }: {
       cell: (row) => (row.deposits.length ? <span>{won(sum(row.deposits))}{row.deposits.length > 1 && <span className="app-sub">{row.deposits.length}건 합계</span>}</span> : "입금 없음"),
     },
     { id: "difference", header: "차액", accessor: (row) => row.difference, align: "end", minWidth: 130, flex: 1, cell: (row) => gap(row.difference) },
-    { id: "residual", header: "잔여 차액", accessor: (row) => row.residual, align: "end", minWidth: 130, flex: 1, cell: (row) => gap(row.residual) },
+    {
+      id: "residual", header: "잔여 차액", accessor: (row) => row.residual, align: "end", minWidth: 130, flex: 1,
+      cell: (row) => enhanced ? <span className={row.residual ? "gap-value" : "zero-gap"}>{gap(row.residual)}</span> : gap(row.residual),
+    },
     {
       id: "state", header: "상태", accessor: stateOf, card: "aside", width: 116,
-      cell: (row) => <Chip size="sm" color={row.residual ? "warning" : "success"}>{stateOf(row)}</Chip>,
+      cell: (row) => enhanced
+        ? <span className={row.residual ? "unresolved" : "resolved"}>{!row.residual && <CheckIcon />}{stateOf(row)}</span>
+        : <Chip size="sm" color={row.residual ? "warning" : "success"}>{stateOf(row)}</Chip>,
     },
   ];
 
   return (
     <>
-      <PageHead title="매출 대사" description="원장과 입금 내역을 거래번호로 맞춰 보고, 차액을 모두 확인한 뒤 마감합니다.">
-        {book.data?.closing
-          ? <span className="app-note">{book.data.closing.at} {book.data.closing.by} 마감</span>
-          : <Button disabled={!book.data || !matches.length} onClick={() => setClosing(true)}>기간 마감</Button>}
-      </PageHead>
-      <div className="stl-conditions" role="group" aria-label="조회 조건">
-        <Select label="기간" options={periods.map(({ id, label: name }) => ({ value: id, label: name }))} value={period} onValueChange={(next) => change({ period: next })} />
-        <Select label="거래처" options={[{ value: "all", label: "전체 거래처" }, ...Object.entries(partners).map(([value, name]) => ({ value, label: name }))]} value={partner}
-          onValueChange={(next) => change({ partner: next as Conditions["partner"] })} />
+      <div className="stl-head">
+        <PageHead title="매출 대사" description="원장과 입금 내역을 거래번호로 맞춰 보고, 차액을 모두 확인한 뒤 마감합니다.">
+          {book.data?.closing
+            ? <span className="app-note">{book.data.closing.at} {book.data.closing.by} 마감</span>
+            : <Button disabled={!book.data || !matches.length} onClick={() => setClosing(true)}>기간 마감</Button>}
+        </PageHead>
+        <div className="stl-conditions" role="group" aria-label="조회 조건">
+          <Select hideLabel={enhanced} label="기간" options={periods.map(({ id, label: name }) => ({ value: id, label: name }))} value={period} onValueChange={(next) => change({ period: next })} />
+          <Select hideLabel={enhanced} label="거래처" options={[{ value: "all", label: "전체 거래처" }, ...Object.entries(partners).map(([value, name]) => ({ value, label: name }))]} value={partner}
+            onValueChange={(next) => change({ partner: next as Conditions["partner"] })} />
+        </div>
       </div>
       {book.loading && <><Skeleton shape="rounded" height={120} /><Skeleton shape="rounded" height={420} /></>}
       {book.failed && <LoadError target={`${label} 정산 내역을`} onRetry={book.reload} />}
       {book.data && (
         <>
-          <Summary matches={own} />
-          <section className="app-stack" aria-labelledby="stl-title">
+          <Summary matches={own} onOpen={() => {
+            change({ show: "open" });
+            heading.current?.focus();
+          }} />
+          <section className={enhanced ? "ledger pane" : "app-stack"} aria-labelledby="stl-title">
             <div className="app-section-head">
-              <Heading as="h2" size="sm" id="stl-title" ref={heading} tabIndex={-1}>{shows.find(([value]) => value === show)![1]} 거래 {rows.length}건</Heading>
-              {wide
+              <Heading as="h2" size="sm" id="stl-title" ref={heading} tabIndex={-1}>
+                {enhanced ? "거래 내역" : <>{shows.find(([value]) => value === show)![1]} 거래 {rows.length}건</>}
+              </Heading>
+              {enhanced && wide ? (
+                <div className="result-filter" role="group" aria-label="대사 결과">
+                  {counts.map(({ value, name, count }) => (
+                    <button key={value} type="button" aria-pressed={show === value} onClick={() => change({ show: value })}>
+                      {name} <span>{count}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : wide
                 ? <Segmented label="대사 결과" size="sm" options={showOptions} value={show} onValueChange={(next) => change({ show: next as Show })} />
                 : <div className="stl-show"><Select label="대사 결과" hideLabel options={showOptions} value={show} onValueChange={(next) => change({ show: next as Show })} /></div>}
             </div>
             {/* 결과로 거른 목록도 원장과 입금을 따로 더해, 위의 전체 합계와 맞춰 볼 수 있게 합니다. */}
-            <p className="app-note app-number" role="status">
+            <p className={enhanced && show === "all" ? "app-hidden" : "app-note app-number"} role="status">
               원장 {won(totals.ledger)} − 입금 {won(totals.deposit)} − 조정 {won(totals.adjusted)} = 잔여 차액 {won(totals.residual)} · 미해결 {number(totals.open)}건
             </p>
-            <DataGrid key={`${period}-${partner}-${show}`} className="app-surface" label="거래별 대사 결과" rows={rows} columns={columns} getRowId={(row) => row.reference} getRowLabel={(row) => row.reference}
+            <DataGrid key={`${period}-${partner}-${show}`} className={enhanced ? "entry-grid" : "app-surface"}
+              hideLabel={enhanced} toolbarSize={enhanced ? "sm" : undefined}
+              classNames={enhanced ? { row: "entry-row", cell: "entry-cell", headerCell: "entry-th" } : undefined}
+              label="거래별 대사 결과" rows={rows} columns={columns} getRowId={(row) => row.reference} getRowLabel={(row) => row.reference}
               searchLabel="거래번호나 거래처 검색" defaultPageSize={10} pageSizeOptions={[10, 20, 50]} cardBreakpoint={720} showDensityToggle={false}
               exportable exportFileName={`대사-${period}`} emptyMessage={matches.length ? "이 조건에 맞는 거래가 없습니다." : "이 기간의 원장과 입금 내역이 없습니다."} />
           </section>

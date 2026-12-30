@@ -84,12 +84,12 @@ const page = title => `<!DOCTYPE html>
 </html>
 `;
 
-const entry = id => `import { StrictMode } from 'react';
+const entry = ({ id, layouts }) => `import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@idenflu/idf-ui-react/normalize.css';
 import '@idenflu/idf-ui-react/styles.css';
 import './shared/shared.css';
-import './${id}/app.css';
+${layouts ? "import './shared/enhanced.css';\n" : ""}import './${id}/app.css';
 import { App } from './${id}/App';
 
 createRoot(document.getElementById('root')!).render(
@@ -114,7 +114,7 @@ const surfaceGuide = id => `
 화면에 패널을 추가할 때는 \`app-panel\`이나 \`app-surface\` 클래스를 지정합니다. 스타일은 \`src/shared/shared.css\`와 \`src/${id}/app.css\`에 있습니다.
 `;
 
-const readme = ({ id, title, description, tasks, kept, surfaces }) => `# ${title}
+const readme = ({ id, title, description, tasks, kept, surfaces, layouts }) => `# ${title}
 
 ${description}
 
@@ -145,7 +145,14 @@ npm run dev
 | \`src/shared/shared.css\`, \`src/${id}/app.css\` | 앱 틀과 화면 배치입니다. 색과 간격은 디자인 시스템 토큰을 읽습니다. |
 
 예제 데이터는 브라우저 메모리에만 있어 새로고침하면 처음으로 돌아갑니다.${kept ? ` 다만 ${kept}` : ''} 권한 확인과 입력 검증은 서버에서도 다시 해야 합니다.
-${surfaces ? surfaceGuide(id) : ''}`;
+${layouts ? `
+## 화면 구성
+
+기본형과 응용형은 같은 데이터를 씁니다. 응용형은 \`index.html\`의 \`<html>\`에 \`data-layout="enhanced"\`를 지정합니다.
+기본 테마의 응용형에는 화면 조정에서 고른 \`--ids-control-radius\`도 들어갑니다. 기본형으로 돌아가려면 위 두 설정을 지우세요.
+응용형의 공통 배치는 \`src/shared/enhanced.css\`에 있습니다. 패널에는 \`pane\` 클래스를 씁니다.
+편집한 테마를 쓰면 테마 파일에서 모서리를 정합니다.
+` : ''}${surfaces ? surfaceGuide(id) : ''}`;
 
 export async function readTemplates() {
   const { outputText } = ts.transpileModule(await readFile(join(root, 'catalog.ts'), 'utf8'), {
@@ -168,8 +175,8 @@ export async function createTemplateProjects() {
   return Object.fromEntries(await Promise.all((await readTemplates()).map(async template => [template.id, Object.fromEntries([
     ['README.md', readme(template)],
     ...await sources(template.id),
-    ...shared,
-    ['src/main.tsx', entry(template.id)],
+    ...shared.filter(([path]) => template.layouts || path !== 'src/shared/enhanced.css'),
+    ['src/main.tsx', entry(template)],
     ['index.html', page(template.title)],
     ['package.json', manifest(template.id)],
     ['tsconfig.json', tsconfig],
@@ -186,6 +193,6 @@ export async function createTemplateMetadata() {
   return {
     ...Object.fromEntries(Object.entries(projects).map(([id, files]) => [`template-${id}.json`, files])),
     ...Object.fromEntries(Object.entries(projects).map(([id, files]) =>
-      [`template-styles-${id}.json`, { css: `${files['src/shared/shared.css']}\n${files[`src/${id}/app.css`]}` }])),
+      [`template-styles-${id}.json`, { css: `${files['src/shared/shared.css']}\n${files['src/shared/enhanced.css'] ?? ''}\n${files[`src/${id}/app.css`]}` }])),
   };
 }

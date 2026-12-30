@@ -1,0 +1,229 @@
+/* 응용형에서만 패널을 바탕과 구분합니다. 편집한 테마와 화면 조정의 모서리를 그대로 씁니다. */
+.app-enhanced {
+  --line: var(--ids-border-subtle);
+  --paper: var(--ids-surface-raised);
+  --wash: color-mix(in srgb, var(--ids-color-slate-100) 49%, var(--paper));
+  --muted: var(--ids-text-secondary);
+  --tone: var(--ids-text-accent);
+  --violet: var(--ids-color-violet-600);
+  --shadow: 0 2px 5px color-mix(in srgb, var(--ids-color-slate-900) 3%, transparent);
+  background: color-mix(in srgb, var(--ids-color-slate-100) 45%, var(--ids-canvas));
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"] .app-enhanced {
+  --paper: var(--ids-surface);
+  --wash: var(--ids-surface-raised);
+  --violet: var(--ids-color-violet-300);
+  --shadow: none;
+  background: var(--ids-canvas);
+}
+@media screen and (forced-colors: none) {
+  :root:is([data-surface-style="flat"], [data-surface-style="shadow"]) .app-enhanced .pane {
+    border-color: transparent;
+    box-shadow: var(--app-shadow, none);
+  }
+}
+.app-enhanced {
+  & .app-header {
+    background: var(--paper);
+    border-color: var(--line);
+    gap: 36px;
+    padding-inline: max(32px, calc((100% - 1280px) / 2));
+  }
+  & .app-service {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 720;
+    font-size: 17px;
+    letter-spacing: -0.045em;
+  }
+  & .app-mark {
+    display: inline-grid;
+    place-items: center;
+    background: var(--ids-primary);
+    color: var(--ids-text-on-color);
+    width: 32px;
+    height: 32px;
+    border-radius: var(--ids-control-radius);
+  }
+  & .app-mark svg {
+    width: 21px;
+    height: 21px;
+  }
+  & .app-nav {
+    gap: 24px;
+  }
+  & .app-nav-item {
+    font-weight: 560;
+    padding-inline: 4px;
+    position: relative;
+  }
+  & .app-nav-item[aria-current] {
+    color: var(--ids-primary);
+    box-shadow: inset 0 -3px var(--ids-primary);
+    font-weight: 700;
+  }
+  & .app-tools {
+    gap: 12px;
+  }
+  & .app-main {
+    max-width: 1344px;
+    padding: 30px 32px 48px;
+    gap: 20px;
+  }
+  & .app-page-head {
+    align-items: center;
+  }
+  & .app-page-head h1 {
+    font-size: 26px;
+    line-height: 34px;
+    font-weight: 720;
+    letter-spacing: -0.045em;
+  }
+  & .app-page-head .app-note {
+    font-size: 13px;
+  }
+  & .pane {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    border-radius: var(--ids-control-radius);
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  & .dim {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  & .board-head,
+  & .stl-head {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) auto auto;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  & :is(.board-head, .stl-head) .app-page-head {
+    display: contents;
+  }
+  & :is(.board-head, .stl-head) .app-page-head .app-row {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  & .dash-conditions,
+  & .stl-conditions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  & .count {
+    color: var(--ids-text-accent);
+    margin-left: 3px;
+  }
+  & .badge-icon,
+  & .initial {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 37px;
+    height: 37px;
+    border-radius: var(--ids-control-radius);
+    color: var(--tone);
+    background: color-mix(in srgb, currentColor 10%, var(--paper));
+  }
+  & .schedule,
+  & .purchase {
+    color: var(--violet);
+  }
+  & .discount,
+  & .leave {
+    color: var(--ids-success);
+  }
+  & .entry-grid {
+    border-top: 0;
+    border-radius: 0;
+    background: var(--paper);
+  }
+  & .entry-row {
+    background: var(--paper);
+  }
+  & .entry-th {
+    background: var(--wash);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  & .entry-cell,
+  & .entry-th {
+    border-color: var(--line);
+  }
+  & .entry-row:hover {
+    background: var(--wash);
+  }
+  & .entry-cell .app-text-button {
+    font-weight: 570;
+  }
+  & .entry-cell .app-sub {
+    margin-top: 2px;
+  }
+  & :is(.metric-open, .result-filter button, .inbox-items button, .unsettled button):focus-visible {
+    outline: 2px solid var(--ids-focus);
+    outline-offset: 2px;
+  }
+}
+@media (max-width: 1030px) {
+  .app-enhanced {
+    & .app-header {
+      padding-inline: 20px;
+    }
+    & .app-main {
+      padding: 24px 20px;
+      gap: 16px;
+    }
+    & .board-head,
+    & .stl-head {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 8px;
+    }
+    & .dash-conditions,
+    & .stl-conditions {
+      gap: 8px;
+    }
+  }
+}
+@media (max-width: 720px) {
+  .app-enhanced {
+    & .app-header {
+      padding-inline: 16px;
+      gap: 0 10px;
+    }
+    & .app-main {
+      padding: 18px 14px 34px;
+      gap: 14px;
+    }
+    & .app-service {
+      font-size: 16px;
+      letter-spacing: -0.04em;
+      gap: 7px;
+    }
+    & .app-nav {
+      gap: 13px;
+      margin: 0;
+    }
+    & .app-mark {
+      width: 28px;
+      height: 28px;
+    }
+    & .app-page-head h1 {
+      font-size: 22px;
+      line-height: 30px;
+    }
+  }
+}
+@media (max-width: 370px) {
+  .app-enhanced {
+    & .app-main {
+      padding-inline: 10px;
+    }
+  }
+}

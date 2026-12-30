@@ -49,14 +49,19 @@ export const show = (metric: Metric, totals: Totals, short = false) => {
   return value === null ? "계산할 수 없음" : ((short && metric.short) || metric.format)(value);
 };
 
-/** 증감을 색이나 화살표가 아닌 말로 적습니다. 비교할 수 없으면 그 이유를 적습니다. */
-export function compare(metric: Metric, current: Totals, previous: Totals): string {
+/** 비교할 수 없으면 이유를, 비교할 수 있으면 이전 기간 대비 증감률이나 %p 차이를 돌려줍니다. */
+export function changeOf(metric: Metric, current: Totals, previous: Totals): string | number {
   if (!previous.records) return "이전 기간의 내역 없음";
   const now = metric.valueOf(current), before = metric.valueOf(previous);
   if (now === null) return "주문이 0건이라 계산할 수 없음";
   if (before === null) return "이전 기간 주문이 0건이라 비교할 수 없음";
   if (!metric.points && before === 0) return now === 0 ? "이전 기간과 같음" : `이전 기간이 ${metric.format(0)}이라 증감률 없음`;
-  const change = round(metric.points ? now - before : ratio(now - before, before));
+  return round(metric.points ? now - before : ratio(now - before, before));
+}
+
+export function compare(metric: Metric, current: Totals, previous: Totals): string {
+  const change = changeOf(metric, current, previous);
+  if (typeof change === "string") return change;
   return change === 0 ? "이전 기간과 같음" : `이전 기간보다 ${Math.abs(change)}${metric.points ? "%p" : "%"} ${change > 0 ? "증가" : "감소"}`;
 }
 

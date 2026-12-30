@@ -29,6 +29,8 @@ export const componentDocuments = {
   GanttChart: "components/gantt-chart",
   KanbanBoard: "components/kanban-board",
   LineChart: "components/charts",
+  Sparkline: "components/charts",
+  CircleProgress: "components/progress",
   MultiSelect: "components/select",
   NumberField: "components/number-fields",
   Progress: "components/progress",
@@ -61,7 +63,7 @@ const work = (name: string, components: readonly TemplateComponent[], ...files: 
 
 export const templateGuides: Record<TemplateId, TemplateGuide> = {
   dashboard: { category: "overview", scene: "chart", works: [
-    work("기간별 지표와 추이", ["LineChart", "DataGrid", "Segmented"], "Overview.tsx", "api.ts"),
+    work("기간별 지표와 추이", ["LineChart", "Sparkline", "DataGrid", "Segmented"], "Overview.tsx", "Sales.tsx", "api.ts"),
     work("지표 내역과 이전 기간 비교", ["Drawer", "DataGrid", "Segmented"], "MetricDrawer.tsx", "rules.ts", "api.ts"),
     work("매장 상세", ["BarChart", "Drawer"], "BranchDrawer.tsx"),
     work("요청 승인과 반려", ["Dialog", "TextArea"], "Tasks.tsx", "api.ts"),
@@ -161,7 +163,7 @@ export const templateGuides: Record<TemplateId, TemplateGuide> = {
     work("예약 상세와 취소", ["DescriptionList"], "DetailDialog.tsx", "Mine.tsx", "api.ts"),
   ] },
   settlement: { category: "process", scene: "table", works: [
-    work("원장과 입금 대사", ["DataGrid", "Select", "Segmented"], "Reconcile.tsx", "rules.ts", "api.ts"),
+    work("원장과 입금 대사", ["DataGrid", "CircleProgress", "Select", "Segmented"], "Reconcile.tsx", "rules.ts", "api.ts"),
     work("차액 확인과 조정", ["Drawer", "NumberField", "Select"], "MatchDrawer.tsx", "rules.ts", "api.ts"),
     work("미해결 거래와 기간 마감", ["Dialog", "DataGrid"], "Reconcile.tsx", "Closings.tsx", "api.ts"),
   ] },

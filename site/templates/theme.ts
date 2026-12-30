@@ -27,11 +27,12 @@ export const withSurface = (settings: ThemeSettings | null, surface: SurfaceStyl
   settings && surface ? { ...settings, surfaceStyle: surface } : settings;
 
 /** The settings travel in the address, so a reload or a shared link shows the same theme and surface style. */
-export function templateAddress(id: TemplateId, settings: ThemeSettings | null, followed?: string, surface?: SurfaceStyle | null) {
+export function templateAddress(id: TemplateId, settings: ThemeSettings | null, followed?: string, surface?: SurfaceStyle | null, enhanced = false) {
   const params = new URLSearchParams({ template: id });
   if (settings) params.set("theme", themeAddressText(settings));
   if (settings && followed) params.set("follow", followed);
   if (surface) params.set("surface", surface);
+  if (enhanced) params.set("layout", "enhanced");
   return `?${params}`;
 }
 
@@ -49,8 +50,8 @@ export function requestedTheme(params: URLSearchParams): RequestedTheme {
   return "error" in result ? result : { settings: result.settings, follow: params.get("follow") };
 }
 
-export const projectName = (id: TemplateId, settings: ThemeSettings | null, surface?: SurfaceStyle | null) =>
-  `idenflu-template-${id}${settings ? `-${settings.name}` : ""}${surface ? `-${surface}` : ""}`;
+export const projectName = (id: TemplateId, settings: ThemeSettings | null, surface?: SurfaceStyle | null, enhanced = false) =>
+  `idenflu-template-${id}${settings ? `-${settings.name}` : ""}${surface ? `-${surface}` : ""}${enhanced ? "-enhanced" : ""}`;
 
 const cssFile = "src/theme/theme.css";
 const jsonFile = "src/theme/theme.json";
@@ -110,6 +111,12 @@ function place(files: ProjectFiles, path: string, target: string, text: string):
   const parts = (files[path] ?? "").split(target);
   if (parts.length !== 2) throw new Error(`${path}에서 테마를 넣을 위치를 찾지 못했습니다.`);
   return parts.join(text);
+}
+
+/** 화면 구성은 테마와 독립적입니다. 편집한 테마에는 이미 모서리 값이 있습니다. */
+export function enhancedProject(files: ProjectFiles, radius: number | null): ProjectFiles {
+  const corners = radius === null ? "" : ` style="--ids-control-radius: ${radius}px"`;
+  return { ...files, "index.html": place(files, "index.html", '<html lang="ko"', `<html lang="ko" data-layout="enhanced"${corners}`) };
 }
 
 const htmlTag = '<html lang="ko">';

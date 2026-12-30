@@ -32,9 +32,14 @@ function SituationMenu({ situations }: { situations: Situations }) {
   );
 }
 
+/** 내려받은 프로젝트는 index.html에서, 미리보기는 문서에서 화면 구성을 고릅니다. */
+export const EnhancedLayout = React.createContext(typeof document !== "undefined" && document.documentElement.dataset.layout === "enhanced");
+export const useEnhancedLayout = () => React.useContext(EnhancedLayout);
+
 /** 상단 메뉴, 본문과 알림 영역을 갖춘 앱 틀입니다. */
-export function AppFrame<T extends string>({ service, views, view, onViewChange, situations, surfaces, children }: {
+export function AppFrame<T extends string>({ service, mark, views, view, onViewChange, situations, surfaces, children }: {
   service: string;
+  mark?: React.ReactNode;
   views: readonly { value: T; label: string }[];
   view: T;
   onViewChange: (view: T) => void;
@@ -43,6 +48,7 @@ export function AppFrame<T extends string>({ service, views, view, onViewChange,
   surfaces?: boolean;
   children: React.ReactNode;
 }) {
+  const enhanced = useEnhancedLayout();
   const [theme, setTheme] = useTheme();
   const main = React.useRef<HTMLElement>(null);
   const send = useScreenLink((change) => {
@@ -61,10 +67,10 @@ export function AppFrame<T extends string>({ service, views, view, onViewChange,
   return (
     <LocaleProvider locale="ko">
       <ToastProvider>
-        <div className={surfaces ? "app-frame app-surfaces" : "app-frame"}>
+        <div className={`app-frame${surfaces ? " app-surfaces" : ""}${enhanced ? " app-enhanced" : ""}`}>
           <button type="button" className="app-skip" onClick={() => main.current?.focus()}>본문 바로가기</button>
           <header className="app-header">
-            <strong className="app-service">{service}</strong>
+            <strong className="app-service">{enhanced && mark && <span className="app-mark" aria-hidden="true">{mark}</span>}{service}</strong>
             <nav className="app-nav" aria-label="주요 메뉴">
               {views.map((item) => (
                 <button key={item.value} type="button" className="app-nav-item"

@@ -324,3 +324,37 @@ test('approvals: loading errors, empty data and axe in each theme', {tag: ['@the
   await expect(page.getByText('기안한 문서가 없습니다')).toBeVisible();
   await audit();
 });
+
+test('approvals: enhanced inbox follows the selected document and returns to it on narrow screens', {tag: ['@mobile', '@theme']}, async ({page, isMobile}) => {
+  await page.goto('/index.html?template=approvals&layout=enhanced');
+  const list = page.locator('.inbox-pane');
+  await expect(list).toBeVisible();
+  if (isMobile) await expect(page.locator('.sheet')).toHaveCount(0);
+  else await expect(page.locator('.sheet h2').first()).toHaveText(document);
+  const leave = button(list, /연차 휴가/);
+  await leave.click();
+  await expect(page.getByRole('heading', {name: '연차 휴가'})).toBeFocused();
+  if (isMobile) await expect(list).toBeHidden();
+  else await expect(leave).toHaveAttribute('aria-current', 'true');
+  await page.locator('.history-open summary').click();
+  await expect(page.locator('.apv-history')).toContainText('1회차');
+  await noOverflow(page);
+  await button(page, '목록으로').click();
+  await expect(leave).toBeFocused();
+  await button(page, '처리 완료').click();
+  await expect(leave).toHaveCount(0);
+  await noOverflow(page);
+});
+
+test('approvals: changing the enhanced preview width keeps an unfinished decision', async ({page}) => {
+  await page.goto('/index.html?template=approvals&layout=enhanced');
+  await button(page, '반려').click();
+  const reason = dialog(page, '문서 반려').getByRole('textbox');
+  await reason.fill('첨부 확인');
+  await page.setViewportSize({width: 320, height: 740});
+  await expect(page.locator('.inbox-pane')).toBeHidden();
+  await expect(reason).toHaveValue('첨부 확인');
+  await page.keyboard.press('Escape');
+  await expect(dialog(page, '문서 반려')).toBeHidden();
+  await expect(button(page, '반려')).toBeFocused();
+});

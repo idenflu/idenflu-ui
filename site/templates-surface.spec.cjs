@@ -173,3 +173,32 @@ test('the surface of the document settings stays out of a template, also when it
   await expect(page.locator('html')).toHaveAttribute('data-surface-style', 'flat');
   await expect(page.locator('html')).not.toHaveAttribute('data-shadow-strength');
 });
+
+test('the enhanced layout keeps filters, follows the radius and exports both choices', both, async ({page, context}) => {
+  const {title, section, frame, pick} = await openPreview(page, 'settlement');
+  const search = frame.getByRole('searchbox', {name: '거래번호나 거래처 검색'});
+  await search.fill('온담');
+  await button(section, '응용형').click();
+  await expect(frame.locator('.ledger')).toBeVisible();
+  await expect(search).toHaveValue('온담');
+  await pick('그림자형');
+  const radius = scope => scope.locator('.ledger').evaluate(node => getComputedStyle(node).borderTopLeftRadius);
+  for (const value of [0, 12, 5]) {
+    await page.evaluate(radius => window.IdenfluPreferences.set({radius}), value);
+    await expect.poll(() => radius(frame)).toBe(`${value}px`);
+    await expect(button(frame, '기간 마감')).toHaveCSS('border-top-left-radius', `${value}px`);
+  }
+  const link = section.getByRole('link', {name: `${title} 새 탭에서 열기`});
+  await expect(link).toHaveAttribute('href', '?template=settlement&surface=shadow&layout=enhanced');
+  const [tab] = await Promise.all([context.waitForEvent('page'), link.click()]);
+  await expect(tab.locator('.ledger')).toBeVisible();
+  expect(await radius(tab)).toBe('5px');
+  await tab.close();
+  const [download] = await Promise.all([page.waitForEvent('download'), button(section, `${title} 소스 내려받기`).click()]);
+  expect(download.suggestedFilename()).toBe('idenflu-template-settlement-shadow-enhanced.zip');
+  expect(await readFile(await download.path(), 'utf8')).toContain('data-layout="enhanced" style="--ids-control-radius: 5px" data-surface-style="shadow"');
+  await button(section, '기본형').click();
+  await expect(frame.locator('.stl-totals')).toBeVisible();
+  await expect(search).toHaveValue('온담');
+  await expect(link).toHaveAttribute('href', '?template=settlement&surface=shadow');
+});

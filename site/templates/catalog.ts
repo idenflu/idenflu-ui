@@ -16,12 +16,15 @@ export type Template = {
   kept?: string;
   /** 표면 스타일에 따라 화면 전체의 바탕과 패널이 달라집니다. 미리보기에서 스타일을 고를 수 있습니다. */
   surfaces?: true;
+  /** 같은 데이터와 업무 동작을 두 가지 배치로 볼 수 있습니다. */
+  layouts?: true;
 };
 
 /** 폴더 이름과 실행 주소(?template=<id>), 내려받는 파일 이름이 모두 id를 따릅니다. */
 export const templates: readonly Template[] = [
   {
     id: "dashboard",
+    layouts: true,
     title: "관리자 대시보드",
     description: "매장별 지표와 이전 기간의 차이를 확인하고, 매장에서 올린 요청을 승인하거나 반려합니다.",
     tasks: [
@@ -75,6 +78,7 @@ export const templates: readonly Template[] = [
   },
   {
     id: "approvals",
+    layouts: true,
     title: "전자결재",
     description: "순차·병렬 결재선을 정해 문서를 올리고, 권한에 따라 승인하거나 반려합니다. 반려된 문서는 고쳐서 다시 올립니다.",
     tasks: [
@@ -196,6 +200,7 @@ export const templates: readonly Template[] = [
   },
   {
     id: "settlement",
+    layouts: true,
     title: "매출 정산·대사",
     description: "거래별 매출과 입금을 대조하고 차액의 원인을 기록한 뒤 정산을 마감합니다.",
     tasks: [

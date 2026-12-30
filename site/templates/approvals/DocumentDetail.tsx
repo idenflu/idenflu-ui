@@ -3,6 +3,7 @@ import {
   Alert, AlertDescription, AlertTitle, Button, Chip, DescriptionList, DescriptionListItem, Dialog, DialogActions, DialogContent, DialogTitle, Heading,
   TextArea, useToast,
 } from "@idenflu/idf-ui-react";
+import { CheckIcon, FileTextIcon, KeyboardArrowLeftIcon } from "@idenflu/idf-ui-react/icons";
 import { ConfirmAction } from "../shared/ConfirmAction";
 import { Rejection, messageOf } from "../shared/server";
 import { useFocusFallback, useLast } from "../shared/hooks";
@@ -96,28 +97,50 @@ function stateOf(document: ApprovalDocument, step: number, approver: string) {
   return currentStep(document) === step ? { label: "결재 차례", color: "info" } as const : { label: "대기", color: "neutral" } as const;
 }
 
-function ApprovalLine({ document }: { document: ApprovalDocument }) {
+function ApprovalLine({ document, enhanced }: { document: ApprovalDocument; enhanced: boolean }) {
   return (
-    <ol className="apv-line">
+    <ol className={enhanced ? "stages" : "apv-line"}>
+      {enhanced && (
+        <li className="stage stage-done">
+          <i aria-hidden="true"><CheckIcon /></i>
+          <div><strong>{nameOf(document.author)}</strong><small>기안 완료</small></div>
+        </li>
+      )}
       {document.line.map((step, order) => {
         const parallel = step.length > 1, done = step.filter((approver) => decisionOf(document, approver)?.action === "approved").length;
+        const current = currentStep(document) === order;
+        const completed = done === step.length;
+        const people = step.map((approver) => {
+          const state = stateOf(document, order, approver), entry = decisionOf(document, approver);
+          const delegation = state.label === "결재 차례" ? delegationOf(document, approver) : undefined;
+          const note = entry?.behalfOf ? `${nameOf(entry.by)}님이 대결`
+            : delegation && `${delegation.reason} 중 · ${delegation.end}까지 ${nameOf(delegation.to)}님 대결 가능`;
+          return enhanced ? (
+            <div key={approver}>
+              <strong>{nameOf(approver)}</strong>
+              <small>{state.label}{note && ` · ${note}`}</small>
+            </div>
+          ) : (
+            <div key={approver} className="apv-approver">
+              <span>{nameOf(approver)}{note && <span className="app-sub">{note}</span>}</span>
+              <Chip size="sm" color={state.color}>{state.label}</Chip>
+            </div>
+          );
+        });
+        if (enhanced) return (
+          <li key={order} className={`stage${current ? " now" : completed ? " stage-done" : ""}`} aria-current={current ? "step" : undefined}>
+            <i aria-hidden="true">{completed ? <CheckIcon /> : order + 1}</i>
+            <div>
+              <span className="app-hidden">{order + 1}차</span>
+              {parallel && <small>병렬 {step.length}명 중 {done}명 승인</small>}
+              {people}
+            </div>
+          </li>
+        );
         return (
-          <li key={order} aria-current={currentStep(document) === order ? "step" : undefined}>
+          <li key={order} aria-current={current ? "step" : undefined}>
             <span className="app-sub">{order + 1}차{parallel && ` · 병렬 ${step.length}명 중 ${done}명 승인`}</span>
-            {step.map((approver) => {
-              const state = stateOf(document, order, approver), entry = decisionOf(document, approver);
-              const delegation = state.label === "결재 차례" ? delegationOf(document, approver) : undefined;
-              return (
-                <div key={approver} className="apv-approver">
-                  <span>
-                    {nameOf(approver)}
-                    {entry?.behalfOf && <span className="app-sub">{nameOf(entry.by)}님이 대결</span>}
-                    {delegation && <span className="app-sub">{delegation.reason} 중 · {delegation.end}까지 {nameOf(delegation.to)}님 대결 가능</span>}
-                  </span>
-                  <Chip size="sm" color={state.color}>{state.label}</Chip>
-                </div>
-              );
-            })}
+            {people}
           </li>
         );
       })}
@@ -125,8 +148,11 @@ function ApprovalLine({ document }: { document: ApprovalDocument }) {
   );
 }
 
-export function DocumentDetail({ api, me, document, onBack, onEdit, onDecided, onChange, onConflict }: {
+export function DocumentDetail({ api, me, document, enhanced, preview, onBegin, onBack, onEdit, onDecided, onChange, onConflict }: {
   api: ApprovalsApi;
+  enhanced: boolean;
+  preview: boolean;
+  onBegin: () => void;
   me: string;
   document: ApprovalDocument;
   onBack: () => void;
@@ -143,7 +169,14 @@ export function DocumentDetail({ api, me, document, onBack, onEdit, onDecided, o
   const [raced, setRaced] = React.useState(false);
   const heading = React.useRef<HTMLHeadingElement>(null);
   const keepFocus = useFocusFallback(heading, recalling || decision !== null);
-  React.useEffect(() => heading.current?.focus(), []);
+  React.useEffect(() => {
+    if (!preview && !decision) heading.current?.focus();
+  }, [preview]);
+  const begin = (action: Decision) => {
+    // 첫 문서를 미리 보는 중에도 결재를 시작하면 폭이 달라져도 이 문서를 계속 엽니다.
+    onBegin();
+    setDecision(action);
+  };
   const status = statusOf(document), rejection = lastRejection(document), mine = document.author === me;
   const duty = dutyOf(document, me), recallable = canRecall(document, me), round = roundOf(document);
   const editButton = mine && <Button size="sm" variant="outline" color="secondary" onClick={onEdit}>수정해서 다시 상신</Button>;
@@ -170,15 +203,45 @@ export function DocumentDetail({ api, me, document, onBack, onEdit, onDecided, o
     toast.show({ severity: "success", message: `‘${titleOf(document)}’ 문서를 회수했습니다.` });
     keepFocus();
   });
+  const history = (
+    <ol className="apv-history">
+      {withRounds(document.history).map(({ entry, round: at }, index) => (
+        <li key={index}>
+          <strong>{nameOf(entry.by)} {methodOf(entry)}</strong>
+          <span className="app-sub">{at}회차 · {entry.at}</span>
+          {entry.behalfOf && <span className="app-sub">원래 결재권자 {nameOf(entry.behalfOf)}</span>}
+          {entry.action === "finalized" && <span className="app-sub">남은 결재 단계 생략</span>}
+          {entry.comment && <p>{entry.comment}</p>}
+        </li>
+      ))}
+    </ol>
+  );
   return (
     <>
-      <div className="app-page-head">
-        <div>
-          <Heading as="h1" size="lg" ref={heading} tabIndex={-1}>{titleOf(document)}</Heading>
-          <p className="app-note">{document.id} · {documentTypes[document.type]}</p>
+      {enhanced ? (
+        <>
+          <div className="doc-top">
+            <span><FileTextIcon />{documentTypes[document.type]} <span className="light-id">{document.id}</span></span>
+            <Button variant="ghost" color="secondary" size="sm" onClick={onBack}><KeyboardArrowLeftIcon />목록으로</Button>
+          </div>
+          <div className="doc-heading">
+            <h2 tabIndex={-1} ref={heading}>{titleOf(document)}</h2>
+            <Chip color={status.color} size="sm">{status.label}</Chip>
+          </div>
+          <div className="byline">
+            <span className="initial" aria-hidden="true">{nameOf(document.author).slice(0, 1)}</span>
+            <b>{nameOf(document.author)}</b> 기안 <i />{document.history[0]?.at.replace(/-/g, ".")}
+          </div>
+        </>
+      ) : (
+        <div className="app-page-head">
+          <div>
+            <Heading as="h1" size="lg" ref={heading} tabIndex={-1}>{titleOf(document)}</Heading>
+            <p className="app-note">{document.id} · {documentTypes[document.type]}</p>
+          </div>
+          <Button variant="outline" color="secondary" onClick={onBack}>목록으로</Button>
         </div>
-        <Button variant="outline" color="secondary" onClick={onBack}>목록으로</Button>
-      </div>
+      )}
       {rejection && (
         <Alert severity="danger" action={editButton}>
           <AlertTitle>{nameOf(rejection.by)}님이 반려했습니다</AlertTitle>
@@ -193,32 +256,37 @@ export function DocumentDetail({ api, me, document, onBack, onEdit, onDecided, o
       )}
       <div className="apv-detail">
         <section className="app-stack" aria-labelledby="apv-content">
-          <Heading as="h2" size="sm" id="apv-content">신청 내용</Heading>
-          <DescriptionList labelPosition="left">
-            <DescriptionListItem label="상태"><Chip size="sm" color={status.color}>{status.label}</Chip></DescriptionListItem>
-            <DescriptionListItem label="기안자">{nameOf(document.author)}</DescriptionListItem>
-            <DescriptionListItem label={document.type === "leave" ? "휴가 기간" : "금액"}><span className="app-number">{summaryOf(document)}</span></DescriptionListItem>
-          </DescriptionList>
+          {enhanced ? (
+            <>
+              <div className="doc-value">
+                <span>{document.type === "leave" ? "휴가 기간" : "신청 금액"}</span><strong>{summaryOf(document)}</strong>
+              </div>
+              <h3 className="doc-h" id="apv-content">신청 내용</h3>
+            </>
+          ) : (
+            <>
+              <Heading as="h2" size="sm" id="apv-content">신청 내용</Heading>
+              <DescriptionList labelPosition="left">
+                <DescriptionListItem label="상태"><Chip size="sm" color={status.color}>{status.label}</Chip></DescriptionListItem>
+                <DescriptionListItem label="기안자">{nameOf(document.author)}</DescriptionListItem>
+                <DescriptionListItem label={document.type === "leave" ? "휴가 기간" : "금액"}><span className="app-number">{summaryOf(document)}</span></DescriptionListItem>
+              </DescriptionList>
+            </>
+          )}
           <p className="apv-body">{document.body}</p>
         </section>
         <div className="app-stack apv-side">
           <section className="app-stack" aria-labelledby="apv-line">
-            <Heading as="h2" size="sm" id="apv-line">결재선</Heading>
-            <ApprovalLine document={document} />
+            <Heading as={enhanced ? "h3" : "h2"} size="sm" id="apv-line">결재선</Heading>
+            <ApprovalLine document={document} enhanced={enhanced && document.status === "pending"} />
           </section>
           <section className="app-stack" aria-labelledby="apv-history">
-            <Heading as="h2" size="sm" id="apv-history">결재 이력</Heading>
-            <ol className="apv-history">
-              {withRounds(document.history).map(({ entry, round: at }, index) => (
-                <li key={index}>
-                  <strong>{nameOf(entry.by)} {methodOf(entry)}</strong>
-                  <span className="app-sub">{at}회차 · {entry.at}</span>
-                  {entry.behalfOf && <span className="app-sub">원래 결재권자 {nameOf(entry.behalfOf)}</span>}
-                  {entry.action === "finalized" && <span className="app-sub">남은 결재 단계 생략</span>}
-                  {entry.comment && <p>{entry.comment}</p>}
-                </li>
-              ))}
-            </ol>
+            {enhanced ? (
+              <details className="history-open">
+                <summary id="apv-history">결재 이력 <span>{document.history.length}</span></summary>
+                {history}
+              </details>
+            ) : <><Heading as="h2" size="sm" id="apv-history">결재 이력</Heading>{history}</>}
           </section>
         </div>
       </div>
@@ -230,22 +298,25 @@ export function DocumentDetail({ api, me, document, onBack, onEdit, onDecided, o
             {canFinalize(document, me) && `${finalLimitText(me)} 이하 문서이므로 남은 결재를 생략하고 전결할 수 있습니다.`}
           </p>
           {recallable && <Button variant="outline" color="secondary" onClick={() => setRecalling(true)}>회수</Button>}
-          {duty && <Button variant="outline" color="danger" onClick={() => setDecision("rejected")}>반려</Button>}
-          {canFinalize(document, me) && <Button variant="outline" onClick={() => setDecision("finalized")}>전결</Button>}
-          {duty && <Button onClick={() => setDecision("approved")}>승인</Button>}
+          {duty && <Button variant="outline" color="danger" onClick={() => begin("rejected")}>반려</Button>}
+          {canFinalize(document, me) && <Button variant="outline" onClick={() => begin("finalized")}>전결</Button>}
+          {duty && <Button onClick={() => begin("approved")}>승인</Button>}
         </div>
       )}
       {canRecall(document, document.author) && (duty || recallable) && (
         // 실제 앱에서는 지웁니다. 두 사람이 동시에 처리하는 상황을 한 화면에서 확인하는 예제입니다.
-        <section className="apv-race" aria-label="동시에 처리하는 예제">
-          <p>{raced
-            ? `다른 화면에서 ${recallable ? "결재자가 먼저 승인했습니다" : "기안자가 먼저 회수했습니다"}. 이 화면은 아직 이전 상태입니다. ${recallable ? "회수" : "승인이나 반려"}를 눌러 결과를 확인하세요.`
-            : `${recallable ? "결재자가 승인하는 사이에 회수하면" : "기안자가 회수하는 사이에 결재하면"} 먼저 처리된 결과만 남습니다.`}</p>
-          <Button size="sm" variant="outline" color="secondary" aria-disabled={raced || undefined}
-            onClick={() => { if (!raced) { api.actElsewhere(me, document.id); setRaced(true); } }}>
-            {recallable ? "결재자가 먼저 승인하게 하기" : "기안자가 먼저 회수하게 하기"}
-          </Button>
-        </section>
+        <details className="demo-condition" open={!enhanced || raced}>
+          <summary>동시 처리 예제</summary>
+          <section className="apv-race" aria-label="동시에 처리하는 예제">
+            <p>{raced
+              ? `다른 화면에서 ${recallable ? "결재자가 먼저 승인했습니다" : "기안자가 먼저 회수했습니다"}. 이 화면은 아직 이전 상태입니다. ${recallable ? "회수" : "승인이나 반려"}를 눌러 결과를 확인하세요.`
+              : `${recallable ? "결재자가 승인하는 사이에 회수하면" : "기안자가 회수하는 사이에 결재하면"} 먼저 처리된 결과만 남습니다.`}</p>
+            <Button size="sm" variant="outline" color="secondary" aria-disabled={raced || undefined}
+              onClick={() => { if (!raced) { api.actElsewhere(me, document.id); setRaced(true); } }}>
+              {recallable ? "결재자가 먼저 승인하게 하기" : "기안자가 먼저 회수하게 하기"}
+            </Button>
+          </section>
+        </details>
       )}
       <DecisionDialog document={document} me={me} decision={decision} onClose={() => setDecision(null)} onDecide={decide} />
       <ConfirmAction open={recalling} onClose={() => setRecalling(false)} title="문서를 회수할까요?" confirmLabel="회수" onConfirm={recall}>

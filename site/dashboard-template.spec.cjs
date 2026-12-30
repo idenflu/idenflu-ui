@@ -143,3 +143,15 @@ test('dashboard: the keyboard alone opens a metric, retries a failed query and r
   await expect(metric(page, '주문')).toBeFocused();
   await expect(button(page, '최근 4주')).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('dashboard: enhanced trends open the same metric for the chosen period', all, async ({page}) => {
+  await page.goto('/index.html?template=dashboard&layout=enhanced');
+  await button(page, '최근 4주').click();
+  await expect(page.locator('.signal')).toHaveCount(3);
+  await expect(page.locator('.sales-number')).toBeVisible();
+  await metric(page, '주문').click();
+  await expect(detail(page, '주문').getByRole('heading', {name: '전체 매장 · 최근 4주'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(metric(page, '주문')).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});

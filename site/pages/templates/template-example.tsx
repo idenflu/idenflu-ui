@@ -6,10 +6,10 @@ import { templates, type TemplateId } from "../../templates/catalog";
 
 /** The runnable template of a document: an open preview, with new tab, download and source on request. */
 export function TemplateExample({ id }: { id: TemplateId }) {
-  const { title, tasks, kept, pattern, surfaces } = templates.find((item) => item.id === id)!;
+  const { title, tasks, kept, pattern, surfaces, layouts } = templates.find((item) => item.id === id)!;
   return (
     <>
-      <TemplateActions id={id} title={title} tasks={tasks} surfaces={surfaces} />
+      <TemplateActions id={id} title={title} tasks={tasks} surfaces={surfaces} layouts={layouts} />
       {pattern && (
         <p>
           화면의 일부만 적용하려면{" "}

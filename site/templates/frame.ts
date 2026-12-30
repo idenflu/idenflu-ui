@@ -9,6 +9,7 @@ export type FrameUpdate = {
   theme?: string | null;
   /** Sent with the theme: the surface style that replaces the one it has. */
   surface?: SurfaceStyle | null;
+  enhanced?: boolean;
   /** A menu or an example situation the reader chose in the other screen, or in this one. */
   change?: ScreenChange;
 };
@@ -50,10 +51,10 @@ export function connectFrame() {
       },
     },
     /** Started once the screen is mounted, so nothing arrives before it listens. */
-    start: (onTheme: (theme: string | null, surface: SurfaceStyle | null) => void) => {
-      const stop = onUpdate(({ theme, surface = null, change }, source) => {
+    start: (onTheme: (theme: string | null, surface: SurfaceStyle | null, enhanced: boolean) => void) => {
+      const stop = onUpdate(({ theme, surface = null, enhanced, change }, source) => {
         if (source !== parent) return;
-        if (theme !== undefined) onTheme(theme, surface);
+        if (theme !== undefined) onTheme(theme, surface, enhanced === true);
         if (!change) return;
         // Leaving would ask about the input here and take the keyboard from the screen in use.
         if (!("situation" in change && change.situation === "failWrite") && hasUnsavedInput()) return;

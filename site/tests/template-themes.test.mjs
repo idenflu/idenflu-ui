@@ -45,7 +45,7 @@ test('the generated CSS, the settings and the entry files carry the same theme',
     assert.equal(theme.themeCssFile(read.settings),files['src/theme/theme.css']);
     assert.ok(files['index.html'].includes(`<html lang="ko" data-brand="${settings.name}" data-screen-density="${settings.density}">`));
     const order=[...files['src/main.tsx'].matchAll(/import '([^']+\.css)'/g)].map(([,path])=>path);
-    assert.deepEqual(order,['@idenflu/idf-ui-react/normalize.css','@idenflu/idf-ui-react/styles.css','./theme/theme.css','./shared/shared.css',`./${id}/app.css`]);
+    assert.deepEqual(order,['@idenflu/idf-ui-react/normalize.css','@idenflu/idf-ui-react/styles.css','./theme/theme.css','./shared/shared.css',...('src/shared/enhanced.css' in files ? ['./shared/enhanced.css'] : []),`./${id}/app.css`]);
   }
   const css=theme.themeCssFile(charted);
   assert.match(css,/--ids-chart-series-1: #205ba8;/);
@@ -165,4 +165,19 @@ test('motion travels with theme settings, including the styles of a downloaded a
     assert.doesNotMatch(files['src/theme/theme.css'], /--ids-motion-normal:|animation: none;/);
   }
   assert.doesNotMatch(theme.themeJsonFile(plain), /"motion"/);
+});
+
+test('only the templates with an enhanced layout ship its styles, and the edited theme owns its radius', () => {
+  for (const {id, layouts} of templates) {
+    const files = projects[id];
+    assert.equal('src/shared/enhanced.css' in files, Boolean(layouts), id);
+    assert.equal(files['src/main.tsx'].includes("import './shared/enhanced.css'"), Boolean(layouts), id);
+    assert.equal(files['README.md'].includes('## 화면 구성'), Boolean(layouts), id);
+    if (!layouts) continue;
+    const themed = theme.enhancedProject(theme.themedProject(files, plain), null);
+    assert.match(themed['index.html'], /data-layout="enhanced" data-brand="spring-app"/);
+    assert.ok(!themed['index.html'].includes('--ids-control-radius'));
+    assert.match(theme.enhancedProject(files, 0)['index.html'], /data-layout="enhanced" style="--ids-control-radius: 0px"/);
+    assert.ok(!files['index.html'].includes('data-layout'));
+  }
 });

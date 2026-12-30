@@ -224,3 +224,17 @@ test('settlement: a failed month is asked for again under the same conditions', 
   await situation(page, '처음 데이터로 되돌리기');
   await expect(title(page)).toHaveText('전체 거래 25건');
 });
+
+test('settlement: enhanced progress opens only unresolved transactions and keeps the overall totals', all, async ({page}) => {
+  await page.goto('/index.html?template=settlement&layout=enhanced');
+  const progress = page.getByRole('progressbar', {name: '대사 진행률'});
+  await expect(progress).toHaveAttribute('aria-valuenow', '18');
+  await expect(progress).toHaveAttribute('aria-valuemax', '25');
+  await button(page, '미해결 7건').click();
+  await expect(title(page)).toBeFocused();
+  await expect(line(page)).toContainText('미해결 7건');
+  await expect(progress).toHaveAttribute('aria-valuenow', '18');
+  await expect(button(page, /^S-2611-002$/)).toHaveCount(0);
+  await openMatch(page, 'S-2611-001');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});

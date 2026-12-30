@@ -195,8 +195,8 @@ body {
     --app-shadow: var(--ids-shadow-card-strong);
   }
 
-  /* 브랜드 테마를 넣으면 그 테마의 모서리를 따릅니다. */
-  :root[data-surface-style="shadow"]:not([data-brand]):has(.app-surfaces) {
+  /* 기본형의 그림자 스타일에만 별도 모서리를 씁니다. 응용형과 브랜드 테마는 선택한 값을 유지합니다. */
+  :root[data-surface-style="shadow"]:not([data-brand]):has(.app-surfaces:not(.app-enhanced)) {
     --ids-control-radius: 4px;
     --app-radius: 8px;
   }
