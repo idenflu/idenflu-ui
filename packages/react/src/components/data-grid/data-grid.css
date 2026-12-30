@@ -201,12 +201,16 @@
   border-inline-color: var(--ids-border);
 }
 
+/*
+ * The header follows the control base height of the screen density, so it keeps its
+ * step above the body rows: 48px and 40px at the 36px default.
+ */
 .idsDataGrid-default {
-  --_ids-data-grid-header-height: 48px;
+  --_ids-data-grid-header-height: calc(var(--ids-control-base-height, 36px) + 12px);
 }
 
 .idsDataGrid-compact {
-  --_ids-data-grid-header-height: 40px;
+  --_ids-data-grid-header-height: calc(var(--ids-control-base-height, 36px) + 4px);
 }
 
 .idsDataGrid-fillHeight {

@@ -112,7 +112,7 @@ export function DensityPresets() {
       <ul className="site-install-notes">
         <li>조밀은 높이 32px·간격 단위 3px, 기본은 36px·4px, 여유는 40px·5px입니다. 속성을 지정하지 않으면 지금 화면 그대로입니다.</li>
         <li><code>size</code>를 지정한 컨트롤은 밀도의 높이에서 sm은 4px 낮추고 lg는 4px 높입니다.</li>
-        <li>DataGrid의 <code>density</code>는 표의 행 크기를 따로 정합니다. 화면 밀도는 바꾸지 않습니다.</li>
+        <li>DataGrid의 <code>density</code>는 표의 행 크기를 따로 정합니다. 화면 밀도는 바꾸지 않습니다. 머리글은 컨트롤 기준 높이보다 기본 12px, <code>density="compact"</code> 4px 높습니다.</li>
         <li>앱 클래스에 선언한 <code>--ids-control-base-height</code>와 <code>--ids-space-unit</code>은 밀도 CSS보다 뒤에 불러오면 우선합니다. 안쪽 영역의 <code>data-screen-density</code>는 바깥 영역보다 우선합니다.</li>
         <li>색 설정만 가진 브랜드를 사용하세요. 브랜드에 <code>--ids-control-base-height</code>가 있으면 같은 영역이나 안쪽 테마 영역에서 그 높이가 남을 수 있습니다.</li>
         <li>예시 브랜드의 대비 안내: {brand.warnings.length ? brand.warnings.join(' / ') : '라이트·다크 모두 0건'}</li>

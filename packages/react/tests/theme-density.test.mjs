@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import tokens from '@idenflu/idf-ui-react/tokens.json' with { type: 'json' };
@@ -24,4 +25,11 @@ test('screen density presets keep the current size as default and only own heigh
 test('a color-only brand does not emit the values a screen density owns', () => {
   const { css } = createThemeCss({ name: 'plum', light: { '--ids-primary': '#6b2f8f' }, dark: { '--ids-primary': '#d9b3f2' } });
   assert.doesNotMatch(css, /--ids-control-base-height|--ids-space-/);
+});
+
+test('the DataGrid header follows the control height and keeps 48px and 40px at the default density', () => {
+  const css = readFileSync(require.resolve('@idenflu/idf-ui-react/styles.css'), 'utf8');
+  const step = name => Number(css.match(new RegExp(`\\.idsDataGrid-${name} \\{\\s*--_ids-data-grid-header-height: calc\\(var\\(--ids-control-base-height, 36px\\) \\+ (\\d+)px\\);`))?.[1]);
+  const base = parseInt(densityPresets.default['--ids-control-base-height'], 10);
+  assert.deepEqual([base + step('default'), base + step('compact')], [48, 40]);
 });

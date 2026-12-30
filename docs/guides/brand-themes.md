@@ -153,6 +153,34 @@ export function Area({ children }: { children: React.ReactNode }) {
 
 - 속성을 지정하지 않으면 본문 14px, 컨트롤 36px과 기존 브랜드 CSS가 그대로 적용됩니다. 밀도는 글자 크기, 색, 모서리를 바꾸지 않습니다.
 - 컴포넌트의 `size`는 밀도의 높이를 기준으로 sm은 4px 낮추고 lg는 4px 높입니다. DataGrid의 `density`는 표의 행 크기를 따로 정합니다.
+- DataGrid 머리글 높이는 `--ids-control-base-height`를 따릅니다. 기본 `density`는 기준 높이 + 12px, `compact`는 + 4px이므로 36px에서는 이전과 같은 48px와 40px입니다. 밀도 없이 이 변수만 바꾼 앱도 머리글이 같은 만큼 바뀝니다.
 - 안쪽 영역의 밀도가 바깥 영역보다 우선합니다. 앱 클래스의 공개 변수는 밀도 CSS 다음에 불러오면 우선합니다. 밀도 영역 안에서는 `:root`의 `--ids-space-unit` 대신 영역의 값을 씁니다.
 - 밀도와 조합할 브랜드에서는 `--ids-control-base-height`를 빼세요. 브랜드에 높이가 있으면 같은 영역이나 안쪽 테마 영역에서 그 값이 남을 수 있습니다. 이 값을 이미 쓰는 앱은 밀도를 지정하지 않으면 동작이 달라지지 않습니다.
 - Portal로 `document.body`에 직접 렌더링하는 앱 요소는 영역의 속성을 따르지 않으므로 같은 속성을 지정합니다.
+
+### 적용 기준과 측정값
+
+| 화면 | 권장 밀도 | 확인할 것 |
+| --- | --- | --- |
+| 많은 행을 훑는 조회·관리 목록 | `compact` | 행 선택, 셀 편집, 키보드 초점 표시가 구분되는지 |
+| 대부분의 업무 화면 | 미지정 또는 `default` | 기존 배치 그대로입니다. |
+| 입력이 많고 터치하거나 천천히 확인하는 등록 화면 | `comfortable` | 긴 라벨과 오류가 줄을 바꿔도 버튼과 필드를 가리지 않는지 |
+
+앱이 직접 배치하는 필드 사이, 버튼 사이의 간격은 px 대신 `--ids-space-02`, `--ids-space-03`처럼 간격 변수를 써야 영역의 밀도를 따릅니다. 아래는 720px 영역과 16px 루트 글자에서 잰 값입니다. 화살표는 DataGrid 머리글의 이전 값과 현재 값이며 나머지는 바뀌지 않았습니다.
+
+| 항목 | `compact` | `default` · 미지정 | `comfortable` |
+| --- | --- | --- | --- |
+| md 버튼·입력 높이 | 32px | 36px | 40px |
+| `size="sm"` / `"lg"` 높이 | 28 / 36px | 32 / 40px | 36 / 44px |
+| 라벨·도움말·오류 사이 | 3px | 4px | 5px |
+| `--ids-space-03`으로 둔 필드 사이 | 9px | 12px | 15px |
+| 카드 안쪽 여백, 버튼 영역 위 간격 | 18px | 24px | 30px |
+| 카드 버튼 사이 | 6px | 8px | 10px |
+| FilterBar 줄 간격 / 높이 | 9 / 88px | 12 / 96px | 15 / 104px |
+| Table 머리글 / 행 | 35 / 35px | 39 / 39px | 43 / 43px |
+| DataGrid 머리글 / 행 | 48 → 44 / 35px | 48 / 39px | 48 → 52 / 43px |
+| DataGrid `density="compact"` 머리글 / 행 | 40 → 36 / 29px | 40 / 31px | 40 → 44 / 33px |
+| DataGrid 도구 모음 높이(여백·간격) | 52px (12px) | 64px (16px) | 76px (20px) |
+| DataGrid 페이지 영역 높이 | 50px | 60px | 70px |
+
+화면에 나란히 놓은 예제는 문서 사이트의 [Sizes · 화면 밀도 비교](https://idenflu.github.io/idenflu-ui/#/foundations/sizes?section=sizes-density-compare)에 있습니다.
