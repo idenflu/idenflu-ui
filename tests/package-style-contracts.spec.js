@@ -541,15 +541,23 @@ test('FileUpload styles its controls and states with the public stylesheet', {ta
   const list = dropzone.getByRole('list', {name:'선택한 파일'});
   const divider = dropzone.locator('.idsDivider-root');
   await expect(list.getByRole('listitem')).toHaveCount(2);
-  await expect(divider).toBeVisible();
-  expect(await divider.evaluate(element => getComputedStyle(element, '::before').borderInlineStartWidth)).toBe('1px');
   const dropBounds = await dropzone.boundingBox();
   const pickerBounds = await dropzone.locator('.idsFileUpload-picker').boundingBox();
-  const dividerBounds = await divider.boundingBox();
   const listBounds = await list.boundingBox();
-  expect(dividerBounds.x).toBeGreaterThanOrEqual(pickerBounds.x + pickerBounds.width);
-  expect(listBounds.x).toBeGreaterThanOrEqual(dividerBounds.x + dividerBounds.width);
-  expect(listBounds.width).toBeLessThan(pickerBounds.width);
+  if (testInfo.project.use.isMobile) {
+    // The 320px fixture stacks the list below the picker, without a vertical divider.
+    await expect(divider).toBeHidden();
+    expect(listBounds.y).toBeGreaterThan(pickerBounds.y + pickerBounds.height);
+    expect(listBounds.x).toBe(pickerBounds.x);
+    expect(listBounds.width).toBe(pickerBounds.width);
+  } else {
+    await expect(divider).toBeVisible();
+    expect(await divider.evaluate(element => getComputedStyle(element, '::before').borderInlineStartWidth)).toBe('1px');
+    const dividerBounds = await divider.boundingBox();
+    expect(dividerBounds.x).toBeGreaterThanOrEqual(pickerBounds.x + pickerBounds.width);
+    expect(listBounds.x).toBeGreaterThanOrEqual(dividerBounds.x + dividerBounds.width);
+    expect(listBounds.width).toBeLessThan(pickerBounds.width);
+  }
   expect(listBounds.x + listBounds.width).toBeLessThan(dropBounds.x + dropBounds.width);
   expect(listBounds.y).toBeGreaterThan(dropBounds.y);
   expect(listBounds.y + listBounds.height).toBeLessThan(dropBounds.y + dropBounds.height);
