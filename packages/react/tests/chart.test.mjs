@@ -1113,9 +1113,11 @@ test('#252: the pointer reads a slice without moving it, and only the chosen one
   const marked = (view, name) => view.all(`g[data-${name}="true"]`).map(node => node.dataset.item);
   const mail = [560, 320], phone = [100, 320];
   for (const variant of ['pie', 'donut']) for (const tooltip of ['item', 'none']) {
-    const name = `${variant} ${tooltip}`, view = await fixture(pie({ variant, tooltip })), still = sliceShapes(view);
+    const changes = [];
+    const name = `${variant} ${tooltip}`, view = await fixture(pie({ variant, tooltip, onValueChange: value => changes.push(value) })), still = sliceShapes(view);
     await view.pointer('move', mail);
     assert.deepEqual([marked(view, 'active'), marked(view, 'selected'), sliceShapes(view)], [['mail'], [], still], name);
+    assert.deepEqual(changes, []);
     await view.pointer('down', mail); await view.pointer('up', mail);
     const grown = sliceShapes(view);
     assert.deepEqual(marked(view, 'selected'), ['mail'], name);
@@ -1125,6 +1127,8 @@ test('#252: the pointer reads a slice without moving it, and only the chosen one
     assert.deepEqual([marked(view, 'active'), marked(view, 'selected'), sliceShapes(view)], [['phone'], ['mail'], grown], name);
     await view.pointer('leave');
     assert.deepEqual([marked(view, 'active'), sliceShapes(view)], [['mail'], grown], name);
+    assert.deepEqual(changes, ['mail']);
+    assert.deepEqual(marked(view, 'dimmed'), []);
     await view.pointer('down', mail, 'touch'); await view.pointer('up', mail, 'touch');
     assert.deepEqual([marked(view, 'selected'), sliceShapes(view)], [[], still], `${name}: the second press releases it`);
     await view.pointer('leave');
@@ -1178,7 +1182,7 @@ test('#252: slices move between their own shapes and jump to a new size', async 
   await view.render(pie({ sliceGap: 0, value: 'mail' }));
   assert.deepEqual(moves(view), [true, false, false]);
   await view.pointer('move', [100, 320]);
-  assert.deepEqual(moves(view), [true, true, false]);
+  assert.deepEqual(moves(view), [true, false, true], 'only the two other slices fade');
   await view.render(pie({ sliceGap: 6, value: 'mail' }));
   assert.deepEqual(moves(view), [false, false, false]);
   await view.render(pie({ sliceGap: 0, value: 'phone' }));

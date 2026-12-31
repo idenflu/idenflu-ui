@@ -111,7 +111,7 @@ function chosenGap(center: Point, slice: Slice, gap: number, inset: number, labe
  * Draws a slice and moves it between its own two sizes and colors. A chart with a new size or new data is
  * drawn at once, like its labels.
  */
-function PieSlice({ motion, plain, still, grown, selected, active, ...props }: {
+function PieSlice({ motion, plain, still, grown, selected, dimmed, ...props }: {
   motion: boolean;
   /** Shown as it is at rest for a moment. It changes at once then, and also when it comes back. */
   plain: boolean;
@@ -119,16 +119,16 @@ function PieSlice({ motion, plain, still, grown, selected, active, ...props }: {
   still: string;
   grown: string;
   selected: boolean;
-  active: boolean;
+  dimmed: boolean;
   strokeWidth: number;
   clipPath?: string;
   "data-thin"?: boolean;
 }) {
-  const [drawn, setDrawn] = React.useState({ still, selected, active, moves: false });
+  const [drawn, setDrawn] = React.useState({ still, selected, dimmed, moves: false });
   if (plain) {
     if (drawn.moves) setDrawn({ ...drawn, moves: false });
-  } else if (drawn.still !== still || drawn.selected !== selected || drawn.active !== active) {
-    setDrawn({ still, selected, active, moves: drawn.still === still });
+  } else if (drawn.still !== still || drawn.selected !== selected || drawn.dimmed !== dimmed) {
+    setDrawn({ still, selected, dimmed, moves: drawn.still === still });
   }
   return <path className="idsPieChart-slice" {...props} data-moves={(motion && drawn.moves) || undefined} d={selected && !plain ? grown : still} />;
 }
@@ -321,12 +321,13 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
                 const item = items[index], share = parts[index] ?? 0, slot = slotOf(item.id), slice = moved[index];
                 if ((!share && !drawn[index]) || !outer) return null;
                 const active = index === selection.index, selected = index === selection.chosenIndex;
+                const dimmed = selection.hoveredIndex !== null && !active && !plain;
                 const inset = bordered && !thin[index] ? 0.5 : 0;
                 const { text, box } = numbers[index] ?? {};
                 const still = slicePath(middle, slice, gap, { inset });
                 const marker = markerOf(index, slice), leader = lines.find((line) => line.index === index);
                 return (
-                  <g key={item.id} data-item={item.id} data-slot={slot + 1} data-active={(active && !plain) || undefined} data-selected={(selected && !plain) || undefined} style={seriesColor(item.color)}>
+                  <g key={item.id} data-item={item.id} data-slot={slot + 1} data-active={(active && !plain) || undefined} data-dimmed={dimmed || undefined} data-selected={(selected && !plain) || undefined} style={seriesColor(item.color)}>
                     {/* A line starts past a marker. A grown slice covers the start of the line. */}
                     {leader && (
                       <path className="idsPieChart-leader" d={`M${leader.from === leader.bend ? "" : `${leader.from.x} ${leader.from.y}L`}${leader.bend.x} ${leader.bend.y}L${leader.end.x} ${leader.end.y}`} />
@@ -338,7 +339,7 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
                       strokeWidth={bordered ? (thin[index] ? 0 : 1) : gap ? 0 : 1}
                       data-thin={thin[index] || undefined}
                       clipPath={clipPath}
-                      {...{ motion, plain, selected, active }}
+                      {...{ motion, plain, selected, dimmed }}
                     />
                     {box && (
                       <text className="idsPieChart-label" data-slot={slot + 1} x={box.x + box.width / 2} y={box.y + box.height / 2} dy="0.35em" textAnchor="middle">

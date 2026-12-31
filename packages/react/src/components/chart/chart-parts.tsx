@@ -232,6 +232,7 @@ export function useSelection(node: HTMLElement | null, ids: readonly string[], t
   };
   return {
     index: hoveredIndex ?? chosenIndex,
+    hoveredIndex,
     chosenIndex,
     /** The item whose tooltip is open. */
     openIndex,
