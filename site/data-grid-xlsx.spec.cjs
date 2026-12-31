@@ -61,7 +61,7 @@ test('Excel fallback downloads actual filtered sorted XLSX rows across pages usi
   await openGrid(page);
   const projectGrid=grid(page),excel=projectGrid.getByRole('button',{name:'Excel 내보내기',exact:true});
   await expectIcon(excel, 'excel');
-  await expect(projectGrid.getByRole('button',{name:'CSV 내보내기',exact:true})).toBeVisible();
+  await expectIcon(projectGrid.getByRole('button',{name:'CSV 내보내기',exact:true}), 'csv');
   await projectGrid.getByRole('searchbox',{name:'프로젝트 검색',exact:true}).fill('디자인');
   await projectGrid.getByRole('combobox',{name:'상태 필터: 전체',exact:true}).click();
   await page.getByRole('option',{name:'완료',exact:true}).click();
@@ -126,10 +126,11 @@ test('the export menu of a narrow grid saves every result and the selected rows'
   const save=async(scope,format)=>{
     const menu='내보내기';
     const trigger=projectGrid.getByRole('button',{name:menu,exact:true});
+    await expectIcon(trigger,'download');
     await trigger.click();
     const item=projectGrid.getByRole('menu',{name:menu,exact:true})
       .getByRole('group',{name:scope,exact:true}).getByRole('menuitem',{name:format,exact:true});
-    await expectIcon(item,format==='Excel'?'excel':'download');
+    await expectIcon(item,format==='Excel'?'excel':'csv');
     const downloading=page.waitForEvent('download');
     page.once('dialog',dialog=>dialog.accept());
     await item.click();

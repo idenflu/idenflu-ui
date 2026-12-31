@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compareSizeBudget, measureSizeSamples, readSizeBudget, sizeBudgetHint } from '../packages/react/tests/bundle-size.mjs';
+import { compareSizeBudget, iconPickerLimit, measureSizeSamples, readSizeBudget, sizeBudgetHint } from '../packages/react/tests/bundle-size.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = join(root, 'packages/react');
@@ -320,7 +320,7 @@ async function verifyTreeShaking(consumer, run) {
   for (const name of ['button', 'icon-static', 'icon-names']) {
     assert.ok(!results[name].inputs.some(file => file.endsWith('/icons/dynamic.js')), `${name} does not import the dynamic renderer`);
   }
-  assert.ok(results['icon-picker'].gzip <= 10_000, 'names and the dynamic renderer fit in 10 KB gzip');
+  assert.ok(results['icon-picker'].gzip <= iconPickerLimit, 'names and the dynamic renderer fit in 12 KB gzip');
   const types = await bundleApp(consumer, 'icon-types', `import type { IconName, FillIconName } from '@idenflu/idf-ui-react/icons/names';
 import type { IconProps, IconVariant } from '@idenflu/idf-ui-react/icons/dynamic';
 export type MenuIcon = IconProps<IconName> & { active?: FillIconName; variant?: IconVariant };

@@ -1,6 +1,13 @@
 import * as React from "react";
 import {
+  BoldIcon,
   CheckIcon,
+  IndentIcon,
+  ItalicIcon,
+  OrderedListIcon,
+  OutdentIcon,
+  StrikeIcon,
+  UnderlineIcon,
   ImageIcon,
   KeyboardArrowDownIcon,
   LinkIcon,
@@ -39,7 +46,6 @@ import {
   type Selection,
   type TableAction,
 } from "./edits";
-import { BoldIcon, IndentIcon, ItalicIcon, OrderedListIcon, OutdentIcon, StrikeIcon, UnderlineIcon } from "./icons";
 import type { RichTextEditorMessages } from "../locale/rich-text-editor-messages";
 import { markNames, typedLink, type RichTextMark } from "./model";
 import { imageTypes } from "./use-image-uploads";

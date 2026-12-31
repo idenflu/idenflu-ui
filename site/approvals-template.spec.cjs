@@ -1,4 +1,5 @@
 const {test, expect} = require('@playwright/test');
+const {expectIcon} = require('./tests/icon-shapes.cjs');
 const {auditAxe} = require('../tests/axe.cjs');
 
 // The approvals template as a standalone screen (?template=approvals).
@@ -329,6 +330,9 @@ test('approvals: enhanced inbox follows the selected document and returns to it 
   await page.goto('/index.html?template=approvals&layout=enhanced');
   const list = page.locator('.inbox-pane');
   await expect(list).toBeVisible();
+  const purchase = list.locator('.doc-type.purchase').first();
+  await expectIcon(purchase, 'shopping-cart');
+  await expect(purchase.locator('svg')).toHaveCSS('width', '16px');
   if (isMobile) await expect(page.locator('.sheet')).toHaveCount(0);
   else await expect(page.locator('.sheet h2').first()).toHaveText(document);
   const leave = button(list, /연차 휴가/);

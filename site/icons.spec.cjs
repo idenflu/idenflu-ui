@@ -26,7 +26,7 @@ test('workflow icons retain readable size previews and stay within narrow pages'
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth)).toBe(false);
   const search=page.getByRole('searchbox',{name:'아이콘 검색',exact:true});
-  await search.fill('pin');await expect(page.locator('.site-icons button > span:nth-child(2)')).toHaveText(['pin','pin-off']);
+  await search.fill('pin');await expect(page.locator('.site-icons button > span:nth-child(2)')).toHaveText(['pin','pin-column-end','pin-column-start','pin-off']);
   await search.fill('sun');await expectIcon(page.locator('.site-icons'), 'sun');
 });
 
@@ -144,10 +144,10 @@ test('catalog filters split equipment and logistics, find Korean words and list 
   const filters=page.getByRole('group',{name:'아이콘 분류',exact:true});
   const search=page.getByRole('searchbox',{name:'아이콘 검색',exact:true});
   const status=page.locator('.site-icon-browser > [role="status"]');
-  await expect(catalogNames(page)).toHaveCount(205);
+  await expect(catalogNames(page)).toHaveCount(259);
   const all=await catalogNames(page).allTextContents();
   expect(new Set(all).size).toBe(all.length);
-  await expect(status).toContainText('전체 205개 중 205개');
+  await expect(status).toContainText('전체 259개 중 259개');
   for(const label of ['소통·미디어','물류']) {
     await filters.getByRole('button',{name:label,exact:true}).click();
     await expect(filters.getByRole('button',{name:label,exact:true})).toHaveAttribute('aria-pressed','true');
@@ -168,14 +168,14 @@ test('catalog filters split equipment and logistics, find Korean words and list 
     ['무인 운반차',['agv']],
     ['컨베이어',['conveyor','conveyor-belt','conveyor-chain','conveyor-curve','conveyor-junction','conveyor-roller']],
     ['ForkliftIcon',['forklift']],
-    ['pin',['pin','pin-off']],
+    ['pin',['pin','pin-column-end','pin-column-start','pin-off']],
   ]) {
     await search.fill(query);
     await expect(catalogNames(page),query).toHaveText(names);
   }
   await search.fill('지게차');
   await expect(page.locator('.site-icons li')).toContainText('지게차');
-  await expect(status).toContainText('전체 205개 중 1개');
+  await expect(status).toContainText('전체 259개 중 1개');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth)).toBe(false);
 });
 

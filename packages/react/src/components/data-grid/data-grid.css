@@ -1226,6 +1226,11 @@
   text-align: start;
 }
 
+/* The pinned edge follows the menu's inline direction. */
+.idsDataGrid-pinIcon:where(:dir(rtl)) {
+  transform: scaleX(-1);
+}
+
 .idsDataGrid-menuHeading {
   display: grid;
   padding: var(--ids-space-02) var(--ids-space-03) var(--ids-space-01);

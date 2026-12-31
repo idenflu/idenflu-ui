@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { expectIcon } = require('../site/tests/icon-shapes.cjs');
 const { mountPackage } = require('./fixtures/mount-package.cjs');
 
 // #343: the settings of a column in its header.
@@ -69,6 +70,23 @@ test('the whole menu is on screen from both pinned edges, a scrolled column and 
     const hit = await menu.getByRole('menuitem').first().evaluate(element => { const { left, top, width, height } = element.getBoundingClientRect(); return element.contains(document.elementFromPoint(left + width / 2, top + height / 2)); });
     expect(hit, 'nothing covers it').toBe(true);
     await page.keyboard.press('Escape');
+  }
+});
+
+test('pin icons follow the inline edges and the width icons show the action in LTR and RTL', async ({ page }) => {
+  await mountPackage(page, source, { width: '800px' });
+  for (const dir of ['ltr', 'rtl']) {
+    await page.locator('html').evaluate((html, value) => { html.dir = value; }, dir);
+    await button(page, 1).click();
+    const item = name => page.getByRole('menuitem', {name});
+    for (const [label, icon] of [['앞쪽에 고정', 'pin-column-start'], ['끝쪽에 고정', 'pin-column-end']]) {
+      const svg = await expectIcon(item(label), icon);
+      await expect(svg).toHaveCSS('transform', dir === 'rtl' ? 'matrix(-1, 0, 0, 1, 0, 0)' : 'none');
+    }
+    await expectIcon(item(/너비 .*늘리기/), 'column-widen');
+    await expectIcon(item(/너비 .*줄이기/), 'column-narrow');
+    await item(dir === 'ltr' ? '끝쪽에 고정' : '앞쪽에 고정').click();
+    await expect(page.locator('thead [data-grid-column="c1"]')).toHaveAttribute('data-pinned', dir === 'ltr' ? 'end' : 'start');
   }
 });
 

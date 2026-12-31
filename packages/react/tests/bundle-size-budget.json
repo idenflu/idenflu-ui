@@ -135,20 +135,20 @@
     },
     "icon-names": {
       "allowance": 0,
-      "gzip": 996,
+      "gzip": 1233,
       "deferredGzip": 0,
       "modules": {
-        "@idenflu/idf-ui-react/dist/icons/names.js": 2555
+        "@idenflu/idf-ui-react/dist/icons/names.js": 3186
       },
       "classes": []
     },
     "icon-dynamic": {
       "allowance": 0,
-      "gzip": 8649,
+      "gzip": 10513,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/icons/dynamic.js": 281,
-        "@idenflu/idf-ui-react/dist/icons/shapes.js": 33422,
+        "@idenflu/idf-ui-react/dist/icons/shapes.js": 39358,
         "@idenflu/idf-ui-react/dist/icons/svg-icon.js": 773
       },
       "classes": [
@@ -157,12 +157,12 @@
     },
     "icon-picker": {
       "allowance": 0,
-      "gzip": 9470,
+      "gzip": 11602,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/icons/dynamic.js": 281,
-        "@idenflu/idf-ui-react/dist/icons/names.js": 2555,
-        "@idenflu/idf-ui-react/dist/icons/shapes.js": 33422,
+        "@idenflu/idf-ui-react/dist/icons/names.js": 3186,
+        "@idenflu/idf-ui-react/dist/icons/shapes.js": 39358,
         "@idenflu/idf-ui-react/dist/icons/svg-icon.js": 773
       },
       "classes": [
@@ -248,19 +248,19 @@
     },
     "editor-route": {
       "allowance": 500,
-      "gzip": 23164,
-      "deferredGzip": 30726,
+      "gzip": 23844,
+      "deferredGzip": 30630,
       "modules": {
         "@idenflu/idf-ui-react/dist/components/button": 1979,
-        "@idenflu/idf-ui-react/dist/components/chip": 1756,
-        "@idenflu/idf-ui-react/dist/components/locale": 21086,
-        "@idenflu/idf-ui-react/dist/components/select": 22988,
-        "@idenflu/idf-ui-react/dist/components/selection": 2410,
+        "@idenflu/idf-ui-react/dist/components/chip": 1794,
+        "@idenflu/idf-ui-react/dist/components/locale": 14869,
+        "@idenflu/idf-ui-react/dist/components/select": 27138,
+        "@idenflu/idf-ui-react/dist/components/selection": 2418,
         "@idenflu/idf-ui-react/dist/components/spinner": 1775,
         "@idenflu/idf-ui-react/dist/components/text-field": 3323,
-        "@idenflu/idf-ui-react/dist/icons/generated": 1561,
+        "@idenflu/idf-ui-react/dist/icons/generated": 2335,
         "@idenflu/idf-ui-react/dist/icons/svg-icon.js": 877,
-        "@idenflu/idf-ui-react/dist/shared": 8545,
+        "@idenflu/idf-ui-react/dist/shared": 8530,
         "class-variance-authority": 642,
         "clsx": 362
       },

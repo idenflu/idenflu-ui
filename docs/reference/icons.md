@@ -1,6 +1,16 @@
 # React 아이콘 참조
 
-`icons.svg`의 205개 심볼이 Outline 아이콘의 원본이고, 그중 22종의 Fill 도형은 `icons-fill.svg`에 있습니다. Foundations의 아이콘 목록에서 영문 이름과 개별 컴포넌트 이름을 검색할 수 있고, Fill 지원 22종과 검색·추가·삭제 같은 기본 아이콘, 설비·물류 아이콘은 ‘북마크’, ‘즐겨찾기’, ‘경고’, ‘지게차’ 같은 한글 이름과 동의어, 용도로도 찾을 수 있습니다. 한글 이름과 검색어는 [아이콘 목록 데이터](../../site/pages/foundations/icons/icon-catalog.ts)의 `iconDescriptions`에 있습니다.
+`icons.svg`의 259개 심볼이 Outline 아이콘의 원본이고, 그중 22종의 Fill 도형은 `icons-fill.svg`에 있습니다. Foundations의 아이콘 목록에서 영문 이름과 개별 컴포넌트 이름을 검색할 수 있고, Fill 지원 22종과 검색·추가·삭제 같은 기본 아이콘, 설비·물류 아이콘은 ‘북마크’, ‘즐겨찾기’, ‘경고’, ‘지게차’ 같은 한글 이름과 동의어, 용도로도 찾을 수 있습니다. 한글 이름과 검색어는 [아이콘 목록 데이터](../../site/pages/foundations/icons/icon-catalog.ts)의 `iconDescriptions`에 있습니다.
+
+## 업무 화면에서 고르기
+
+- 형식이 정해지면 `CsvIcon`, `ExcelIcon`, `PdfIcon` 옆에 형식 이름을 표시합니다. 여러 형식을 여는 버튼에는 `DownloadIcon`을 씁니다.
+- 열 고정은 `PinColumnStartIcon`과 `PinColumnEndIcon`으로 구분하고 오른쪽에서 왼쪽으로 읽는 표에서는 좌우를 뒤집습니다. 너비는 `ColumnWidenIcon`과 `ColumnNarrowIcon`으로 구분합니다.
+- 프로젝트 보기는 `ChartGanttIcon`, `KanbanIcon`, `ListIcon`을, 역할 비교에는 `CompareIcon`을 씁니다. 편집기의 서식 아이콘 7종도 같은 경로에서 가져옵니다.
+- 구매 품의는 `ShoppingCartIcon`, 결제 환불은 `RefundIcon`, 할인율은 `PercentIcon`으로 표시합니다. 편집 취소에는 `UndoIcon`을 사용합니다.
+- 고급 검색의 ‘저장한 조건’은 `BookmarkIcon`을 유지합니다. 14·16px에서는 돋보기 안에 넣은 작은 책갈피가 일반 검색과 구분되지 않아 복합 도형은 공개하지 않습니다.
+
+## 개별 아이콘
 
 아이콘이 정해져 있으면 `@idenflu/idf-ui-react/icons`에서 필요한 SVG 컴포넌트를 가져옵니다. 채움형은 `BellFillIcon`처럼 이름 끝에 `FillIcon`을 붙입니다.
 

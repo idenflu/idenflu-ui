@@ -6,7 +6,7 @@ import { Button } from '../button/Button';
 import { Chip } from '../chip/Chip';
 import { IconButton } from '../icon-button/IconButton';
 import { Checkbox } from '../selection';
-import { ColumnsIcon, DownloadIcon, ExcelIcon, FilterIcon, GridIcon, RowsComfortableIcon, RowsCompactIcon, SearchIcon, XIcon } from '../../icons';
+import { ColumnsIcon, CsvIcon, DownloadIcon, ExcelIcon, FilterIcon, GridIcon, RowsComfortableIcon, RowsCompactIcon, SearchIcon, XIcon } from '../../icons';
 import { Pagination } from '../pagination/Pagination';
 import { DecorativeRing } from '../spinner/SpinnerRing';
 import { TableCell, TableContainer, TableRow } from '../table/Table';
@@ -497,14 +497,14 @@ const DataGridCore = React.forwardRef(function DataGridCore<T>({
     const [label, tooltip] = remote && paginated
       ? selectedOnly ? [text.exportPageSelected, text.exportPageSelectedTooltip] : [text.exportPage, text.exportPageTooltip]
       : selectedOnly ? [text.exportSelected, text.exportSelectedTooltip] : [text.exportAll, text.exportAllTooltip];
-    return iconTool(label(name), format === 'xlsx' ? <ExcelIcon /> : <DownloadIcon />, {
+    return iconTool(label(name), format === 'xlsx' ? <ExcelIcon /> : <CsvIcon />, {
       ...(selectedOnly ? {variant:'ghost'} : {color:'secondary', variant:'outline'}), disabled:!(selectedOnly ? canExportSelected : canExport), 'aria-busy':exporting || undefined, onClick:() => exportFile(format, selectedOnly),
       ...{'data-grid-export':`${selectedOnly ? 'selected' : 'all'}:${format}`},
     }, tooltip(name), format);
   });
   const exportItems = (selectedOnly: boolean) => enabledExportFormats.map(format => {
     const value = `${selectedOnly ? 'selected' : 'all'}:${format}`;
-    return <DropdownMenuItem key={value} value={value} disabled={!exporting && !(selectedOnly ? canExportSelected : canExport)} data-grid-export={value} icon={format === 'xlsx' ? <ExcelIcon /> : <DownloadIcon />}>{formatName(format)}</DropdownMenuItem>;
+    return <DropdownMenuItem key={value} value={value} disabled={!exporting && !(selectedOnly ? canExportSelected : canExport)} data-grid-export={value} icon={format === 'xlsx' ? <ExcelIcon /> : <CsvIcon />}>{formatName(format)}</DropdownMenuItem>;
   });
   /** The rows that go into the file and how many, above their formats. */
   const exportScope = (selectedOnly: boolean) => {

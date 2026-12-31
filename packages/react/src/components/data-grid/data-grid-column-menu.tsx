@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ArrowRightLeftIcon, FilterClearIcon, FilterIcon, MoreVerticalIcon, PinIcon, PinOffIcon, RestartIcon, SortAscendingIcon, SortDescendingIcon, SortIcon, VisibilityOffIcon, ZoomInIcon, ZoomOutIcon } from '../../icons';
+import { ArrowRightLeftIcon, FilterClearIcon, FilterIcon, MoreVerticalIcon, PinColumnStartIcon, PinColumnEndIcon, PinOffIcon, RestartIcon, SortAscendingIcon, SortDescendingIcon, SortIcon, VisibilityOffIcon, ColumnWidenIcon, ColumnNarrowIcon } from '../../icons';
 import { DropdownMenu, DropdownMenuDivider, DropdownMenuItem } from '../dropdown-menu/DropdownMenu';
 import { IconButton } from '../icon-button/IconButton';
 import type { DataGridMessages } from '../locale/messages';
@@ -67,13 +67,13 @@ export function DataGridColumnMenu({name, items, text, sorting, columnId, pinned
     unsort:{label:text.clearSort, icon:<SortIcon />, disabled:disabled || !direction, run:() => onSort(null)},
     filter:{label:text.goToFilter, icon:<FilterIcon />, run:() => onFilter('focus')},
     clear:{label:text.clearFilter, icon:<FilterClearIcon />, disabled:disabled || !filtered, run:() => onFilter('clear')},
-    start:{label:text.pinColumn('start'), icon:<PinIcon />, disabled:pinned === 'start', run:() => onPin('start')},
-    end:{label:text.pinColumn('end'), icon:<PinIcon />, disabled:pinned === 'end', run:() => onPin('end')},
+    start:{label:text.pinColumn('start'), icon:<PinColumnStartIcon className="idsDataGrid-pinIcon" />, disabled:pinned === 'start', run:() => onPin('start')},
+    end:{label:text.pinColumn('end'), icon:<PinColumnEndIcon className="idsDataGrid-pinIcon" />, disabled:pinned === 'end', run:() => onPin('end')},
     unpin:{label:text.unpinColumn, icon:<PinOffIcon />, disabled:!pinned, run:() => onPin(null)},
     hide:{label:text.hideColumn, icon:<VisibilityOffIcon />, disabled:last, run:onHide},
     resize:{label:text.resizeColumn, icon:<ArrowRightLeftIcon />, run:() => onWidth('focus')},
-    widen:{label:text.widenColumn(widthStep), icon:<ZoomInIcon />, disabled:!width.canGrow, run:() => onWidth(widthStep)},
-    narrow:{label:text.narrowColumn(widthStep), icon:<ZoomOutIcon />, disabled:!width.canShrink, run:() => onWidth(-widthStep)},
+    widen:{label:text.widenColumn(widthStep), icon:<ColumnWidenIcon />, disabled:!width.canGrow, run:() => onWidth(widthStep)},
+    narrow:{label:text.narrowColumn(widthStep), icon:<ColumnNarrowIcon />, disabled:!width.canShrink, run:() => onWidth(-widthStep)},
     reset:{label:text.resetWidth, icon:<RestartIcon />, disabled:!width.resized, run:() => onWidth('reset')},
   };
   const groups: Record<DataGridColumnMenuItem, string[]> = {

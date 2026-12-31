@@ -2,7 +2,7 @@ import * as React from "react";
 import {
   Button, Card, Chip, DataGrid, EmptyState, Heading, Progress, Segmented, Select, Skeleton, type DataGridColumn,
 } from "@idenflu/idf-ui-react";
-import { ClockIcon, KeyboardArrowRightIcon, RotateIcon, TagIcon, UndoIcon } from "@idenflu/idf-ui-react/icons";
+import { ClockIcon, KeyboardArrowRightIcon, RotateIcon, PercentIcon, RefundIcon } from "@idenflu/idf-ui-react/icons";
 import { LoadError, PageHead, useEnhancedLayout } from "../shared/AppFrame";
 import { manwon } from "../shared/format";
 import { useLoad, type Loaded } from "../shared/hooks";
@@ -50,7 +50,7 @@ function WaitingTasks({ tasks, onOpenTasks }: { tasks: Loaded<Task[]>; onOpenTas
         : (
           <ul className="dash-waiting">
             {waiting.slice(0, 4).map((task) => {
-              const Icon = { refund: UndoIcon, schedule: ClockIcon, discount: TagIcon }[task.kind];
+              const Icon = { refund: RefundIcon, schedule: ClockIcon, discount: PercentIcon }[task.kind];
               return (
                 <li key={task.id}>
                   {enhanced && <span className={`badge-icon ${task.kind}`} aria-hidden="true"><Icon /></span>}

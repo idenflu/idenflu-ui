@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Button, Chip, EmptyState, Heading, Segmented, useToast } from "@idenflu/idf-ui-react";
-import { CalendarIcon, FileTextIcon, GridIcon } from "@idenflu/idf-ui-react/icons";
+import { CalendarIcon, FileTextIcon, ShoppingCartIcon } from "@idenflu/idf-ui-react/icons";
 import { ConfirmAction } from "../shared/ConfirmAction";
 import { useFocusFallback, useLast } from "../shared/hooks";
 import type { ApprovalsApi } from "./api";
@@ -74,7 +74,7 @@ export function DocumentList({ api, me, view, shown, enhanced, picked, filters, 
           {shown.map((item) => {
             const status = statusOf(item), duty = view === "inbox" ? dutyOf(item, me) : undefined;
             if (enhanced) {
-              const Icon = { expense: FileTextIcon, leave: CalendarIcon, purchase: GridIcon }[item.type];
+              const Icon = { expense: FileTextIcon, leave: CalendarIcon, purchase: ShoppingCartIcon }[item.type];
               return (
                 <li key={item.id}>
                   <button type="button" data-document={item.id} aria-current={picked === item.id || undefined} onClick={() => onOpen(item)}>
