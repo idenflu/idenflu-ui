@@ -18,7 +18,7 @@ import { dataAttributes, focusWithin } from "../../shared/forwarded-props";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useLocale, type DatePickerMessages } from "../locale/LocaleProvider";
 import { Calendar } from "./Calendar";
-import { dateKey, parseDate } from "./date-utils";
+import { dateKey, makeDate, parseDate } from "./date-utils";
 
 /** 시간대가 없는 YYYY-MM-DD 날짜입니다. 빈 값은 null입니다. */
 export type DateValue = string | null;
@@ -112,6 +112,21 @@ export interface DateRangePickerProps extends PickerField {
    */
   max?: string;
   /**
+   * 휴무일이나 마감된 날처럼 고를 수 없는 날짜에 true를 반환합니다. min과 max 안의
+   * YYYY-MM-DD 날짜만 받습니다. 시작일과 종료일로 확정할 수 없으며, 직접 입력하면
+   * 오류로 표시하고 폼 제출을 막습니다. 렌더링 중에 호출하고 기간의 중간 날짜도 하루씩
+   * 확인하므로 빠르게 반환하세요.
+   * @defaultValue undefined
+   */
+  isDateDisabled?: (date: string) => boolean;
+  /**
+   * 시작일과 종료일 사이에 isDateDisabled인 날짜가 있어도 되는지 정합니다. false이면
+   * 그런 기간을 확정할 수 없고, 달력에서 종료일을 고를 때 선택할 수 없는 날짜의
+   * 건너편도 막습니다.
+   * @defaultValue false
+   */
+  allowDisabledDatesInRange?: boolean;
+  /**
    * 시작일 입력의 이름입니다. 한 화면에 기간 필드가 여러 개라면 용도가 드러나게
    * 지정하세요. messages보다 우선합니다.
    * @defaultValue LocaleProvider의 datePicker.startLabel ('시작일')
@@ -184,8 +199,10 @@ type DateWidgetProps = PickerField & {
   onValuesChange?: (value: DateRangeValue) => void;
   min?: string;
   max?: string;
-  /** DatePicker isDateDisabled. DateRangePicker does not pass it. */
+  /** isDateDisabled of either picker. */
   unavailable?: (key: string) => boolean;
+  /** Whether a range may pass over unavailable days. */
+  passUnavailable?: boolean;
   startLabel?: string;
   endLabel?: string;
   inputRef?: React.Ref<HTMLInputElement>;
@@ -201,7 +218,19 @@ type DateProblem =
   | "required"
   | "rangeOrder"
   | "outOfRange"
-  | "unavailableDate";
+  | "unavailableDate"
+  | "unavailableRange";
+
+/** The first of the days from one key to another that a rule closes, in the direction of the second. */
+function closedDay(from: string, to: string, closed: (key: string) => boolean) {
+  const step = from < to ? 1 : -1,
+    date = parseDate(from)!;
+  for (let key = from; ; key = dateKey(date)) {
+    if (closed(key)) return key;
+    if (key === to) return null;
+    date.setDate(date.getDate() + step);
+  }
+}
 
 function DateWidget({
   label,
@@ -228,6 +257,7 @@ function DateWidget({
   min,
   max,
   unavailable,
+  passUnavailable = false,
   startLabel,
   endLabel,
   inputRef,
@@ -278,9 +308,28 @@ function DateWidget({
     endRef = React.useRef<HTMLInputElement>(null);
   const [internalError, setError, setErrorAfterPress] =
     useFieldError<DateProblem>(startRef);
+  // The last pair checked for closed days between its ends, as a long range is read day by day.
+  const between = React.useRef<{ pair: string; rule: unknown; day: string | null }>(undefined);
+  /** The closed day that keeps a pair from being a range: one of its ends, or the first one it passes over. */
+  const closedIn = (a: Date | null, b: Date | null) => {
+    if (!unavailable) return null;
+    const end = [a, b].find((date) => date && unavailable(dateKey(date)));
+    if (end) return dateKey(end);
+    if (!a || !b || passUnavailable) return null;
+    const from = dateKey(a),
+      to = dateKey(b),
+      pair = `${from} ${to}`;
+    if (between.current?.pair !== pair || between.current.rule !== unavailable)
+      between.current = { pair, rule: unavailable, day: closedDay(from, to, unavailable) };
+    return between.current.day;
+  };
+  const problemText = (problem: DateProblem, pair: readonly string[]) => {
+    if (problem !== "unavailableRange") return problem && text[problem];
+    return text.unavailableRange(closedIn(parseDate(pair[0]), parseDate(pair[1])) ?? "");
+  };
   const error = hasFieldError(externalError)
     ? externalError
-    : internalError && text[internalError];
+    : problemText(internalError, draft);
   const showError = hasFieldError(error);
   const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
   const [open, setOpen] = React.useState(false);
@@ -339,14 +388,13 @@ function DateWidget({
       )
     )
       return "outOfRange";
-    if ([a, b].some((d) => d && unavailable?.(dateKey(d))))
-      return "unavailableDate";
-    return "";
+    if (range) return closedIn(a, b) ? "unavailableRange" : "";
+    return a && unavailable?.(dateKey(a)) ? "unavailableDate" : "";
   };
   const draftProblem = validPair(draft);
   useFieldValidity(
     [startRef, endRef],
-    draftProblem && text[draftProblem],
+    problemText(draftProblem, draft),
     !!(disabled || readOnly),
     onValidityChange
   );
@@ -396,6 +444,23 @@ function DateWidget({
         ?.querySelector<HTMLButtonElement>('.idsDatePicker-day[tabindex="0"]')
         ?.focus();
   }, [open, cursor, positioned]);
+  // The start that waits for its end. A closed day typed as the start is replaced instead.
+  const pending =
+    range && parsed[0] && !parsed[1] && !(unavailable && blocked(dateKey(parsed[0])))
+      ? parsed[0]
+      : null;
+  // While the end is chosen, the days behind a closed one cannot complete the range.
+  const reach = open && pending && unavailable && !passUnavailable ? dateKey(pending) : null;
+  let first: string | null = null,
+    last: string | null = null;
+  if (reach) {
+    const month = cursor.getFullYear() * 12 + cursor.getMonth();
+    const from = dateKey(makeDate(Math.floor(month / 12), month % 12, 1)),
+      to = dateKey(makeDate(Math.floor(month / 12), (month % 12) + 1, 0));
+    if (from < reach) first = closedDay(reach, min && from < min ? min : from, unavailable!);
+    if (to > reach) last = closedDay(reach, max && to > max ? max : to, unavailable!);
+  }
+  const beyond = (key: string) => (!!first && key < first) || (!!last && key > last);
   const choose = (date: Date) => {
     const key = dateKey(date);
     if (blocked(key)) return;
@@ -404,23 +469,23 @@ function DateWidget({
       close(true);
       return;
     }
-    const start = parseDate(draft[0]);
-    if (!start || parsed[1]) {
+    if (beyond(key)) return;
+    if (!pending) {
       publish([key, ""], true);
       setCursor(date);
     } else {
-      const old = dateKey(start);
+      const old = dateKey(pending);
       publish(key < old ? [key, old] : [old, key]);
       close(true);
     }
   };
   const previewStart =
-    range &&
-    parsed[0] &&
-    !parsed[1] &&
+    pending &&
     preview &&
-    preview !== dateKey(parsed[0])
-      ? dateKey(parsed[0])
+    preview !== dateKey(pending) &&
+    !unavailable?.(preview) &&
+    !beyond(preview)
+      ? dateKey(pending)
       : null;
   const previewRange =
     previewStart && preview
@@ -581,7 +646,7 @@ function DateWidget({
           >
             {range && (
               <p className="idsDatePicker-instruction">
-                {parsed[0] && !parsed[1] ? text.selectEnd : text.selectStart}
+                {pending ? text.selectEnd : text.selectStart}
               </p>
             )}
             <Calendar
@@ -600,6 +665,7 @@ function DateWidget({
               multiselectable={range}
               isDisabled={outside}
               isUnavailable={unavailable}
+              isBeyond={beyond}
               onPreview={setPreview}
               previewOnFocus
               onSelect={choose}
@@ -688,12 +754,21 @@ export const DateRangePicker = React.forwardRef<
   HTMLInputElement,
   DateRangePickerProps
 >(function DateRangePicker(
-  { value, defaultValue = [null, null], onValueChange, ...props },
+  {
+    value,
+    defaultValue = [null, null],
+    onValueChange,
+    isDateDisabled,
+    allowDisabledDatesInRange,
+    ...props
+  },
   ref
 ) {
   return (
     <DateWidget
       {...props}
+      unavailable={isDateDisabled}
+      passUnavailable={allowDisabledDatesInRange}
       inputRef={ref}
       range
       values={value}

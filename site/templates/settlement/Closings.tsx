@@ -35,7 +35,7 @@ export function Closings({ api, onOpen }: { api: SettlementApi; onOpen: (period:
       {books.loading && <Skeleton shape="rounded" height={260} />}
       {books.failed && <LoadError target="마감 현황을" onRetry={books.reload} />}
       {books.data && (
-        <DataGrid label="월별 마감" rows={rows} columns={columns} getRowId={(row) => row.period.id} getRowLabel={(row) => row.period.label} searchable={false}
+        <DataGrid className="app-surface" label="월별 마감" rows={rows} columns={columns} getRowId={(row) => row.period.id} getRowLabel={(row) => row.period.label} searchable={false}
           showDensityToggle={false} showColumnVisibility={false} cardBreakpoint={720} emptyMessage="정산할 거래가 없습니다." />
       )}
     </>

@@ -57,6 +57,8 @@ type CalendarProps = {
    * days that isDisabled already disables.
    */
   isUnavailable?: (key: string) => boolean;
+  /** Days that are free but lie behind an unavailable one, so a range cannot end there. */
+  isBeyond?: (key: string) => boolean;
   /** A day under the pointer, or null when the pointer leaves the grid. */
   onPreview: (key: string | null) => void;
   /** Also preview days that receive visible keyboard focus. */
@@ -108,6 +110,7 @@ export function Calendar({
   multiselectable,
   isDisabled,
   isUnavailable,
+  isBeyond,
   onPreview,
   previewOnFocus,
   onSelect,
@@ -254,7 +257,8 @@ export function Calendar({
     const previewWithin =
       !!previewRange && previewRange[0] < key && key < previewRange[1];
     const disabled = isDisabled(key, date);
-    const unavailable = !disabled && !!isUnavailable?.(key);
+    const closed = !disabled && !!isUnavailable?.(key);
+    const unavailable = closed || (!disabled && !!isBeyond?.(key));
     // A rejected typed date can still be the cursor, but was never selected.
     const selected = !unavailable && (key === first || key === last);
     return (
@@ -263,6 +267,7 @@ export function Calendar({
           type="button"
           className="idsDatePicker-day"
           data-ids-calendar-day="true"
+          data-unavailable={closed || undefined}
           data-in-range={within || undefined}
           data-preview-range={previewWithin || undefined}
           data-preview-end={key === previewEnd || undefined}

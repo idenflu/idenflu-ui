@@ -105,11 +105,12 @@ test('read-only status chips are spans outside the tab order and keep info under
   await page.evaluate(() => window.IdenfluPreferences.reset());
 });
 
-test('soft, outline and fill change only the appearance and keep selection and removal distinct', {tag:['@theme','@mobile']}, async ({page}) => {
+test('Chip variants change only the appearance and keep selection and removal distinct', {tag:['@theme','@mobile']}, async ({page}) => {
   await page.goto(url + '?section=chip-variants');
   const section = page.locator('#chip-variants');
   const looks = {};
-  for (const variant of ['soft', 'outline', 'fill']) {
+  const variants = ['soft', 'outline', 'tintedOutline', 'fill'];
+  for (const variant of variants) {
     const card = section.getByRole('group', {name:`${variant} 외형 칩`, exact:true});
     const display = card.locator('span.idsChip-root:not(.idsChip-closable)');
     await expect(display).toHaveText(['완료', '진행 중', '대기']);
@@ -141,15 +142,20 @@ test('soft, outline and fill change only the appearance and keep selection and r
     const restore = card.getByRole('button', {name:'되돌리기', exact:true});
     await expect(restore).toBeFocused();
     // Removing one chip leaves the other cards alone.
-    await expect(section.getByRole('button', {name:/ 칩 삭제$/})).toHaveCount(2);
+    await expect(section.getByRole('button', {name:/ 칩 삭제$/})).toHaveCount(variants.length - 1);
     await page.keyboard.press('Enter');
     await expect(remove).toBeFocused();
     await toggle.press('Enter');
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   }
-  // Same label and colour: soft is tinted without a border, outline transparent with a border, fill solid.
+  // Same label and colour: soft is tinted without a border, outline transparent with a border,
+  // tintedOutline the tint with a lighter border, fill solid.
   expect(looks.soft.background).not.toBe(transparent);
   expect(looks.outline.background).toBe(transparent);
+  expect(looks.tintedOutline.background).toBe(looks.soft.background);
+  expect(looks.tintedOutline.color).toBe(looks.soft.color);
+  expect(looks.tintedOutline.shadow).not.toBe(looks.soft.shadow);
+  expect(looks.tintedOutline.shadow).not.toBe(looks.outline.shadow);
   expect(looks.fill.background).not.toBe(transparent);
   expect(looks.fill.background).not.toBe(looks.soft.background);
   expect(looks.fill.color).not.toBe(looks.soft.color);

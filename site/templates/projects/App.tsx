@@ -1,6 +1,8 @@
 import * as React from "react";
 import { Button, Select, useToast } from "@idenflu/idf-ui-react";
-import { AppFrame } from "../shared/AppFrame";
+import { PanelLeftIcon } from "@idenflu/idf-ui-react/icons";
+import { workspace } from "./Workspace";
+import { AppFrame, useEnhancedLayout } from "../shared/AppFrame";
 import { useExample, useView } from "../shared/hooks";
 import { createProjectsApi, type ProjectsApi } from "./api";
 import { planUsers } from "./data";
@@ -13,6 +15,7 @@ const userOptions = planUsers.map(({ id, name, role }) => ({ value: id, label: `
 
 function Projects({ api, view }: { api: ProjectsApi; view: PlanView }) {
   const toast = useToast();
+  const enhanced = useEnhancedLayout();
   // 권한에 따라 달라지는 편집을 볼 수 있게 예제 사용자를 바꿉니다. 실제 앱에서는 로그인한 사람입니다.
   const [userId, setUserId] = React.useState(planUsers[0].id);
   const user = planUsers.find(({ id }) => id === userId) ?? planUsers[0];
@@ -20,7 +23,7 @@ function Projects({ api, view }: { api: ProjectsApi; view: PlanView }) {
   const [storage] = React.useState(createMemoryStorage);
   return (
     <>
-      <ProjectPlanning key={user.id} api={planApi} user={user} storage={storage} titleAs="h1" view={view} />
+      <ProjectPlanning key={user.id} api={planApi} user={user} storage={storage} titleAs="h1" view={view} layout={enhanced ? workspace : undefined} />
       <section className="prj-example" aria-label="예제 조건">
         <Select className="prj-user" size="sm" label="예제 사용자" options={userOptions} value={userId} onValueChange={setUserId} />
         <Button size="sm" variant="outline" color="secondary" onClick={() => {
@@ -33,10 +36,10 @@ function Projects({ api, view }: { api: ProjectsApi; view: PlanView }) {
 }
 
 export function App() {
-  const [view, setView] = useView<PlanView>(views);
+  const [view, setView] = useView<PlanView>(views, useEnhancedLayout() ? "board" : "gantt");
   const { api, key, situations } = useExample(createProjectsApi);
   return (
-    <AppFrame service="프로젝트 관리" views={views} view={view} onViewChange={setView} situations={situations}>
+    <AppFrame mark={<PanelLeftIcon />} service="프로젝트 관리" views={views} view={view} onViewChange={setView} situations={situations}>
       <Projects key={key} api={api} view={view} />
     </AppFrame>
   );

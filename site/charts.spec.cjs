@@ -92,6 +92,29 @@ test('channel charts, table markers and sparklines share their palette and count
   await expectNoPageOverflow(page);
 });
 
+/** The lines to the labels outside a pie, in the units of the chart: where each starts, bends and ends. */
+const leaders = pie => pie.locator('.idsPieChart-leader').evaluateAll(lines => lines.map(line => {
+  const points = [...line.getAttribute('d').matchAll(/[ML](\S+) ([^ML]+)/g)].map(([, x, y]) => [Number(x), Number(y)]);
+  return {item:line.parentElement.dataset.item, start:points[0], bend:points.at(-2), end:points.at(-1)};
+}));
+
+test('the lines to the labels outside the donut run level to the text in every window', {tag:'@theme'}, async ({page}) => {
+  await openCharts(page);
+  const donut = page.locator('#charts-share .idsPieChart-root').nth(2);
+  await expect(donut.locator('.idsPieChart-leader')).toHaveCount(5);
+  for (const width of [1920, 1440, 1280, 1024, 768, 390]) {
+    await page.setViewportSize({width, height:900});
+    await expect.poll(async () => (await leaders(donut)).map(({item, bend, end}) => [item, Math.abs(bend[1] - end[1]) < 0.01]), {message:String(width)})
+      .toEqual(['web', 'phone', 'mail', 'visit', 'etc'].map(item => [item, true]));
+  }
+  // A chosen slice grows under its line, which stays where it is with its label.
+  const place = async () => [await leaders(donut), await donut.locator('.idsPieChart-outside').evaluateAll(labels => labels.map(label => [label.getAttribute('x'), label.getAttribute('y')]))];
+  const before = await place();
+  await donut.getByRole('slider').press('End');
+  await expect(donut.locator('[data-selected]')).toHaveCount(1);
+  expect(await place()).toEqual(before);
+});
+
 test('charts stay marked as experimental and document code and props', {tag:['@mobile','@theme']}, async ({page, isMobile}) => {
   await openCharts(page);
   await expect(page.getByText('실험 단계의 차트', {exact:true})).toBeVisible();
@@ -594,8 +617,8 @@ test('playground options change the chart and the copied code together', async (
   await expect(tooltip(section)).toHaveCount(0);
 });
 
-// #252: hovering changes only the brightness of a slice, and only a chosen slice grows.
-test('a hovered pie slice changes brightness and only a chosen one grows', async ({page}) => {
+// #353: hover draws attention to the unchanged slice. Only a press changes the shape.
+test('hover dims the other pie slices and only a chosen one grows', async ({page}) => {
   await openCharts(page, {motion:true});
   const section = page.locator('#pie-chart-playground'), slider = section.getByRole('slider', {name:/확인할 항목/});
   const web = section.locator('.idsPieChart-slice').first();
@@ -606,22 +629,18 @@ test('a hovered pie slice changes brightness and only a chosen one grows', async
   // The first slice covers three o'clock and the second one six o'clock.
   const grown = () => page.evaluate(([x, y]) => document.elementsFromPoint(x, y)
     .find(node => node.matches('.idsPieChart-slice'))?.parentElement.dataset.item ?? null, [x + radius + 2, y]);
-  const brightness = async () => {
-    const image = await page.screenshot({clip:{x:x + radius / 2, y:y + 12, width:1, height:1}, animations:'disabled'});
-    return page.evaluate(async source => {
-      const bitmap = await createImageBitmap(await (await fetch(source)).blob());
-      const context = new OffscreenCanvas(1, 1).getContext('2d');
-      context.drawImage(bitmap, 0, 0);
-      const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
-      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-    }, `data:image/png;base64,${image.toString('base64')}`);
-  };
-  for (const [theme, direction] of [['light', -1], ['dark', 1]]) {
-    await page.locator('html').evaluate((node, name) => { node.dataset.theme = name; }, theme);
+  const colors = () => slider.locator('.idsPieChart-slice').evaluateAll(slices => slices.map(slice => getComputedStyle(slice).fill));
+  for (const theme of ['light', 'dark']) {
     await page.mouse.move(0, 0);
-    const rest = await brightness(), shape = await web.getAttribute('d');
+    await page.locator('html').evaluate((node, name) => { node.dataset.theme = name; }, theme);
+    // Wait for the previous hover to clear and the theme's slice gap to settle.
+    await slider.evaluate(async node => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await Promise.allSettled(node.getAnimations({subtree:true}).map(animation => animation.finished));
+    });
+    const rest = await colors(), shape = await web.getAttribute('d');
     await page.mouse.move(x + radius / 2, y);
-    await expect.poll(async () => (await brightness() - rest) * direction).toBeGreaterThan(3);
+    await expect.poll(async () => (await colors()).map((color, i) => color !== rest[i])).toEqual(rest.map((_, i) => i !== 0));
     await expect(web).toHaveAttribute('d', shape);
     expect(await grown()).toBeNull();
 
@@ -629,6 +648,10 @@ test('a hovered pie slice changes brightness and only a chosen one grows', async
     await expect.poll(grown).toBe('web');
     await page.mouse.move(x, y + radius / 2);
     await expect(tooltip(section)).toContainText('전화');
+    expect(await grown()).toBe('web');
+    await expect.poll(async () => (await colors())[1]).toBe(rest[1]);
+    await page.mouse.move(0, 0);
+    await expect.poll(colors).toEqual(rest);
     expect(await grown()).toBe('web');
     await page.mouse.click(x + radius / 2, y);
     await expect.poll(grown).toBeNull();

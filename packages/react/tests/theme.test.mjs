@@ -4,6 +4,17 @@ import { test } from 'node:test';
 import { createThemeCss } from '@idenflu/idf-ui-react/theme';
 
 const require = createRequire(import.meta.url);
+
+test('status overrides supply graphic colors and explicit graphic overrides win', () => {
+  const {css} = createThemeCss({name:'status', light:{
+    '--ids-success':'#005733', '--ids-warning':'#754800', '--ids-warning-graphic':'#aa6521',
+  }});
+  assert.match(css, /--ids-success-graphic: #005733;/);
+  assert.match(css, /--ids-warning-graphic: #aa6521;/);
+  assert.match(css, /--ids-success-dark: #005733;/);
+});
+
+
 test('the default dark accent retains the package selection palette unless overridden', () => {
   const dark = {'--ids-primary':'#76afff'};
   const {css} = createThemeCss({name:'base', dark});

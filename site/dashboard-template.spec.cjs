@@ -1,4 +1,5 @@
 const {test, expect} = require('@playwright/test');
+const {expectIcon} = require('./tests/icon-shapes.cjs');
 const {auditAxe} = require('../tests/axe.cjs');
 
 // The metric details of the dashboard template (?template=dashboard). Requests and branches are covered by templates.spec.cjs.
@@ -142,4 +143,21 @@ test('dashboard: the keyboard alone opens a metric, retries a failed query and r
   await page.keyboard.press('Escape');
   await expect(metric(page, '주문')).toBeFocused();
   await expect(button(page, '최근 4주')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('dashboard: enhanced trends open the same metric for the chosen period', all, async ({page}) => {
+  await page.goto('/index.html?template=dashboard&layout=enhanced');
+  await button(page, '최근 4주').click();
+  await expect(page.locator('.signal')).toHaveCount(3);
+  for (const [kind, icon] of [['refund', 'refund'], ['discount', 'percent']]) {
+    const badge = page.locator('.badge-icon.' + kind).first();
+    await expectIcon(badge, icon);
+    await expect(badge.locator('svg')).toHaveCSS('width', '19px');
+  }
+  await expect(page.locator('.sales-number')).toBeVisible();
+  await metric(page, '주문').click();
+  await expect(detail(page, '주문').getByRole('heading', {name: '전체 매장 · 최근 4주'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(metric(page, '주문')).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });

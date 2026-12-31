@@ -63,3 +63,11 @@ const projects = [{value:'home', label:'홈', amount: 1500}];
 <MultiSelect label="태그" options={options} searchable allowCustomValue />;
 // @ts-expect-error Select has no text to use as a value.
 <Select label="단위" options={options} allowCustomValue />;
+
+// Further results and long lists belong to the fields that search.
+<SearchSelect label="거래처" options={options} searchMode="server" hasMore loadMoreStatus="error" onLoadMore={(query: string) => query} virtualized />;
+<MultiSelect label="거래처" options={options} searchable searchMode="server" hasMore={false} loadMoreStatus="loading" onLoadMore={() => {}} virtualized />;
+// @ts-expect-error Select shows the options it is given.
+<Select label="팀" options={options} hasMore />;
+// @ts-expect-error The end of the results is hasMore, not a status.
+<SearchSelect label="거래처" options={options} loadMoreStatus="done" />;

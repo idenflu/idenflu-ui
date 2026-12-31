@@ -7,7 +7,7 @@ import type { DataGridColumn } from './data-grid-types';
  */
 
 /** NumberField reads plain decimals, but String(1e-7) has an exponent. */
-const decimalText = (value: string | number) => typeof value === 'number' && String(value).includes('e')
+export const decimalText = (value: string | number) => typeof value === 'number' && String(value).includes('e')
   ? value.toLocaleString('en-US', {useGrouping:false, maximumSignificantDigits:21}) : String(value);
 const limitText = (value?: string | number) => value === undefined ? undefined : decimalText(value);
 
@@ -46,3 +46,6 @@ export function editorText<T>(column: DataGridColumn<T>, row: T): string {
 
 /** What a valueParser or valueSetter reported by throwing. */
 export const thrownMessage = (error: unknown, fallback: string) => error instanceof Error && error.message || fallback;
+
+/** A calculated decimal in the format of its column. */
+export const aggregateText = <T,>(column: DataGridColumn<T>, value: string) => formatCellDecimal(value, cellNumberProps(column) ?? {}) ?? value;

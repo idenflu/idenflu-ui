@@ -45,7 +45,7 @@ test('the generated CSS, the settings and the entry files carry the same theme',
     assert.equal(theme.themeCssFile(read.settings),files['src/theme/theme.css']);
     assert.ok(files['index.html'].includes(`<html lang="ko" data-brand="${settings.name}" data-screen-density="${settings.density}">`));
     const order=[...files['src/main.tsx'].matchAll(/import '([^']+\.css)'/g)].map(([,path])=>path);
-    assert.deepEqual(order,['@idenflu/idf-ui-react/normalize.css','@idenflu/idf-ui-react/styles.css','./theme/theme.css','./shared/shared.css',`./${id}/app.css`]);
+    assert.deepEqual(order,['@idenflu/idf-ui-react/normalize.css','@idenflu/idf-ui-react/styles.css','./theme/theme.css','./shared/shared.css',...('src/shared/enhanced.css' in files ? ['./shared/enhanced.css'] : []),`./${id}/app.css`]);
   }
   const css=theme.themeCssFile(charted);
   assert.match(css,/--ids-chart-series-1: #205ba8;/);
@@ -116,6 +116,42 @@ test('surface settings survive template addresses, JSON and downloaded CSS witho
   }
 });
 
+test('a surface style picked for a template travels with its address, name and download', () => {
+  assert.deepEqual(templates.filter(({surfaces}) => surfaces).map(({id}) => id), ['dashboard', 'settlement']);
+  assert.equal(theme.templateAddress('dashboard', null, 'tab', 'flat'), '?template=dashboard&surface=flat');
+  assert.equal(theme.projectName('dashboard', null, 'flat'), 'idenflu-template-dashboard-flat');
+  assert.equal(theme.projectName('dashboard', plain, 'shadow'), 'idenflu-template-dashboard-spring-app-shadow');
+  for (const surface of ['flat', 'outline', 'shadow']) {
+    const params = new URLSearchParams(theme.templateAddress('dashboard', plain, 'tab', surface));
+    assert.equal(theme.requestedSurface(params), surface);
+    assert.deepEqual(theme.requestedTheme(params), {settings: plain, follow: 'tab'});
+    // Without a theme only the attribute is added; the CSS of every download already has the styles.
+    const files = theme.surfaceProject(projects.dashboard, surface);
+    assert.deepEqual(Object.keys(files), Object.keys(projects.dashboard));
+    assert.deepEqual(Object.keys(files).filter(path => files[path] !== projects.dashboard[path]), ['index.html']);
+    assert.ok(files['index.html'].includes(`<html lang="ko" data-surface-style="${surface}">`));
+  }
+  for (const value of ['', 'constructor', 'FLAT', '"><script>']) assert.equal(theme.requestedSurface(new URLSearchParams({surface: value})), null, value);
+  assert.equal(theme.requestedSurface(new URLSearchParams('?template=dashboard')), null);
+
+  // It replaces the style of the theme and keeps everything else, the shadow strength included.
+  const strong = {...plain, surfaceStyle: 'shadow', shadowStrength: 'strong'};
+  assert.equal(theme.themeSurface(null), 'outline');
+  assert.equal(theme.themeSurface(plain), 'outline');
+  assert.equal(theme.themeSurface(strong), 'shadow');
+  assert.deepEqual(theme.withSurface(strong, 'flat'), {...strong, surfaceStyle: 'flat'});
+  assert.equal(theme.withSurface(strong, null), strong);
+  assert.equal(theme.withSurface(null, 'flat'), null);
+});
+
+test('the frame, the styles and the README agree on which templates have surface styles', () => {
+  for (const {id, surfaces} of templates) {
+    const files = projects[id];
+    assert.equal(/<AppFrame[^>]* surfaces\b/.test(files[`src/${id}/App.tsx`]), Boolean(surfaces), id);
+    assert.equal(files['README.md'].includes('\n## 표면 스타일\n'), Boolean(surfaces), id);
+  }
+});
+
 test('motion travels with theme settings, including the styles of a downloaded app', () => {
   for (const motion of ['none', 'quick', 'smooth']) {
     const settings = {...plain, motion};
@@ -129,4 +165,19 @@ test('motion travels with theme settings, including the styles of a downloaded a
     assert.doesNotMatch(files['src/theme/theme.css'], /--ids-motion-normal:|animation: none;/);
   }
   assert.doesNotMatch(theme.themeJsonFile(plain), /"motion"/);
+});
+
+test('only the templates with an enhanced layout ship its styles, and the edited theme owns its radius', () => {
+  for (const {id, layouts} of templates) {
+    const files = projects[id];
+    assert.equal('src/shared/enhanced.css' in files, Boolean(layouts), id);
+    assert.equal(files['src/main.tsx'].includes("import './shared/enhanced.css'"), Boolean(layouts), id);
+    assert.equal(files['README.md'].includes('## 화면 구성'), Boolean(layouts), id);
+    if (!layouts) continue;
+    const themed = theme.enhancedProject(theme.themedProject(files, plain), null);
+    assert.match(themed['index.html'], /data-layout="enhanced" data-brand="spring-app"/);
+    assert.ok(!themed['index.html'].includes('--ids-control-radius'));
+    assert.match(theme.enhancedProject(files, 0)['index.html'], /data-layout="enhanced" style="--ids-control-radius: 0px"/);
+    assert.ok(!files['index.html'].includes('data-layout'));
+  }
 });

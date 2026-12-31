@@ -21,7 +21,7 @@ const patternCategories: readonly PatternCategory[] = [
   {
     label: "파일·편집",
     pattern:
-      /^(file|folder|clipboard|copy|edit|pen|save|trash|archive|attachment|upload|download|printer|undo|redo|crop|text|line-height)/,
+      /^(file|folder|clipboard|copy|edit|pen|save|trash|archive|attachment|upload|download|printer|undo|redo|crop|text|line-height|csv|pdf|bold|italic|underline|strike|ordered-list|indent|outdent|sticky-note|receipt)/,
   },
   {
     label: "사용자·보안",
@@ -31,12 +31,12 @@ const patternCategories: readonly PatternCategory[] = [
     label: "데이터·화면",
     // `sort` is bounded so the logistics `sorter` and `sorting` icons stay out of this group.
     pattern:
-      /^(chart|table|list|grid|columns|rows|dashboard|database|server|cloud|layers|trending|activity|sort(?:-|$)|filter|sliders|settings|tree|maximize|minimize)/,
+      /^(chart|table|list|grid|column|rows|pin-column|compare|kanban|group-rows|select-all|sum|timeline|workflow|palette|keyboard|dashboard|database|server|cloud|layers|trending|activity|sort(?:-|$)|filter|sliders|settings|tree|maximize|minimize)/,
   },
   {
     label: "소통·미디어",
     pattern:
-      /^(bell|chat|message|mail|inbox|send|image|camera|video|mic|phone|smartphone|monitor|at-sign|qr-code|barcode|play|pause|heart|star|bookmark|share|link|plug|wifi|scan)/,
+      /^(bell|chat|message|mail|headset|reply|megaphone|inbox|send|image|camera|video|mic|phone|smartphone|monitor|at-sign|qr-code|barcode|play|pause|heart|star|bookmark|share|link|plug|wifi|scan)/,
   },
 ];
 
@@ -170,6 +170,60 @@ export const iconDescriptions: Partial<Record<IconName, IconDescription>> = {
   download: { label: "다운로드", keywords: ["다운로드", "내려받기"] },
   upload: { label: "업로드", keywords: ["업로드", "올리기", "파일 올리기"] },
   attachment: { label: "첨부", keywords: ["첨부", "첨부 파일", "클립"] },
+  csv: { label: "CSV 파일", keywords: ["CSV 내보내기", "쉼표 구분 파일"] },
+  pdf: { label: "PDF 파일", keywords: ["PDF 내려받기", "인쇄 문서"] },
+  "pin-column-start": { label: "앞쪽 열 고정", keywords: ["열 고정", "시작 열", "왼쪽 고정"] },
+  "pin-column-end": { label: "끝쪽 열 고정", keywords: ["열 고정", "마지막 열", "오른쪽 고정"] },
+  "column-widen": { label: "열 너비 늘리기", keywords: ["너비 늘리기", "열 확장", "폭 늘리기"] },
+  "column-narrow": { label: "열 너비 줄이기", keywords: ["너비 줄이기", "열 축소", "폭 줄이기"] },
+  compare: { label: "비교", keywords: ["역할 비교", "권한 비교", "변경 비교"] },
+  "chart-gantt": { label: "간트 차트", keywords: ["간트", "일정표", "프로젝트 일정"] },
+  kanban: { label: "칸반 보드", keywords: ["칸반", "작업 보드"] },
+  "file-warning": { label: "파일 오류", keywords: ["오류 파일", "업로드 실패", "등록 오류"] },
+  "file-return": { label: "문서 반려", keywords: ["반려", "결재 반려", "서류 반환"] },
+  receipt: { label: "영수증", keywords: ["거래 명세서", "정산", "지출 증빙"] },
+  bold: { label: "굵게", keywords: ["굵은 글씨", "볼드"] },
+  italic: { label: "기울임", keywords: ["이탤릭", "기울임꼴"] },
+  underline: { label: "밑줄", keywords: ["밑줄 긋기"] },
+  strike: { label: "취소선", keywords: ["가운데 줄"] },
+  "ordered-list": { label: "번호 목록", keywords: ["숫자 목록", "순서 목록"] },
+  indent: { label: "들여쓰기", keywords: ["들여 쓰기"] },
+  outdent: { label: "내어쓰기", keywords: ["내어 쓰기"] },
+  "shopping-cart": { label: "구매·주문", keywords: ["구매 품의", "주문 등록"] },
+  refund: { label: "결제 환불", keywords: ["결제 취소", "환불 승인"] },
+  percent: { label: "할인율", keywords: ["할인 적용", "수수료율"] },
+  "calendar-range": { label: "기간 조회", keywords: ["근태 집계", "계약 기간"] },
+  "user-assign": { label: "담당자 변경", keywords: ["영업 배정", "상담 이관"] },
+  "sticky-note": { label: "내부 메모", keywords: ["상담 메모", "작업 비고"] },
+  building: { label: "거래처", keywords: ["고객사", "계약 법인"] },
+  sum: { label: "합계", keywords: ["소계", "표 소계", "매출 합산"] },
+  "select-all": { label: "전체 선택", keywords: ["목록 전체", "일괄 처리"] },
+  "group-rows": { label: "행 그룹", keywords: ["부서별 묶기", "항목 그룹"] },
+  "panel-right": { label: "상세 패널", keywords: ["목록·상세", "속성 편집"] },
+  workflow: { label: "업무 흐름", keywords: ["결재선", "작업 단계"] },
+  hourglass: { label: "처리 대기", keywords: ["승인 대기", "작업 대기열"] },
+  flag: { label: "중요 표시", keywords: ["우선순위", "후속 조치"] },
+  "calendar-off": { label: "휴무일", keywords: ["휴가 신청", "예약 불가"] },
+  wallet: { label: "예산", keywords: ["배정액", "잔액 조회"] },
+  "credit-card": { label: "카드 결제", keywords: ["결제 수단", "법인카드"] },
+  calculator: { label: "계산", keywords: ["견적 세액", "금액 계산"] },
+  store: { label: "매장", keywords: ["지점 선택", "매장별 실적"] },
+  megaphone: { label: "공지", keywords: ["공지 작성", "전사 안내"] },
+  headset: { label: "고객 상담", keywords: ["상담 목록", "지원 센터"] },
+  "mail-open": { label: "읽은 알림", keywords: ["읽음 처리", "받은 메시지"] },
+  reply: { label: "답장", keywords: ["문의 답변", "댓글 회신"] },
+  "chart-combo": { label: "복합 차트", keywords: ["목표 대비 실적"] },
+  "chart-donut": { label: "도넛 차트", keywords: ["비중", "채널 구성"] },
+  "chart-area": { label: "영역 차트", keywords: ["누적 추이", "사용량"] },
+  timeline: { label: "타임라인", keywords: ["감사 기록", "처리 이력"] },
+  wifi: { label: "연결됨", keywords: ["네트워크", "설비 상태"] },
+  "cloud-check": { label: "서버 저장 완료", keywords: ["초안 자동 저장", "동기화"] },
+  keyboard: { label: "키보드", keywords: ["단축키 안내", "키 조작"] },
+  palette: { label: "테마 색상", keywords: ["브랜드 색", "테마 편집"] },
+  "file-zip": { label: "압축 파일", keywords: ["자료 묶음", "프로젝트 ZIP"] },
+  "file-code": { label: "코드 파일", keywords: ["JSON 설정", "XML 문서"] },
+  "file-word": { label: "워드 문서", keywords: ["계약서", "DOCX 첨부"] },
+  "file-lock": { label: "보호 문서", keywords: ["열람 제한", "비공개 첨부"] },
   excel: { label: "엑셀", keywords: ["엑셀", "스프레드시트", "내보내기"] },
   printer: { label: "인쇄", keywords: ["인쇄", "프린터", "출력"] },
   menu: { label: "메뉴", keywords: ["메뉴", "햄버거", "전체 메뉴"] },
@@ -359,6 +413,8 @@ export function iconExample(item: ReturnType<typeof catalogItem>, size: number, 
 export function matchesIconQuery(item: IconCatalogItem, query: string) {
   const term = query.trim().toLowerCase();
   if (!term) return true;
+  // Short English searches should find pin-column, not the middle of shopping-cart.
+  if (/^[a-z]{1,3}$/.test(term)) return item.name.split("-").some(word => word.startsWith(term));
   const description = iconDescriptions[item.name as IconName];
   const fields = [
     item.name,

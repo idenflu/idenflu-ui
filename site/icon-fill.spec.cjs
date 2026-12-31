@@ -73,7 +73,7 @@ test('Foundations compares the 22 Outline and Fill drawings at 16px and 24px in 
 test('the icon list compares both drawings and copies the selected Fill component',{tag:'@mobile'},async({page})=>{
   await page.goto('/index.html#/foundations/icons');
   const names=page.locator('.site-icons button > span:nth-child(2)');
-  await expect(names).toHaveCount(205);
+  await expect(names).toHaveCount(259);
   const form=page.getByRole('group',{name:'아이콘 형태',exact:true});
   await form.getByRole('button',{name:'Fill',exact:true}).click();
   await expect(form.getByRole('button',{name:'Fill',exact:true})).toHaveAttribute('aria-pressed','true');
@@ -91,6 +91,6 @@ test('the icon list compares both drawings and copies the selected Fill componen
   await page.getByRole('searchbox',{name:'아이콘 검색',exact:true}).fill('search');
   await expect(names).toHaveCount(0);
   await page.getByRole('button',{name:'검색 초기화',exact:true}).click();
-  await expect(names).toHaveCount(205);
+  await expect(names).toHaveCount(259);
   await expectIcon(page.getByRole('button',{name:'bookmark 사용 코드',exact:true}), 'bookmark');
 });

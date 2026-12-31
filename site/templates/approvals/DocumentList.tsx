@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Button, Chip, EmptyState, Heading, Segmented, useToast } from "@idenflu/idf-ui-react";
+import { CalendarIcon, FileTextIcon, ShoppingCartIcon } from "@idenflu/idf-ui-react/icons";
 import { ConfirmAction } from "../shared/ConfirmAction";
 import { useFocusFallback, useLast } from "../shared/hooks";
 import type { ApprovalsApi } from "./api";
@@ -15,11 +16,22 @@ const options = {
   ],
 };
 
-export function DocumentList({ api, me, view, documents, filters, onFiltersChange, returned, onReturned, onChange, onOpen }: {
+export function filterDocuments(documents: ApprovalDocument[], me: string, view: keyof ListFilters, filter: string) {
+  return documents.filter((item) => {
+    if (view === "mine") return item.author === me && (filter === "all" || item.status === filter);
+    const waiting = !!dutyOf(item, me);
+    // 직접 기안한 문서의 상신 이력은 결재로 세지 않습니다. 대결자가 처리한 문서는 원래 결재권자에게도 표시합니다.
+    return filter === "waiting" ? waiting : !waiting && item.author !== me && item.history.some((entry) => entry.by === me || entry.behalfOf === me);
+  });
+}
+
+export function DocumentList({ api, me, view, shown, enhanced, picked, filters, onFiltersChange, returned, onReturned, onChange, onOpen }: {
   api: ApprovalsApi;
   me: string;
   view: keyof ListFilters;
-  documents: ApprovalDocument[];
+  shown: ApprovalDocument[];
+  enhanced: boolean;
+  picked?: string;
   filters: ListFilters;
   onFiltersChange: (filters: ListFilters) => void;
   returned: { id: string | null } | null;
@@ -41,19 +53,15 @@ export function DocumentList({ api, me, view, documents, filters, onFiltersChang
   }, [returned, onReturned]);
 
   const filter = filters[view];
-  const shown = documents.filter((item) => {
-    if (view === "mine") return item.author === me && (filter === "all" || item.status === filter);
-    const waiting = !!dutyOf(item, me);
-    // 직접 기안한 문서의 상신 이력은 결재로 세지 않습니다. 대결자가 처리한 문서는 원래 결재권자에게도 표시합니다.
-    return filter === "waiting" ? waiting : !waiting && item.author !== me && item.history.some((entry) => entry.by === me || entry.behalfOf === me);
-  });
   const label = options[view].find((item) => item.value === filter)?.label;
   const untouched = view === "mine" && filter === "all";
 
   return (
-    <section className="app-stack" aria-labelledby="apv-list-title">
-      <div className="app-section-head">
-        <Heading as="h2" size="sm" id="apv-list-title" ref={heading} tabIndex={-1}>{untouched ? "기안 문서" : label} {shown.length}건</Heading>
+    <section className={enhanced ? "inbox-pane pane" : "app-stack"} aria-labelledby="apv-list-title">
+      <div className={enhanced ? "inbox-title" : "app-section-head"}>
+        <Heading as="h2" size="sm" id="apv-list-title" ref={heading} tabIndex={-1}>
+          {enhanced ? "문서 목록" : untouched ? "기안 문서" : label} <span className={enhanced ? "count" : undefined}>{shown.length}건</span>
+        </Heading>
         <Segmented label="문서 상태" size="sm" options={options[view]} value={filter} onValueChange={(value) => onFiltersChange({ ...filters, [view]: value })} />
       </div>
       {shown.length === 0 ? (
@@ -62,9 +70,25 @@ export function DocumentList({ api, me, view, documents, filters, onFiltersChang
             ? untouched ? "새 기안을 눌러 첫 문서를 작성하세요." : "다른 상태를 고르거나 새 기안을 작성하세요."
             : filter === "waiting" ? "내 차례가 된 문서가 여기에 나타납니다." : "승인하거나 반려한 문서가 여기에 쌓입니다."} />
       ) : (
-        <ul className="apv-list" ref={list}>
+        <ul className={enhanced ? "inbox-items" : "apv-list"} ref={list}>
           {shown.map((item) => {
             const status = statusOf(item), duty = view === "inbox" ? dutyOf(item, me) : undefined;
+            if (enhanced) {
+              const Icon = { expense: FileTextIcon, leave: CalendarIcon, purchase: ShoppingCartIcon }[item.type];
+              return (
+                <li key={item.id}>
+                  <button type="button" data-document={item.id} aria-current={picked === item.id || undefined} onClick={() => onOpen(item)}>
+                    <span className="doc-meta">
+                      <span className={`doc-type ${item.type}`}><Icon />{documentTypes[item.type]}{duty && duty !== me && " · 대결"}</span>
+                      <span>{item.updatedAt.slice(5).replace("-", ".")}</span>
+                    </span>
+                    <strong>{titleOf(item)}</strong>
+                    <span className="app-hidden">{item.id} · {status.label}</span>
+                    <span className="doc-foot"><span>{nameOf(item.author)}</span><span>{summaryOf(item)}</span></span>
+                  </button>
+                </li>
+              );
+            }
             return (
               <li key={item.id}>
                 <div className="apv-list-main">

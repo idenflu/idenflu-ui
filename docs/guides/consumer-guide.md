@@ -248,7 +248,7 @@ body {
 
 ### 브랜드 색
 
-라이트 주요 버튼, 두 테마의 링크와 포커스 링, 선택한 행·옵션의 배경은 브랜드 단계 `--ids-color-brand-100`~`--ids-color-brand-900`에서 계산합니다. `:root`에서 브랜드 단계를 바꾸면 중첩된 영역에도 적용됩니다. Info는 라이트에서 파랑, 다크에서 하늘색을 씁니다.
+라이트 주요 버튼, 두 테마의 링크와 포커스 링, 선택한 행·옵션의 배경은 브랜드 단계 `--ids-color-brand-100`~`--ids-color-brand-900`에서 계산합니다. `:root`에서 브랜드 단계를 바꾸면 중첩된 영역에도 적용됩니다. Info의 기본 파랑은 브랜드 단계와 독립적으로 유지됩니다.
 
 다크 테마는 강조색에 300, 선택 배경에 900, 선택 항목 호버에 800을 씁니다. 세 단계 모두 전용 값입니다. 브랜드 단계를 직접 참조하면 라이트와 다크 모두 같은 값이 적용됩니다. 테마에 맞춰 색을 바꾸려면 `--ids-primary`, `--ids-surface-selected`, `--ids-surface-selected-hover`를 쓰세요. 라이트의 Chip 테두리는 `--ids-primary-light`를 통해 350단계(기본 Blue 300)를 사용합니다.
 
@@ -288,9 +288,11 @@ body {
 | 진행 상태 문구 | `<Chip color="info">`를 사용합니다. Info 상태 색으로 표시합니다. |
 | 브랜드 강조 | `color="primary"`를 지정하면 Chip과 알림 Badge에 브랜드 색이 적용됩니다. |
 | `Progress`·`CircleProgress`·`SegmentedProgress` | 기본 색은 `info`이며, 브랜드 색이 필요할 때 `primary`를 지정합니다. |
-| 진행 표시의 남은 구간 | 라이트 Neutral 200(`#CFCFCF`), 다크 Neutral 700(`#4F4F4F`) |
+| 진행 표시의 남은 구간 | 라이트 진행률 전용 `#EFEFEF`, 다크 Neutral 700(`#4F4F4F`) |
 
-분할형에는 남은 칸의 수가 보이도록 각 빈 칸 안쪽에 1px 경계선을 추가했습니다. 남은 구간은 채운 구간과 3:1 이상 구분되도록 바꿨습니다. 기본 Info 채움과의 대비는 라이트 2.82:1에서 3.63:1, 다크 2.27:1에서 3.50:1로 올라갑니다. 채운 구간은 화면 배경과 라이트 5.66:1, 다크 7.19:1을 유지합니다. 슬라이더의 `--ids-control-border`는 바뀌지 않습니다. 고대비 모드에서는 채운 구간을 시스템 `Highlight`로 칠하고, 남은 구간은 `Canvas` 배경에 `CanvasText` 테두리를 그립니다. 원형은 남은 구간을 `CanvasText` 선으로 표시합니다.
+분할형에는 남은 칸의 수가 보이도록 각 빈 칸 안쪽에 1px 경계선을 추가했습니다. 남은 구간은 채운 구간과 3:1 이상 구분되도록 바꿨습니다. 기본 Info는 라이트에서 `#1062D3`, 다크에서 `#76AFFF`입니다. 다크 안내 배경은 `#222F3E`를 바탕색에 70% 섞습니다.
+
+라이트의 완료·주의·오류는 아이콘, 진행률, 게이지 구간에 각각 `--ids-success-graphic`, `--ids-warning-graphic`, `--ids-danger-graphic`을 씁니다. 연한 배경 위 글자는 각 역할의 `-dark`를 쓰고, 채움 버튼과 채움 Chip은 기본 상태색을 유지합니다. `createThemeCss`에 상태색을 지정하면 표시색도 함께 바뀝니다. CSS로 직접 바꿀 때는 표시색과 글자색을 따로 지정할 수 있습니다. 슬라이더의 `--ids-control-border`는 바뀌지 않습니다. 고대비 모드에서는 채운 구간을 시스템 `Highlight`로 칠하고, 남은 구간은 `Canvas` 배경에 `CanvasText` 테두리를 그립니다. 원형은 남은 구간을 `CanvasText` 선으로 표시합니다.
 
 ```tsx
 import { CircleDotIcon } from '@idenflu/idf-ui-react/icons';

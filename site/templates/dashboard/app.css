@@ -186,3 +186,331 @@
     flex: 1 1 100%;
   }
 }
+
+/* 표면 스타일을 고르면 지표와 요청을 선 대신 여백과 카드로 나눕니다. */
+@media screen and (forced-colors: none) {
+  :root:is([data-surface-style="flat"], [data-surface-style="shadow"]) .dash-metrics > div,
+  :root:is([data-surface-style="flat"], [data-surface-style="shadow"]) .dash-tasks li:first-child,
+  :root[data-surface-style="flat"] .dash-waiting li {
+    border-color: transparent;
+  }
+
+  :root[data-surface-style="flat"] .dash-tasks {
+    padding-inline: var(--ids-space-05);
+
+    & li:last-child {
+      border-bottom-color: transparent;
+    }
+  }
+
+  :root[data-surface-style="shadow"] .app-surfaces :is(.dash-metrics, .dash-tasks) {
+    display: grid;
+    gap: var(--ids-space-04);
+    background: transparent;
+    box-shadow: none;
+
+    & > * {
+      border: 0;
+      border-radius: var(--app-radius, var(--ids-control-radius));
+      background: var(--ids-surface-raised);
+      box-shadow: var(--app-shadow);
+    }
+
+    & > div:hover {
+      background: var(--ids-surface-hover);
+    }
+
+    & > li {
+      padding: var(--ids-space-05);
+    }
+  }
+}
+
+/* Card는 평면형과 그림자형에서 테두리를 숨깁니다. 인쇄물에는 배경과 그림자가 없으므로 선을 다시 표시합니다. */
+@media print {
+  :root[data-surface-style] .dash-chart {
+    border-color: var(--ids-border);
+  }
+}
+
+/* 응용형 */
+.board-head,
+.board-flow {
+  display: contents;
+}
+.app-enhanced {
+  --muted-line: var(--ids-color-slate-400);
+  & .dash-branch {
+    flex: 0 0 162px;
+  }
+  & .board-grid,
+  & .board-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1.94fr) minmax(350px, 1fr);
+    gap: 20px;
+  }
+  & .performance {
+    padding: 25px 28px 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    gap: 12px;
+    --ids-chart-line-width: 2.25px;
+  }
+  & .sales-number,
+  & .delta,
+  & .metric-open,
+  & .delta b {
+    display: flex;
+    align-items: center;
+  }
+  & .sales-number {
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  & .metric-open {
+    padding: 0;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 610;
+    letter-spacing: -0.018em;
+    color: var(--muted);
+    gap: 4px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  & .metric-open:hover {
+    color: var(--tone);
+  }
+  & .metric-open svg {
+    width: 16px;
+    height: 16px;
+  }
+  & .amount {
+    display: block;
+    font-weight: 680;
+    font-size: 27px;
+    letter-spacing: -0.045em;
+    line-height: 1.25;
+  }
+  & .amount small {
+    font-size: 0.66em;
+    margin-inline-start: 4px;
+    font-weight: 580;
+  }
+  & .sales-number .amount {
+    font-size: 39px;
+  }
+  & .sales-number .amount small {
+    font-size: 21px;
+    margin-inline-start: 6px;
+  }
+  & .delta {
+    gap: 7px;
+    font-weight: 450;
+    white-space: nowrap;
+  }
+  & .delta .dim {
+    font-size: 12px;
+  }
+  & .delta b {
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 630;
+  }
+  & .delta svg {
+    width: 15px;
+    height: 15px;
+  }
+  & .rise {
+    color: var(--ids-success);
+  }
+  & .drop {
+    color: var(--ids-text-danger);
+  }
+  & .sales-number .delta {
+    margin-top: 7px;
+  }
+  & .sales-number .delta b {
+    background: color-mix(in srgb, currentColor 9%, var(--paper));
+    padding: 2px 8px;
+    border-radius: var(--ids-control-radius);
+  }
+  & .signals {
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    padding: 0 25px;
+  }
+  & .signal {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 10px;
+    align-items: center;
+    padding-block: 17px;
+    min-width: 0;
+  }
+  & .signal + .signal {
+    border-top: 1px solid var(--line);
+  }
+  & .signal .amount {
+    margin: 3px 0 4px;
+  }
+  & .signal > span {
+    min-width: 0;
+    max-width: 170px;
+    justify-self: end;
+    width: 100%;
+  }
+  & .queue {
+    padding: 19px 23px 16px;
+    gap: 4px;
+    align-self: start;
+  }
+  & .queue h2 {
+    font-size: 17px;
+    letter-spacing: -0.03em;
+  }
+  & .dash-waiting li {
+    justify-content: flex-start;
+    gap: 13px;
+    padding: 17px 0;
+    font-weight: 590;
+  }
+  & .dash-waiting .app-sub {
+    font-weight: 420;
+    font-size: 13px;
+  }
+  & .task-kind {
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+    margin-inline-start: auto;
+    font-weight: 450;
+  }
+  & .badge-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+  & .board-table {
+    align-self: start;
+    padding: 5px 21px 16px;
+  }
+  & .board-table .entry-cell .app-text-button {
+    color: var(--ids-text);
+  }
+}
+@media (max-width: 1200px) {
+  .app-enhanced {
+    & .board-grid,
+    & .board-bottom {
+      grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+    }
+    & .signals,
+    & .queue {
+      padding-inline: 18px;
+    }
+    & .board-table {
+      padding-inline: 14px;
+    }
+  }
+}
+@media (max-width: 1030px) {
+  .app-enhanced {
+    & .board-head .app-page-head h1 {
+      font-size: 22px;
+    }
+    & .performance {
+      padding-inline: 18px;
+    }
+    & .queue {
+      padding-inline: 15px;
+    }
+  }
+}
+@media (max-width: 880px) {
+  .app-enhanced {
+    & .board-grid,
+    & .board-bottom {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    & .signals {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: auto;
+      padding: 16px 0;
+    }
+    & .signal {
+      padding: 0 16px;
+      display: flex;
+      align-items: stretch;
+      flex-direction: column;
+    }
+    & .signal + .signal {
+      border-top: 0;
+      border-inline-start: 1px solid var(--line);
+    }
+    & .board-head {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    & .board-head .app-page-head .app-row {
+      grid-column: 2;
+    }
+    & .dash-conditions {
+      grid-column: 1/-1;
+      margin-top: 6px;
+    }
+  }
+}
+@media (max-width: 720px) {
+  .app-enhanced {
+    & .board-table {
+      padding-inline: 12px;
+    }
+  }
+}
+@media (max-width: 560px) {
+  .app-enhanced {
+    & .sales-number .amount {
+      font-size: 31px;
+    }
+    & .sales-number .amount small {
+      font-size: 16px;
+    }
+    & .sales-number {
+      gap: 6px;
+    }
+    & .performance {
+      padding: 17px 14px 10px;
+      gap: 14px;
+    }
+    & .sales-number .delta .dim {
+      display: none;
+    }
+    & .delta .dim {
+      font-size: 12px;
+    }
+    & .signals {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0 17px;
+    }
+    & .signal {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      padding: 12px 0;
+      align-items: center;
+    }
+    & .signal + .signal {
+      border-top: 1px solid var(--line);
+      border-inline-start: 0;
+    }
+    & .signal .amount {
+      font-size: 22px;
+      margin: 1px 0;
+    }
+    & .dash-branch {
+      flex-basis: 100%;
+    }
+  }
+}

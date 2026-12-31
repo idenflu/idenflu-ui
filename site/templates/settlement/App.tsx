@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ChartBarIcon } from "@idenflu/idf-ui-react/icons";
 import { AppFrame } from "../shared/AppFrame";
 import { useExample, useView } from "../shared/hooks";
 import { createSettlementApi } from "./api";
@@ -20,7 +21,7 @@ export function App() {
     start();
   };
   return (
-    <AppFrame service="매출 정산" views={views} view={view} onViewChange={setView}
+    <AppFrame service="매출 정산" views={views} view={view} onViewChange={setView} surfaces mark={<ChartBarIcon />}
       situations={{ ...situations, showEmpty: startOver(situations.showEmpty), restore: startOver(situations.restore) }}>
       {view === "reconcile"
         ? <Reconcile key={key} api={api} conditions={conditions} onConditionsChange={setConditions} />

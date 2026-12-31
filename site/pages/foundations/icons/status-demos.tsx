@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { CodeBlock, DataGrid, Segmented, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, type DataGridColumn } from '@idenflu/idf-ui-react';
+import { CodeBlock, DataGrid, Segmented, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, type ChipVariant, type DataGridColumn } from '@idenflu/idf-ui-react';
 import {Section} from '../../../components/Section';
 import { DeferredExample } from '../../../components/DeferredExample';
 import {StatusChip,statusDefinitions,type DemoStatus} from '../../../status-definitions';
@@ -25,11 +25,14 @@ export function StatusIconDemos() {
   </Section>;
 }
 
-const statusGridCode = `const columns: DataGridColumn<StatusRow>[] = [
+const variants: ChipVariant[] = ['soft', 'outline', 'tintedOutline', 'fill'];
+const variantOptions = variants.map(value => ({ value, label: value }));
+
+const statusGridCode = (variant: ChipVariant) => `const columns: DataGridColumn<StatusRow>[] = [
   { id: "status", header: "상태", accessor: (row) => row.label, width: 130, filter: "select",
     filterOptions: rows.map((row) => ({ value: row.label, label: row.label })),
     cell: (row) => (
-      <Chip color={row.color} variant={variant}>
+      <Chip color={row.color} variant="${variant}">
         {row.icon}
         {row.label}
       </Chip>
@@ -50,16 +53,21 @@ const statusGridCode = `const columns: DataGridColumn<StatusRow>[] = [
 />`;
 
 export function DataGridStatusDemos() {
-  const [variant,setVariant]=React.useState<'soft'|'outline'|'fill'>('soft');
+  const [variant,setVariant]=React.useState<ChipVariant>('soft');
   const columns:DataGridColumn<typeof rows[number]>[]=[
     {id:'status',header:'상태',accessor:row=>row.label,width:130,minWidth:120,filter:'select',filterOptions:rows.map(row=>({value:row.label,label:row.label})),cell:row=><StatusChip status={row.status} variant={variant} />},
     {id:'description',header:'사용 기준',accessor:row=>row.description,flex:1,minWidth:300,maxWidth:1600},
   ];
   return <Section id="data-grid-status-demo" title="상태 표시" description="상태 칩·토스트와 같은 상태 도형을 셀에서 사용합니다. accessor는 문자열을 반환해 검색·정렬·내보내기의 원시 값을 유지합니다.">
-    <Segmented label="그리드 상태 칩 외형" value={variant} onValueChange={value=>setVariant(value==='fill'||value==='outline'?value:'soft')} options={[{value:'soft',label:'soft'},{value:'outline',label:'outline'},{value:'fill',label:'fill'}]} />
+    <Segmented
+      label="그리드 상태 칩 외형"
+      value={variant}
+      options={variantOptions}
+      onValueChange={value => setVariant(variants.find(item => item === value) ?? 'soft')}
+    />
     <DeferredExample height={440}>
       <DataGrid label="상태 기준 데이터그리드" rows={rows} columns={columns} getRowId={row=>row.id} getRowLabel={row=>row.label} searchable={false} pagination={false} defaultDensity="compact" showColumnVisibility={false} maxHeight={440} />
     </DeferredExample>
-    <CodeBlock language="tsx" aria-label="상태 표시 데이터그리드 코드" copy code={statusGridCode} />
+    <CodeBlock language="tsx" aria-label="상태 표시 데이터그리드 코드" copy code={statusGridCode(variant)} />
   </Section>;
 }

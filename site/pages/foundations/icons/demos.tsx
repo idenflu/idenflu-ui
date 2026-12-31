@@ -1,9 +1,9 @@
 import * as React from "react";
-import { Grid, Button, TextField } from "@idenflu/idf-ui-react";
+import { Grid, Button, Segmented, TextField } from "@idenflu/idf-ui-react";
 import { Icon } from "@idenflu/idf-ui-react/icons/dynamic";
 import { iconNames } from "@idenflu/idf-ui-react/icons/names";
 import { Section } from "../../../components/Section";
-import { SaveIcon, DownloadIcon, ExcelIcon, BellIcon, SettingsIcon, SearchIcon, BookmarkFillIcon, BookmarkIcon } from "@idenflu/idf-ui-react/icons";
+import { ChartGanttIcon, KanbanIcon, ListIcon, CompareIcon, SaveIcon, DownloadIcon, ExcelIcon, BellIcon, SettingsIcon, SearchIcon, BookmarkFillIcon, BookmarkIcon } from "@idenflu/idf-ui-react/icons";
 import { IconExpansionDemos } from "./expansion-demos";
 import { StatusIconDemos } from "./status-demos";
 import { AccessIconDemos } from "./access-demos";
@@ -11,6 +11,8 @@ import { FacilityLogisticsIconDemos } from "./facility-logistics-demos";
 import { FillIconDemos } from "./fill-demos";
 
 export function IconDemos() {
+  const [view, setView] = React.useState("gantt");
+  const [comparing, setComparing] = React.useState(false);
   const [input, setInput] = React.useState("save");
   const name = iconNames.find(item => item === input.trim().toLowerCase()) ?? "folder";
   const [message, setMessage] = React.useState("");
@@ -95,6 +97,29 @@ export function IconDemos() {
               {bookmarked ? <BookmarkFillIcon /> : <BookmarkIcon />}
               북마크
             </Button>
+          </div>
+          <div className="site-example">
+            <h3 className="site-example-title">프로젝트 보기</h3>
+            <Segmented
+              label="프로젝트 보기"
+              value={view}
+              onValueChange={setView}
+              options={[
+                { value: "gantt", label: <><ChartGanttIcon /> 간트</> },
+                { value: "board", label: <><KanbanIcon /> 보드</> },
+                { value: "list", label: <><ListIcon /> 목록</> },
+              ]}
+            />
+            <p className="site-caption" role="status">
+              {{ gantt: "일정 · 7월 1일~7일", board: "진행 중 · 3건", list: "전체 작업 · 8건" }[view]}
+            </p>
+          </div>
+          <div className="site-example">
+            <h3 className="site-example-title">사용자 권한</h3>
+            <Button variant="outline" aria-expanded={comparing} onClick={() => setComparing(!comparing)}>
+              <CompareIcon /> {comparing ? "역할 비교 닫기" : "역할 비교"}
+            </Button>
+            {comparing && <p className="site-caption">조회자는 문서를 읽을 수 있고, 편집자는 수정과 저장도 할 수 있습니다.</p>}
           </div>
         </Grid>
         <p role="status" className="component-helper">

@@ -1,11 +1,14 @@
 import * as React from "react";
 import { ButtonLink } from "@idenflu/idf-ui-react";
+import type { SurfaceStyle } from "../surface";
 import { followTheme } from "../theme-editor/live-theme";
 import { parseThemeSettings, themeAttributes, type ThemeSettings } from "../theme-editor/settings";
 import { templates, type Template, type TemplateId } from "./catalog";
 import { connectFrame } from "./frame";
+import { EnhancedLayout } from "./shared/AppFrame";
+import { useTemplateRadius } from "./use-template-radius";
 import { ScreenLink } from "./shared/hooks";
-import { templateThemeCss, requestedTheme, templateAddress } from "./theme";
+import { requestedSurface, requestedTheme, templateAddress, templateThemeCss, withSurface } from "./theme";
 
 const apps: Record<TemplateId, () => Promise<{ App: React.ComponentType }>> = {
   dashboard: () => import("./dashboard/App"),
@@ -104,7 +107,8 @@ function usePackageValues() {
 }
 
 /** The exported CSS and attributes, placed as in a download: after the package, before the screen's own CSS. */
-function useTheme(settings: ThemeSettings | null) {
+function useTheme(settings: ThemeSettings | null, surface: SurfaceStyle | null, enhanced: boolean) {
+  const radius = useTemplateRadius();
   const sheet = React.useRef<HTMLStyleElement>(null);
   React.useLayoutEffect(() => {
     const style = document.createElement("style");
@@ -113,37 +117,50 @@ function useTheme(settings: ThemeSettings | null) {
     return () => style.remove();
   }, []);
   React.useLayoutEffect(() => {
-    if (!sheet.current || !settings) return;
+    if (!sheet.current) return;
     const style = sheet.current;
-    const attributes = Object.entries(themeAttributes(settings));
-    style.textContent = templateThemeCss(settings);
+    const theme = withSurface(settings, surface);
+    const attributes = Object.entries(theme ? themeAttributes(theme) : surface ? { "data-surface-style": surface } : {});
+    if (theme) style.textContent = templateThemeCss(theme);
+    else if (enhanced) style.textContent = `:root { --ids-control-radius: ${radius}px; }`;
     for (const [name, value] of attributes) document.documentElement.setAttribute(name, value);
     return () => {
       style.textContent = "";
       for (const [name] of attributes) document.documentElement.removeAttribute(name);
     };
-  }, [settings]);
+  }, [settings, surface, enhanced, radius]);
 }
 
-type ViewProps = { App: React.ComponentType; id: TemplateId; title: string; css: string; theme: ThemeSettings | null; follow: string | null };
-function TemplateView({ App, id, title, css, theme, follow }: ViewProps) {
+type ViewProps = Pick<Template, "id" | "title"> & {
+  App: React.ComponentType;
+  css: string;
+  theme: ThemeSettings | null;
+  follow: string | null;
+  requested: SurfaceStyle | null;
+  initialEnhanced: boolean;
+};
+function TemplateView({ App, id, title, css, theme, follow, requested, initialEnhanced }: ViewProps) {
   const [settings, setSettings] = React.useState(theme);
+  const [enhanced, setEnhanced] = React.useState(initialEnhanced);
+  const [surface, setSurface] = React.useState(requested);
   const [frame] = React.useState(connectFrame);
   usePackageValues();
-  useTheme(settings);
+  useTheme(settings, surface, enhanced);
   useTemplateStyles(css);
   const name = settings?.name;
   React.useEffect(() => { document.title = `${title}${name ? ` · ${name} 테마` : ""} — Idenflu UI 템플릿`; }, [title, name]);
-  React.useEffect(() => frame?.start((text) => {
+  React.useEffect(() => frame?.start((text, style, nextEnhanced) => {
+    setEnhanced(nextEnhanced);
     const result = text === null ? null : parseThemeSettings(text);
     if (!result || "settings" in result) setSettings(result && result.settings);
+    setSurface(style);
   }), [frame]);
   React.useEffect(() => follow === null ? undefined : followTheme(follow, (next) => {
     setSettings(next);
     // A reload opens the theme shown last, on the same screen.
-    history.replaceState(history.state, "", templateAddress(id, next, follow) + location.hash);
-  }), [id, follow]);
-  return <ScreenLink value={frame?.link ?? null}><App /></ScreenLink>;
+    history.replaceState(history.state, "", templateAddress(id, next, follow, requested, enhanced) + location.hash);
+  }), [id, follow, requested, enhanced]);
+  return <ScreenLink value={frame?.link ?? null}><EnhancedLayout.Provider value={enhanced}><App /></EnhancedLayout.Provider></ScreenLink>;
 }
 
 function ThemeNotRead({ id, title, reason }: Pick<Template, "id" | "title"> & { reason: string }) {
@@ -184,13 +201,21 @@ function TemplateNotFound({ requested }: { requested: string }) {
   );
 }
 
-/** The standalone screen of ?template=<id>, loading only the chosen template. &theme= adds edited settings. */
+/**
+ * The standalone screen of ?template=<id>, loading only the chosen template. &theme= adds edited
+ * settings and &surface= the surface style of a template that has several.
+ */
 export async function loadTemplate(requested: string): Promise<React.ReactNode> {
   const template = templates.find((item) => item.id === requested);
   if (!template) return <TemplateNotFound requested={requested} />;
   const { id, title } = template;
-  const theme = requestedTheme(new URLSearchParams(location.search));
+  const params = new URLSearchParams(location.search);
+  const theme = requestedTheme(params);
   if ("error" in theme) return <ThemeNotRead id={id} title={title} reason={theme.error} />;
   const [{ App }, style] = await Promise.all([apps[id](), styles[id]()]);
-  return <TemplateView App={App} id={id} title={title} css={style.default.css} theme={theme.settings} follow={theme.follow} />;
+  return (
+    <TemplateView App={App} id={id} title={title} css={style.default.css} theme={theme.settings} follow={theme.follow}
+      initialEnhanced={!!template.layouts && params.get("layout") === "enhanced"}
+      requested={template.surfaces ? requestedSurface(params) : null} />
+  );
 }

@@ -13,6 +13,9 @@ interface SelectOptionRowProps {
   /** Adds the typed text as a value instead of choosing a listed one. */
   isNew: boolean;
   className: string;
+  /** Place in the results and their number, when some are not in the document. -1 while the number is unknown. */
+  position?: number;
+  total?: number;
   renderOption?: (option: SelectOption, state: SelectOptionState) => React.ReactNode;
   /** Stable handlers, so moving through a long list renders only the rows that change. */
   onActivate: (value: string) => void;
@@ -28,6 +31,8 @@ export const SelectOptionRow = React.memo(function SelectOptionRow({
   checkbox,
   isNew,
   className,
+  position,
+  total,
   renderOption,
   onActivate,
   onSelect,
@@ -44,6 +49,8 @@ export const SelectOptionRow = React.memo(function SelectOptionRow({
       data-active={active ? true : undefined}
       role="option"
       aria-selected={selected}
+      aria-posinset={position}
+      aria-setsize={total}
       aria-disabled={option.disabled || undefined}
       onMouseMove={() => {
         if (!option.disabled) onActivate(option.value);

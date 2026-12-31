@@ -351,10 +351,11 @@
    * Lines between neighboring body columns. They are painted inside the end edge
    * of a cell, over any row or cell background, and take no layout space. A cell
    * that spans rows draws the line before it over its full height, because the
-   * later rows it covers have no cell there to follow.
+   * later rows it covers have no cell there to follow. A DataGrid has a cell before
+   * its merged ones in every row, so there each cell draws its own end line.
    */
   &:where(.idsTable-columnDividers) > :where(.idsTable-body) > :where(.idsTable-row) > :where(.idsTable-cell) {
-    &:where(:not(:last-child, :has(+ [rowspan]), [data-pinned="start"])) {
+    &:where(:not(:last-child, :has(+ [rowspan]:not([data-merged])), [data-pinned="start"])) {
       --_ids-table-column-divider: inset -1px 0 var(--ids-border-subtle);
 
       box-shadow: var(--_ids-table-column-divider);
@@ -369,7 +370,7 @@
       }
     }
 
-    &:where([rowspan]:not(:first-child)) {
+    &:where([rowspan]:not(:first-child, [data-merged])) {
       --_ids-table-row-span-divider: inset 1px 0 var(--ids-border-subtle);
 
       box-shadow: var(--_ids-table-row-span-divider), var(--_ids-table-column-divider);

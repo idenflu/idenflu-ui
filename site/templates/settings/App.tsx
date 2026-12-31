@@ -1,4 +1,5 @@
 import * as React from "react";
+import { SettingsIcon } from "@idenflu/idf-ui-react/icons";
 import { Skeleton } from "@idenflu/idf-ui-react";
 import { AppFrame, LoadError, PageHead } from "../shared/AppFrame";
 import { ConfirmAction } from "../shared/ConfirmAction";
@@ -50,7 +51,7 @@ export function App() {
     restore: () => guard(situations.restore),
   };
   return (
-    <AppFrame service="시스템 관리" views={views} view={view} onViewChange={(next) => { if (next !== view) guard(() => setView(next)); }} situations={guarded}>
+    <AppFrame mark={<SettingsIcon />} service="시스템 관리" views={views} view={view} onViewChange={(next) => { if (next !== view) guard(() => setView(next)); }} situations={guarded}>
       <SystemSettings key={key} api={api} view={view} onDirtyChange={setDirty} />
       <ConfirmAction open={leaving !== null} onClose={() => setLeaving(null)} title="적용하지 않은 변경을 버릴까요?" confirmLabel="버리기" cancelLabel="계속 편집" destructive
         onConfirm={() => {

@@ -20,14 +20,18 @@ test('a slow answer to an earlier search never replaces the latest one', async (
   await expect(grid.locator('tbody tr').first()).toContainText('한빛상사');
 });
 
-test('a failed page keeps its request and recovers by retrying', { tag: '@mobile' }, async ({ page }) => {
+test('a failed page keeps its request and recovers by retrying', { tag: '@mobile' }, async ({ page }, testInfo) => {
   const { example, grid, status, button } = await open(page);
   await example.getByRole('checkbox', { name: '다음 조회 실패' }).check();
   await button('다음').click();
   await expect(grid.getByText('주문을 조회하지 못했습니다.')).toBeVisible();
-  await expect(grid.locator('[aria-current="page"]')).toHaveText('4');
+  // On a phone the jump button shows both the current page and the total.
+  const current = grid.locator('[aria-current="page"]');
+  const fourth = testInfo.project.use.isMobile ? '4 / 25' : '4';
+  await expect(current).toHaveText(fourth);
   await button('다시 시도').click();
   await expect(status).toHaveText('31–40 / 247개 항목');
+  await expect(current).toHaveText(fourth);
 });
 
 test('deleting the last page moves to the new last page', async ({ page }) => {

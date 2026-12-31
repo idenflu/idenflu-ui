@@ -4,7 +4,7 @@ const { buildSync } = require('../packages/react/node_modules/esbuild');
 
 // #115: read-only Chips replace status Badges, selectable and closable Chips keep their
 // buttons, and one Badge places a dot or count over its target.
-const variants = ['soft', 'outline', 'fill'];
+const variants = ['soft', 'outline', 'tintedOutline', 'fill'];
 const colors = ['neutral', 'info', 'primary', 'secondary', 'success', 'warning', 'danger'];
 const transparent = 'rgba(0, 0, 0, 0)';
 
@@ -21,7 +21,7 @@ const bundle = buildSync({
       const options = [{value:'one', label:'디자인'}, {value:'two', label:'개발'}];
       function App() {
         const [selected, setSelected] = useState({});
-        const [tags, setTags] = useState(['디자인', '개발', '운영']);
+        const [tags, setTags] = useState(['디자인', '개발', '기획', '운영']);
         const [filters, setFilters] = useState([
           {id:'team', label:'담당 팀', value:'플랫폼 개발'},
           {id:'state', label:'상태', value:'진행 중'},
@@ -45,6 +45,11 @@ const bundle = buildSync({
             tags.map((tag, index) => h(Chip, {key:tag, variant:variants[index], onClose:() => setTags(list => list.filter(item => item !== tag))}, tag))),
           h('section', {id:'palette'},
             colors.flatMap(color => variants.map(variant => h(Chip, {key:color + variant, color, variant, 'data-case':'palette ' + color + ' ' + variant}, '상태')))),
+          h('section', {id:'parity'},
+            colors.flatMap(color => [
+              h(Chip, {key:color + 'display', color, shape:'pill', variant:'tintedOutline', 'data-case':'display ' + color}, '작동 원리'),
+              h(Chip, {key:color + 'button', color, shape:'pill', 'aria-pressed':false, onClick() {}, 'data-case':'button ' + color}, '작동 원리'),
+            ])),
           h('section', {id:'fields'},
             h(MultiSelect, {label:'참여 팀', options, readOnly:true, presentation:'inline', defaultValue:['one', 'two']}),
             h(FilterBar, {label:'검색', filters, filtersLabel:'적용된 조건', onFilterRemove:filter => setFilters(list => list.filter(item => item.id !== filter.id))})),
@@ -125,17 +130,21 @@ test('read-only Chips are not buttons, stay out of the tab order and keep info a
     await chip.hover();
     expect(await appearance(chip), `${theme} hover does not hint at a click`).toEqual(rest);
   }
-  await expect(status.getByText('진행 중', {exact:true})).toHaveCount(3);
+  await expect(status.getByText('진행 중', {exact:true})).toHaveCount(variants.length);
   await expect(status.getByText('완료', {exact:true})).toBeVisible();
 
-  // soft: tint without a border. outline: transparent with a border. fill: solid with on-color text.
-  const [soft, outline, fill] = await Promise.all(variants.map(variant => appearance(page.locator(`[data-case="status ${variant}"]`))));
+  // soft: tint without a border. outline: transparent with a border. tintedOutline:
+  // the bordered default of selectable chips. fill: solid with on-color text.
+  const [soft, outline, tinted, fill] = await Promise.all(variants.map(variant => appearance(page.locator(`[data-case="status ${variant}"]`))));
   expect(soft.background).toBe(await token(page, '--ids-info-lightest'));
   expect(soft.shadow).toContain(transparent);
   expect(soft.text).toBe(await token(page, '--ids-info'));
   expect(outline.background).toBe(transparent);
   expect(outline.shadow).toContain(await token(page, '--ids-info-light'));
   expect(outline.text).toBe(await token(page, '--ids-info'));
+  expect(tinted.background).toBe(soft.background);
+  expect(tinted.shadow).toContain(await token(page, '--ids-info-lighter'));
+  expect(tinted.text).toBe(soft.text);
   expect(fill.background).toBe(await token(page, '--ids-info'));
   expect(fill.shadow).toContain(transparent);
   expect(fill.text).toBe(await token(page, '--ids-text-on-color'));
@@ -151,8 +160,24 @@ test('read-only Chips are not buttons, stay out of the tab order and keep info a
       const ratio = contrast(chip.text, chip.background === transparent ? canvas : chip.background);
       if (ratio < 4.5) low.push(`${color} ${variant} ${ratio.toFixed(2)}`);
     }
+    await expect(page.locator(`[data-case="palette ${color} outline"]`)).toHaveCSS('background-color', transparent);
+    // A read-only tintedOutline Chip looks exactly like the unselected button without a variant.
+    const display = await appearance(page.locator(`[data-case="display ${color}"]`));
+    expect(display, `${theme} ${color} parity`).toEqual(await appearance(page.locator(`[data-case="button ${color}"]`)));
+    if (color === 'neutral') expect(display.background).toBe(transparent);
+    else expect(display.background, color).not.toBe(transparent);
   }
   expect(low, `${theme} read-only Chip text below 4.5:1`).toEqual([]);
+
+  const parity = page.locator('#parity');
+  const hooks = {'--ids-chip-background':'rgb(1, 2, 3)', '--ids-chip-border':'rgb(4, 5, 6)', '--ids-chip-text':'rgb(7, 8, 9)'};
+  await parity.evaluate((element, values) => Object.entries(values).forEach(entry => element.style.setProperty(...entry)), hooks);
+  for (const chip of [parity.locator('[data-case="display primary"]'), parity.locator('[data-case="button primary"]')]) {
+    await expect(chip).toHaveCSS('background-color', hooks['--ids-chip-background']);
+    await expect(chip).toHaveCSS('color', hooks['--ids-chip-text']);
+    expect((await appearance(chip)).shadow).toContain(hooks['--ids-chip-border']);
+  }
+  await parity.evaluate(element => element.removeAttribute('style'));
 
   // A brand change moves the primary Chip and leaves the info status where it was.
   const before = {info:await appearance(page.locator('[data-case="status soft"]')), brand:await appearance(page.locator('[data-case="brand"]'))};
@@ -183,7 +208,7 @@ test('selection and keyboard focus stay distinguishable in every Chip appearance
     states[name].pressedFocus = await appearance(chip(name));
   }
   // Only the remove buttons of the closable Chips take focus next.
-  for (const tag of ['디자인', '개발', '운영']) {
+  for (const tag of ['디자인', '개발', '기획', '운영']) {
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', {name:`${tag} 제거`, exact:true})).toBeFocused();
   }
@@ -231,11 +256,11 @@ test('selection and keyboard focus stay distinguishable in every Chip appearance
 test('closable Chips, read-only Select values and FilterBar conditions remove only their own value', async ({page}, testInfo) => {
   await mount(page, testInfo);
   const remove = page.locator('#remove');
-  await expect(remove.getByRole('button')).toHaveCount(3);
-  await expect(remove.locator('.idsChip-label')).toHaveText(['디자인', '개발', '운영']);
+  await expect(remove.getByRole('button')).toHaveCount(variants.length);
+  await expect(remove.locator('.idsChip-label')).toHaveText(['디자인', '개발', '기획', '운영']);
   await remove.getByRole('button', {name:'개발 제거', exact:true}).focus();
   await page.keyboard.press('Enter');
-  await expect(remove.locator('.idsChip-label')).toHaveText(['디자인', '운영']);
+  await expect(remove.locator('.idsChip-label')).toHaveText(['디자인', '기획', '운영']);
 
   // Read-only Select values are spans; the field has no remove buttons.
   const values = page.getByRole('group', {name:'참여 팀 선택 항목'});

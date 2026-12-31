@@ -1,3 +1,4 @@
+import type { SurfaceStyle } from "../surface";
 import type { ScreenChange } from "./shared/hooks";
 
 /** What the document and a template in its preview frame tell each other. */
@@ -6,6 +7,9 @@ export type FrameUpdate = {
   ready?: true;
   /** themeAddressText of the theme to show, or null for the package default. */
   theme?: string | null;
+  /** Sent with the theme: the surface style that replaces the one it has. */
+  surface?: SurfaceStyle | null;
+  enhanced?: boolean;
   /** A menu or an example situation the reader chose in the other screen, or in this one. */
   change?: ScreenChange;
 };
@@ -47,10 +51,10 @@ export function connectFrame() {
       },
     },
     /** Started once the screen is mounted, so nothing arrives before it listens. */
-    start: (onTheme: (theme: string | null) => void) => {
-      const stop = onUpdate(({ theme, change }, source) => {
+    start: (onTheme: (theme: string | null, surface: SurfaceStyle | null, enhanced: boolean) => void) => {
+      const stop = onUpdate(({ theme, surface = null, enhanced, change }, source) => {
         if (source !== parent) return;
-        if (theme !== undefined) onTheme(theme);
+        if (theme !== undefined) onTheme(theme, surface, enhanced === true);
         if (!change) return;
         // Leaving would ask about the input here and take the keyboard from the screen in use.
         if (!("situation" in change && change.situation === "failWrite") && hasUnsavedInput()) return;

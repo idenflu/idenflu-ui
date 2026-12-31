@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import { KeyboardArrowDownIcon } from "../../icons";
 import { Button } from "../button/Button";
 import { Chip } from "../chip/Chip";
+import { useDataGridMessages } from "../locale/data-grid-messages";
 import { useLocale } from "../locale/LocaleProvider";
 import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
@@ -232,7 +233,8 @@ export const FilterBar = React.forwardRef<HTMLFormElement, FilterBarProps>(
     },
     ref
   ) {
-    const { dataGrid: text, filterBar: ownText } = useLocale().messages;
+    const text = useDataGridMessages();
+    const { filterBar: ownText } = useLocale().messages;
     const generatedId = React.useId();
     const baseId = id ?? generatedId;
     const filtersLabelId = `${baseId}-filters`;

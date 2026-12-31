@@ -30,7 +30,7 @@ const addedNames=Object.values(added).flat();
 test('the 32 equipment and logistics icons exist in the sprite with Korean purposes and search words',()=>{
   assert.equal(addedNames.length,32);
   assert.equal(new Set(addedNames).size,32);
-  assert.equal(names.length,205);
+  assert.equal(names.length,259);
   assert.deepEqual(Object.fromEntries(facilityLogisticsIconGroups.map(group=>[group.id,[...group.names]])),added);
   for(const name of addedNames){
     assert.ok(names.includes(name),name);
@@ -84,7 +84,7 @@ test('Korean words find equipment and logistics icons while English names and co
   assert.deepEqual(search('포장'),['packing']);
   assert.deepEqual(search('바코드','소통·미디어'),['barcode']);
   assert.deepEqual(search('바코드','설비'),[]);
-  assert.deepEqual(search('pin'),['pin','pin-off']);
+  assert.deepEqual(search('pin'),['pin','pin-column-end','pin-column-start','pin-off']);
   assert.deepEqual(search('CalendarClockIcon'),['calendar-clock']);
   assert.deepEqual(search('BookmarkFillIcon'),['bookmark']);
   assert.deepEqual(search('forkliftICON'),['forklift']);
@@ -104,9 +104,9 @@ test('the Fill comparison lists exactly the Fill drawings and the generated Fill
   assert.deepEqual(fillIconGroups.flatMap(group=>group.names).sort(),fillIconNames);
   assert.deepEqual([...fillIconNames].sort(),typed);
   assert.deepEqual(fillIconGroups.map(group=>group.names.length),[4,1,5,5,4,3]);
-  // Fill names are a subset of the outline catalog, which keeps its 205 names.
+  // Fill names are a subset of the outline catalog, which keeps its 259 names.
   for(const name of fillIconNames) assert.ok(names.includes(name),name);
-  assert.equal(names.length,205);
+  assert.equal(names.length,259);
   for(const name of ['circle-dashed','circle-dot','bell-dot','search']) assert.equal(supportsFill(name),false,name);
   assert.equal(supportsFill('bookmark'),true);
 });

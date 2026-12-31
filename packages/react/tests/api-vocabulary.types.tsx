@@ -43,9 +43,10 @@ import type { PopupAlign } from '../dist/index.js';
 // @ts-expect-error Individual card radii go through style.
 <Card radius={8} />;
 
-// Chip variant is the appearance: soft, outline or fill. The old "default" variant stays removed.
+// Chip variant changes appearance. The old "default" variant stays removed.
 <Chip variant="soft" color="info">진행 중</Chip>;
 <Chip variant="outline" aria-pressed={false} onClick={() => {}}>필터</Chip>;
+<Chip variant="tintedOutline" color="primary" shape="pill">작동 원리</Chip>;
 <Chip variant="fill" onClose={() => {}}>디자인</Chip>;
 // @ts-expect-error Chip has no default variant.
 <Chip variant="default">필터</Chip>;

@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Button, Chip, DataGrid, Table, TableBody, TableRow, TableCell, Tooltip, Tabs, Segmented, TreeGrid } from '../dist/index.js';
+import { Button, Chip, ColorPicker, SplitButton, DataGrid, Table, TableBody, TableRow, TableCell, Tooltip, Tabs, Segmented, TreeGrid } from '../dist/index.js';
 
 const states = JSON.parse(await readFile(new URL('../scripts/public-states.json', import.meta.url), 'utf8'));
 const render = element => JSDOM.fragment(renderToStaticMarkup(element));
@@ -17,6 +17,21 @@ function expectState(scope, component, part, attribute, expected) {
   assert.equal(node.getAttribute(entry.attribute), expected, `${component}.${part} ${attribute}`);
   if (expected !== null) assert.ok(entry.values.includes(expected));
 }
+
+test('SplitButton and ColorPicker keep action, trigger and field states on their named parts', () => {
+  for (const loading of [false, true]) {
+    const split = render(h(SplitButton, {
+      menu: '작업', loading, classNames: { action: 'app-action', trigger: 'app-trigger' },
+    }, '저장'));
+    expectState(split, 'SplitButton', 'action', 'data-loading', loading ? 'true' : null);
+    expectState(split, 'SplitButton', 'action', 'aria-busy', loading ? 'true' : null);
+    expectState(split, 'SplitButton', 'trigger', 'aria-expanded', 'false');
+  }
+  for (const error of [undefined, '잘못된 색상입니다.']) {
+    const field = render(h(ColorPicker, { label: '배경', error, classNames: { input: 'app-input' } }));
+    expectState(field, 'ColorPicker', 'input', 'aria-invalid', error ? 'true' : null);
+  }
+});
 
 test('tree grid selection, order and async status belong to their published classNames targets', () => {
   for (const [status, rendered] of [['idle', 'loading'], ['loading', 'loading'], ['loaded', 'empty'], ['error', 'error']]) {

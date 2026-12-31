@@ -20,6 +20,12 @@ function Dashboard({ api, view, onViewChange }: { api: DashboardApi; view: View;
     : <Tasks api={api} tasks={tasks} />;
 }
 
+const coffee = (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6ZM17 9h1.5a3 3 0 0 1 0 6H17M7 3l1 2m4-2 1 2M4 21h14" />
+  </svg>
+);
+
 export function App() {
   const [view, setView] = useView<View>(views);
   const { api, key, situations } = useExample(createDashboardApi);
@@ -32,7 +38,7 @@ export function App() {
     },
   };
   return (
-    <AppFrame service="오늘커피 본사" views={views} view={view} onViewChange={setView} situations={failing}>
+    <AppFrame mark={coffee} service="오늘커피 본사" views={views} view={view} onViewChange={setView} situations={failing} surfaces>
       <Dashboard key={key} api={api} view={view} onViewChange={setView} />
     </AppFrame>
   );

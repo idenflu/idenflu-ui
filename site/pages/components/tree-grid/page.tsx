@@ -6,6 +6,7 @@ import { ControlledTreeGrid } from "./controlled.example";
 import { LazyTreeGrid } from "./lazy.example";
 import { OrganizationGrid } from "./organization.example";
 import { TreeGridPlaygroundDemos } from "./playground-demo";
+import { SearchTreeGrid } from "./search.example";
 import { SelectableTreeGrid } from "./selection.example";
 import { SortedTreeGrid } from "./sort.example";
 import { StickyTreeGrid } from "./sticky.example";
@@ -52,7 +53,7 @@ export function TreeGridPage() {
         <li>계층이 없는 목록을 정렬하고 필터링하거나 셀을 편집할 때는 <Link href="#/components/data-grid">DataGrid</Link>를 사용합니다.</li>
         <li>첫 열에는 행의 이름을 두고, 금액과 수량 열에는 align="end"를 지정합니다. id, header, accessor, cell, align은 DataGrid 열과 뜻이 같습니다.</li>
         <li>getRowId에는 배열 순서나 이름 대신 바뀌지 않는 ID를 반환합니다. 펼침 상태와 포커스가 이 값을 따라갑니다.</li>
-        <li>상위 행의 합계는 앱에서 계산해 값으로 전달합니다. 편집, 필터와 가상 스크롤은 지원하지 않습니다.</li>
+        <li>상위 행의 합계는 앱에서 계산해 값으로 전달합니다. 편집, 열별 필터와 가상 스크롤은 지원하지 않습니다.</li>
       </ul>
     </Section>
     <TreeGridPlaygroundDemos />
@@ -93,6 +94,23 @@ export function TreeGridPage() {
       </ul>
     </Section>
     <Section
+      id="tree-grid-search"
+      // Unnumbered, so the numbered addresses of later sections stay the same.
+      numbered={false}
+      title="하위 행 검색"
+      description="‘운영’을 검색하면 서로 다른 본부의 운영팀이 상위 경로와 함께 나타납니다. 검색어를 지우면 검색 전에 펼친 행으로 돌아갑니다."
+    >
+      <SearchTreeGrid />
+      <CodeBlock code={sources["tree-grid/search"]} language="tsx" format="none" copy maxHeight={480} filename="SearchTreeGrid.tsx" />
+      <ul>
+        <li>query에 검색어를 전달합니다. 접힌 행을 포함해 getChildRows가 반환하는 모든 단계에서 찾고, 일치하는 행이 없는 가지는 숨깁니다. 대소문자와 띄어쓰기는 구분하지 않습니다.</li>
+        <li>상위 행이 일치하면 그 아래 행은 일치하지 않아도 모두 볼 수 있습니다. 일치하는 하위 행이 없으면 자동으로 펼치지 않으므로 필요할 때 펼치세요. 경로로만 표시한 상위 행 아래에는 일치하는 하위 행만 나타납니다.</li>
+        <li>일치하는 행까지의 경로는 임시로 펼칩니다. 검색 중에 펼치거나 접은 상태는 같은 검색어에서만 유지되고 expanded와 onExpandedChange에는 반영되지 않습니다.</li>
+        <li>정렬은 검색 결과의 같은 단계 안에서 적용합니다. 숨은 행의 선택도 유지되므로 선택한 행을 처리하는 화면에서는 전체 선택 개수를 함께 표시하세요.</li>
+        <li>getSearchText를 생략하면 모든 열의 accessor 값을 검색합니다. 금액이나 상태 코드처럼 화면과 다른 값이 있으면 검색할 문구를 직접 반환하세요.</li>
+      </ul>
+    </Section>
+    <Section
       id="tree-grid-sticky"
       // Unnumbered, so the numbered addresses of later sections stay the same.
       numbered={false}
@@ -126,6 +144,7 @@ export function TreeGridPage() {
         <li>요청, 취소와 보관은 앱이 맡습니다. onLoadChildRows가 불리면 상태를 loading으로 바꾸고, 응답을 부모 ID로 저장하세요. 부모마다 따로 저장하면 응답 순서가 바뀌어도 섞이지 않습니다.</li>
         <li>응답은 펼침 상태를 바꾸지 않습니다. 요청 중에 접은 행은 응답이 와도 접혀 있고, 다시 펼치면 받은 행을 바로 표시합니다. 삭제한 행의 요청은 취소하고 늦게 온 응답은 버리세요. 펼친 행을 삭제했다 되살리면 펼친 상태로 돌아와 다시 요청합니다.</li>
         <li>받은 행을 다시 조회하려면 상태를 idle로 되돌립니다. 이미 있는 하위 행은 그대로 두고 그 아래에 상태를 표시합니다.</li>
+        <li>query는 이미 받은 행에서만 찾고 요청을 보내지 않습니다. 검색 중에 도착한 하위 행도 같은 검색어로 거릅니다. 아직 받지 않은 범위를 화면에 알리고, 전체에서 찾아야 하면 서버에서 검색한 결과를 rows로 전달하세요.</li>
         <li>재시도 버튼이 사라지면 포커스는 상태 행에 남고, 하위 행이 도착해 상태 행도 없어지면 상위 행으로 옮깁니다. 대기, 실패와 도착은 스크린 리더에도 알립니다.</li>
       </ul>
     </Section>

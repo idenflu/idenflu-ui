@@ -283,6 +283,11 @@
     cursor: var(--_ids-disabled-cursor);
   }
 
+  /* 앱이 막은 날짜는 취소선으로도 구분합니다. 기간 안에 있거나 범위 밖 날짜와 이어져 있어도 알아볼 수 있습니다. */
+  &:where([data-unavailable="true"]) {
+    text-decoration: line-through;
+  }
+
   &:where([data-in-range="true"], [data-preview-range="true"]) {
     background: var(--ids-surface-selected);
 

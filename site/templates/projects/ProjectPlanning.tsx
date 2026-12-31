@@ -24,6 +24,15 @@ import { ExportMenu, ExportStatus, useExport, type ExportSource } from "./Export
 import { boardPages, ganttPages, tablePages } from "./output-drawing";
 
 type PlanCard = KanbanBoardCard & { task: PlanTask };
+/** 템플릿의 응용형에서만 화면별 표현을 넘깁니다. 패턴 예제는 기본 배치만 사용합니다. */
+export type PlanLayout = {
+  boardClasses: { card: string; column: string };
+  feedbackClass: string;
+  summary: (summary: ReturnType<typeof planSummary>) => React.ReactNode;
+  filters: (props: { filters: PlanFilters; input: React.Ref<HTMLInputElement>; change: (values: Partial<PlanFilters>) => void; reset: () => void }) => React.ReactNode;
+  card: (task: PlanTask) => React.ReactNode;
+  footer: (task: PlanTask) => React.ReactNode;
+};
 type PlanMessage = { text: string; undo?: PlanEdit };
 type PlanFailure = { edit: PlanEdit; reason: string; retryable: boolean };
 /** 상세 창입니다. base가 null이면 새 작업입니다. key가 바뀌면 입력을 처음부터 시작합니다. */
@@ -53,7 +62,7 @@ function usePlanWidth() {
 }
 
 /** 간트 차트, 보드와 목록이 같은 작업을 보여 주고 바꿉니다. 사용자가 바뀌면 key={user.id}로 새로 시작하세요. */
-export function ProjectPlanning({ api, user, storage, titleAs = "h3", view: givenView }: {
+export function ProjectPlanning({ api, user, storage, titleAs = "h3", view: givenView, layout }: {
   api: PlanApi;
   user: PlanUser;
   /** 배율, 열 너비와 조건처럼 사용자마다 다른 보기 설정을 두는 곳입니다. */
@@ -61,6 +70,7 @@ export function ProjectPlanning({ api, user, storage, titleAs = "h3", view: give
   titleAs?: "h1" | "h3";
   /** 앱의 메뉴로 보기를 바꿀 때 지정합니다. 생략하면 화면 안에 보기 전환을 표시하고 보기 설정에 함께 저장합니다. */
   view?: PlanView;
+  layout?: PlanLayout;
 }) {
   const [root, width] = usePlanWidth();
   const narrow = width > 0 && width < 640;
@@ -258,7 +268,10 @@ export function ProjectPlanning({ api, user, storage, titleAs = "h3", view: give
     />
   ) : view === "board" ? (
     <KanbanBoard
-      label={`${planTitle} 보드`} columns={planColumns} cards={cards} assignees={manager ? planAssignees : undefined}
+      label={`${planTitle} 보드`} columns={planColumns} cards={cards}
+      classNames={layout?.boardClasses}
+      renderCardFooter={layout && (({ task }) => layout.footer(task))}
+      assignees={manager ? planAssignees : undefined}
       // 조건은 filterCard로 거릅니다. cards를 걸러 전달하면 가려진 카드의 순서를 잃습니다.
       filterCard={({ id }) => shownIds.has(id)} onCardOpen={({ task }) => openDetail(task)}
       collapsible collapsedColumnIds={settings.collapsed} onCollapsedColumnIdsChange={(collapsed) => update({ collapsed })}
@@ -273,8 +286,10 @@ export function ProjectPlanning({ api, user, storage, titleAs = "h3", view: give
       }}
       renderCard={({ task }) => (
         <Box display="grid" gap="var(--ids-space-01)" justifyItems="start">
-          <Caption>{cardProgress(task)}{isOverdue(task) && <> <Chip size="sm" color="danger">지연</Chip></>}</Caption>
-          <Caption>{periodText(task)}</Caption>
+          {layout ? layout.card(task) : <>
+            <Caption>{cardProgress(task)}{isOverdue(task) && <> <Chip size="sm" color="danger">지연</Chip></>}</Caption>
+            <Caption>{periodText(task)}</Caption>
+          </>}
           {!manager && <Caption>담당 {ownerName(task.owner)}</Caption>}
           {task.id === selectedId && <Chip size="sm" color="primary">선택됨</Chip>}
         </Box>
@@ -295,44 +310,48 @@ export function ProjectPlanning({ api, user, storage, titleAs = "h3", view: give
     </Alert>
   );
   const filterFields = !narrow || filtersOpen;
+  const actionSize = layout && narrow ? "sm" : "md";
+  const resetView = () => {
+    reset();
+    setMessage({ text: `${givenView ? "" : "보기, "}배율, 너비, 접은 열과 조건을 처음으로 되돌렸습니다. 작업 데이터는 그대로입니다.` });
+  };
   return (
     <Box ref={root} display="grid" gap="var(--ids-space-04)" gridTemplateColumns="minmax(0, 1fr)" minWidth={0} color="var(--ids-text)">
-      <Box display="flex" flexWrap="wrap" alignItems="end" justifyContent="space-between" gap="var(--ids-space-03)">
+      <Box display="flex" flexWrap="wrap" alignItems={layout ? "center" : "end"} justifyContent="space-between" gap="var(--ids-space-03)">
         <Box display="grid" gap="var(--ids-space-01)" minWidth={0}>
           <Heading as={titleAs} size={titleAs === "h1" ? "lg" : "md"}>{planTitle}</Heading>
-          <Caption as="p" style={{ margin: 0 }}>작업 {summary.total}건 · 완료 {summary.done}건 · 지연 {summary.overdue}건 · 평균 진행률 {summary.progress}%</Caption>
+          {layout ? layout.summary(summary) : <Caption as="p" style={{ margin: 0 }}>작업 {summary.total}건 · 완료 {summary.done}건 · 지연 {summary.overdue}건 · 평균 진행률 {summary.progress}%</Caption>}
         </Box>
         <Box display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
-          <Button variant="outline" color="secondary" disabled={!plan.tasks} onClick={() => setHistory({ taskId: null })}><HistoryIcon />변경 이력</Button>
-          <ExportMenu exporter={exporter} disabled={!shown.length} />
-          {manager && <Button disabled={!plan.tasks} onClick={() => openDetail(null)}><PlusIcon />작업 추가</Button>}
+          <Button size={actionSize} variant="outline" color="secondary" disabled={!plan.tasks} onClick={() => setHistory({ taskId: null })}>{actionSize === "md" && <HistoryIcon />}변경 이력</Button>
+          <ExportMenu size={actionSize} exporter={exporter} disabled={!shown.length} />
+          {manager && <Button size={actionSize} disabled={!plan.tasks} onClick={() => openDetail(null)}>{actionSize === "md" && <PlusIcon />}작업 추가</Button>}
         </Box>
       </Box>
-      <FilterBar label="작업 조건" filters={conditions} filtersLabel="적용한 조건" onFiltersClear={resetFilters}
-        onFilterRemove={({ id }) => setFilters({ [id]: defaultFilters[id as keyof PlanFilters] })}
-        actions={narrow && <Button variant="outline" color="secondary" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}><FilterIcon />{filtersOpen ? "조건 접기" : "담당자·단계"}</Button>}>
-        <Box flex="2 1 12rem"><TextField ref={keywordInput} label="작업 찾기" type="search" autoComplete="off" placeholder="작업 이름이나 ID" value={filters.keyword} onChange={(event) => setFilters({ keyword: event.target.value })} /></Box>
-        {filterFields && <Box flex="1 1 9rem"><Select label="담당자" value={filters.owner} onValueChange={(owner) => setFilters({ owner })} options={[{ value: "all", label: "전체 담당자" }, ...planOptions(planPeople), { value: "none", label: "담당자 없음" }]} /></Box>}
-        {filterFields && <Box flex="1 1 9rem"><Select label="단계" value={filters.phase} onValueChange={(phase) => setFilters({ phase })} options={[{ value: "all", label: "전체 단계" }, ...planOptions(planPhases)]} /></Box>}
-      </FilterBar>
-      <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap="var(--ids-space-02)">
-        {givenView === undefined && (
-          <Segmented label="보기" value={view} options={planOptions(planViews)}
-            onValueChange={(next) => update({ view: next as PlanView })} />
-        )}
-        <Button size="sm" variant="ghost" color="secondary" onClick={() => {
-          reset();
-          setMessage({ text: `${givenView ? "" : "보기, "}배율, 너비, 접은 열과 조건을 처음으로 되돌렸습니다. 작업 데이터는 그대로입니다.` });
-        }}><RotateIcon />보기 초기화</Button>
-      </Box>
-      <Box display="grid" gap="var(--ids-space-02)" gridTemplateColumns="minmax(0, 1fr)">
+      {layout ? layout.filters({ filters, input: keywordInput, change: setFilters, reset: resetView }) : <>
+        <FilterBar label="작업 조건" filters={conditions} filtersLabel="적용한 조건" onFiltersClear={resetFilters}
+          onFilterRemove={({ id }) => setFilters({ [id]: defaultFilters[id as keyof PlanFilters] })}
+          actions={narrow && <Button variant="outline" color="secondary" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}><FilterIcon />{filtersOpen ? "조건 접기" : "담당자·단계"}</Button>}>
+          <Box flex="2 1 12rem"><TextField ref={keywordInput} label="작업 찾기" type="search" autoComplete="off" placeholder="작업 이름이나 ID" value={filters.keyword} onChange={(event) => setFilters({ keyword: event.target.value })} /></Box>
+          {filterFields && <Box flex="1 1 9rem"><Select label="담당자" value={filters.owner} onValueChange={(owner) => setFilters({ owner })} options={[{ value: "all", label: "전체 담당자" }, ...planOptions(planPeople), { value: "none", label: "담당자 없음" }]} /></Box>}
+          {filterFields && <Box flex="1 1 9rem"><Select label="단계" value={filters.phase} onValueChange={(phase) => setFilters({ phase })} options={[{ value: "all", label: "전체 단계" }, ...planOptions(planPhases)]} /></Box>}
+        </FilterBar>
+        <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap="var(--ids-space-02)">
+          {givenView === undefined && (
+            <Segmented label="보기" value={view} options={planOptions(planViews)}
+              onValueChange={(next) => update({ view: next as PlanView })} />
+          )}
+          <Button size="sm" variant="ghost" color="secondary" onClick={resetView}><RotateIcon />보기 초기화</Button>
+        </Box>
+      </>}
+      <Box display="grid" gap="var(--ids-space-02)" gridTemplateColumns="minmax(0, 1fr)" className={layout?.feedbackClass}>
         <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-02)">
           {selected ? <>
             <Text as="span" style={{ overflowWrap: "anywhere" }}><strong>{selected.title}</strong> · {planStatuses[selected.status]} {selected.progress}% · {periodText(selected)}</Text>
             {!shownIds.has(selected.id) && <Caption>지금 조건에서는 보이지 않습니다.</Caption>}
             <Button size="sm" variant="outline" color="secondary" onClick={() => openDetail(selected)}>{editableFields(selected, user).length ? "상세 편집" : "상세 보기"}</Button>
             <Button size="sm" variant="ghost" color="secondary" onClick={() => { setSelectedId(null); status.current?.focus(); }}>선택 해제</Button>
-          </> : <Caption as="p" style={{ margin: 0 }}>작업을 선택하면 보기를 바꿔도 이어서 편집할 수 있습니다.</Caption>}
+          </> : layout ? null : <Caption as="p" style={{ margin: 0 }}>작업을 선택하면 보기를 바꿔도 이어서 편집할 수 있습니다.</Caption>}
         </Box>
         <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-02)">
           <Caption as="p" role="status" ref={status} tabIndex={-1} style={{ margin: 0, overflowWrap: "anywhere" }}>{message.text}</Caption>

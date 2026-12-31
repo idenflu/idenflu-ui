@@ -4,6 +4,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
+// Full catalog (259 Outline and 22 Fill). Individual samples retain their own zero growth allowance.
+export const iconPickerLimit = 12_000;
 const budgetFile = new URL('./bundle-size-budget.json', import.meta.url);
 
 // Browser ESM, ES2022, minified, React external.

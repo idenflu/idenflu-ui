@@ -491,6 +491,37 @@
       outline: none;
     }
   }
+
+  /*
+   * 화면 밖 옵션은 문서에 없어 가장 긴 이름을 알 수 없다. 스크롤할 때 폭이 바뀌지 않도록 팝업의
+   * 최대 폭을 쓴다. 화면 밖 옵션의 높이를 바꿀 때 스크롤 위치는 목록이 직접 맞춘다.
+   */
+  &:where([data-virtualized="true"]) {
+    width: 320px;
+    min-width: 100%;
+    max-width: 100%;
+    overflow-anchor: none;
+  }
+}
+
+/* 다음 결과가 들어올 자리. 목록과 함께 스크롤하므로 대기 중에도 팝업의 높이가 바뀌지 않는다. */
+.idsSelect-more {
+  box-sizing: border-box;
+  min-height: var(--_ids-select-height);
+  padding: var(--ids-space-02) var(--_ids-select-padding);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-body);
+}
+
+.idsSelect-visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* 읽기 전용 태그의 전체 선택값. 선택 상태를 바꾸지 않는 일반 목록이며 문구를 선택해 복사할 수 있다. */

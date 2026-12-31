@@ -66,19 +66,19 @@
 
 .idsAlert-success {
   --_ids-alert-bg: var(--ids-success-lightest);
-  --_ids-alert-border: var(--ids-success);
+  --_ids-alert-border: var(--ids-success-graphic);
   --_ids-alert-title-color: var(--ids-success-dark);
 }
 
 .idsAlert-warning {
   --_ids-alert-bg: var(--ids-warning-lightest);
-  --_ids-alert-border: var(--ids-warning);
+  --_ids-alert-border: var(--ids-warning-graphic);
   --_ids-alert-title-color: var(--ids-warning-dark);
 }
 
 .idsAlert-danger {
   --_ids-alert-bg: var(--ids-danger-lightest);
-  --_ids-alert-border: var(--ids-danger);
+  --_ids-alert-border: var(--ids-danger-graphic);
   --_ids-alert-title-color: var(--ids-danger-dark);
 }
 

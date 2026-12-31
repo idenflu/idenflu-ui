@@ -13,10 +13,16 @@
 | `data-grid-editing.tsx` | 편집 중인 행과 열을 ID로 추적하고 초안 보호와 포커스 복원을 담당한다. |
 | `data-grid-cell-value.ts` | 원시 값을 셀 표시, 편집 시작값과 필터 형식으로 바꾼다. 정렬·필터 계산과 내보내기는 이 결과를 쓰지 않는다. |
 | `data-grid-column-layout.ts`, `data-grid-column-move.tsx` | 표시 순서, 너비, 고정 위치, 포인터와 키보드 이동을 처리한다. |
+| `data-grid-column-coordinates.ts` | 고정 영역, 시작 위치와 너비, 화면에 렌더링할 열 범위를 계산한다. 머리글, 본문, 그룹 제목과 집계 행은 모두 이 좌표로 셀과 빈 칸을 만든다. |
+| `data-grid-cell-spans.ts`, `data-grid-column-groups.ts` | 본문의 행·열 병합과 다단 머리글을 계산한다. 영역을 넘거나 편집할 수 있는 셀을 가리는 병합은 푼다. |
+| `data-grid-row-groups.ts`, `data-grid-aggregates.ts`, `data-grid-totals.tsx` | 행을 묶고 소계와 집계 행의 값을 계산한다. 받지 않은 서버 행은 추정하지 않는다. |
+| `data-grid-column-menu.tsx` | 머리글 메뉴의 작업을 기존 정렬, 필터, 고정, 숨김과 너비 상태에 연결한다. |
+| `data-grid-column-window.ts` | 가로 스크롤에 따라 렌더링할 열을 바꾸고 보던 행의 위치를 유지한다. |
 | `data-grid-viewport.ts`, `data-grid-virtual.ts` | 영역 너비와 스크롤을 관찰하고 화면에 필요한 행과 포커스가 있는 행을 유지한다. |
 | `data-grid-layout-focus.ts` | 너비가 바뀌어 표와 카드가, 너비나 선택이 바뀌어 내보내기 버튼과 메뉴가 교체될 때 포커스를 같은 행과 열의 동작으로 옮긴다. 같은 동작이 없으면 그 행의 다른 컨트롤, 스크롤 영역 순서로 옮긴다. |
 | `data-grid-view.ts` | 표와 카드에 전달할 데이터, 상태와 셀 표시 함수의 계약을 정의한다. |
-| `data-grid-view-settings.ts` | 저장한 열 배치를 현재 열에 맞추고 비교한다. 사용자와 화면별 저장소는 앱에서 관리한다. |
+| `data-grid-view-settings.ts` | 저장한 열 배치를 현재 열에 맞추고 비교한다. 이름을 붙인 보기의 저장소는 앱에서 관리한다. |
+| `data-grid-storage.ts` | `storageKey`를 지정했을 때만 저장값을 속성으로 넣고 바뀐 설정을 저장한다. 그리드 본체는 저장 여부를 알지 못하고, 앱이 제어하는 값은 저장만 한다. 마운트할 때는 쓰지 않는다. |
 | `DataGridTable.tsx`, `DataGridCards.tsx` | 같은 결과를 표 또는 카드로 표현한다. |
 
 행 계산은 React나 DOM에 의존하지 않는다. 표와 카드에서 데이터를 다시 조회하거나

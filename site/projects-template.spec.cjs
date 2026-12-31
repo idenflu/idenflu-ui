@@ -181,3 +181,21 @@ test('projects: moving a card and saving the detail work with the keyboard at 32
   await expect(button(page, '알림 문구 정리')).toBeFocused();
   await audit(page);
 });
+
+test('projects: enhanced board shares the chosen owner and changes with the task list', all, async ({page}) => {
+  await page.goto('/index.html?template=projects&layout=enhanced');
+  await expect(card(page, '주문 화면 시안')).toContainText('지연');
+  const people = page.getByRole('group', {name: '담당자', exact: true});
+  await button(people, '이서연').click();
+  await expect(button(people, '이서연')).toHaveAttribute('aria-pressed', 'true');
+  await expect(card(page, '주문 API 변경')).toHaveCount(0);
+  await expect(card(page, '알림 문구 정리')).toContainText('40%');
+  await audit(page);
+  await moveCard(page, '알림 문구 정리', /완료/);
+  await expect(column(page, '^완료').getByRole('listitem').filter({hasText: '알림 문구 정리'})).toBeVisible();
+  await menu(page, '목록');
+  await expect(row(page, '알림 문구 정리')).toContainText('100%');
+  await expect(row(page, '주문 API 변경')).toHaveCount(0);
+  await button(page, '보기 초기화').click();
+  await expect(row(page, '주문 API 변경')).toBeVisible();
+});

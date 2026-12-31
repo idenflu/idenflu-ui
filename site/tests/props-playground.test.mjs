@@ -63,6 +63,7 @@ const combinations={
     {variant:'outline',size:'sm',disabled:true,loading:true},
   ],
   Chip:[
+    {variant:'tintedOutline',color:'primary',shape:'pill'},
     {variant:'fill',color:'success',size:'sm',shape:'pill'},
     {mode:'display',disabled:true,color:'warning'},
     {mode:'toggle'},

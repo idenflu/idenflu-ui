@@ -35,7 +35,7 @@ const drawings = [...symbolsOf(sprite).map(symbol => [nameOf(symbol.id), symbol]
 const svg = body => `<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 
 test('every symbol produces a component preserving drawing elements and attributes', () => {
-  assert.equal(drawings.length, 227);
+  assert.equal(drawings.length, 281);
   assert.deepEqual(Object.keys(icons).sort(), drawings.map(([name]) => name).sort());
   for (const [name, symbol] of drawings) {
     const component = icons[name];
@@ -197,7 +197,7 @@ test('iconNames and fillIconNames list every public name once in alphabetical or
   const ids = text => symbolsOf(text).map(symbol => symbol.id).sort();
   assert.deepEqual(iconNames, ids(sprite));
   assert.deepEqual(fillIconNames, ids(fillSprite));
-  assert.deepEqual([iconNames.length, fillIconNames.length], [205, 22]);
+  assert.deepEqual([iconNames.length, fillIconNames.length], [259, 22]);
   for (const list of [iconNames, fillIconNames]) assert.equal(new Set(list).size, list.length);
   assert.ok(fillIconNames.every(name => iconNames.includes(name)));
   // The icons entry keeps exporting components only, so apps can still iterate over it.
@@ -230,8 +230,8 @@ test('the package CSS has no icon masks or name classes', async () => {
 });
 
 test('renamed and removed icons expose only their intended component names', () => {
-  for (const name of ['PlusIcon', 'XIcon', 'XCircleIcon', 'VisibilityOffIcon', 'ExcelIcon', 'RotateIcon', 'MinusIcon', 'TrashIcon', 'UserIcon', 'ArrowRightLeftIcon', 'AsteriskSquareIcon', 'CalendarClockIcon', 'CropIcon', 'FilePenIcon', 'FolderInputIcon', 'FolderOutputIcon', 'LineHeightIcon', 'ListIcon', 'PenLineIcon', 'PlayDisabledIcon', 'RestartIcon', 'RotateAsteriskIcon', 'TableIcon', 'Table2Icon', 'TextIcon', 'TreeIcon']) assert.ok(icons[name], name);
-  for (const name of ['AddIcon', 'CloseIcon', 'CloseCircleIcon', 'ErrorCircleIcon', 'EyeOffIcon', 'MicrosoftExcelIcon', 'RefreshIcon', 'RemoveIcon', 'Trash2Icon', 'BriefcaseIcon', 'CartIcon', 'CreditCardIcon', 'CrownIcon', 'IdCardIcon', 'ReceiptIcon', 'PersonIcon']) assert.equal(icons[name], undefined, name);
+  for (const name of ['ReceiptIcon', 'CreditCardIcon', 'CsvIcon', 'PdfIcon', 'PlusIcon', 'XIcon', 'XCircleIcon', 'VisibilityOffIcon', 'ExcelIcon', 'RotateIcon', 'MinusIcon', 'TrashIcon', 'UserIcon', 'ArrowRightLeftIcon', 'AsteriskSquareIcon', 'CalendarClockIcon', 'CropIcon', 'FilePenIcon', 'FolderInputIcon', 'FolderOutputIcon', 'LineHeightIcon', 'ListIcon', 'PenLineIcon', 'PlayDisabledIcon', 'RestartIcon', 'RotateAsteriskIcon', 'TableIcon', 'Table2Icon', 'TextIcon', 'TreeIcon']) assert.ok(icons[name], name);
+  for (const name of ['AddIcon', 'CloseIcon', 'CloseCircleIcon', 'ErrorCircleIcon', 'EyeOffIcon', 'MicrosoftExcelIcon', 'RefreshIcon', 'RemoveIcon', 'Trash2Icon', 'BriefcaseIcon', 'CartIcon', 'CrownIcon', 'IdCardIcon', 'PersonIcon']) assert.equal(icons[name], undefined, name);
 });
 
 test('equipment and logistics icons are public by name and as components with readable small shapes', () => {

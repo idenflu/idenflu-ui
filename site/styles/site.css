@@ -1376,6 +1376,7 @@ input.site-state-preview-focus:hover {
   min-width: 0;
 }
 .site-grid-reference-group h3 {
+  overflow-wrap: anywhere;
   font-size: var(--ids-font-size-body);
   font-weight: var(--ids-font-weight-semibold);
 }

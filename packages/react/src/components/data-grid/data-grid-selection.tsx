@@ -15,6 +15,8 @@ interface SelectionOptions<T> {
   filteredRows: readonly T[];
   /** Rows of the current page. */
   shownRows: readonly T[];
+  /** Rows of the current page in the order they are listed, without the ones in collapsed groups. */
+  listedRows: readonly T[];
   getRowId: (row: T) => string;
   isRowSelectable?: (row: T) => boolean;
   selected: readonly string[];
@@ -40,7 +42,7 @@ interface SelectionOptions<T> {
  */
 export function useDataGridSelection<T>(
   root: React.RefObject<HTMLDivElement | null>,
-  {rows, filteredRows, shownRows, getRowId, rowLabel, isRowSelectable, selected, setSelected, selectable, selectOnRowClick, offersResults, remote, paginated, cards, blocked, toolbarSize, text}: SelectionOptions<T>,
+  {rows, filteredRows, shownRows, listedRows, getRowId, rowLabel, isRowSelectable, selected, setSelected, selectable, selectOnRowClick, offersResults, remote, paginated, cards, blocked, toolbarSize, text}: SelectionOptions<T>,
 ) {
   const selectedSet = React.useMemo(() => {
     const valid = new Set(selectableDataGridRowIds(rows, getRowId, isRowSelectable));
@@ -64,9 +66,10 @@ export function useDataGridSelection<T>(
   // With Shift, the selectable rows from the last toggled one take the state of this row too.
   const toggleRow = (rowId: string, range: boolean) => {
     const next = new Set(selectedSet), select = !next.has(rowId);
-    const from = range ? selectableIds.findIndex(value => value === lastToggled.current) : -1;
-    const to = selectableIds.indexOf(rowId);
-    for (const value of from < 0 ? [rowId] : selectableIds.slice(Math.min(from, to), Math.max(from, to) + 1)) {
+    // Rows that a collapsed group hides are never changed by a range drawn across it.
+    const listed = !range ? [] : listedRows === shownRows ? selectableIds : selectableDataGridRowIds(listedRows, getRowId, isRowSelectable);
+    const from = listed.findIndex(value => value === lastToggled.current), to = listed.indexOf(rowId);
+    for (const value of from < 0 ? [rowId] : listed.slice(Math.min(from, to), Math.max(from, to) + 1)) {
       if (select) next.add(value); else next.delete(value);
     }
     lastToggled.current = rowId;

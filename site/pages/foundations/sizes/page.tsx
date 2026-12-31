@@ -27,6 +27,7 @@ import {
   readLengths,
   useRootSnapshot,
 } from "../foundation-parts";
+import { DensityComparison } from "./density-comparison";
 import { DensityPresets } from "./density-presets";
 
 /** Package defaults of the table, read by size name from tokens.json. */
@@ -250,6 +251,7 @@ export function SizeDemos() {
         </p>
       </Section>
       <DensityPresets />
+      <DensityComparison />
       <Section
         id="sizes-web"
         title="Web에서 어떻게 표현하는가"

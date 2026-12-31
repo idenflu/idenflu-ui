@@ -6,7 +6,7 @@ import { Button } from '../button/Button';
 import { Chip } from '../chip/Chip';
 import { IconButton } from '../icon-button/IconButton';
 import { Checkbox } from '../selection';
-import { ColumnsIcon, DownloadIcon, ExcelIcon, FilterIcon, GridIcon, RowsComfortableIcon, RowsCompactIcon, SearchIcon, XIcon } from '../../icons';
+import { ColumnsIcon, CsvIcon, DownloadIcon, ExcelIcon, FilterIcon, GridIcon, RowsComfortableIcon, RowsCompactIcon, SearchIcon, XIcon } from '../../icons';
 import { Pagination } from '../pagination/Pagination';
 import { DecorativeRing } from '../spinner/SpinnerRing';
 import { TableCell, TableContainer, TableRow } from '../table/Table';
@@ -21,25 +21,36 @@ import { downloadDataGridXlsx } from './data-grid-xlsx-download';
 import { dataGridFileName, isDataGridColumnExported, type DataGridExportFormat } from './data-grid-file';
 import { DataGridBody, defaultVirtualHeight, virtualRowEstimate } from './data-grid-virtual';
 import { TableScrollbars } from '../table/TableScrollbars';
-import { useLocale } from '../locale/LocaleProvider';
+import { useDataGridMessages } from '../locale/data-grid-messages';
 import { dataAttributes, focusWithin } from '../../shared/forwarded-props';
 import { searchKey } from '../../shared/search-key';
 import { useFocusAfterReset } from '../../shared/use-focus-after-reset';
-import { renderDataGridCard, renderDataGridCardBar } from './DataGridCards';
-import { renderDataGridFilter, renderDataGridTable, renderDataGridTableRow } from './DataGridTable';
+import { renderDataGridCard, renderDataGridCardBar, renderDataGridCardGroup, renderDataGridCardSummary } from './DataGridCards';
+import { renderDataGridFilter, renderDataGridGroupRow, renderDataGridGroupTitle, renderDataGridSummary, renderDataGridTable, renderDataGridTableRow, type DataGridTableCells } from './DataGridTable';
+import { planDataGridSpans, spansDataGridCells, type DataGridRowBlock } from './data-grid-cell-spans';
 import { cellText, filterNumberText } from './data-grid-cell-value';
 import { moveDataGridColumn, orderDataGridColumns, resolveDataGridColumnOrder, useDataGridColumnLayout, visibleDataGridColumns } from './data-grid-column-layout';
+import { dataGridGroupTitle, nameDataGridColumns, resolveDataGridGroupPaths, resolveDataGridHeaderRows } from './data-grid-column-groups';
+import { DataGridColumnMenu, dataGridPins, resolveDataGridMenuItems, sortDataGridColumn, useDataGridMenuFocus, type DataGridPins } from './data-grid-column-menu';
 import { useDataGridColumnMove } from './data-grid-column-move';
+import { DataGridColumnWindow, type DataGridFocusArea } from './data-grid-column-window';
 import { useDataGridEditing } from './data-grid-editing';
 import { DataGridLayoutFocus } from './data-grid-layout-focus';
+import { dataGridGroupKey, dataGridItemKey, groupDataGridRows, listDataGridItems, type DataGridItem } from './data-grid-row-groups';
 import { dataGridFilterText, filterDataGridRows, hasDataGridFilter, resolveDataGridPage, resolveDataGridPageSize, resolveDataGridSorting, sliceDataGridPage, sortDataGridRows } from './data-grid-rows';
 import { useDataGridSelection } from './data-grid-selection';
 import { nextDataGridRequest } from './data-grid-server';
+import { describeDataGridGroups, summarizeDataGridRows } from './data-grid-totals';
 import { resolveDataGridToolbarOrder, type DataGridToolbarItem } from './data-grid-toolbar';
-import type { DataGridColumn, DataGridFilters, DataGridProps, DataGridSort, DataGridSortModel } from './data-grid-types';
+import type { DataGridColumn, DataGridColumnGroup, DataGridFilters, DataGridProps, DataGridSort, DataGridSortModel } from './data-grid-types';
 import { joinClass, type DataGridView, type MeasureDataGridRow } from './data-grid-view';
-import { useDataGridFocusedRow, useDataGridRetryFocus, useDataGridViewport } from './data-grid-viewport';
-export type { DataGridCellEdit, DataGridCellSaveResult, DataGridClassNames, DataGridColumn, DataGridEditorOption, DataGridEditorProps, DataGridExternalConditions, DataGridFilters, DataGridFooterContext, DataGridNumberOptions, DataGridProps, DataGridSort, DataGridSortModel } from './data-grid-types';
+import { useDataGridStorage } from './data-grid-storage';
+import { pinDataGridColumns } from './data-grid-view-settings';
+import { useDataGridFocusedRow, useDataGridRetryFocus, useDataGridSections, useDataGridViewport } from './data-grid-viewport';
+export type { DataGridAggregate, DataGridAggregateContext, DataGridColumnGroup, DataGridColumnMenuItem, DataGridRowGroup, DataGridRowGrouping, DataGridRowGroupValues, DataGridSummaryRow } from './data-grid-types';
+export { clearDataGridStorage } from './data-grid-storage';
+export type { DataGridColumnVirtualizationOptions } from './data-grid-column-window';
+export type { DataGridCellEdit, DataGridCellSaveResult, DataGridClassNames, DataGridColumn, DataGridEditorOption, DataGridEditorProps, DataGridExternalConditions, DataGridFilters, DataGridFooterContext, DataGridNumberOptions, DataGridPersistKey, DataGridProps, DataGridSort, DataGridSortModel } from './data-grid-types';
 export { isSameDataGridView, normalizeDataGridView, pinDataGridColumns, type DataGridViewSettings } from './data-grid-view-settings';
 export type { DataGridServerOptions, DataGridServerRequest } from './data-grid-server';
 export type { DataGridVirtualizationOptions } from './data-grid-virtual';
@@ -59,9 +70,11 @@ function useGridValue<T>(controlled: T | undefined, initial: T, onChange?: (valu
   };
   return [value, set] as const;
 }
+const noGroups: readonly DataGridColumnGroup[] = [], noSummary: readonly [] = [];
 const formatName = (format: DataGridExportFormat) => format === 'xlsx' ? 'Excel' : 'CSV';
 /** Identifies the criteria of a result, so a change of any of them returns to the first page. */
-const criteriaKey = (needle: string, sorting: DataGridSortModel, filters: DataGridFilters, size: number) => JSON.stringify([needle, sorting, filters, size]);
+const criteriaKey = (needle: string, sorting: DataGridSortModel, filters: DataGridFilters, size: number) =>
+  JSON.stringify([needle, sorting.map(({ columnId, direction }) => [columnId, direction]), filters, size]);
 const gridClasses = cva('idsDataGrid-root', {
   variants: {
     density: { default: 'idsDataGrid-default', compact: 'idsDataGrid-compact' },
@@ -69,13 +82,9 @@ const gridClasses = cva('idsDataGrid-root', {
     showSideBorders: { true: 'idsDataGrid-sideBorders' },
   },
 });
-/**
- * 전달한 rows를 브라우저에서 검색, 필터, 정렬하고 페이지로 나누는 데이터 표입니다. 선택은 행 ID로
- * 유지하므로 페이지나 조건을 바꿔도 남습니다. ref는 바깥 요소를 가리킵니다.
- */
-// forwardRef drops type parameters, so the cast keeps DataGrid generic over its row type.
-export const DataGrid = React.forwardRef(function DataGrid<T>({
-  id: rootId, label, hideLabel = false, rows, server, columns, getRowId, getRowLabel,
+// forwardRef drops type parameters, so the casts keep the grids generic over their row type.
+const DataGridCore = React.forwardRef(function DataGridCore<T>({
+  id: rootId, label, hideLabel = false, rows, server, columns:givenColumns, getRowId, getRowLabel,
   selectable = false, selectOnRowClick = true, isRowSelectable, selectedRowIds, defaultSelectedRowIds = [], onSelectedRowIdsChange, showSelectAllResults = false, selectionActions, toolbarActions,
   toolbarSize = 'sm', toolbarOrder,
   searchable = true, searchLabel: searchLabelProp, query: controlledQuery, defaultQuery = '', onQueryChange,
@@ -88,16 +97,19 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   hiddenColumnIds, defaultHiddenColumnIds = [], onHiddenColumnIdsChange, columnOrder, defaultColumnOrder = [], onColumnOrderChange, reorderable = false, columnWidths, defaultColumnWidths, onColumnWidthsChange,
   loading = false, error, onRetry, externalConditions, emptyMessage: emptyMessageProp, maxHeight, fillHeight = false, cardBreakpoint, scrollResetKey, className, classNames = {},
   exportable = false, exportFileName = 'data-grid.csv', exportFormats = ['csv'], exportColumns = 'visible', onCellEdit, onCellSave, editOnTab,
+  columnGroups = noGroups, columnMenu = false, pinnedColumns, onPinnedColumnsChange, virtualizedColumns = false,
+  rowGrouping, collapsedGroupIds, defaultCollapsedGroupIds = [], onCollapsedGroupIdsChange, summaryRows = noSummary, stickySummary = false,
   virtualized = false, pagination, slots: overrides, footer, onFocus, onBlur, ...rest
 }: DataGridProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
-  const text = useLocale().messages.dataGrid;
+  const text = useDataGridMessages();
   const searchLabel = searchLabelProp ?? text.search;
   const { toolbar: Toolbar, emptyState: EmptyState, pagination: PageNavigation } = overrides ?? {};
   const emptyMessage = emptyMessageProp ?? text.empty;
   const id = React.useId();
   const root = React.useRef<HTMLDivElement>(null), scroll = React.useRef<HTMLDivElement>(null);
   const header = React.useRef<HTMLTableSectionElement>(null);
-  const prepareScroll = React.useRef<((offset:number) => void) | null>(null);
+  const prepareScroll = React.useRef<((offset:number) => void) | null>(null), prepareColumns = React.useRef<((offset:number) => void) | null>(null);
+  const remeasure = React.useRef<(() => void) | null>(null);
   React.useImperativeHandle(ref, () => root.current!, []);
   const [density, setDensity] = useGridValue(controlledDensity, defaultDensity, onDensityChange);
   const [exporting, setExporting] = React.useState(false);
@@ -108,6 +120,16 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const focusAfterReset = useFocusAfterReset(() => root.current?.querySelector<HTMLElement>('.idsDataGrid-search input')
     ?? root.current?.querySelector<HTMLElement>(':is(.idsDataGrid-filterRow, .idsDataGrid-cardFilters) :is(input, button):not(:disabled)')
     ?? scroll.current ?? root.current);
+
+  // Columns carry their pinning and the titles of their groups from here on, so every control names and places them alike.
+  const [initialPins] = React.useState(() => dataGridPins(givenColumns));
+  const [internalPins, setInternalPins] = React.useState<DataGridPins | null>(null);
+  const pins = pinnedColumns ?? internalPins;
+  // Compared by content, so an app may write both of them inline without its rows being sorted again.
+  const pinKey = pins && JSON.stringify(pins), groupKey = JSON.stringify(columnGroups);
+  const groupPaths = React.useMemo(() => resolveDataGridGroupPaths(columnGroups), [groupKey]);
+  const headerTexts = React.useMemo(() => new Map(givenColumns.map(column => [column.id, column.header])), [givenColumns]);
+  const columns = React.useMemo(() => nameDataGridColumns(pins ? pinDataGridColumns(givenColumns, pins) : givenColumns, groupPaths), [givenColumns, pinKey, groupPaths]);
 
   // Criteria. The server request replaces every separate control of them.
   const request = server?.request;
@@ -136,14 +158,22 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
 
   // Rows
   const remote = !!server;
-  const filtered = React.useMemo(() => remote ? rows : sortDataGridRows(filterDataGridRows(rows, columns, needle, appliedFilters), columns, sorting), [remote, rows, columns, needle, appliedFilters, sorting]);
+  const matching = React.useMemo(() => remote ? rows : sortDataGridRows(filterDataGridRows(rows, columns, needle, appliedFilters), columns, sorting), [remote, rows, columns, needle, appliedFilters, sorting]);
+  // Groups are formed before the page is cut, so the rows of one stay together on the pages they cover.
+  const grouped = React.useMemo(() => rowGrouping && groupDataGridRows(matching, columns, rowGrouping), [matching, columns, rowGrouping]);
+  const filtered = grouped?.rows ?? matching;
   /** Rows of every page. Only the server knows them all when it sends one page. */
   const total = server ? Number.isFinite(server.rowCount) ? Math.max(0, Math.floor(server.rowCount)) : 0 : filtered.length;
   const hasError = error !== undefined && error !== null && error !== false;
   const blocked = loading || hasError;
   const { page, pageCount } = resolveDataGridPage(criteriaChanged && !request && controlledPage === undefined ? 1 : requestedPage, total, size, paginated);
   const shownRows = React.useMemo(() => paginated && !remote ? sliceDataGridPage(filtered, page, size) : filtered, [paginated, remote, filtered, page, size]);
-  const shownIds = React.useMemo(() => new Set(shownRows.map(getRowId)), [shownRows, getRowId]);
+  const [collapsed, setCollapsed] = useGridValue<readonly string[]>(collapsedGroupIds, defaultCollapsedGroupIds, ids => onCollapsedGroupIdsChange?.([...ids]));
+  const shownPaths = React.useMemo(() => grouped && (paginated && !remote ? sliceDataGridPage(grouped.paths, page, size) : grouped.paths), [grouped, paginated, remote, page, size]);
+  /** The lines of the page: its rows, and the titles of their groups. */
+  const items = React.useMemo(() => listDataGridItems(shownRows, getRowId, shownPaths, new Set(collapsed)), [shownRows, getRowId, shownPaths, collapsed]);
+  const listedRows = React.useMemo(() => shownPaths ? items.flatMap(item => item.group ? [] : [item.row]) : shownRows, [items, shownPaths, shownRows]);
+  const listedKeys = React.useMemo(() => new Set(items.map(dataGridItemKey)), [items]);
   const count = blocked ? 0 : total, hasRows = !blocked && shownRows.length > 0;
   // The page is gone and the last one is being requested, so an empty result would be wrong.
   const waiting = loading || (remote && !blocked && !hasRows && count > 0 && requestedPage > pageCount);
@@ -163,6 +193,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     return [ids, [...columns].sort((a, b) => ranks.get(a.id)! - ranks.get(b.id)!)];
   }, [columns, savedOrder]);
   const visibleColumns = React.useMemo(() => visibleDataGridColumns(columns, hidden, orderedColumns), [columns, hidden, orderedColumns]);
+  const visibleIds = visibleColumns.map(column => column.id);
   const [viewportWidth, narrow, compactTools] = useDataGridViewport(root, scroll, cardBreakpoint, scrollResetKey);
   const layout = useDataGridColumnLayout(visibleColumns, selectable, viewportWidth, columnWidths, defaultColumnWidths, onColumnWidthsChange);
   const columnCount = Math.max(1, visibleColumns.length + (selectable ? 1 : 0));
@@ -185,21 +216,28 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   });
 
   const rowLabel = (row: T) => String(getRowLabel ? getRowLabel(row) : getRowId(row));
-  const { editing, cards, keepsDraft, refusalCount, renderEditor, renderEditButton, saveMessage } = useDataGridEditing(root, scroll, {getRowId, rowLabel, onCellEdit, onCellSave, narrow, text, editOnTab, rows:shownRows, columns:visibleColumns});
-  const [focusedRowId, focusCapture, leaveRow] = useDataGridFocusedRow(root, scroll, shownIds, blocked);
+  const { editing, cards, keepsDraft, refusalCount, renderEditor, renderEditButton, saveMessage } = useDataGridEditing(root, scroll, {getRowId, rowLabel, onCellEdit, onCellSave, narrow, text, editOnTab, rows:listedRows, columns:visibleColumns});
+  const [focusedRowId, focusCapture, leaveRow] = useDataGridFocusedRow(root, scroll, listedKeys, blocked, dataGridGroupKey, rowId => {
+    // The outermost collapsed group is the only one of its groups whose title is still shown.
+    const index = shownPaths ? shownRows.findIndex(row => getRowId(row) === rowId) : -1;
+    const group = shownPaths?.[index]?.find(item => collapsed.includes(item.id));
+    return group && [...root.current?.querySelectorAll<HTMLElement>('[data-grid-group-toggle]') ?? []].find(element => element.dataset.gridGroupToggle === group.id);
+  });
   const keepRowIds = React.useMemo(() => [...new Set([editing?.rowId, focusedRowId].filter((value): value is string => value != null))], [editing?.rowId, focusedRowId]);
 
-  const columnMove = useDataGridColumnMove(reorderable && !cards, scroll, visibleColumns, text, (...move) => setOrder(moveDataGridColumn(fullOrder, ...move)));
+  const columnMove = useDataGridColumnMove(reorderable && !cards, scroll, visibleColumns, text, (...move) => setOrder(moveDataGridColumn(fullOrder, ...move)), layout.places);
+  const [menuColumnId, focusFromMenu] = useDataGridMenuFocus(root, scroll, visibleIds);
 
   // Selection
   const [selected, setSelected] = useGridValue<readonly string[]>(selectedRowIds, defaultSelectedRowIds, values => onSelectedRowIdsChange?.([...values]));
   const { selectedSet, clearSelection, selectedOnPage, rowProps, checkbox, selectAll, scope } = useDataGridSelection(root, {
-    rows, filteredRows:filtered, shownRows, getRowId, rowLabel, isRowSelectable, selected, setSelected, selectable, selectOnRowClick,
+    rows, filteredRows:filtered, shownRows, listedRows, getRowId, rowLabel, isRowSelectable, selected, setSelected, selectable, selectOnRowClick,
     offersResults:selectable && showSelectAllResults && paginated && !blocked && !remote, remote, paginated, cards, blocked, toolbarSize, text,
   });
   const selectedCount = selectable ? selectedSet.size : 0;
-  const footerSelectedRows = React.useMemo(() => typeof footer === 'function' && selectedCount
-    ? rows.filter(row => selectedSet.has(getRowId(row))) : [], [footer, selectedCount, selectedSet, rows, getRowId]);
+  const usesSelectedRows = typeof footer === 'function' || summaryRows.some(row => row.scope === 'selected');
+  const footerSelectedRows = React.useMemo(() => usesSelectedRows && selectedCount
+    ? rows.filter(row => selectedSet.has(getRowId(row))) : [], [usesSelectedRows, selectedCount, selectedSet, rows, getRowId]);
 
   const virtualMaxHeight = typeof maxHeight === 'number'
     ? Number.isFinite(maxHeight) && maxHeight > 0 ? maxHeight : defaultVirtualHeight
@@ -210,7 +248,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   // It still grows and shrinks to a parent with a height, but without one the rows would
   // stretch the viewport until every row is on screen and rendered.
   const viewportBasis = virtualEnabled && fillHeight && maxHeight === undefined
-    && shownRows.length * virtualRowEstimate(virtualOptions, density, cards) > defaultVirtualHeight ? defaultVirtualHeight : undefined;
+    && items.length * virtualRowEstimate(virtualOptions, density, cards) > defaultVirtualHeight ? defaultVirtualHeight : undefined;
   const sizes = [...new Set([...pageSizeOptions.filter(value => Number.isInteger(value) && value > 0), size])].sort((a, b) => a - b);
   const anyFilters = columns.some(column => column.filter);
   const activeFilters = columns.some(column => column.filter && hasDataGridFilter(appliedFilters[column.id]));
@@ -221,7 +259,8 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     const value = filterRowVisible && visibleColumns.includes(column) ? '' : dataGridFilterText(column, appliedFilters[column.id], text, bound => filterNumberText(column, bound));
     return value ? [{column, text: value}] : [];
   });
-  const headerRows = filterRowVisible ? 2 : 1;
+  const headerCells = React.useMemo(() => resolveDataGridHeaderRows(layout.places, groupPaths), [layout.places, groupPaths]);
+  const headerRows = headerCells.length + (filterRowVisible ? 1 : 0);
 
   /** Every change of the criteria by the user. Any of them returns to the first page. */
   const changeConditions = (next: Partial<Conditions>) => {
@@ -251,8 +290,22 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     if (editing && next.includes(editing.columnId) && keepsDraft()) return;
     setHidden(next);
   };
+  /** Without a callback the grid keeps the pins itself. With only the callback the app applies them to its columns. */
+  const changePins = (next: Record<string, 'start' | 'end'>) => {
+    if (!pinnedColumns && !onPinnedColumnsChange) setInternalPins(next);
+    onPinnedColumnsChange?.(next);
+  };
+  const currentPins = {...pinnedColumns ?? dataGridPins(columns)};
+  const pinColumn = (columnId: string, edge: 'start' | 'end' | null) => {
+    if (keepsDraft()) return;
+    const next = {...currentPins};
+    if (edge) next[columnId] = edge; else delete next[columnId];
+    changePins(next);
+    focusFromMenu({columnId, target:'menu', neighbors:[]});
+  };
   const resetColumns = () => {
     changeHidden(initialHidden);
+    if ((pinnedColumns || onPinnedColumnsChange || internalPins) && JSON.stringify(Object.entries(currentPins).sort()) !== JSON.stringify(Object.entries(initialPins).sort())) changePins(initialPins);
     if (reorderable && JSON.stringify(savedOrder) !== JSON.stringify(initialOrder)) setOrder(initialOrder);
   };
   const enabledExportFormats=exportable?[...new Set(exportFormats.filter(format=>format==='csv'||format==='xlsx'))]:[];
@@ -306,6 +359,9 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     return column.truncate && !cards ? <DataGridTruncatedCell columnId={column.id} action={editButton}>{content}</DataGridTruncatedCell> : <div className="idsDataGrid-cellContent" data-grid-column-id={column.id}><span>{content}</span>{editButton}</div>;
   };
   const position = (rowIndex: number) => (paginated ? (page - 1) * size : 0) + rowIndex + 1;
+  /** Position of a line for assistive technology, which counts group titles as rows of their own. */
+  const linePosition = (index: number) => shownPaths ? index + 1 : position(index);
+  const lineCount = shownPaths ? items.length : total;
   const renderFilter = (column: DataGridColumn<T>) =>
     renderDataGridFilter(column, filters[column.id], toolbarSize, text, (value, typing) => changeFilter(column.id, value, typing), refusalCount);
   const ownConditions = !!(needle || activeFilters);
@@ -348,21 +404,78 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     if (!paginated || disabled || !Number.isInteger(next) || next < 1 || next > pageCount || next === page || keepsDraft()) return;
     requestPage(next);
   };
+  /** Opens the filter row when it is switched off, so the menu can lead to an input in it. */
+  const goToFilter = (columnId: string) => {
+    if (!filtersEnabled) { if (keepsDraft()) return; setColumnFiltersEnabled(true); }
+    focusFromMenu({columnId, target:'filter', neighbors:[]});
+  };
+  const renderMenu = (column: DataGridColumn<T>, index: number) => {
+    const menuItems = resolveDataGridMenuItems(column, columnMenu, showColumnVisibility);
+    return menuItems.length > 0 && <DataGridColumnMenu name={column.header} items={menuItems} text={text} sorting={sorting} columnId={column.id} pinned={column.pinned}
+      filtered={!!column.filter && hasDataGridFilter(appliedFilters[column.id])} last={visibleColumns.length === 1} width={layout.widthState(column)} disabled={disabled}
+      onSort={direction => { if (!keepsDraft()) changeConditions({sortModel:sortDataGridColumn(sorting, column.id, direction)}); }}
+      onFilter={action => { if (action === 'focus') goToFilter(column.id); else changeFilter(column.id, ''); }}
+      onPin={edge => pinColumn(column.id, edge)}
+      onHide={() => {
+        if (keepsDraft()) return;
+        changeHidden([...hidden, column.id]);
+        focusFromMenu({columnId:column.id, target:'menu', neighbors:[...visibleIds.slice(index + 1), ...visibleIds.slice(0, index).reverse()]});
+      }}
+      onWidth={action => {
+        if (action === 'focus') focusFromMenu({columnId:column.id, target:'separator', neighbors:[]});
+        else if (action === 'reset') layout.resetWidth(column); else layout.stepWidth(column, index, action);
+      }} />;
+  };
   const endPinned = !cards && !layout.pinningReleased && layout.pinnedEndWidth > 0;
   const showFooter = footer === undefined || (footerContent != null && typeof footerContent !== 'boolean');
 
+  const toggleGroup = (groupId: string) => {
+    const closing = !collapsed.includes(groupId);
+    // Rows inside a closed group are not rendered, and neither would be a draft in one of them.
+    if (closing && editing && grouped?.paths.some((path, index) => path.some(group => group.id === groupId) && getRowId(grouped.rows[index]) === editing.rowId) && keepsDraft()) return;
+    setCollapsed(closing ? [...collapsed, groupId] : collapsed.filter(value => value !== groupId));
+  };
+  // One page of a server is the whole result only when nothing was left out of it.
+  const partial = remote && total > rows.length;
+  const describeGroup = React.useMemo(() => rowGrouping && describeDataGridGroups(columns, rowGrouping, partial, text), [columns, rowGrouping, partial, text]);
+  const summaries = React.useMemo(() => hasRows && summaryRows.length ? summarizeDataGridRows(columns, summaryRows, {
+    page:{rows:shownRows, count:shownRows.length},
+    filtered:{rows:partial ? undefined : filtered, count:total},
+    selected:{rows:footerSelectedRows.length === selectedCount ? footerSelectedRows : undefined, count:selectedCount},
+  }, text) : [], [hasRows, summaryRows, columns, shownRows, partial, filtered, total, footerSelectedRows, selectedCount, text]);
+  const editable = !!(onCellEdit || onCellSave);
+  const spanCells = React.useMemo(() => !cards && spansDataGridCells(visibleColumns) ? planDataGridSpans(items, visibleColumns, layout.places, editable) : undefined, [cards, items, visibleColumns, layout.places, editable]);
+  const columnWindowed = virtualizedColumns !== false && !cards;
+  // Sections that stick are only measured for the features that place something between them.
+  useDataGridSections(scroll, !cards && (stickySummary || !!spanCells || headerCells.length > 1 || columnWindowed), `${hasRows} ${headerRows} ${summaries.length} ${stickySummary}`);
+  const hasStop = React.useCallback((index: number, area: DataGridFocusArea) => {
+    const column = visibleColumns[index];
+    return area === 'header' || (area === 'filter' ? !!column.filter : !!(column.editable || column.cell || column.truncate));
+  }, [visibleColumns]);
+
   const bodyProps = {
-    enabled:virtualEnabled && hasRows, rows:shownRows, getRowId, scrollRef:scroll, headerRef:header, prepareScrollRef:prepareScroll,
-    keepRowIds, options:virtualOptions, density, headerRows, maxHeight:virtualMaxHeight, columnCount, ...focusCapture,
+    enabled:virtualEnabled && hasRows, rows:items, getRowId:dataGridItemKey, scrollRef:scroll, headerRef:header, prepareScrollRef:prepareScroll,
+    keepRowIds, options:virtualOptions, density, headerRows, groupRows:headerCells.length - 1, remeasureRef:remeasure, partialColumns:columnWindowed, maxHeight:virtualMaxHeight, columnCount, ...focusCapture,
     resetKey:JSON.stringify([criteria, paginated ? page : 'all', virtualEnabled && [blocked, !cards && headerRows], scrollResetKey]),
     measureKey:JSON.stringify([density, layout.widths, visibleColumns.map(column => column.id), headerRows]),
   };
   // A hidden column that sorts the rows stays in the list, so its order can be seen and changed.
   const sortColumns = cards ? orderedColumns.filter(column => column.sortable !== false && (visibleColumns.includes(column) || column.id === sort?.columnId)) : [];
   const view: DataGridView<T> = {id, label, columns:visibleColumns, getRowId, classNames, sorting, onSort:sortModel => { if (!keepsDraft()) changeConditions({sortModel}); }, toolbarSize, disabled, text, selectAll, checkbox, value:renderValue};
-  const renderRow = (row: T, rowIndex: number, measure?: MeasureDataGridRow) => cards
-    ? renderDataGridCard(view, row, {...rowProps(row), ...(virtualEnabled && {'data-index':rowIndex, 'aria-setsize':total, 'aria-posinset':position(rowIndex)})}, measure)
-    : renderDataGridTableRow(view, layout, row, {...rowProps(row), ...(virtualEnabled && {'data-index':rowIndex, 'aria-rowindex':position(rowIndex) + headerRows})}, measure);
+  const renderRow = (cells: DataGridTableCells<T>) => (item: DataGridItem<T>, index: number, block: DataGridRowBlock, measure?: MeasureDataGridRow) => {
+    const place = !virtualEnabled ? undefined : cards
+      ? {'data-index':index, 'aria-setsize':lineCount, 'aria-posinset':linePosition(index)} : {'data-index':index, 'aria-rowindex':linePosition(index) + headerRows};
+    if (item.group) {
+      const title = describeGroup!(item), label = renderDataGridGroupTitle(title, item, toggleGroup), props = {key:item.key, ...{'data-grid-group-id':item.group.id}, ...place};
+      return cards ? renderDataGridCardGroup(view, title, label, props, measure) : renderDataGridGroupRow(view, cells, title, label, props, measure);
+    }
+    const {row} = item, props = {...rowProps(row), ...place};
+    if (cards) return renderDataGridCard(view, row, props, measure);
+    return renderDataGridTableRow(view, cells, row, props, measure, spanCells && {
+      cells:spanCells(index, block), rowOf:({source}) => items[source].row as T, reachesEnd:({end}) => end === items.length - 1,
+      selected:({source, end}) => selectable && items.slice(source, end + 1).every(({row:member}) => member !== undefined && selectedSet.has(getRowId(member))),
+    });
+  };
 
   // Secondary tools stay neutral so the title and data read first. A pressed toggle has the
   // tint and accent edge of every pressed button, so only main actions have a solid fill.
@@ -384,14 +497,14 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     const [label, tooltip] = remote && paginated
       ? selectedOnly ? [text.exportPageSelected, text.exportPageSelectedTooltip] : [text.exportPage, text.exportPageTooltip]
       : selectedOnly ? [text.exportSelected, text.exportSelectedTooltip] : [text.exportAll, text.exportAllTooltip];
-    return iconTool(label(name), format === 'xlsx' ? <ExcelIcon /> : <DownloadIcon />, {
+    return iconTool(label(name), format === 'xlsx' ? <ExcelIcon /> : <CsvIcon />, {
       ...(selectedOnly ? {variant:'ghost'} : {color:'secondary', variant:'outline'}), disabled:!(selectedOnly ? canExportSelected : canExport), 'aria-busy':exporting || undefined, onClick:() => exportFile(format, selectedOnly),
       ...{'data-grid-export':`${selectedOnly ? 'selected' : 'all'}:${format}`},
     }, tooltip(name), format);
   });
   const exportItems = (selectedOnly: boolean) => enabledExportFormats.map(format => {
     const value = `${selectedOnly ? 'selected' : 'all'}:${format}`;
-    return <DropdownMenuItem key={value} value={value} disabled={!exporting && !(selectedOnly ? canExportSelected : canExport)} data-grid-export={value} icon={format === 'xlsx' ? <ExcelIcon /> : <DownloadIcon />}>{formatName(format)}</DropdownMenuItem>;
+    return <DropdownMenuItem key={value} value={value} disabled={!exporting && !(selectedOnly ? canExportSelected : canExport)} data-grid-export={value} icon={format === 'xlsx' ? <ExcelIcon /> : <CsvIcon />}>{formatName(format)}</DropdownMenuItem>;
   });
   /** The rows that go into the file and how many, above their formats. */
   const exportScope = (selectedOnly: boolean) => {
@@ -492,14 +605,16 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     {cards && renderDataGridCardBar(view, sortColumns)}
     <div className={joinClass('idsDataGrid-viewport', classNames.viewport)} style={{maxHeight:viewportMaxHeight, flexBasis:viewportBasis}}>
     <TableContainer data-ids-outer-frame="true" id={`${id}-scroll`} ref={scroll} className={joinClass(endPinned ? 'idsDataGrid-scroll idsDataGrid-endPinned' : 'idsDataGrid-scroll', classNames.scroll)} label={cards ? label : text.table(label)} tabIndex={cards && viewportMaxHeight === undefined && !fillHeight ? -1 : 0} aria-busy={waiting} style={{...(virtualEnabled ? {overflowAnchor:'none'} : {}), ...(layout.pinnedWidth && !cards ? {'--_ids-data-grid-pinned-width':`${layout.pinnedWidth}px`} : {}), ...(endPinned && {'--_ids-data-grid-pinned-end-width':`${layout.pinnedEndWidth}px`})} as React.CSSProperties}>
-      {cards ? !hasRows ? stateContent : <DataGridBody {...bodyProps} cards label={label} renderRow={renderRow} />
-        : renderDataGridTable(view, layout, header, {
-          size:density === 'compact' ? 'sm' : 'md', showColumnDividers,
-          'aria-rowcount':virtualEnabled ? headerRows + (hasRows ? total : 1) : undefined, 'aria-colcount':virtualEnabled ? columnCount : undefined,
-        }, filterRowVisible && renderFilter,
-        <DataGridBody {...bodyProps} renderRow={renderRow} emptyContent={!hasRows ? <TableRow key="state" aria-rowindex={virtualEnabled ? headerRows + 1 : undefined}><TableCell className="idsDataGrid-stateCell" colSpan={columnCount}>{stateContent}</TableCell></TableRow> : undefined} />, columnMove)}
+      {cards ? !hasRows ? stateContent : <><DataGridBody {...bodyProps} cards label={label} renderRow={renderRow({layout, rendered:null})} />{renderDataGridCardSummary(view, summaries)}</>
+        : <DataGridColumnWindow enabled={columnWindowed} places={layout.places} options={typeof virtualizedColumns === 'object' ? virtualizedColumns : undefined} viewportWidth={viewportWidth} scrollRef={scroll}
+          keepColumnIds={[editing?.columnId, columnMove?.movingId, menuColumnId]} hasStop={hasStop} prepareRef={prepareColumns} remeasureRef={remeasure}>{({rendered, onFocus: onTableFocus, onBlur: onTableBlur}) => renderDataGridTable(view, {layout, rendered}, {headerRef:header, tableProps:{
+          size:density === 'compact' ? 'sm' : 'md', showColumnDividers, onFocus:onTableFocus, onBlur:onTableBlur,
+          'aria-rowcount':virtualEnabled ? headerRows + (hasRows ? lineCount + summaries.length : 1) : undefined, 'aria-colcount':virtualEnabled || rendered ? columnCount : undefined,
+        }, headerRows:headerCells, headerText:column => ({group:dataGridGroupTitle(groupPaths, column.id), header:headerTexts.get(column.id) ?? column.header}), renderFilter:filterRowVisible && renderFilter, menu:renderMenu,
+        summary:renderDataGridSummary(view, {layout, rendered}, summaries, stickySummary, virtualEnabled ? headerRows + lineCount + 1 : undefined), move:columnMove,
+        body:<DataGridBody {...bodyProps} renderRow={renderRow({layout, rendered})} emptyContent={!hasRows ? <TableRow key="state" aria-rowindex={virtualEnabled ? headerRows + 1 : undefined}><TableCell className="idsDataGrid-stateCell" colSpan={columnCount}>{stateContent}</TableCell></TableRow> : undefined} />})}</DataGridColumnWindow>}
     </TableContainer>
-    <TableScrollbars key={cards ? 'cards' : 'table'} enabled={hasRows} headerRef={header} scrollRef={scroll} prepareScrollRef={prepareScroll} viewportWidth={viewportWidth} controls={`${id}-scroll`} label={label} />
+    <TableScrollbars key={cards ? 'cards' : 'table'} enabled={hasRows} headerRef={header} scrollRef={scroll} prepareScrollRef={prepareScroll} prepareInlineScrollRef={prepareColumns} footerClassName="idsDataGrid-scrollbarFooter" viewportWidth={viewportWidth} controls={`${id}-scroll`} label={label} />
     </div>
     {footer !== undefined && footerStatus}
     {showFooter && <div className={joinClass(`idsDataGrid-footer${footer === undefined ? '' : ' idsDataGrid-customFooter'}`, classNames.footer)}>
@@ -513,6 +628,23 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     </div>}
     <DataGridLayoutFocus layout={`${cards} ${exportMenu}`} exportLayout={joinedMenu} rootRef={root} scrollRef={scroll} leaveRow={leaveRow} />
   </div>;
+}) as <T>(
+  props: DataGridProps<T> & React.RefAttributes<HTMLDivElement>
+) => React.ReactElement | null;
+
+function StoredDataGrid<T>({storageKey, gridRef, ...props}: DataGridProps<T> & {storageKey: string; gridRef: React.ForwardedRef<HTMLDivElement>}) {
+  const [stored, key] = useDataGridStorage<T>(storageKey, props);
+  return <DataGridCore key={key} {...stored} ref={gridRef} />;
+}
+
+/**
+ * 전달한 rows를 브라우저에서 검색, 필터, 정렬하고 페이지로 나누는 데이터 표입니다. 선택은 행 ID로
+ * 유지하므로 페이지나 조건을 바꿔도 남습니다. ref는 바깥 요소를 가리킵니다.
+ */
+export const DataGrid = React.forwardRef(function DataGrid<T>(props: DataGridProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
+  const {storageKey} = props;
+  // Another key is another user or screen, so nothing of the grid before it may stay.
+  return storageKey ? <StoredDataGrid key={storageKey} {...props} storageKey={storageKey} gridRef={ref} /> : <DataGridCore {...props} ref={ref} />;
 }) as <T>(
   props: DataGridProps<T> & React.RefAttributes<HTMLDivElement>
 ) => React.ReactElement | null;

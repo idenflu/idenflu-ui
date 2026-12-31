@@ -158,6 +158,55 @@ body {
   border-radius: var(--ids-control-radius);
 }
 
+/*
+ * 표면 스타일입니다. html의 data-surface-style이 flat이면 바탕과 패널의 명도 차이로, shadow면
+ * 그림자로 영역을 나눕니다. 지정하지 않거나 outline이면 선으로 나눕니다. 인쇄할 때와 고대비
+ * 모드에서는 배경과 그림자가 보이지 않으므로 선을 그대로 둡니다.
+ */
+@media screen and (forced-colors: none) {
+  :root:is([data-surface-style="flat"], [data-surface-style="shadow"]) .app-surfaces {
+    background: var(--ids-surface);
+
+    & .app-header {
+      border-bottom-color: transparent;
+      background: var(--ids-surface-raised);
+    }
+
+    & :is(.app-panel, .app-surface) {
+      border-color: transparent;
+      background: var(--ids-surface-raised);
+    }
+  }
+
+  /* 다크 테마는 바탕, 패널 순서로 밝아집니다. */
+  :root[data-theme="dark"]:is([data-surface-style="flat"], [data-surface-style="shadow"]) .app-surfaces {
+    background: var(--ids-canvas);
+  }
+
+  :root[data-surface-style="shadow"] {
+    --app-shadow: var(--ids-shadow-card-medium);
+  }
+
+  :root[data-surface-style="shadow"][data-shadow-strength="weak"] {
+    --app-shadow: var(--ids-shadow-card-weak);
+  }
+
+  :root[data-surface-style="shadow"][data-shadow-strength="strong"] {
+    --app-shadow: var(--ids-shadow-card-strong);
+  }
+
+  /* 기본형의 그림자 스타일에만 별도 모서리를 씁니다. 응용형과 브랜드 테마는 선택한 값을 유지합니다. */
+  :root[data-surface-style="shadow"]:not([data-brand]):has(.app-surfaces:not(.app-enhanced)) {
+    --ids-control-radius: 4px;
+    --app-radius: 8px;
+  }
+
+  :root[data-surface-style="shadow"] .app-surfaces :is(.app-panel, .app-surface) {
+    border-radius: var(--app-radius, var(--ids-control-radius));
+    box-shadow: var(--app-shadow);
+  }
+}
+
 /* 왼쪽 목록과 오른쪽 상세를 나란히 둡니다. */
 .app-split {
   display: grid;

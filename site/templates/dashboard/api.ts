@@ -3,7 +3,7 @@ import { Rejection, respond } from "../shared/server";
 import { branches, createDays, popularItems, tasks as sampleTasks, type Day, type Task } from "./data";
 import { sum, type Totals } from "./rules";
 
-export type Point = { key: string; label: string; detail: string; amount: number; previous: number };
+export type Point = Totals & { key: string; label: string; detail: string; previous: number };
 export type BranchResult = Totals & { id: string; name: string; previous: Totals; target: number };
 export type Summary = {
   total: Totals;
@@ -49,7 +49,7 @@ export function createDashboardApi(empty: boolean) {
         const label = short(range[0]);
         points.push({
           key: range[0], label, detail: step === 1 ? `${weekdays[weekdayOf(range[0])]}요일` : `${label}–${short(range[range.length - 1])}`,
-          amount: sum(pick(range, branch)).amount, previous: sum(pick(before.slice(index, index + step), branch)).amount,
+          ...sum(pick(range, branch)), previous: sum(pick(before.slice(index, index + step), branch)).amount,
         });
       }
       return {

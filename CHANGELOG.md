@@ -1,5 +1,24 @@
 # 변경 이력
 
+## 0.28.0
+
+### 추가
+
+- Chip에 tintedOutline 외형을 추가한다 (`6ab5215`)
+- 표의 구성과 집계를 확장하고 검색과 선택 입력을 보강한다 (`e3c7736`)
+- DataGrid에서 사용자별 표 설정을 저장하고 복원한다 (`59aead9`)
+- 파이와 도넛에서 가리킨 조각만 선명하게 둔다 (`130806b`)
+- 업무와 편집에 쓰는 아이콘 54종을 공개한다 (`1098fa3`)
+
+### 수정
+
+- 파이와 도넛의 바깥 라벨 연결선을 수평으로 잇는다 (`80771b0`)
+
+### 기타
+
+- 화면 밀도에 맞춰 표 머리글의 높이를 조정한다 (`14ed60b`)
+- 테마별로 안내색과 상태 그래픽의 대비를 맞춘다 (`c1cf2c4`)
+
 ## 0.27.0 — 2026-12-30
 
 게시일 2026-12-30 (KST) · 원본 main [`bb8ab8b`](https://github.com/idenflu/idenflu-ui/commit/bb8ab8ba1d33fdf415c85815ca00eb4aa34abcad) · 게시 커밋 [`f3270c1`](https://github.com/idenflu/idenflu-ui/commit/f3270c139c5972d8009b2ad9b59310796a627be0) · [실행 기록](https://github.com/idenflu/idenflu-ui/actions/runs/52753067901)

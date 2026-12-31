@@ -17,10 +17,6 @@
   --_ids-chart-dimmed-share: 50%;
   /* Some colors are nearly as light as each other here, so a gap keeps slices apart without color. */
   --_ids-pie-gap: 2px;
-  /* Mixed into the slice at the pointer. Numbers on the default colors then need one color. */
-  --_ids-pie-shade: black;
-  --_ids-pie-shade-share: 18%;
-  --_ids-pie-on-shade: var(--ids-color-white);
 }
 
 @scope ([data-theme="dark"]) to ([data-theme="light"]) {
@@ -34,9 +30,6 @@
     --_ids-chart-on-deep: var(--ids-color-ink);
     --_ids-chart-fill-share: 19%;
     --_ids-pie-gap: 0px;
-    --_ids-pie-shade: white;
-    --_ids-pie-shade-share: 27%;
-    --_ids-pie-on-shade: var(--ids-color-ink);
   }
 }
 
@@ -501,15 +494,12 @@
       }
     }
 
-    /* A dimmed bar is close to the card. */
+    /* The dimmed shapes move toward the card color. */
     @media screen and (forced-colors: none) {
-      :where(&) .idsBarChart-inside:where([data-dimmed="true"]) {
+      :where(&) .idsBarChart-inside:where([data-dimmed="true"]),
+      :where(& [data-dimmed="true"]) > .idsPieChart-label {
         fill: var(--ids-text);
       }
-    }
-
-    :where(& [data-active="true"]:not([data-selected="true"])) > .idsPieChart-label {
-      fill: var(--_ids-pie-on-shade);
     }
   }
 
@@ -677,13 +667,14 @@
 }
 
 /*
- * While the mouse or the keyboard is on a legend button, its series keeps its color and the others
+ * While pointing at a slice or focusing a legend button, its color stays unchanged and the others
  * move toward the card. The colors are mixed instead of made transparent, so nothing shows through a
  * bar or a line and the numbers inside the bars still get the black or white that suits them.
  * Paper keeps every series as it is.
  */
 @media screen and (forced-colors: none) {
-  :is(.idsBarChart-bar, .idsBarChart-hatchLine, .idsBarChart-inside):where([data-dimmed="true"]) {
+  :is(.idsBarChart-bar, .idsBarChart-hatchLine, .idsBarChart-inside):where([data-dimmed="true"]),
+  :where([data-dimmed="true"]) > :is(.idsPieChart-slice, .idsPieChart-label) {
     --_ids-bar-paint: color-mix(in srgb, var(--_ids-bar-fill) var(--_ids-chart-dimmed-share), var(--ids-chart-surface, var(--ids-surface-raised)));
   }
 
@@ -899,15 +890,11 @@
 .idsPieChart-slice,
 .idsPieChart-label {
   --_ids-bar-fill: var(--_ids-chart-series);
-
-  :where([data-active="true"]:not([data-selected="true"])) > & {
-    --_ids-bar-fill: color-mix(in srgb, var(--_ids-chart-series), var(--_ids-pie-shade) var(--_ids-pie-shade-share));
-  }
 }
 
 .idsPieChart-slice {
-  fill: var(--_ids-bar-fill);
-  stroke: var(--_ids-bar-fill);
+  fill: var(--_ids-bar-paint, var(--_ids-bar-fill));
+  stroke: var(--_ids-bar-paint, var(--_ids-bar-fill));
 
   @media screen and (prefers-reduced-motion: no-preference) {
     &:where([data-moves="true"]) {
@@ -1119,9 +1106,9 @@
   --_ids-chart-zone: var(--ids-chart-reference, var(--ids-text-secondary));
   stroke: var(--_ids-chart-zone);
 
-  &:where([data-tone="success"]) { --_ids-chart-zone: var(--ids-success); }
-  &:where([data-tone="warning"]) { --_ids-chart-zone: var(--ids-warning); }
-  &:where([data-tone="danger"]) { --_ids-chart-zone: var(--ids-danger); }
+  &:where([data-tone="success"]) { --_ids-chart-zone: var(--ids-success-graphic); }
+  &:where([data-tone="warning"]) { --_ids-chart-zone: var(--ids-warning-graphic); }
+  &:where([data-tone="danger"]) { --_ids-chart-zone: var(--ids-danger-graphic); }
 
   @media (forced-colors: active) { stroke: CanvasText; }
 }

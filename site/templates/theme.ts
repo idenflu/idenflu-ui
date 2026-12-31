@@ -1,6 +1,6 @@
 import tokens from "@idenflu/idf-ui-react/tokens.json";
 import { motionNames } from "../motion";
-import { surfaceText } from "../surface";
+import { surfaceNames, surfaceText, type SurfaceStyle } from "../surface";
 import { chartNumber, chartVariables } from "../theme-editor/chart-palette";
 import { densityNames, modeNames, modes } from "../theme-editor/labels";
 import {
@@ -19,12 +19,27 @@ import type { TemplateId } from "./catalog";
  */
 export type ProjectFiles = Readonly<Record<string, string>>;
 
-/** The settings travel in the address, so a reload or a shared link shows the same theme. */
-export function templateAddress(id: TemplateId, settings: ThemeSettings | null, followed?: string) {
-  if (!settings) return `?template=${id}`;
-  const params = new URLSearchParams({ template: id, theme: themeAddressText(settings) });
-  if (followed) params.set("follow", followed);
+/** The surface style a theme has by itself. The package default is outline. */
+export const themeSurface = (settings: ThemeSettings | null): SurfaceStyle => settings?.surfaceStyle ?? "outline";
+
+/** A surface style chosen for one template replaces the one of its theme. */
+export const withSurface = (settings: ThemeSettings | null, surface: SurfaceStyle | null) =>
+  settings && surface ? { ...settings, surfaceStyle: surface } : settings;
+
+/** The settings travel in the address, so a reload or a shared link shows the same theme and surface style. */
+export function templateAddress(id: TemplateId, settings: ThemeSettings | null, followed?: string, surface?: SurfaceStyle | null, enhanced = false) {
+  const params = new URLSearchParams({ template: id });
+  if (settings) params.set("theme", themeAddressText(settings));
+  if (settings && followed) params.set("follow", followed);
+  if (surface) params.set("surface", surface);
+  if (enhanced) params.set("layout", "enhanced");
   return `?${params}`;
+}
+
+/** The surface style of an address, or null for the one its theme has. */
+export function requestedSurface(params: URLSearchParams): SurfaceStyle | null {
+  const requested = params.get("surface");
+  return (Object.keys(surfaceNames) as SurfaceStyle[]).find((surface) => surface === requested) ?? null;
 }
 
 export type RequestedTheme = { settings: ThemeSettings | null; follow: string | null } | { error: string };
@@ -35,8 +50,8 @@ export function requestedTheme(params: URLSearchParams): RequestedTheme {
   return "error" in result ? result : { settings: result.settings, follow: params.get("follow") };
 }
 
-export const projectName = (id: TemplateId, settings: ThemeSettings | null) =>
-  `idenflu-template-${id}${settings ? `-${settings.name}` : ""}`;
+export const projectName = (id: TemplateId, settings: ThemeSettings | null, surface?: SurfaceStyle | null, enhanced = false) =>
+  `idenflu-template-${id}${settings ? `-${settings.name}` : ""}${surface ? `-${surface}` : ""}${enhanced ? "-enhanced" : ""}`;
 
 const cssFile = "src/theme/theme.css";
 const jsonFile = "src/theme/theme.json";
@@ -98,13 +113,27 @@ function place(files: ProjectFiles, path: string, target: string, text: string):
   return parts.join(text);
 }
 
+/** 화면 구성은 테마와 독립적입니다. 편집한 테마에는 이미 모서리 값이 있습니다. */
+export function enhancedProject(files: ProjectFiles, radius: number | null): ProjectFiles {
+  const corners = radius === null ? "" : ` style="--ids-control-radius: ${radius}px"`;
+  return { ...files, "index.html": place(files, "index.html", '<html lang="ko"', `<html lang="ko" data-layout="enhanced"${corners}`) };
+}
+
+const htmlTag = '<html lang="ko">';
+
+/** The project of a template with the chosen surface style. Its CSS already has every style; the attribute picks one. */
+export const surfaceProject = (files: ProjectFiles, surface: SurfaceStyle): ProjectFiles => ({
+  ...files,
+  "index.html": place(files, "index.html", htmlTag, `<html lang="ko" data-surface-style="${surface}">`),
+});
+
 /** The project of a template with the theme in it. The screen sources are left as they are. */
 export function themedProject(files: ProjectFiles, settings: ThemeSettings): ProjectFiles {
   const packageStyles = "import '@idenflu/idf-ui-react/styles.css';\n";
   const changed: ProjectFiles = {
     "README.md": place(files, "README.md", "## 앱에 맞게 바꾸기\n", `${readme(settings)}## 앱에 맞게 바꾸기\n`),
     "src/main.tsx": place(files, "src/main.tsx", packageStyles, `${packageStyles}import './theme/theme.css';\n`),
-    "index.html": place(files, "index.html", '<html lang="ko">', `<html lang="ko" ${attributeText(settings)}>`),
+    "index.html": place(files, "index.html", htmlTag, `<html lang="ko" ${attributeText(settings)}>`),
   };
   return Object.fromEntries(Object.entries(files).flatMap(([path, text]) => [
     ...(path === "src/main.tsx" ? [[cssFile, templateThemeCss(settings)], [jsonFile, themeJsonFile(settings)]] : []),

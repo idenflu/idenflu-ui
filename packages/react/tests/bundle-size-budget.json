@@ -48,27 +48,28 @@
     },
     "data-grid": {
       "allowance": 1000,
-      "gzip": 75897,
+      "gzip": 91980,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/components/button": 1991,
-        "@idenflu/idf-ui-react/dist/components/chip": 1756,
-        "@idenflu/idf-ui-react/dist/components/data-grid": 65206,
-        "@idenflu/idf-ui-react/dist/components/date-picker": 13353,
-        "@idenflu/idf-ui-react/dist/components/dropdown-menu": 2751,
+        "@idenflu/idf-ui-react/dist/components/chip": 1794,
+        "@idenflu/idf-ui-react/dist/components/data-grid": 93208,
+        "@idenflu/idf-ui-react/dist/components/date-picker": 14408,
+        "@idenflu/idf-ui-react/dist/components/divider": 882,
+        "@idenflu/idf-ui-react/dist/components/dropdown-menu": 2847,
         "@idenflu/idf-ui-react/dist/components/icon-button": 595,
-        "@idenflu/idf-ui-react/dist/components/locale": 21307,
-        "@idenflu/idf-ui-react/dist/components/number-field": 12766,
-        "@idenflu/idf-ui-react/dist/components/pagination": 5741,
+        "@idenflu/idf-ui-react/dist/components/locale": 28885,
+        "@idenflu/idf-ui-react/dist/components/number-field": 12831,
+        "@idenflu/idf-ui-react/dist/components/pagination": 5772,
         "@idenflu/idf-ui-react/dist/components/popover": 1539,
-        "@idenflu/idf-ui-react/dist/components/select": 23647,
+        "@idenflu/idf-ui-react/dist/components/select": 27687,
         "@idenflu/idf-ui-react/dist/components/selection": 2425,
         "@idenflu/idf-ui-react/dist/components/spinner": 1091,
-        "@idenflu/idf-ui-react/dist/components/table": 10609,
-        "@idenflu/idf-ui-react/dist/components/text-field": 3313,
+        "@idenflu/idf-ui-react/dist/components/table": 10966,
+        "@idenflu/idf-ui-react/dist/components/text-field": 3308,
         "@idenflu/idf-ui-react/dist/components/tooltip": 2535,
-        "@idenflu/idf-ui-react/dist/icons/generated": 2803,
-        "@idenflu/idf-ui-react/dist/icons/svg-icon.js": 885,
+        "@idenflu/idf-ui-react/dist/icons/generated": 4187,
+        "@idenflu/idf-ui-react/dist/icons/svg-icon.js": 884,
         "@idenflu/idf-ui-react/dist/shared": 16613,
         "@tanstack/react-virtual": 1900,
         "@tanstack/virtual-core": 32804,
@@ -81,6 +82,7 @@
         "idsControl",
         "idsDataGrid",
         "idsDatePicker",
+        "idsDivider",
         "idsDropdownMenu",
         "idsField",
         "idsIcon",
@@ -133,20 +135,20 @@
     },
     "icon-names": {
       "allowance": 0,
-      "gzip": 996,
+      "gzip": 1233,
       "deferredGzip": 0,
       "modules": {
-        "@idenflu/idf-ui-react/dist/icons/names.js": 2555
+        "@idenflu/idf-ui-react/dist/icons/names.js": 3186
       },
       "classes": []
     },
     "icon-dynamic": {
       "allowance": 0,
-      "gzip": 8649,
+      "gzip": 10513,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/icons/dynamic.js": 281,
-        "@idenflu/idf-ui-react/dist/icons/shapes.js": 33422,
+        "@idenflu/idf-ui-react/dist/icons/shapes.js": 39358,
         "@idenflu/idf-ui-react/dist/icons/svg-icon.js": 773
       },
       "classes": [
@@ -155,12 +157,12 @@
     },
     "icon-picker": {
       "allowance": 0,
-      "gzip": 9470,
+      "gzip": 11602,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/icons/dynamic.js": 281,
-        "@idenflu/idf-ui-react/dist/icons/names.js": 2555,
-        "@idenflu/idf-ui-react/dist/icons/shapes.js": 33422,
+        "@idenflu/idf-ui-react/dist/icons/names.js": 3186,
+        "@idenflu/idf-ui-react/dist/icons/shapes.js": 39358,
         "@idenflu/idf-ui-react/dist/icons/svg-icon.js": 773
       },
       "classes": [
@@ -187,14 +189,14 @@
     },
     "gantt-route": {
       "allowance": 500,
-      "gzip": 24183,
-      "deferredGzip": 88451,
+      "gzip": 24379,
+      "deferredGzip": 89278,
       "modules": {
         "@idenflu/idf-ui-react/dist/components/button": 1989,
-        "@idenflu/idf-ui-react/dist/components/chip": 1755,
-        "@idenflu/idf-ui-react/dist/components/locale": 21091,
-        "@idenflu/idf-ui-react/dist/components/select": 23254,
-        "@idenflu/idf-ui-react/dist/components/selection": 6899,
+        "@idenflu/idf-ui-react/dist/components/chip": 1793,
+        "@idenflu/idf-ui-react/dist/components/locale": 14874,
+        "@idenflu/idf-ui-react/dist/components/select": 27397,
+        "@idenflu/idf-ui-react/dist/components/selection": 6889,
         "@idenflu/idf-ui-react/dist/components/spinner": 1090,
         "@idenflu/idf-ui-react/dist/components/text-field": 3324,
         "@idenflu/idf-ui-react/dist/icons/generated": 3447,
@@ -246,19 +248,19 @@
     },
     "editor-route": {
       "allowance": 500,
-      "gzip": 23164,
-      "deferredGzip": 30726,
+      "gzip": 23844,
+      "deferredGzip": 30630,
       "modules": {
         "@idenflu/idf-ui-react/dist/components/button": 1979,
-        "@idenflu/idf-ui-react/dist/components/chip": 1756,
-        "@idenflu/idf-ui-react/dist/components/locale": 21086,
-        "@idenflu/idf-ui-react/dist/components/select": 22988,
-        "@idenflu/idf-ui-react/dist/components/selection": 2410,
+        "@idenflu/idf-ui-react/dist/components/chip": 1794,
+        "@idenflu/idf-ui-react/dist/components/locale": 14869,
+        "@idenflu/idf-ui-react/dist/components/select": 27138,
+        "@idenflu/idf-ui-react/dist/components/selection": 2418,
         "@idenflu/idf-ui-react/dist/components/spinner": 1775,
         "@idenflu/idf-ui-react/dist/components/text-field": 3323,
-        "@idenflu/idf-ui-react/dist/icons/generated": 1561,
+        "@idenflu/idf-ui-react/dist/icons/generated": 2335,
         "@idenflu/idf-ui-react/dist/icons/svg-icon.js": 877,
-        "@idenflu/idf-ui-react/dist/shared": 8545,
+        "@idenflu/idf-ui-react/dist/shared": 8530,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -275,7 +277,7 @@
     },
     "styles": {
       "allowance": 1000,
-      "gzip": 44478,
+      "gzip": 46026,
       "deferredGzip": 0,
       "fonts": {
         "count": 1,

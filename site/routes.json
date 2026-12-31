@@ -123,11 +123,18 @@
     "searchTerms": "체크박스 라디오 토글 스위치 묶음 그룹 필수 오류 가로 배치 checkbox radio switch fieldset CheckboxGroup RadioGroup"
   },
   {
+    "route": "components/color-picker",
+    "title": "ColorPicker",
+    "group": "Components / 입력",
+    "description": "팔레트에서 색을 고르거나 색상 코드를 입력하고 투명도를 조절합니다.",
+    "searchTerms": "색상 선택 색상표 팔레트 컬러 피커 투명도 최근 색상 color picker HEX alpha"
+  },
+  {
     "route": "components/date-picker",
     "title": "DatePicker",
     "group": "Components / 입력",
     "description": "날짜를 직접 입력하거나 달력에서 선택합니다.",
-    "searchTerms": "날짜 달력 연도 월 이동 기간 빠른 선택 최근 7일 이번 달 지난달 예약 date calendar DateRangePicker DateValue DateRangeValue onValueChange startLabel endLabel min max FormData 속성 이벤트 스타일 키보드 바인딩 지역화 언어 영어 locale LocaleProvider messages useLocale 휴무일 예약 마감일 선택 제한 isDateDisabled"
+    "searchTerms": "날짜 달력 연도 월 이동 기간 빠른 선택 최근 7일 이번 달 지난달 예약 date calendar DateRangePicker DateValue DateRangeValue onValueChange startLabel endLabel min max FormData 속성 이벤트 스타일 키보드 바인딩 지역화 언어 영어 locale LocaleProvider messages useLocale 휴무일 예약 마감일 선택 제한 isDateDisabled 휴무일 예약 불가일 기간 제한"
   },
   {
     "route": "components/datetime-picker",
@@ -186,7 +193,7 @@
     "title": "Select",
     "group": "Components / 입력",
     "description": "하나 또는 여러 개의 항목을 선택합니다.",
-    "searchTerms": "선택 셀렉트 검색 복수 멀티 태그 combobox 속성 이벤트 스타일 키보드 maxVisibleTags maxVisibleLabels searchable clearable showSelectAll 선택 지우기 검색 결과 일괄 선택 해제 popupStrategy onValueChange FormData 축약 바인딩 Select SearchSelect MultiSelect 서버 검색 비동기 로딩 실패 재시도 remote async"
+    "searchTerms": "선택 셀렉트 검색 복수 멀티 태그 combobox 속성 이벤트 스타일 키보드 maxVisibleTags maxVisibleLabels searchable clearable showSelectAll 선택 지우기 검색 결과 일괄 선택 해제 popupStrategy onValueChange FormData 축약 바인딩 Select SearchSelect MultiSelect 서버 검색 비동기 로딩 실패 재시도 remote async 이어 불러오기 추가 로딩 가상 스크롤"
   },
   {
     "route": "components/slider",
@@ -282,6 +289,13 @@
     "searchTerms": "링크 텍스트 링크 본문 링크 하이퍼링크 외부 링크 새 탭 새 창 밑줄 라우터 anchor href external underline"
   },
   {
+    "route": "components/split-button",
+    "title": "SplitButton",
+    "group": "Components / 동작",
+    "description": "자주 쓰는 작업은 버튼으로 바로 실행하고 관련 작업은 옆의 메뉴에서 고릅니다.",
+    "searchTerms": "분할 버튼 스플릿 버튼 기본 동작 추가 메뉴 저장 후 계속 등록 split button dropdown"
+  },
+  {
     "route": "components/avatar",
     "title": "Avatar",
     "group": "Components / 데이터 표시",
@@ -330,7 +344,7 @@
     "title": "DataGrid",
     "group": "Components / 데이터 표시",
     "description": "데이터를 검색·필터·정렬하고 열을 조정하거나 셀을 편집합니다.",
-    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 조건부 서식 조건부서식 conditionalFormat 검색 필터 날짜 기간 필터 정렬 행 선택 컬럼 열 고정 기본 열 복원 표시 열 페이지 바로 이동 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화 DataGridCellEditor 서버 페이지 페이징 열 순서 끝 고정 보기 저장 날짜 편집 비동기 저장 숫자 형식 천 단위 금액 단위 진행률 저장값 변환 numberOptions valueFormatter valueParser valueSetter 외부 조회 조건 빈 결과 재시도"
+    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 조건부 서식 조건부서식 conditionalFormat 검색 필터 날짜 기간 필터 정렬 행 선택 컬럼 열 고정 기본 열 복원 표시 열 페이지 바로 이동 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화 DataGridCellEditor 서버 페이지 페이징 열 순서 끝 고정 보기 저장 날짜 편집 비동기 저장 숫자 형식 천 단위 금액 단위 진행률 저장값 변환 numberOptions valueFormatter valueParser valueSetter 외부 조회 조건 빈 결과 재시도 셀 병합 다단 헤더 집계 행 그룹 소계 머리글 메뉴 열 가상화 rowSpan colSpan 사용자별 설정 자동 저장 복원 초기화 storageKey persist clearDataGridStorage"
   },
   {
     "route": "components/description-list",
@@ -411,7 +425,7 @@
     "title": "TreeGrid",
     "group": "Components / 데이터 표시",
     "description": "계층을 펼치고 접으며 같은 행의 여러 값을 비교합니다.",
-    "searchTerms": "트리 그리드 계층형 표 조직 부서 계층 탐색 펼치기 접기 TreeGridColumn 행 선택 정렬 지연 로딩 하위 행 재시도"
+    "searchTerms": "트리 그리드 계층형 표 조직 부서 계층 탐색 펼치기 접기 TreeGridColumn 행 선택 정렬 지연 로딩 하위 행 재시도 하위 행 검색 상위 경로 필터"
   },
   {
     "route": "components/alert",

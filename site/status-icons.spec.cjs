@@ -41,6 +41,9 @@ test('status semantics stay consistent across chip, toast and data grid examples
   await expect(grid.locator('tbody').getByRole('button')).toHaveCount(0);
   await guide.getByRole('button',{name:'outline',exact:true}).click();
   await expect(grid.locator('tbody .idsChip-outline')).toHaveCount(10);
+  await guide.getByRole('button',{name:'tintedOutline',exact:true}).click();
+  await expect(grid.locator('tbody .idsChip-tintedOutline')).toHaveCount(10);
+  await expect(guide.locator('.idsCodeBlock-root')).toContainText('variant="tintedOutline"');
   await guide.getByRole('button',{name:'fill',exact:true}).click();
   await expect(grid.locator('tbody .idsChip-fill')).toHaveCount(10);
   // Changing the appearance keeps the status cells out of the tab order.

@@ -4,6 +4,7 @@ import { IconButton } from '../icon-button/IconButton';
 import type { DataGridMessages } from '../locale/messages';
 import { DecorativeRing } from '../spinner/SpinnerRing';
 import { CellEditor, type CellEditorHandle } from './data-grid-cell-editor';
+import { isDataGridCellEditable } from './data-grid-cell-spans';
 import { cellNumberProps, editorText, thrownMessage } from './data-grid-cell-value';
 import type { DataGridCellEdit, DataGridColumn, DataGridProps } from './data-grid-types';
 
@@ -139,7 +140,7 @@ export function useDataGridEditing<T>(
       .then(result => settle(result?.error ? {message:text.saveRefused(result.error)} : undefined), () => settle({message:text.saveFailed}));
   };
   const canEdit = (row: T, column: DataGridColumn<T>) =>
-    !!(onCellEdit || onCellSave) && (typeof column.editable === 'function' ? column.editable(row) : !!column.editable);
+    !!(onCellEdit || onCellSave) && isDataGridCellEditable(column, row);
   // Work from the displayed page, including virtual rows not yet mounted.
   const adjacent = (row: T, column: DataGridColumn<T>, step: 1 | -1) => {
     const order = cards ? cardEditOrder(columns) : columns;

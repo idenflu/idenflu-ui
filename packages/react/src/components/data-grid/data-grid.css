@@ -1,5 +1,8 @@
 .idsDataGrid-root {
   --_ids-data-grid-header-height: 48px;
+  /* Measured heights of the whole header and of summary rows that stick to the end. */
+  --_ids-data-grid-header-size: 0px;
+  --_ids-data-grid-summary-size: 0px;
 
   display: flex;
   flex-direction: column;
@@ -70,7 +73,7 @@
     }
 
     & :where(tbody tr) {
-      &[data-selected="true"] > :where(td) {
+      &[data-selected="true"] > :where(td:not(.idsDataGrid-mergedCell)) {
         background: var(--ids-surface-selected);
       }
 
@@ -100,7 +103,7 @@
      * the space after them, so the header, the lines and the row states reach the end edge.
      * The row paints its background under it. Assistive technology still reads the real columns.
      */
-    & > :where(thead, tbody) > :where(tr:not(.idsDataGrid-virtualSpacer, :has(> .idsDataGrid-stateCell)))::after {
+    & > :where(thead, tbody, tfoot) > :where(tr:not(.idsDataGrid-virtualSpacer, :has(> .idsDataGrid-stateCell)))::after {
       content: "";
       display: table-cell;
       padding: 0;
@@ -125,7 +128,7 @@
     }
 
     @media (max-width: 600px) {
-      :where(& tbody) :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
+      :where(& tbody, & tfoot) :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
         position: static;
       }
 
@@ -137,7 +140,7 @@
 
   /* The grid measures its viewport and releases pinning while sticky columns leave no room. */
   :where(&[data-pinning="released"]) .idsDataGrid-table {
-    :where(& tbody) :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
+    :where(& tbody, & tfoot) :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
       position: static;
     }
 
@@ -201,12 +204,16 @@
   border-inline-color: var(--ids-border);
 }
 
+/*
+ * The header follows the control base height of the screen density, so it keeps its
+ * step above the body rows: 48px and 40px at the 36px default.
+ */
 .idsDataGrid-default {
-  --_ids-data-grid-header-height: 48px;
+  --_ids-data-grid-header-height: calc(var(--ids-control-base-height, 36px) + 12px);
 }
 
 .idsDataGrid-compact {
-  --_ids-data-grid-header-height: 40px;
+  --_ids-data-grid-header-height: calc(var(--ids-control-base-height, 36px) + 4px);
 }
 
 .idsDataGrid-fillHeight {
@@ -477,6 +484,8 @@
   min-height: 0;
   max-width: 100%;
   overflow: auto;
+  /* Focus and scrollIntoView stop clear of the sections that stick. */
+  scroll-padding-block: var(--_ids-data-grid-header-size) var(--_ids-data-grid-summary-size);
   border-radius: 0;
   border-block: 1px solid var(--ids-border);
   --_ids-pinned-inset: var(--_ids-data-grid-pinned-width, 0px);
@@ -502,17 +511,17 @@
    * hover tone, and hover on a selected row uses the selected hover tone.
    */
   & :where(.idsDataGrid-table tbody tr:not([data-selected="true"]):has(.idsDataGrid-editor) > td),
-  & :where(.idsDataGrid-table tbody tr:not([data-selected="true"], .idsDataGrid-virtualSpacer)):has(:focus-visible)
-    > :where(td:not(.idsDataGrid-stateCell)),
+  & :where(.idsDataGrid-table tbody tr:not([data-selected="true"], [data-grid-group-id], .idsDataGrid-virtualSpacer)):has(:focus-visible)
+    > :where(td:not(.idsDataGrid-stateCell, .idsDataGrid-mergedCell)),
   &:where(:not([data-scrolling="true"]))
-    :where(.idsDataGrid-table tbody tr:hover:not([data-selected="true"], .idsDataGrid-virtualSpacer))
-    > :where(td:not(.idsDataGrid-stateCell)) {
+    :where(.idsDataGrid-table tbody tr:hover:not([data-selected="true"], [data-grid-group-id], .idsDataGrid-virtualSpacer))
+    > :where(td:not(.idsDataGrid-stateCell, .idsDataGrid-mergedCell)) {
     background: var(--ids-surface-hover);
   }
 
   &:where(:not([data-scrolling="true"]))
     :where(.idsDataGrid-table tbody tr:hover)[data-selected="true"]
-    > :where(td:not(.idsDataGrid-stateCell)) {
+    > :where(td:not(.idsDataGrid-stateCell, .idsDataGrid-mergedCell)) {
     background: var(--ids-surface-selected-hover);
   }
 
@@ -733,7 +742,7 @@
       }
 
       /* Space that the columns leave goes before the pinned ones. */
-      & > :where(thead, tbody) > :where(tr:not(.idsDataGrid-virtualSpacer))::after {
+      & > :where(thead, tbody, tfoot) > :where(tr:not(.idsDataGrid-virtualSpacer))::after {
         position: sticky;
         inset-inline-end: var(--_ids-data-grid-pinned-end-width);
       }
@@ -953,6 +962,291 @@
   color: var(--ids-text-danger);
 }
 
+/* Header rows of column groups, and headers whose columns are not all rendered */
+
+/* The rows move as one, so no row slides over another whatever their heights are. */
+.idsDataGrid-stickyHeader {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+
+  &:where(:has([aria-expanded="true"])) {
+    z-index: 10;
+  }
+
+  :where(&) .idsDataGrid-gap {
+    background: var(--ids-surface);
+    border-bottom-color: var(--ids-border);
+  }
+}
+
+.idsDataGrid-groupHeader {
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 1px;
+    background: var(--ids-border);
+  }
+
+  /* The title follows the visible part of its columns. */
+  &:where(:not([data-pinned])) > :where(span) {
+    position: sticky;
+    inset-inline: calc(var(--_ids-pinned-inset, 0px) + var(--ids-space-04)) calc(var(--_ids-pinned-end-inset, 0px) + var(--ids-space-04));
+    display: inline-block;
+  }
+}
+
+/* Merged cells */
+
+/* The value belongs to several rows, so it takes no state of the first one. */
+.idsDataGrid-mergedCell {
+  background: var(--ids-surface-raised);
+  vertical-align: top;
+
+  &[data-selected="true"] {
+    background: var(--ids-surface-selected);
+  }
+
+  &:where([data-last="true"]) {
+    border-bottom-color: var(--ids-border);
+  }
+
+  /* Stays below the header while the rows of the value scroll. */
+  :where(&) > .idsDataGrid-cellContent {
+    position: sticky;
+    top: calc(var(--_ids-data-grid-header-size) + var(--ids-space-02));
+  }
+}
+
+/* Row groups and summary rows */
+
+.idsDataGrid-table {
+  & :where([data-grid-group-id], [data-grid-summary-id]) > :where(th, td) {
+    background: var(--ids-surface);
+    font-weight: var(--ids-font-weight-medium);
+  }
+
+  & :where([data-grid-group-id], [data-grid-summary-id])::after {
+    background: var(--ids-surface);
+  }
+}
+
+.idsDataGrid-totalLabel {
+  /* A label over scrolling columns stays in view with them. */
+  &:where(:not([data-pinned])) > :where(div) {
+    position: sticky;
+    inset-inline-start: calc(var(--_ids-pinned-inset, 0px) + var(--ids-space-04));
+    width: max-content;
+    max-width: 100%;
+  }
+}
+
+.idsDataGrid-totalValue {
+  margin-block-start: var(--ids-space-01);
+}
+
+.idsDataGrid-groupTitle {
+  --_ids-data-grid-group-level: 0;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--ids-space-02);
+  min-width: 0;
+  padding-inline-start: calc(var(--_ids-data-grid-group-level) * var(--ids-space-05));
+}
+
+.idsDataGrid-groupToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ids-space-01);
+  min-width: 0;
+  min-height: 24px;
+  margin-inline-start: calc(-1 * var(--ids-space-01));
+  padding: 0;
+  padding-inline-end: var(--ids-space-01);
+  border: 0;
+  border-radius: var(--ids-control-radius);
+  background: transparent;
+  color: var(--ids-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:where(:hover) {
+    background: var(--ids-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: 0;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 36px;
+  }
+}
+
+.idsDataGrid-groupIndicator {
+  flex: none;
+  color: var(--ids-text-secondary);
+  transition: transform var(--ids-motion-fast) var(--ids-motion-easing);
+
+  &:where(:dir(rtl)) {
+    transform: scaleX(-1);
+  }
+
+  &:where([aria-expanded="true"] > *) {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.idsDataGrid-groupCount,
+.idsDataGrid-summaryScope {
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  font-weight: var(--ids-font-weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+.idsDataGrid-summaryLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--ids-space-02);
+}
+
+.idsDataGrid-summary {
+  /* The row above draws the line between them. */
+  & > :where(tr) > :where(th, td) {
+    border-block-start: 0;
+  }
+
+  &:where([data-sticky="true"]) {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+
+    /* Rows pass below a pinned summary, so it draws its own line. */
+    & > :where(tr:first-child) > :where(th, td) {
+      border-block-start: 1px solid var(--ids-border);
+    }
+  }
+}
+
+.idsDataGrid-table > :where(tbody:has(+ .idsDataGrid-summary[data-sticky="true"])) {
+  & > :where(tr:last-child) > :where(td),
+  & > :where(tr:last-child)::after,
+  & > :where(tr) > :where([data-last="true"]) {
+    border-bottom-color: transparent;
+  }
+}
+
+/* The summary continues below the scrollbar. */
+.idsDataGrid-scrollbarFooter {
+  background: var(--ids-surface);
+}
+
+/* Column menu */
+
+.idsDataGrid-menu {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+
+  :where(&) .idsDataGrid-menuButton {
+    width: 24px;
+    height: 24px;
+    min-height: 0;
+    padding: var(--ids-space-01);
+    color: var(--ids-text-secondary);
+
+    @media (pointer: coarse) {
+      width: 32px;
+      height: 36px;
+    }
+  }
+}
+
+.idsDataGrid-table {
+  :where(& th[data-menu="true"]) > .idsDataGrid-sort {
+    padding-inline-end: var(--ids-space-05);
+
+    @media (pointer: coarse) {
+      padding-inline-end: 28px;
+    }
+  }
+
+  /* The label of numbers keeps its line with them, so the menu takes the other side. */
+  :where(& th[data-menu="true"][style*="end"]) {
+    :where(&) > .idsDataGrid-menu {
+      inset-inline: var(--ids-space-01) auto;
+    }
+
+    :where(&) > .idsDataGrid-sort {
+      padding-inline: var(--ids-space-04) 0;
+    }
+
+    @media (pointer: coarse) {
+      :where(&) > .idsDataGrid-sort {
+        padding-inline: 24px 0;
+      }
+    }
+  }
+
+  :where(& th[data-menu="true"][data-grid-column][style*="end"]) {
+    :where(&) > .idsDataGrid-menu {
+      inset-inline: var(--ids-space-04) auto;
+    }
+
+    :where(&) > .idsDataGrid-sort {
+      padding-inline: 28px 0;
+    }
+
+    @media (pointer: coarse) {
+      :where(&) > .idsDataGrid-menu {
+        inset-inline: 24px auto;
+      }
+    }
+  }
+}
+
+.idsDataGrid-menuPopup {
+  width: max-content;
+  cursor: default;
+  font-weight: var(--ids-font-weight-regular);
+  text-align: start;
+}
+
+/* The pinned edge follows the menu's inline direction. */
+.idsDataGrid-pinIcon:where(:dir(rtl)) {
+  transform: scaleX(-1);
+}
+
+.idsDataGrid-menuHeading {
+  display: grid;
+  padding: var(--ids-space-02) var(--ids-space-03) var(--ids-space-01);
+  color: var(--ids-text);
+
+  & > :where(strong) {
+    font-weight: var(--ids-font-weight-medium);
+  }
+
+  & > :where(span) {
+    color: var(--ids-text-secondary);
+    font-size: var(--ids-font-size-caption);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 /* Cards */
 
 /* A narrow grid on a wide screen misses the media queries above. */
@@ -1067,6 +1361,25 @@
     :where(.idsDataGrid-scroll:not([data-scrolling="true"])) &[data-selected="true"]:where(:hover) {
       background: var(--ids-surface-selected-hover);
     }
+  }
+}
+
+/* The title of a group spans the list, with its subtotals below it. */
+.idsDataGrid-cardGroup,
+.idsDataGrid-cardSummary {
+  display: grid;
+  gap: var(--ids-space-02);
+  padding: var(--ids-space-03) var(--ids-space-04);
+  border-block-end: 1px solid var(--ids-border-subtle);
+  background: var(--ids-surface);
+  font-weight: var(--ids-font-weight-medium);
+}
+
+.idsDataGrid-cardSummary {
+  border-block: 1px solid var(--ids-border);
+
+  &:where(:last-child) {
+    border-block-end: 0;
   }
 }
 

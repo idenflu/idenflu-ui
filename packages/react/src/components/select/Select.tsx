@@ -21,6 +21,7 @@ import { KeyboardArrowDownIcon, XIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 import { NativeSelect } from "./NativeSelect";
 import { SelectOptionRow } from "./SelectOptionRow";
+import { SelectVirtualOptions } from "./SelectVirtualOptions";
 import {
   applyBulkValues,
   bulkDeselects,
@@ -37,6 +38,7 @@ import { useSelectQuery } from "./use-select-query";
 import { useSelectedOptions } from "./use-selected-options";
 import {
   useActiveOptionScroll,
+  useLoadMore,
   usePopupPlacement,
   useSelectFocus,
   useValuesPopupDismiss,
@@ -305,6 +307,31 @@ interface SelectSearch<Option extends SelectOption = SelectOption> {
    */
   selectedOptions?: readonly Option[];
   /**
+   * searchMode="server"에서 현재 검색어의 다음 결과가 더 있는지 나타냅니다. 마지막 페이지를
+   * 받으면 false로 바꿉니다. onLoadMore와 함께 지정합니다.
+   * @defaultValue false
+   */
+  hasMore?: boolean;
+  /**
+   * hasMore인 목록의 끝에 가까워지면 현재 검색어로 호출합니다. 다음 페이지를 요청해 받은
+   * 옵션을 options 뒤에 붙이세요. 같은 결과에서는 한 번만 자동으로 호출하므로
+   * 새 옵션이 없는 응답을 받으면 hasMore를 false로 바꾸거나 loadMoreStatus를 error로 두세요.
+   * @defaultValue undefined
+   */
+  onLoadMore?: (query: string) => void;
+  /**
+   * 다음 페이지를 불러오는 상태입니다. loading과 error에서도 이미 받은 옵션을 탐색하고 고를
+   * 수 있습니다. error이면 자동으로 요청하지 않고 다시 시도 버튼으로 onLoadMore를 호출합니다.
+   * @defaultValue 'idle'
+   */
+  loadMoreStatus?: "idle" | "loading" | "error";
+  /**
+   * 목록에서 보이는 옵션과 앞뒤 몇 개, 활성 옵션만 렌더링합니다. 옵션이 수백 개 이상일 때
+   * 켜세요. 화면 밖 옵션은 브라우저의 페이지 내 검색으로 찾을 수 없습니다.
+   * @defaultValue false
+   */
+  virtualized?: boolean;
+  /**
    * 목록에 없는 문구도 값으로 받습니다. 검색어와 이름이 같은 항목이 없으면 목록
    * 끝에 입력한 문구를 고르는 항목을 표시하고, 고르면 앞뒤 공백을 뺀 문구가 value이자
    * 표시 문구가 됩니다. SearchSelect는 고르지 않고 필드를 벗어나도 입력한 문구를
@@ -437,6 +464,10 @@ const SelectCore = ({
   onRetry,
   selectedOptions: knownOptions,
   allowCustomValue = false,
+  hasMore = false,
+  onLoadMore,
+  loadMoreStatus = "idle",
+  virtualized = false,
   buttonRef,
   inputRef,
   onFocus,
@@ -704,6 +735,7 @@ const SelectCore = ({
     query,
     visible.length,
     status,
+    loadMoreStatus,
   ]);
 
   // Leaving a SearchSelect that accepts custom values keeps the text the field shows. Only
@@ -780,7 +812,39 @@ const SelectCore = ({
     valuesAvailable,
     setValuesOpen
   );
-  const move = (delta: number) => setActive(stepValue(enabled, activeValue, delta));
+  const activeIndex = visible.findIndex((option) => option.value === activeValue);
+  // More results of the current search text, which the app adds behind those it already has.
+  const paged = server && Boolean(onLoadMore) && !resultsPending && !disabled && !readOnly;
+  const more = paged && hasMore;
+  const moreFailed = more && loadMoreStatus === "error";
+  const loadMore = useLoadMore(
+    open && paged ? query : null,
+    more && loadMoreStatus === "idle",
+    popupOptions,
+    `${options.length} ${options[options.length - 1]?.value}`,
+    visible.length - 1 - activeIndex,
+    () => onLoadMore?.(query)
+  );
+  // Read aloud, because new options behind the active one are not noticed otherwise.
+  const [arrived, setArrived] = React.useState(0);
+  const waiting = React.useRef<{ query: string; count: number } | null>(null);
+  React.useEffect(() => {
+    if (!open || !paged || waiting.current?.query !== query) {
+      waiting.current = null;
+      setArrived(0);
+    }
+    if (open && more && loadMoreStatus === "loading") {
+      waiting.current ??= { query, count: options.length };
+    } else if (waiting.current && loadMoreStatus === "idle") {
+      setArrived(options.length - waiting.current.count);
+      waiting.current = null;
+    }
+  }, [open, paged, more, loadMoreStatus, query, options.length]);
+  const move = (delta: number) => {
+    // The last option leads to the next page instead of back to the first one.
+    if (more && delta > 0 && activeValue !== null && activeValue === enabled[enabled.length - 1]?.value) return;
+    setActive(stepValue(enabled, activeValue, delta));
+  };
   const selectOption = (value: string) => {
     if (newOption && value === newOption.value) {
       if (readOnly) return;
@@ -803,11 +867,13 @@ const SelectCore = ({
     (value: string) => latestSelectOption.current(value),
     []
   );
+  const retryShown = retryAvailable || moreFailed;
   const retry = () => {
-    if (!retryAvailable || !onRetry) return;
+    if (!retryShown) return;
     // The retry action leaves with the error, so focus stays in the search with its text.
     search.current?.focus();
-    onRetry(query);
+    if (moreFailed) loadMore();
+    else onRetry?.(query);
   };
   // Tab from the popup search reaches the search clear and bulk buttons before leaving the list.
   const popupActionAfterSearch =
@@ -828,7 +894,7 @@ const SelectCore = ({
         !event.shiftKey &&
         open &&
         event.currentTarget === search.current &&
-        ((multiple && popupActionAfterSearch) || retryAvailable)
+        ((multiple && popupActionAfterSearch) || retryShown)
       )
         return;
       tabOut();
@@ -883,7 +949,6 @@ const SelectCore = ({
       if (enabled[index]) setActive(enabled[index].value);
     }
   };
-  const activeIndex = visible.findIndex((option) => option.value === activeValue);
   const listId = `${id}-list`;
   const prefix =
     prefixIcon != null ? (
@@ -896,7 +961,8 @@ const SelectCore = ({
         {prefixIcon}
       </span>
     ) : null;
-  useActiveOptionScroll(open, popupOptions, activeIndex, id);
+  // A virtualized list scrolls itself, together with the heights it reads.
+  useActiveOptionScroll(open && !virtualized, popupOptions, activeIndex, id);
   // Select places it over the trigger, which cannot hold a button; SearchSelect ends its search group with it.
   const valueClear =
     clearable && !multiple ? (
@@ -913,6 +979,11 @@ const SelectCore = ({
     ) : null;
   const triggerClass = classNames?.trigger ? ` ${classNames.trigger}` : "";
   const popupClass = classNames?.popup ? ` ${classNames.popup}` : "";
+  const moreStatus = moreFailed
+    ? text.loadMoreFailed
+    : more && loadMoreStatus === "loading"
+    ? text.loadingMore
+    : null;
   // Only a search that succeeded without results is reported as empty.
   const listStatus =
     status === "loading"
@@ -920,7 +991,8 @@ const SelectCore = ({
       : status === "error"
       ? text.searchFailed
       : visible.some((option) => option === newOption || isProvided(option)) ||
-        (visible.length && !server)
+        (visible.length && !server) ||
+        moreStatus
       ? null
       : server && !query.trim()
       ? text.searchPrompt
@@ -928,6 +1000,26 @@ const SelectCore = ({
       ? text.noResults
       : text.noOptions;
   const optionClass = classNames?.option ? ` ${classNames.option}` : "";
+  const renderRow = (index: number) => {
+    const option = visible[index];
+    return (
+      <SelectOptionRow
+        key={option.value}
+        id={`${id}-option-${index}`}
+        option={option}
+        selected={option !== newOption && isSelected(option)}
+        isNew={option === newOption}
+        active={activeValue === option.value}
+        checkbox={checkbox}
+        className={`idsSelect-option${optionClass}`}
+        position={virtualized || more ? index + 1 : undefined}
+        total={more ? -1 : virtualized ? visible.length : undefined}
+        renderOption={isProvided(option) ? renderOption : undefined}
+        onActivate={setActive}
+        onSelect={selectRow}
+      />
+    );
+  };
   const popup = (
     <PopupLayer
       open={open}
@@ -985,7 +1077,7 @@ const SelectCore = ({
               onKeyDown={(event) =>
                 closeOnTabOut(
                   event,
-                  bulkAvailable && !bulkValues.length && !retryAvailable
+                  bulkAvailable && !bulkValues.length && !retryShown
                 )
               }
             >
@@ -1001,11 +1093,15 @@ const SelectCore = ({
           className="idsSelect-bulkAction"
           disabled={!bulkValues.length}
           onClick={applyBulk}
-          onKeyDown={(event) => closeOnTabOut(event, !retryAvailable)}
+          onKeyDown={(event) => closeOnTabOut(event, !retryShown)}
         >
-          {(bulkDeselect ? text.deselectResults : text.selectResults)(
-            bulkValues.length
-          )}
+          {(more
+            ? bulkDeselect
+              ? text.deselectLoadedResults
+              : text.selectLoadedResults
+            : bulkDeselect
+            ? text.deselectResults
+            : text.selectResults)(bulkValues.length)}
         </button>
       )}
       <ul
@@ -1014,27 +1110,32 @@ const SelectCore = ({
         className="idsSelect-options"
         role="listbox"
         aria-label={label}
+        // Browsers stop at a scrolling list with Tab, which would come before the retry button.
+        tabIndex={moreFailed ? -1 : undefined}
         hidden={visible.length === 0 && status !== "loading"}
+        data-virtualized={virtualized || undefined}
         aria-multiselectable={multiple || undefined}
         aria-busy={status === "loading" || undefined}
       >
         {/* A closed list keeps only its element, so aria-controls resolves without any options. */}
         {open &&
-          visible.map((option, index) => (
-            <SelectOptionRow
-              key={option.value}
-              id={`${id}-option-${index}`}
-              option={option}
-              selected={option !== newOption && isSelected(option)}
-              isNew={option === newOption}
-              active={activeValue === option.value}
-              checkbox={checkbox}
-              className={`idsSelect-option${optionClass}`}
-              renderOption={isProvided(option) ? renderOption : undefined}
-              onActivate={setActive}
-              onSelect={selectRow}
+          (virtualized ? (
+            <SelectVirtualOptions
+              listRef={popupOptions}
+              values={visible.map((option) => option.value)}
+              activeIndex={activeIndex}
+              idPrefix={`${id}-option-`}
+              renderRow={renderRow}
             />
+          ) : (
+            visible.map((_, index) => renderRow(index))
           ))}
+        {/* The place of the next page. The status below the list says the same to screen readers. */}
+        {open && more && !moreFailed && visible.length > 0 && (
+          <li className="idsSelect-more" role="presentation" aria-hidden="true">
+            {moreStatus}
+          </li>
+        )}
       </ul>
       {listStatus != null && (
         <p
@@ -1045,12 +1146,25 @@ const SelectCore = ({
           {listStatus}
         </p>
       )}
+      {paged && (
+        <p
+          className={
+            moreFailed || (moreStatus && !visible.length)
+              ? selectSlots.empty
+              : "idsSelect-visuallyHidden"
+          }
+          role="status"
+          data-status={moreFailed ? "error" : undefined}
+        >
+          {moreStatus ?? (arrived > 0 ? text.moreLoaded(arrived) : null)}
+        </p>
+      )}
       {noteId && (
         <p id={noteId} className="idsSelect-note" role="status">
           {listNote}
         </p>
       )}
-      {retryAvailable && (
+      {retryShown && (
         <button
           type="button"
           tabIndex={0}

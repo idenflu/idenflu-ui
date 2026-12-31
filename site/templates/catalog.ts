@@ -14,12 +14,17 @@ export type Template = {
   pattern?: string;
   /** 새로고침한 뒤에 남는 것입니다. 없으면 예제 데이터가 메모리에만 있어 모두 처음으로 돌아갑니다. */
   kept?: string;
+  /** 표면 스타일에 따라 화면 전체의 바탕과 패널이 달라집니다. 미리보기에서 스타일을 고를 수 있습니다. */
+  surfaces?: true;
+  /** 응용형이 있는 화면에만 안내와 전환 버튼을 표시합니다. */
+  layouts?: string;
 };
 
 /** 폴더 이름과 실행 주소(?template=<id>), 내려받는 파일 이름이 모두 id를 따릅니다. */
 export const templates: readonly Template[] = [
   {
     id: "dashboard",
+    layouts: "매출과 주요 지표의 추이를 함께 봅니다.",
     title: "관리자 대시보드",
     description: "매장별 지표와 이전 기간의 차이를 확인하고, 매장에서 올린 요청을 승인하거나 반려합니다.",
     tasks: [
@@ -28,6 +33,7 @@ export const templates: readonly Template[] = [
       "승인 요청에서 사유를 적어 반려하면 현황의 대기 건수도 줄어듭니다.",
     ],
     pattern: "patterns/dashboard",
+    surfaces: true,
   },
   {
     id: "members",
@@ -72,6 +78,7 @@ export const templates: readonly Template[] = [
   },
   {
     id: "approvals",
+    layouts: "넓은 화면에서 결재함과 신청 내용을 나란히 봅니다.",
     title: "전자결재",
     description: "순차·병렬 결재선을 정해 문서를 올리고, 권한에 따라 승인하거나 반려합니다. 반려된 문서는 고쳐서 다시 올립니다.",
     tasks: [
@@ -193,6 +200,7 @@ export const templates: readonly Template[] = [
   },
   {
     id: "settlement",
+    layouts: "대사 진행률과 잔여 차액을 보고 미해결 거래를 바로 찾을 수 있습니다.",
     title: "매출 정산·대사",
     description: "거래별 매출과 입금을 대조하고 차액의 원인을 기록한 뒤 정산을 마감합니다.",
     tasks: [
@@ -200,6 +208,7 @@ export const templates: readonly Template[] = [
       "원장과 입금 내역을 나란히 확인하고 차액을 조정한 이유를 남깁니다.",
       "남은 차액과 미해결 건수를 확인하고 마감한 기간의 조정 이력을 살펴봅니다.",
     ],
+    surfaces: true,
   },
   {
     id: "budget",
@@ -223,6 +232,7 @@ export const templates: readonly Template[] = [
   },
   {
     id: "sales",
+    layouts: "고객별 활동에서 예상 금액, 다음 약속과 영업 이력을 함께 봅니다.",
     title: "영업 파이프라인",
     description: "영업 기회를 단계별로 옮기고 고객별 활동과 예상 매출을 확인합니다.",
     tasks: [
@@ -243,6 +253,7 @@ export const templates: readonly Template[] = [
   },
   {
     id: "projects",
+    layouts: "보드에서 작업별 진행률과 기한을 확인하고 담당자별로 작업을 볼 수 있습니다.",
     title: "프로젝트 관리",
     description: "같은 프로젝트의 일정과 담당자, 진행 상태를 간트 차트와 칸반 보드, 표에서 관리합니다.",
     tasks: [
@@ -263,6 +274,7 @@ export const templates: readonly Template[] = [
   },
   {
     id: "settings",
+    layouts: "항목을 나눠 편집하고 바뀐 로그인 화면을 미리 봅니다.",
     title: "시스템 환경설정",
     description: "설정 그룹별로 바뀐 값을 확인하고 기본값을 복원하거나 변경 사항을 적용합니다.",
     tasks: [

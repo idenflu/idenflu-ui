@@ -80,7 +80,19 @@ export function usePopupPlacement(
   }, [open, strategy, ...content]);
 }
 
-/** Scrolls the option the keyboard points at into its list, without scrolling the page. */
+/** Scrolls an option into its list, without scrolling the page. */
+export function revealOption(list: HTMLElement | null, optionId: string) {
+  const option = list?.ownerDocument.getElementById(optionId);
+  if (!list || !option) return;
+  const listBounds = list.getBoundingClientRect();
+  const optionBounds = option.getBoundingClientRect();
+  if (optionBounds.top < listBounds.top)
+    list.scrollTop += optionBounds.top - listBounds.top;
+  else if (optionBounds.bottom > listBounds.bottom)
+    list.scrollTop += optionBounds.bottom - listBounds.bottom;
+}
+
+/** Scrolls the option the keyboard points at into its list. */
 export function useActiveOptionScroll(
   open: boolean,
   listRef: ElementRef,
@@ -88,17 +100,59 @@ export function useActiveOptionScroll(
   id: string
 ) {
   React.useEffect(() => {
-    const list = listRef.current;
-    if (!open || !list || activeIndex < 0) return;
-    const option = list.ownerDocument.getElementById(`${id}-option-${activeIndex}`);
-    if (!option) return;
-    const listBounds = list.getBoundingClientRect();
-    const optionBounds = option.getBoundingClientRect();
-    if (optionBounds.top < listBounds.top)
-      list.scrollTop += optionBounds.top - listBounds.top;
-    else if (optionBounds.bottom > listBounds.bottom)
-      list.scrollTop += optionBounds.bottom - listBounds.bottom;
+    if (open && activeIndex >= 0) revealOption(listRef.current, `${id}-option-${activeIndex}`);
   }, [open, activeIndex, id]);
+}
+
+/** Options left below the active one when the next page is requested. */
+const optionsAhead = 5;
+
+/**
+ * Requests the next page when the end of the list comes near, by scrolling, with the keyboard or
+ * because the results do not fill the list. The same results request it once, so an answer without
+ * new options does not repeat itself. New results, a new search and opening the list again do.
+ */
+export function useLoadMore(
+  /** The text whose results are shown, or null while the list is closed or its results are not known. */
+  search: string | null,
+  /** Whether a page may be requested now: more results exist and no request runs or failed. */
+  idle: boolean,
+  listRef: ElementRef,
+  /** Changes with the results. */
+  page: string,
+  /** Options after the active one. */
+  ahead: number,
+  onLoadMore: () => void
+) {
+  const ready = search !== null && idle;
+  const requested = React.useRef<string | null>(null);
+  const searched = React.useRef(search);
+  const load = () => {
+    requested.current = page;
+    onLoadMore();
+  };
+  const check = () => {
+    const list = listRef.current;
+    if (!ready || !list || requested.current === page) return;
+    const { clientHeight, scrollHeight, scrollTop } = list;
+    // One more view is left. A list that is not on the screen yet has no height.
+    if (ahead < optionsAhead || (clientHeight && scrollHeight - scrollTop < 2 * clientHeight)) load();
+  };
+  const latestCheck = React.useRef(check);
+  React.useEffect(() => {
+    latestCheck.current = check;
+    if (searched.current !== search) requested.current = null;
+    searched.current = search;
+    check();
+  });
+  React.useEffect(() => {
+    const list = listRef.current;
+    if (!ready || !list) return;
+    const scroll = () => latestCheck.current();
+    list.addEventListener("scroll", scroll, { passive: true });
+    return () => list.removeEventListener("scroll", scroll);
+  }, [ready, listRef]);
+  return load;
 }
 
 /**

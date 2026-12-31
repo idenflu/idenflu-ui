@@ -37,10 +37,12 @@ export type Loaded<T> = {
 };
 
 /** 열어 둔 메뉴를 주소의 # 뒤에 적어 새로고침하거나 공유해도 같은 메뉴를 엽니다. */
-export function useView<T extends string>(views: readonly { value: T }[]) {
-  const [view, setView] = React.useState<T>(
-    () => views.find((item) => `#${item.value}` === window.location.hash)?.value ?? views[0].value,
+export function useView<T extends string>(views: readonly { value: T }[], initial: T = views[0].value) {
+  // 직접 연 메뉴와 주소의 메뉴가 화면 구성별 시작 메뉴보다 우선합니다.
+  const [chosen, setView] = React.useState(
+    () => views.find((item) => `#${item.value}` === window.location.hash)?.value,
   );
+  const view = chosen ?? initial;
   const open = (next: T) => {
     window.history.replaceState(window.history.state, "", `#${next}`);
     setView(next);

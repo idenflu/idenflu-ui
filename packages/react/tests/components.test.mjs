@@ -195,7 +195,7 @@ test('Chip without an action is a read-only span outside the tab order', async (
     assert.equal(status.tabIndex,-1);
 
     // variant changes the appearance only; size and disabled are reflected on the span.
-    for (const variant of ['soft','outline','fill']) {
+    for (const variant of ['soft','outline','tintedOutline','fill']) {
       await f.render(h(Chip, { variant, size:'lg', disabled:true }, '완료'));
       assert.equal(chip().tagName,'SPAN',variant);
       assert.equal(chip().className,`idsChip-root idsChip-neutral idsChip-${variant}`);
@@ -229,7 +229,7 @@ test('Chip becomes a button for an action, a pressed state or a native button at
     }
     await f.render(h(Chip, { name:'filter', value:'design', type:'submit' }, '필터'));
     assert.deepEqual([chip().name,chip().value],['filter','design']);
-    for (const variant of ['soft','outline','fill']) {
+    for (const variant of ['soft','outline','tintedOutline','fill']) {
       await f.render(h(Chip, { variant, color:'success', 'aria-pressed':true, onClick() {} }, '필터'));
       assert.equal(chip().tagName,'BUTTON');
       assert.equal(chip().className,`idsChip-root idsChip-success idsChip-${variant}`);

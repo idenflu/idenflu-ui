@@ -142,3 +142,354 @@
     text-align: end;
   }
 }
+
+/* 표면 스타일을 고르면 합계를 선 대신 여백과 카드로 나눕니다. */
+@media screen and (forced-colors: none) {
+  :root:is([data-surface-style="flat"], [data-surface-style="shadow"]) .stl-totals > div {
+    border-color: transparent;
+  }
+}
+
+/* 좁은 화면에서는 이름과 금액을 한 줄에 두므로 합계 전체를 한 카드로 표시합니다. */
+@media screen and (min-width: 721px) and (forced-colors: none) {
+  :root[data-surface-style="shadow"] .app-surfaces .stl-totals {
+    gap: var(--ids-space-04);
+    background: transparent;
+    box-shadow: none;
+
+    & > div {
+      border: 0;
+      border-radius: var(--app-radius, var(--ids-control-radius));
+      background: var(--ids-surface-raised);
+      box-shadow: var(--app-shadow);
+    }
+  }
+}
+
+@media screen and (max-width: 720px) and (forced-colors: none) {
+  :root:is([data-surface-style="flat"], [data-surface-style="shadow"]) .stl-totals {
+    padding-inline: var(--ids-space-04);
+  }
+}
+
+/* 응용형 */
+.stl-head {
+  display: contents;
+}
+.app-enhanced .stl-head .app-page-head > div:first-child .app-note {
+  display: none;
+}
+.app-enhanced .unsettled button:focus-visible {
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  .result-filter button[aria-pressed="true"] {
+    text-decoration: underline;
+  }
+}
+.app-enhanced {
+  & .stl-conditions > * {
+    min-width: 0;
+    width: 170px;
+  }
+  & .ledger-totals {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    padding: 24px 25px;
+    justify-content: space-between;
+  }
+  & .closing-stat,
+  & .unsettled {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  & .closing-stat {
+    padding-inline-end: 25px;
+    border-right: 1px solid var(--line);
+  }
+  & .progress-ring {
+    flex: 0 0 auto;
+    width: 66px;
+    height: 66px;
+    font-size: 15px;
+    font-weight: 680;
+    letter-spacing: -0.04em;
+  }
+  & .closing-stat strong,
+  & .unsettled strong {
+    display: block;
+    font-size: 23px;
+    line-height: 31px;
+    font-weight: 670;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+  }
+  & .closing-stat small {
+    font-weight: 510;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  & .ledger-flow {
+    margin: 0;
+    flex: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  & .ledger-flow dt,
+  & .unsettled div > span {
+    color: var(--muted);
+    font-weight: 540;
+    font-size: 13px;
+  }
+  & .ledger-flow dd {
+    margin: 0;
+    font-weight: 645;
+    font-size: 19px;
+    line-height: 1.5;
+    letter-spacing: -0.035em;
+  }
+  & .ledger-flow dd.dim {
+    font-weight: 430;
+    letter-spacing: -0.01em;
+    font-size: 12px;
+  }
+  & .unsettled {
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: 25px;
+    gap: 16px;
+  }
+  & .unsettled strong {
+    font-size: 25px;
+    margin-top: 3px;
+  }
+  & .unresolved,
+  & .resolved {
+    display: inline-flex;
+    gap: 5px;
+    justify-content: center;
+    align-items: center;
+    border: 0;
+    border-radius: var(--ids-control-radius);
+    font-size: 12px;
+    font-weight: 570;
+    line-height: 20px;
+    padding: 2px 8px;
+  }
+  & .unresolved {
+    background: color-mix(in srgb, var(--ids-warning-lightest) 78%, var(--paper));
+    color: var(--ids-warning);
+  }
+  & .resolved {
+    color: var(--ids-success);
+  }
+  & .unsettled button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 9px;
+    cursor: pointer;
+  }
+  & .unsettled button:hover {
+    text-decoration: underline;
+  }
+  & .unresolved svg,
+  & .resolved svg {
+    width: 15px;
+    height: 15px;
+  }
+  & .gap-value {
+    font-weight: 590;
+    color: var(--ids-warning);
+  }
+  & .zero-gap {
+    color: var(--muted);
+  }
+  & .ledger {
+    padding: 0 22px 18px;
+  }
+  & .ledger > .app-section-head {
+    min-height: 60px;
+    border-bottom: 1px solid var(--line);
+  }
+  & .ledger > .app-section-head h2 {
+    font-size: 17px;
+    font-weight: 660;
+    letter-spacing: -0.035em;
+  }
+  & .ledger > .app-note {
+    margin-block: 10px 6px;
+    font-size: 13px;
+  }
+  & .result-filter {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  & .result-filter button {
+    height: 60px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 500;
+    padding: 0 2px;
+    letter-spacing: -0.015em;
+    color: var(--muted);
+    border: 0;
+    background: none;
+  }
+  & .result-filter button span {
+    font-size: 12px;
+    margin-left: 2px;
+    font-weight: 580;
+  }
+  & .result-filter button[aria-pressed="true"],
+  & .result-filter button:hover {
+    color: var(--tone);
+  }
+  & .result-filter button[aria-pressed="true"] {
+    font-weight: 680;
+    box-shadow: inset 0 -2px var(--tone);
+  }
+  & .result-filter button[aria-pressed="true"] span {
+    background: var(--ids-primary-lightest);
+    padding: 3px 6px;
+    border-radius: var(--ids-control-radius);
+  }
+}
+@media (max-width: 1200px) {
+  .app-enhanced {
+    & .ledger-totals {
+      gap: 18px;
+      padding: 20px;
+    }
+    & .unsettled {
+      padding-left: 18px;
+      display: block;
+    }
+    & .closing-stat {
+      padding-right: 18px;
+    }
+    & .unsettled button {
+      margin-top: 4px;
+      padding: 2px 6px;
+    }
+    & .ledger-flow dd {
+      font-size: 17px;
+    }
+  }
+}
+@media (max-width: 1030px) {
+  .app-enhanced {
+    & .closing-stat {
+      padding: 0;
+      border: none;
+    }
+    & .ledger-totals {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 20px;
+    }
+    & .ledger-flow {
+      grid-row: 2;
+      grid-column: 1/-1;
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+    }
+    & .unsettled {
+      display: flex;
+      border: 0;
+      padding: 0;
+      justify-content: flex-end;
+    }
+  }
+}
+@media (max-width: 880px) {
+  .app-enhanced {
+    & .stl-conditions > * {
+      min-width: 0;
+      width: 150px;
+    }
+    & .ledger {
+      padding-inline: 14px;
+    }
+  }
+}
+@media (max-width: 720px) {
+  .app-enhanced {
+    & .stl-head {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    & .stl-head .app-page-head .app-row {
+      grid-column: 2;
+    }
+    & .stl-conditions {
+      grid-column: 1/-1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 6px;
+    }
+    & .stl-conditions > * {
+      min-width: 0;
+      width: 100%;
+    }
+    & .ledger-flow {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    & .ledger-totals {
+      gap: 15px 10px;
+      padding: 16px;
+    }
+    & .closing-stat {
+      gap: 8px;
+    }
+    & .progress-ring {
+      width: 54px;
+      height: 54px;
+      font-size: 13px;
+    }
+    & .unsettled {
+      display: block;
+      text-align: right;
+    }
+    & .unsettled strong,
+    & .closing-stat strong {
+      font-size: 20px;
+      line-height: 24px;
+    }
+    & .ledger > .app-section-head {
+      padding-block: 12px;
+    }
+    & .stl-show {
+      flex: 0 1 145px;
+    }
+  }
+}
+@media (max-width: 560px) {
+  .app-enhanced {
+    & .ledger-flow dd {
+      font-size: 16px;
+    }
+  }
+}
+@media (max-width: 370px) {
+  .app-enhanced {
+    & .progress-ring {
+      width: 44px;
+      height: 44px;
+    }
+    & .ledger-totals {
+      padding-inline: 12px;
+    }
+    & .ledger-flow dd {
+      font-size: 15px;
+    }
+    & .stl-show {
+      flex-basis: 122px;
+    }
+  }
+}

@@ -8,7 +8,7 @@ import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { annotatePureCalls } from '../scripts/pure-calls.mjs';
-import { compareSizeBudget, measureSizeSamples, readSizeBudget, sizeBudgetHint, sizeRoutes, writeSizeBudget } from './bundle-size.mjs';
+import { compareSizeBudget, iconPickerLimit, measureSizeSamples, readSizeBudget, sizeBudgetHint, sizeRoutes, writeSizeBudget } from './bundle-size.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -77,10 +77,16 @@ test('published ESM lets apps drop unused components', async () => {
   assert.ok(all.kept.some(file => file.endsWith('dist/highlight-code.js')), 'CodeBlock keeps its separate grammar module');
   for (const [name, result] of Object.entries({ button, form, grid })) {
     assert.ok(!result.kept.some(file => file.endsWith('highlight-code.js')), `${name}: CodeBlock grammars stay out of the bundle`);
-    for (const unused of ['idsImageViewer', 'idsSplitter', 'idsKanbanBoard', 'idsGanttChart', 'idsTransferList', 'idsRichTextEditor']) {
+    for (const unused of ['idsImageViewer', 'idsSplitter', 'idsSplitButton', 'idsColorPicker', 'idsKanbanBoard', 'idsGanttChart', 'idsTransferList', 'idsRichTextEditor']) {
       assert.ok(all.classes.has(unused), `${unused} is in the full package`);
       assert.ok(!result.classes.has(unused), `${name}: ${unused} stays out of the bundle`);
     }
+  }
+  for (const group of ['data-grid', 'color-picker', 'split-button']) {
+    const used = sample => sample.kept.some(file => file.endsWith(`/locale/${group}-messages.js`));
+    assert.ok(used(all), `${group} has a locale module in the full package`);
+    assert.ok(!used(form), `a plain form drops ${group} translations`);
+    assert.equal(used(grid), group === 'data-grid', `DataGrid only needs its own text from ${group}`);
   }
   // Button renders its own spinner while loading. Any other component class
   // means unrelated initialisation leaked into a Button-only app.
@@ -153,7 +159,7 @@ test('sample apps stay within their bundle size budget', async () => {
   assert.ok(!kept('icon-static').some(file => /icons\/(dynamic|names)\.js$/.test(file)));
   assert.ok(!kept('icon-dynamic').includes('dist/icons/names.js'));
   assert.ok(results['icon-static'].gzip < 1000, `one icon stays small: ${results['icon-static'].gzip} B gzip`);
-  assert.ok(results['icon-picker'].gzip <= 10_000, `names with the dynamic Icon stay under 10 KB: ${results['icon-picker'].gzip} B gzip`);
+  assert.ok(results['icon-picker'].gzip <= iconPickerLimit, `names with the dynamic Icon stay under 12 KB: ${results['icon-picker'].gzip} B gzip`);
   for (const [name, component] of Object.entries(sizeRoutes)) {
     const { gzip, deferredGzip, classes } = results[name];
     assert.ok(!classes.includes(`ids${component}`), `${name}: ${component} loads with its route`);

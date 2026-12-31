@@ -107,6 +107,9 @@ const bundle = buildSync({
             eight:{items:list([91, 52, 37, 18, 9, 8, 7, 6])}, tiny:{items:list([400, 2, 2, 1, 1, 300, 1, 2])}, whole:{items:list([7])},
           }).map(([name, props]) => h(PieChart, {key:name, id:'outside-' + name, label:'바깥 ' + name, ...base, ...props})));
         },
+        'custom-pie':() => h(PieChart, {label:'지정 배경', motion:false, legend:'none', valueLabels:'value',
+          style:{'--ids-chart-surface':'#dcf2ee', background:'#dcf2ee'},
+          items:['#12305e','#be0032'].map((color,i) => ({id:String(i), label:String(i), color, value:50}))}),
         written:() => h(PieChart, {label:'직접 쓴 라벨', items:[['web', '홈페이지', 91], ['phone', '전화', 52], ['mail', '이메일 문의 게시판', 37]].map(([id, label, value]) => ({id, label, value})),
           formatSliceLabel:(item, share) => item.id === 'phone' ? '' : item.label + ' ' + Math.round(share * 100) + '%'}),
       };
@@ -834,20 +837,29 @@ const slicePaint = plot => plot.evaluate(async node => {
   });
 });
 
-test('hover changes only the pointed fill and leaves a different selection expanded', {tag:'@theme'}, async ({page}, testInfo) => {
+function expectMixed(fill, original, surface) {
+  const rgb = value => value.match(/\d+/g).map(Number);
+  rgb(fill).forEach((channel, i) => {
+    expect(Math.abs(channel - (rgb(original)[i] + rgb(surface)[i]) / 2)).toBeLessThanOrEqual(0.51);
+  });
+}
+
+test('hover mixes the other slices with the card and leaves a different selection expanded', {tag:'@theme'}, async ({page}, testInfo) => {
   await mount(page, testInfo);
   for (const index of [0, 2]) {
     const plot = page.locator('#pies .idsChart-plot').nth(index);
     await plot.scrollIntoViewIfNeeded();
     const box = await plot.boundingBox(), x = box.x + box.width/2, y = box.y + box.height/2;
     const before = await slicePaint(plot);
+    const surface = await page.locator('#pies').evaluate(node => getComputedStyle(node).backgroundColor);
     const hover = async (i, baseline) => {
       const after = await slicePaint(plot);
       expect(after.map(s => s.d)).toEqual(baseline.map(s => s.d));
-      expect(after.filter((_, j) => j !== i)).toEqual(baseline.filter((_, j) => j !== i));
-      const change = luminance(after[i].fill) - luminance(baseline[i].fill);
-      expect(testInfo.project.use.colorScheme === 'dark' ? change : -change).toBeGreaterThan(0);
-      if (after[i].text) expect(contrast(after[i].text, after[i].fill)).toBeGreaterThanOrEqual(4.5);
+      expect(after[i]).toEqual(baseline[i]);
+      after.forEach((slice, j) => {
+        if (j !== i) expectMixed(slice.fill, baseline[j].fill, surface);
+        if (slice.text) expect(contrast(slice.text, slice.fill)).toBeGreaterThanOrEqual(4.5);
+      });
     };
     await page.mouse.move(x + 96, y);
     await expect(plot).toHaveAttribute('aria-valuetext', /^홈페이지/);
@@ -867,6 +879,66 @@ test('hover changes only the pointed fill and leaves a different selection expan
     await page.mouse.click(x + 96, y);
     await page.mouse.move(1, 1);
     expect(await slicePaint(plot)).toEqual(before);
+  }
+});
+
+test('pie hover uses custom paint and obeys print, forced colors and motion settings', {tag:'@theme'}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const plot = page.locator('#custom-pie .idsChart-plot');
+  await plot.scrollIntoViewIfNeeded();
+  const before = await slicePaint(plot), box = await plot.boundingBox();
+  await page.mouse.move(box.x + box.width/2 + 60, box.y + box.height/2);
+  const after = await slicePaint(plot);
+  expect(after[0]).toEqual(before[0]);
+  expectMixed(after[1].fill, before[1].fill, 'rgb(220, 242, 238)');
+  for (const slice of [...before, ...after]) expect(contrast(slice.text, slice.fill)).toBeGreaterThanOrEqual(4.5);
+  await expect(plot.locator('.idsPieChart-slice').last()).toHaveCSS('transition-duration','0s');
+  await page.emulateMedia({media:'print'});
+  expect((await slicePaint(plot)).map(s => s.fill)).toEqual(before.map(s => s.fill));
+  await page.emulateMedia({media:'screen', forcedColors:'active'});
+  const highlight = await plot.evaluate(node => {
+    const probe = document.createElement('i');
+    probe.style.cssText = 'color:Highlight;forced-color-adjust:none';
+    node.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect(plot.locator('.idsPieChart-slice').first()).toHaveCSS('fill',highlight);
+});
+
+test('outside pie labels follow the pointer without moving shapes or changing the selection', {tag:'@theme'}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  for (const name of ['pie','donut','whole']) {
+    const plot = page.locator('#outside-' + name + ' .idsChart-plot');
+    await plot.scrollIntoViewIfNeeded();
+    await page.mouse.move(1, 1);
+    const positions = () => plot.locator('.idsPieChart-leader, .idsPieChart-outside').evaluateAll(marks =>
+      marks.map(mark => ['d','x','y'].map(key => mark.getAttribute(key))));
+    const still = await slicePaint(plot), labels = await positions();
+    const point = async index => {
+      const box = await plot.locator('.idsPieChart-outside').nth(index).boundingBox();
+      await page.mouse.move(box.x + box.width/2, box.y + box.height/2);
+    };
+    await point(0);
+    await expect(plot.locator('[data-active]')).toHaveAttribute('data-item','p0');
+    const hover = await slicePaint(plot);
+    expect(hover[0]).toEqual(still[0]);
+    expect(hover.map(s => s.d)).toEqual(still.map(s => s.d));
+    expect(await positions()).toEqual(labels);
+    if (name === 'whole') continue;
+    expect(hover[1].fill).not.toBe(still[1].fill);
+    await expect(plot.locator('.idsPieChart-slice').nth(1)).toHaveCSS('transition-duration','0.15s');
+    await page.mouse.down(); await page.mouse.up();
+    const selected = await slicePaint(plot);
+    await point(1);
+    const next = await slicePaint(plot);
+    expect(next[1].fill).toEqual(still[1].fill);
+    expect(next.map(s => s.d)).toEqual(selected.map(s => s.d));
+    expect(await positions()).toEqual(labels);
+    await page.mouse.move(1, 1);
+    expect(await slicePaint(plot)).toEqual(selected);
+    await plot.press('Escape');
   }
 });
 
@@ -900,6 +972,7 @@ test('a tap grows only the selected outer arc without a tooltip or motion', {tag
   await tap();
   expect(await plot.evaluate(node => node.getAnimations({subtree:true}).length)).toBe(0);
   await expect.poll(async () => (await slicePaint(plot))[0].radius).toBe(before[0].radius + 4);
+  expect((await slicePaint(plot)).map(s => s.fill)).toEqual(before.map(s => s.fill));
   await expect(page.locator('#pie-edges .idsChart-tooltip')).toHaveCount(0);
   await tap();
   await expect.poll(() => slicePaint(plot)).toEqual(before);

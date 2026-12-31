@@ -43,7 +43,7 @@ export const styleRoles = [
 // Every public semantic color, by role. The check fails when colors.css declares a role
 // that is not listed here, or when a listed role is missing from styles.css.
 const colorRoleMarkers = ['<!-- generated:color-roles:start -->', '<!-- generated:color-roles:end -->'];
-const statusRoles = role => [`--ids-${role}`, `--ids-${role}-light`, `--ids-${role}-lighter`, `--ids-${role}-lightest`, `--ids-${role}-dark`];
+const statusRoles = role => [`--ids-${role}`, ...(role === 'info' ? [] : [`--ids-${role}-graphic`]), `--ids-${role}-light`, `--ids-${role}-lighter`, `--ids-${role}-lightest`, `--ids-${role}-dark`];
 export const colorGroups = [
   ['배경·표면', ['--ids-canvas', '--ids-surface', '--ids-surface-raised', '--ids-surface-hover', '--ids-surface-pressed', '--ids-surface-selected',
     '--ids-surface-selected-hover', '--ids-surface-readonly', '--ids-surface-disabled', '--ids-surface-inverse', '--ids-overlay-backdrop']],

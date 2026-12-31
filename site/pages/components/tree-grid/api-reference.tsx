@@ -8,7 +8,7 @@ export function TreeGridAPIReference() {
       id="tree-grid-api"
       numbered={false}
       title="TreeGrid API"
-      description="행과 자식 관계, 펼친 행의 ID를 전달합니다. 선택, 정렬과 하위 행 불러오기는 지정할 때만 동작합니다."
+      description="행과 자식 관계, 펼친 행의 ID를 전달합니다. 선택, 정렬, 검색과 하위 행 불러오기는 지정할 때만 동작합니다."
     >
       <ReferenceTable
         label="TreeGrid 속성"
@@ -29,6 +29,9 @@ export function TreeGridAPIReference() {
           ["isRowSelectable", "모든 행", "선택할 수 있는 행이면 true를 반환합니다. 선택할 수 없는 행은 selectedRowIds에 있어도 선택으로 표시하지 않고, 스크린 리더에 선택할 수 없다고 알립니다. 펼치기는 그대로 할 수 있습니다."],
           ["sort / defaultSort", "undefined / null", "앱이 관리하는 정렬 또는 처음 적용할 정렬입니다. null이거나 columnId가 sortable인 열이 아니면 전달한 순서로 표시합니다."],
           ["onSortChange", "undefined", "사용자가 열 제목을 누르면 { columnId, direction }을, 원래 순서로 돌아가면 null을 전달합니다."],
+          ["query", "undefined", "검색어입니다. 모든 단계에서 일치하는 행과 그 상위 경로만 표시하고 경로를 임시로 펼칩니다. 일치하는 행의 하위 행은 모두 남깁니다. 검색 중의 펼침은 expanded와 onExpandedChange에 반영하지 않으며, 비우면 검색 전 펼침 상태로 돌아갑니다. 선택은 바꾸지 않고, 아직 받지 않은 하위 행은 요청하지 않습니다. 결과 개수는 스크린 리더에 알립니다."],
+          ["getSearchText", "모든 열의 accessor 값", "행에서 검색할 문구를 반환합니다. 배열은 문구마다 따로 비교하므로 두 열에 걸친 검색어는 찾지 않습니다."],
+          ["noResultsMessage", "dataGrid.noResults 문구", "query와 일치하는 행이 없을 때 표시할 내용입니다."],
           ["emptyMessage", "dataGrid.empty 문구", "행이 없을 때 표시할 내용입니다."],
           ["size", "md", "셀의 위아래 여백으로 행 높이를 정합니다."],
           ["showColumnDividers", "false", "본문의 열 사이에 세로 구분선을 표시합니다."],
@@ -90,7 +93,7 @@ export function TreeGridAPIReference() {
       id="tree-grid-keyboard"
       numbered={false}
       title="키보드"
-      description="정렬할 수 있는 열 제목은 Tab으로 차례로 지납니다. 본문에는 한 셀에만 들어가고 방향키로 보이는 행과 열을 이동합니다. 포커스한 행이 접히면 화면에 보이는 가장 가까운 상위 행으로 포커스를 옮깁니다."
+      description="정렬할 수 있는 열 제목은 Tab으로 차례로 지납니다. 본문에는 한 셀에만 들어가고 방향키로 보이는 행과 열을 이동합니다. 포커스한 행이 접히거나 검색 결과에서 빠지면 화면에 보이는 가장 가까운 상위 행으로 포커스를 옮깁니다."
     >
       <ReferenceTable
         label="TreeGrid 키보드"

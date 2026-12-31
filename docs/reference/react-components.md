@@ -31,8 +31,10 @@
 | 버튼 | `Link` | [Link](https://idenflu.github.io/idenflu-ui/#/components/link) · [API](https://idenflu.github.io/idenflu-ui/#/components/link?section=link-api-title) |
 | 버튼 | `IconButton` | [IconButton](https://idenflu.github.io/idenflu-ui/#/components/icon-button) · [API](https://idenflu.github.io/idenflu-ui/#/components/icon-button?section=icon-button-api-title) |
 | 버튼 | `ButtonGroup` | [ButtonGroup](https://idenflu.github.io/idenflu-ui/#/components/button-group) · [API](https://idenflu.github.io/idenflu-ui/#/components/button-group?section=button-group-api-title) |
+| 버튼 | `SplitButton` | [SplitButton](https://idenflu.github.io/idenflu-ui/#/components/split-button) · [API](https://idenflu.github.io/idenflu-ui/#/components/split-button?section=split-button-api-title) |
 | 입력 | `TextField`, `TextArea` | [TextField · TextArea](https://idenflu.github.io/idenflu-ui/#/components/text-fields) · [API](https://idenflu.github.io/idenflu-ui/#/components/text-fields?section=text-fields-api-title) |
 | 입력 | `NumberField` | [NumberField](https://idenflu.github.io/idenflu-ui/#/components/number-fields) · [API](https://idenflu.github.io/idenflu-ui/#/components/number-fields?section=number-props-title) |
+| 입력 | `ColorPicker` | [ColorPicker](https://idenflu.github.io/idenflu-ui/#/components/color-picker) · [API](https://idenflu.github.io/idenflu-ui/#/components/color-picker?section=color-picker-api-title) |
 | 입력 | `DatePicker`, `DateRangePicker` | [DatePicker](https://idenflu.github.io/idenflu-ui/#/components/date-picker) · [API](https://idenflu.github.io/idenflu-ui/#/components/date-picker?section=date-props-title) |
 | 입력 | `TimePicker` | [TimePicker](https://idenflu.github.io/idenflu-ui/#/components/time-picker) |
 | 입력 | `DateTimePicker`, `DateTimeRangePicker` | [DateTimePicker](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker) · [API](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker?section=datetime-props-title) |
@@ -116,6 +118,14 @@ const [amountValid, setAmountValid] = React.useState(true);
 
 `DataGrid`는 상태마다 같은 방식을 사용합니다. `query`, `filters`, `sortModel`, `selectedRowIds`, `page`, `pageSize`, `density`, `hiddenColumnIds`, `columnWidths`, `columnOrder`는 앱이 제어할 수 있습니다. `defaultQuery`처럼 앞에 `default`를 붙인 속성은 처음 값만 정하고, 변경은 `onQueryChange`처럼 `on…Change`로 받습니다. 숨긴 열과 열 너비를 저장하는 방법은 [열 설정 저장과 복원](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-column-settings-title)을 참고하세요.
 
+표에서 관련 열의 머리글은 `columnGroups`로 묶습니다. 본문에서 같은 값이 이어지는 행은 열의 `rowSpan`으로, 한 행 안에서 여러 열을 차지할 셀은 `colSpan`으로 합칩니다. 병합은 표시할 셀에만 적용하므로 CSV와 Excel에는 각 행의 값이 남습니다.
+
+분류별 소계는 `rowGrouping`으로, 표 아래 집계는 `summaryRows`로 표시합니다. `stickySummary`를 켜면 스크롤해도 집계가 보입니다. 서버에서 한 페이지만 받은 경우 전체 합계는 서버에서 계산해 집계 행의 `values`로 전달하세요.
+
+`columnMenu`로 열마다 정렬·필터·고정·숨김·너비 조정 중 필요한 작업을 제공합니다. 열이 많으면 `virtualizedColumns`로 화면 근처의 열만 그릴 수 있습니다. 행 가상화(`virtualized`)와 함께 써도 고정한 열과 편집 중인 열은 유지합니다.
+
+마지막 [표 설정을 자동 저장](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-storage)할 때는 사용자·화면·표마다 다른 `storageKey`를 지정합니다. 같은 브라우저에서 다시 열면 열 배치와 행 밀도, 페이지당 행 수, 정렬 순서, 그룹 기준을 복원합니다. `persist`로 저장할 항목을 좁힐 수 있습니다. 앱에서 지정한 값과 서버 조회 조건이 우선합니다. 검색어, 선택한 행, 편집 내용과 그룹을 접은 상태는 저장하지 않습니다.
+
 [이름을 붙인 보기](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-views)는 열 순서·표시·너비·고정과 행 밀도를 `DataGridViewSettings`로 묶습니다. 저장소의 값은 `normalizeDataGridView`로 정리하고, `pinDataGridColumns`로 고정 열을 적용합니다. 저장 후 달라진 점은 `isSameDataGridView`로 비교합니다. 앱은 사용자와 화면별로 보기를 구분하고, 현재 사용자가 볼 수 있는 열과 데이터만 전달하세요.
 
 검색·정렬·페이지 이동을 서버에서 처리한다면 `server`에 전체 건수와 조회 조건, 변경 콜백을 묶어서 넘깁니다. `rows`에는 현재 페이지의 행만 전달합니다. 검색어를 바꾸면 새 검색어와 첫 페이지를 한 번에 요청합니다. 이전 요청이 늦게 끝났을 때 결과가 바뀌지 않도록 앱에서 최신 응답만 적용하세요. [서버 조회 예제](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-server)에서 확인할 수 있습니다.
@@ -125,6 +135,8 @@ const [amountValid, setAmountValid] = React.useState(true);
 `FilterBar`에서 조건을 적용한 후 결과만 넘길 때는 `DataGrid`의 `externalConditions`에 적용 여부와 초기화 함수를 전달합니다. `active`는 마지막으로 조회한 조건을 기준으로 정합니다. 조회 중과 실패 시 남아 있는 건수는 이전 결과로 표시하며, 재시도 후에는 사용자가 이미 옮긴 포커스를 유지합니다.
 
 `TreeGrid`에서 [행 선택](https://idenflu.github.io/idenflu-ui/#/components/tree-grid?section=tree-grid-selection)은 행 ID를 따릅니다. 상위 행을 접어도 하위 행의 선택은 유지됩니다. 정렬은 같은 부모 아래에서만 적용합니다. [하위 행을 나중에 조회](https://idenflu.github.io/idenflu-ui/#/components/tree-grid?section=tree-grid-lazy)하려면 부모별 상태를 `getChildRowsStatus`로 알려 주고 `onLoadChildRows`에서 요청을 시작합니다.
+
+`TreeGrid`의 `query`는 이미 불러온 행에서 일치하는 항목과 상위 경로를 표시합니다. 검색만으로 하위 행을 새로 요청하지 않습니다. `SearchSelect`와 `MultiSelect`의 서버 검색에서는 `hasMore`와 `onLoadMore`로 다음 결과를 받아 목록 뒤에 추가합니다. `virtualized`를 켜도 전체 선택은 불러온 검색 결과 전체를 기준으로 합니다.
 
 `TreeGrid`에서 [첫 열과 머리글 고정](https://idenflu.github.io/idenflu-ui/#/components/tree-grid?section=tree-grid-sticky)은 각각 `stickyFirstColumn`과 `maxHeight`로 설정합니다. 첫 열과 나머지 열을 함께 볼 폭이 부족하면 첫 열 고정을 풉니다. `TreeSelect`에서 [상위 항목 선택](https://idenflu.github.io/idenflu-ui/#/components/tree-select?section=tree-select-selectable-parents)을 켜면 이름을 눌러 선택하고 화살표로 펼칩니다.
 
@@ -210,9 +222,15 @@ const [amountValid, setAmountValid] = React.useState(true);
 
 바깥 폼의 입력 일부를 창에 나눠 놓을 때는 창을 그 폼 안에 두고 자체 폼을 넣지 않습니다. 창 안의 입력도 바깥 폼의 값과 검사에 포함됩니다. 창 안의 `type="submit"` 버튼은 바깥 폼을 제출하며, 입력란의 Enter는 창 안에 그 버튼이 있을 때만 폼을 제출합니다. 창만 감싼 폼은 브라우저의 기본 제출을 따릅니다.
 
+`SplitButton`에서 `type="submit"`은 기본 작업에만 적용합니다. 메뉴 항목은 `onSelect`에서 처리하고, 저장 중에는 `loading`을 켜 두 버튼을 함께 잠급니다.
+
+`ColorPicker`는 확정한 색을 소문자 `#rrggbb`로 제출합니다. `alpha`를 켜면 마지막 두 자리에 불투명도를 넣은 `#rrggbbaa`를 사용합니다. 입력 중 Esc를 누르면 마지막 확정값으로 돌아갑니다.
+
+`DateRangePicker`의 `isDateDisabled`에 해당하는 날은 시작일과 종료일로 쓸 수 없습니다. 휴일을 걸쳐 예약할 수 있는 경우에는 `allowDisabledDatesInRange`를 켜 중간 날짜에만 예외를 허용합니다.
+
 ### 필수 표시
 
-`required`가 필수 여부를 정하고, `requiredMark`는 라벨 옆에 보이는 내용만 정합니다. `TextField`, `TextArea`, `NumberField`, `Select`, `SearchSelect`, `MultiSelect`, `TreeSelect`, 날짜·시간 선택기, `FileUpload`, `CheckboxGroup`, `RadioGroup`에 같은 순서로 적용합니다.
+`required`가 필수 여부를 정하고, `requiredMark`는 라벨 옆에 보이는 내용만 정합니다. `TextField`, `TextArea`, `NumberField`, `ColorPicker`, `Select`, `SearchSelect`, `MultiSelect`, `TreeSelect`, 날짜·시간 선택기, `FileUpload`, `CheckboxGroup`, `RadioGroup`에 같은 순서로 적용합니다.
 
 1. 필드나 묶음의 `requiredMark`
 2. `requiredMark`를 지정한 가장 가까운 `LocaleProvider`
@@ -245,7 +263,7 @@ import { AsteriskSquareIcon } from '@idenflu/idf-ui-react/icons';
 
 ### 필드 공통 속성
 
-라벨이 있는 입력 컴포넌트는 같은 이름의 속성을 같은 요소에 적용합니다. 대상은 `TextField`, `TextArea`, `NumberField`, `Select`, `SearchSelect`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `FileUpload`입니다. `labelPosition`은 `TreeSelect`, `CheckboxGroup`, `RadioGroup`, `RichTextEditor`에도 같은 배치로 적용합니다.
+라벨이 있는 입력 컴포넌트는 같은 이름의 속성을 같은 요소에 적용합니다. 대상은 `TextField`, `TextArea`, `NumberField`, `ColorPicker`, `Select`, `SearchSelect`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `FileUpload`입니다. `labelPosition`은 `TreeSelect`, `CheckboxGroup`, `RadioGroup`, `RichTextEditor`에도 같은 배치로 적용합니다.
 
 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
@@ -277,6 +295,7 @@ import { AsteriskSquareIcon } from '@idenflu/idf-ui-react/icons';
 | 컴포넌트 | 키 |
 | --- | --- |
 | `TextField`, `TextArea`, `NumberField`, 날짜·시간 입력, `FileUpload` | `label` · `input` · `helperText` · `error`. 범위 입력은 두 `input`에 모두 적용합니다. |
+| `ColorPicker` | `label` · `input` · `popup` · `helperText` · `error` |
 | `Select`, `SearchSelect`, `MultiSelect` | `label` · `trigger` · `popup` · `option` · `helperText` · `error`. 네이티브 입력이 없으므로 보이는 입력 상자를 `trigger`로 지정합니다. |
 | `Checkbox`, `Radio`, `Switch` | `label` · `input` · `description` |
 | `CheckboxGroup`, `RadioGroup` | `label` · `helperText` · `error`. `label`은 묶음 제목인 `legend`입니다. |
@@ -327,7 +346,7 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 
 | 컴포넌트 | 전달하는 요소 |
 | --- | --- |
-| `TextField`, `TextArea`, `NumberField`, `DatePicker`, `TimePicker`, `DateTimePicker`, `FileUpload`, `Checkbox`, `Radio`, `Switch`, `Slider`, `CommandPalette`, `DataGridCellEditor` | 실제 입력 |
+| `TextField`, `TextArea`, `NumberField`, `ColorPicker`, `DatePicker`, `TimePicker`, `DateTimePicker`, `FileUpload`, `Checkbox`, `Radio`, `Switch`, `Slider`, `CommandPalette`, `DataGridCellEditor` | 실제 입력 |
 | `DateRangePicker`, `DateTimeRangePicker` | 시작 입력. `id`는 두 입력에 `-start`와 `-end`를 붙여 전달합니다. |
 | `Select`, `SearchSelect`, `MultiSelect`, `TreeSelect` | 목록을 여는 버튼이나 검색 입력 |
 | `CheckboxGroup`, `RadioGroup`, `TransferList` | `fieldset` |
@@ -355,9 +374,10 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 
 | 컴포넌트 | ref가 가리키는 요소 |
 | --- | --- |
-| `TextField`, `NumberField`, 날짜·시간 입력, `FileUpload`, `Slider`, `Checkbox`, `Radio`, `Switch` | 실제 `input`. 범위 입력은 시작 `input`입니다. |
+| `TextField`, `NumberField`, `ColorPicker`, 날짜·시간 입력, `FileUpload`, `Slider`, `Checkbox`, `Radio`, `Switch` | 실제 `input`. 범위 입력은 시작 `input`입니다. |
 | `TextArea` | `textarea` |
 | `Select`·`MultiSelect` / `SearchSelect` | 트리거 `button` / 검색 `input` |
+| `SplitButton` | 기본 작업 `button`. 추가 작업 메뉴는 별도 버튼으로 엽니다. |
 | `Button`, `IconButton`, `DropdownMenuItem`, `SelectableListItem` | `button` |
 | 개별 SVG 아이콘, 동적 `Icon` | `svg` (`SVGSVGElement`) |
 | `Link`, `ButtonLink`, `DropdownMenuLink` | `a` |
@@ -453,15 +473,15 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | 주요 동작 | `--ids-primary` · `--ids-primary-hover` · `--ids-primary-pressed` · `--ids-primary-light` · `--ids-primary-lighter` · `--ids-primary-lightest` |
 | 보조 동작 | `--ids-secondary` · `--ids-secondary-hover` · `--ids-secondary-pressed` · `--ids-secondary-darkest` |
 | 정보 | `--ids-info` · `--ids-info-light` · `--ids-info-lighter` · `--ids-info-lightest` · `--ids-info-dark` |
-| 성공 | `--ids-success` · `--ids-success-light` · `--ids-success-lighter` · `--ids-success-lightest` · `--ids-success-dark` |
-| 경고 | `--ids-warning` · `--ids-warning-light` · `--ids-warning-lighter` · `--ids-warning-lightest` · `--ids-warning-dark` |
-| 위험 | `--ids-danger` · `--ids-danger-light` · `--ids-danger-lighter` · `--ids-danger-lightest` · `--ids-danger-dark` · `--ids-danger-hover` · `--ids-danger-pressed` |
+| 성공 | `--ids-success` · `--ids-success-graphic` · `--ids-success-light` · `--ids-success-lighter` · `--ids-success-lightest` · `--ids-success-dark` |
+| 경고 | `--ids-warning` · `--ids-warning-graphic` · `--ids-warning-light` · `--ids-warning-lighter` · `--ids-warning-lightest` · `--ids-warning-dark` |
+| 위험 | `--ids-danger` · `--ids-danger-graphic` · `--ids-danger-light` · `--ids-danger-lighter` · `--ids-danger-lightest` · `--ids-danger-dark` · `--ids-danger-hover` · `--ids-danger-pressed` |
 <!-- generated:color-roles:end -->
 
 - Green·Amber는 OKLCH 채도를 최대 0.135·0.13으로 Blue·Red(0.18~0.19)보다 낮춰, 완료와 주의를 초록과 주황으로 구분하면서 주요 동작보다 눈에 띄지 않게 합니다. 라이트의 상태 글자 `--ids-success`·`--ids-warning`은 흰 배경에서 5.39:1·6.59:1, 같은 상태의 `-lightest` 배경에서 4.71:1·5.64:1입니다.
 - 다크의 기본 Alert는 넓은 영역의 색을 줄이도록 `-lightest`를 `--ids-canvas`와 70:30으로 섞은 배경을 씁니다. Badge와 선택 메뉴는 `-lightest`를 그대로 쓰고, 라이트 Alert와 배경이 없는 외곽선형 Alert는 바뀌지 않습니다.
 - 다크 테마의 `-light`·`-lighter`·`-lightest`도 라이트와 같이 기본색에서 캔버스 쪽으로 한 단계씩 가까워집니다. 다크 `--ids-primary-hover`·`--ids-primary-pressed`는 채움색을 밝게 섞어 캔버스에서 멀어지며, 루트의 `--ids-primary`를 바꾸면 함께 바뀝니다. 다크의 채움 버튼은 별도로 `--ids-primary-control`, `--ids-primary-control-hover`, `--ids-primary-control-pressed`와 `--ids-text-on-primary`를 읽습니다.
-- 브랜드 단계 `--ids-color-brand-100`~`--ids-color-brand-900`은 기본적으로 같은 번호의 Blue 단계를 따릅니다. 다크 테마는 카드 위에서도 선택이 잘 보이도록 300은 `#76AFFF`, 800은 `#264268`, 900은 `#203857`를 사용합니다. 라이트의 Chip 테두리는 350단계(Blue 300)를 씁니다. 선택한 행의 보조 글자는 Neutral 300(`#B7B7B7`)으로 밝게 표시합니다. `--ids-primary` 계열, `--ids-focus`, `--ids-surface-selected`·`--ids-surface-selected-hover`가 이 단계를 읽고 Info는 라이트에서 파랑, 다크에서 하늘색을 사용합니다. 진행 상태를 나타내는 Chip `info`와 진행 표시의 기본 색은 Info를, `color="primary"`는 브랜드 단계를 따릅니다. 브랜드 색을 바꾸는 방법은 [브랜드 색](../guides/consumer-guide.md#브랜드-색)에, 역할 구분은 [진행 상태와 브랜드 강조](../guides/consumer-guide.md#진행-상태와-브랜드-강조)에 있습니다.
+- 브랜드 단계 `--ids-color-brand-100`~`--ids-color-brand-900`은 기본적으로 같은 번호의 Blue 단계를 따릅니다. 다크 테마는 카드 위에서도 선택이 잘 보이도록 300은 `#76AFFF`, 800은 `#264268`, 900은 `#203857`를 사용합니다. 라이트의 Chip 테두리는 350단계(Blue 300)를 씁니다. 선택한 행의 보조 글자는 Neutral 300(`#B7B7B7`)으로 밝게 표시합니다. `--ids-primary` 계열, `--ids-focus`, `--ids-surface-selected`·`--ids-surface-selected-hover`가 이 단계를 읽고 Info는 기본 파랑(라이트 `#1062D3`, 다크 `#76AFFF`)을 독립적으로 유지합니다. 진행 상태를 나타내는 Chip `info`와 진행 표시의 기본 색은 Info를, `color="primary"`는 브랜드 단계를 따릅니다. 브랜드 색을 바꾸는 방법은 [브랜드 색](../guides/consumer-guide.md#브랜드-색)에, 역할 구분은 [진행 상태와 브랜드 강조](../guides/consumer-guide.md#진행-상태와-브랜드-강조)에 있습니다.
 - 0.18.0에서 중복이거나 한 테마에만 있던 토큰을 제거했습니다. 앱 CSS는 아래처럼 바꿉니다.
 
 | 제거한 토큰 | 대체 토큰 |

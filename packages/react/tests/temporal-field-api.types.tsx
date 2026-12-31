@@ -28,3 +28,10 @@ const shared = { label:'입력', 'aria-describedby':'external-help', 'aria-inval
 // Errors are React nodes; native custom validity reads their text.
 <NumberField {...shared} error={<span>오류</span>} />;
 <DateTimeRangePicker {...shared} error={<span>오류</span>} />;
+
+<DateRangePicker label="예약" isDateDisabled={date => date.startsWith('2026-12')} />;
+<DateRangePicker label="배송" isDateDisabled={() => false} allowDisabledDatesInRange />;
+// @ts-expect-error The rule reads one YYYY-MM-DD day, not the range.
+<DateRangePicker label="예약" isDateDisabled={(range: readonly [string, string]) => range[0] === ''} />;
+// @ts-expect-error A single date has nothing between its ends.
+<DatePicker label="날짜" isDateDisabled={() => false} allowDisabledDatesInRange />;

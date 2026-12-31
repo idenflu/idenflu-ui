@@ -19,7 +19,14 @@ import { ServerDataGridDemo } from './server-demo';
 import { DataGridColumnSettingsDemo } from './column-settings-demo';
 import { DataGridColumnOrderDemo } from './column-order-demo';
 import { DataGridPinnedEndDemo } from './pinned-end-demo';
+import { DataGridColumnMenuDemo } from './column-menu-demo';
+import { DataGridColumnGroupsDemo } from './column-groups-demo';
+import { DataGridColumnVirtualDemo } from './column-virtual-demo';
+import { DataGridCellSpansDemo } from './cell-spans-demo';
+import { DataGridRowGroupsDemo } from './row-groups-demo';
+import { DataGridSummaryDemo } from './summary-demo';
 import { DataGridViewsDemo } from './views-demo';
+import { DataGridStorageDemo } from './storage-demo';
 import { DataGridCellEditorsDemo } from './cell-editors-demo';
 import { DataGridAsyncEditDemo } from './async-edit-demo';
 import { DataGridNumberFormatDemo, DataGridValueSetterDemo } from './number-format-demo';
@@ -182,7 +189,8 @@ const [sortModel, setSortModel] = useState<DataGridSort[]>([{ columnId: "name", 
         <div><dt>키보드</dt><dd>Tab으로 컨트롤을 탐색합니다. 열 경계에서 ←·→는 10px, Shift와 함께 누르면 1px씩 조절하며 Home·End는 최소·최대 너비로 이동합니다. Enter는 원래 너비 설정을 복구합니다.</dd></div>
         <div><dt>데이터 연결</dt><dd>행은 고유하고 안정적인 ID가 필요합니다. 바로 반영할 때는 onCellEdit에서, 서버에 저장할 때는 onCellSave에서 성공한 뒤 rows를 갱신합니다.</dd></div>
         <div><dt>가상 스크롤</dt><dd>virtualized를 켜면 화면 근처 행과 입력·포커스 유지에 필요한 행을 렌더링합니다. 기본은 페이지 이동 없이 전체 검색 결과를 스크롤하며, pagination을 지정하면 페이지 이동과 함께 사용할 수 있습니다.</dd></div>
-        <div><dt>처리 범위</dt><dd>가상화는 세로 방향의 행 렌더링을 줄입니다. 전체 rows의 검색·정렬 계산과 데이터 메모리는 유지합니다. 열 가상화·행 그룹화·피벗과 스프레드시트식 셀 범위 선택은 포함하지 않습니다.</dd></div>
+        <div><dt>처리 범위</dt><dd>virtualized는 렌더링할 행을, <a className="foundation-token-link" href="#/components/data-grid?section=data-grid-column-virtual">virtualizedColumns</a>는 렌더링할 열을 줄입니다. 검색·정렬 계산과 데이터 메모리는 줄이지 않습니다. 피벗과 스프레드시트식 셀 범위 선택은 포함하지 않습니다.</dd></div>
+        <div><dt>소계와 합계</dt><dd>흩어진 행을 부서나 거래처로 모아 볼 때는 <a className="foundation-token-link" href="#/components/data-grid?section=data-grid-row-groups">행 그룹</a>을, 앱이나 서버에서 순서와 소계를 이미 만든 정산표는 <a className="foundation-token-link" href="#/components/data-grid?section=data-grid-cell-spans">셀 병합</a>을 사용합니다. 표 전체의 합계는 <a className="foundation-token-link" href="#/components/data-grid?section=data-grid-summary">집계 행</a>으로 표시합니다.</dd></div>
         <div><dt>읽기 위주의 표</dt><dd>검색·정렬·선택·편집 없이 값을 읽고 비교하는 표는 <a className="foundation-token-link" href="#/components/table">Table</a>을 사용합니다.</dd></div>
         <div><dt>화면 구성</dt><dd>조회 조건과 함께 쓰는 목록은 <a className="foundation-token-link" href="#/patterns/project-list">조회와 목록</a>에서, 고른 행을 한 번에 바꾸는 흐름은 <a className="foundation-token-link" href="#/patterns/bulk-actions">일괄 처리</a>에서 확인합니다.</dd></div>
       </dl>
@@ -354,6 +362,8 @@ const [selected, setSelected] = useState<string[]>([]);
         ['← / → · Shift','열 경계','너비 조절','10px씩 조절하며 Shift와 함께 누르면 1px씩 조절합니다.'],
         ['Home / End','열 경계','최소·최대 너비','열의 최소 또는 최대 너비로 바꿉니다.'],
         ['Enter','열 경계','너비 복구','직접 조절한 너비를 지우고 열의 원래 너비 설정으로 돌아갑니다.'],
+        ['Enter / Space · ↑ / ↓ · Escape','열 메뉴 버튼','열 설정','columnMenu를 켠 표에서 메뉴를 열고 위아래 방향키로 작업을 고릅니다. Escape는 메뉴를 닫고 메뉴 버튼으로 돌아갑니다. 열을 숨기면 옆 열의 메뉴 버튼으로 이동합니다.'],
+        ['Enter / Space','행 그룹 버튼','그룹 접기·펼치기','rowGrouping을 지정한 표에서 그룹을 접거나 펼칩니다. 포커스는 버튼에 남고, 접은 행은 Tab으로 이동하지 않습니다.'],
         ['Enter / Space','표시 열 팝업의 기본 열 복원','열 구성 복원','처음 지정한 숨김 설정과 열 순서로 되돌립니다. 팝업은 열린 채로 포커스가 버튼에 남아 열 선택을 이어갈 수 있으며 Escape로 닫으면 표시 열 버튼으로 돌아갑니다.'],
         ['F2','셀 편집 버튼','편집 시작','값을 두 번 클릭하거나 편집 버튼에서 F2를 누르면 편집기를 엽니다.'],
         ['Tab · Shift+Tab','셀 편집 입력','연속 편집','editOnTab을 켜면 저장 후 같은 페이지의 다음 또는 이전 편집 가능한 셀로 이동합니다. 꺼져 있거나 이동할 셀이 없으면 기본 포커스 순서를 따릅니다.'],
@@ -369,6 +379,13 @@ const [selected, setSelected] = useState<string[]>([]);
     <DataGridColumnSettingsDemo />
     <DataGridColumnOrderDemo />
     <DataGridPinnedEndDemo />
+    <DataGridColumnMenuDemo />
+    <DataGridColumnGroupsDemo />
+    <DataGridColumnVirtualDemo />
+    <DataGridCellSpansDemo />
+    <DataGridRowGroupsDemo />
+    <DataGridSummaryDemo />
+    <DataGridStorageDemo />
     <DataGridViewsDemo />
     <DataGridCellEditorsDemo />
     <DataGridNumberFormatDemo />

@@ -141,7 +141,15 @@ test('Button editor applies several props by keyboard and copies the code it sho
   await expect(button).toHaveClass(/\bidsButton-default\b/);
   await expect(button).toHaveAttribute('data-size', 'md');
 
-  await choose('variant', 'outline');
+  const variant = playground.getByRole('combobox', {name: /^variant:/});
+  await variant.press('ArrowDown');
+  await expect(page.getByRole('option', {name: 'outline', exact: true})).toBeVisible();
+  await variant.press('Home');
+  await variant.press('ArrowDown');
+  await variant.press('ArrowDown');
+  await variant.press('Enter');
+  await expect(variant).toHaveText('outline');
+  await expect(variant).toBeFocused();
   await choose('color', 'danger');
   await choose('size', 'sm');
   await toggle('disabled', true);
@@ -154,7 +162,11 @@ test('Button editor applies several props by keyboard and copies the code it sho
   await copy(code);
 
   // Choosing a default again leaves the prop out; the last choice is what is copied.
-  await choose('variant', 'default');
+  await variant.press('ArrowDown');
+  await variant.press('Home');
+  await variant.press('Enter');
+  await expect(variant).toHaveText('default');
+  await expect(variant).toBeFocused();
   await toggle('disabled', false);
   await expect(button).toHaveClass(/\bidsButton-default\b/);
   await expect(button).toBeEnabled();
@@ -194,8 +206,16 @@ test('Chip editor adds the state handling of the chosen behavior and restores ev
   await expect(code).toContainText('return <Chip>디자인</Chip>;');
   await expect(code).not.toContainText("from 'react'");
 
+  const variant = playground.getByRole('combobox', {name: /^variant/});
+  await variant.click();
+  await page.getByRole('option', {name:'tintedOutline', exact:true}).click();
+  await expect(preview.locator('span.idsChip-root')).toHaveClass(/\bidsChip-tintedOutline\b/);
+  await expect(code).toContainText('<Chip variant="tintedOutline">디자인</Chip>');
   await choose('동작', '선택');
-  await choose('variant', 'fill');
+  await variant.focus();
+  await variant.press('ArrowDown');
+  await variant.press('End');
+  await variant.press('Enter');
   const color = playground.getByRole('combobox', {name: /^color/});
   await color.focus();
   await color.press('ArrowDown');
@@ -237,7 +257,7 @@ test('Chip editor adds the state handling of the chosen behavior and restores ev
 
   await reset();
   await expect(playground.getByRole('group', {name: '동작', exact: true}).getByRole('button', {name: '표시', exact: true})).toHaveAttribute('aria-pressed', 'true');
-  await expect(playground.getByRole('group', {name: 'variant', exact: true}).getByRole('button', {name: '기본값', exact: true})).toHaveAttribute('aria-pressed', 'true');
+  await expect(variant).toContainText('기본값');
   await expect(color).toContainText('neutral');
   await expect(preview.getByRole('button')).toHaveCount(0);
   await expect(preview.locator('span.idsChip-root')).toHaveClass(/\bidsChip-neutral\b/);

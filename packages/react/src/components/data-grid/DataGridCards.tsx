@@ -3,6 +3,7 @@ import { ArrowDownIcon, ArrowUpIcon } from '../../icons';
 import { IconButton } from '../icon-button/IconButton';
 import { Select } from '../select/Select';
 import type { DataGridColumn } from './data-grid-types';
+import type { DataGridGroupTitle, DataGridSummary, DataGridTotals } from './data-grid-totals';
 import { joinClass, type DataGridView, type MeasureDataGridRow } from './data-grid-view';
 
 /** One row as a card. `itemProps` carries the row ID, selection and list position. */
@@ -24,6 +25,28 @@ export function renderDataGridCard<T>({columns, classNames, getRowId, selectAll,
       {slot('action', 'idsDataGrid-cardActions', plain)}
     </div>
   </li>;
+}
+
+/** Results with the name of their column, which cards show without a header. */
+function renderCardTotals<T>(columns: readonly DataGridColumn<T>[], {has, value}: DataGridTotals) {
+  const results = columns.filter(column => has(column.id));
+  return results.length > 0 && <dl className="idsDataGrid-cardFields">
+    {results.map(column => <React.Fragment key={column.id}><dt>{column.header}</dt><dd>{value(column.id)}</dd></React.Fragment>)}
+  </dl>;
+}
+
+/** The title of a group in the list, above the cards of its rows. */
+export function renderDataGridCardGroup<T>({columns}: DataGridView<T>, title: DataGridGroupTitle, label: React.ReactNode, itemProps: React.LiHTMLAttributes<HTMLLIElement> & {key: string}, measure?: MeasureDataGridRow) {
+  const {key, ...props} = itemProps;
+  return <li {...props} key={key} ref={measure} className="idsDataGrid-cardGroup">{label}{renderCardTotals(columns, title)}</li>;
+}
+
+/** Summary rows below the list of cards. */
+export function renderDataGridCardSummary<T>({id, columns}: DataGridView<T>, summaries: readonly DataGridSummary[]) {
+  return summaries.map(summary => <div key={summary.id} data-grid-summary-id={summary.id} className="idsDataGrid-cardSummary" role="group" aria-labelledby={`${id}-summary-${summary.id}`}>
+    <div className="idsDataGrid-summaryLabel" id={`${id}-summary-${summary.id}`}><span>{summary.label}</span> <span className="idsDataGrid-summaryScope">{summary.scope}</span></div>
+    {renderCardTotals(columns, summary)}
+  </div>);
 }
 
 /** Selecting the page and sorting, which the table offers in its header. */

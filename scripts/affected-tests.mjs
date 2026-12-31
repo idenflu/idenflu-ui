@@ -21,12 +21,14 @@ export const routes = {
 
 /** Extra spec name prefixes for a component folder, when a check is not named after it. */
 export const mappings = {
-  'date-picker': ['datepicker', 'picker', 'temporal', 'range'],
+  'date-picker': ['datepicker', 'date-range', 'picker', 'temporal', 'range'],
   'datetime-picker': ['datetime', 'picker', 'temporal', 'range'],
   'time-picker': ['picker', 'temporal', 'selection-visibility'],
   'file-upload': ['csv-import', 'request-feedback', 'copied-workflows'],
   'confirm-dialog': ['dialog', 'csv-import', 'request-feedback', 'copied-workflows'],
-  'data-grid': ['csv-import', 'project-planning', 'project-workflow', 'project-workflows', 'request-feedback'],
+  'data-grid': ['csv-import', 'project-planning', 'project-workflow', 'project-workflows', 'request-feedback', 'screen-density'],
+  card: ['screen-density'],
+  'filter-bar': ['screen-density'],
   'gantt-chart': ['project-planning', 'work-boards'],
   'kanban-board': ['project-planning', 'work-boards'],
   'rich-text-editor': ['work-boards'],

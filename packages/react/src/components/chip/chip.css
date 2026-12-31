@@ -235,10 +235,12 @@
 
 .idsChip-success {
   --_ids-chip-on-fill: var(--ids-success-fill-text, var(--ids-text-on-color));
+  --_ids-chip-graphic: var(--ids-success-graphic);
+  --_ids-chip-status: var(--ids-success-dark);
   --_ids-chip-border: var(--ids-chip-border, var(--ids-success-lighter));
   --_ids-chip-border-hover: var(--ids-chip-border-hover, var(--ids-success));
   --_ids-chip-background: var(--ids-chip-background, var(--ids-success-lightest));
-  --_ids-chip-text: var(--ids-chip-text, var(--ids-success));
+  --_ids-chip-text: var(--ids-chip-text, var(--_ids-chip-status));
   --_ids-chip-pressed-background: var(--ids-chip-pressed-background, var(--ids-success));
   --_ids-chip-soft: var(--ids-success-lightest);
   --_ids-chip-line: var(--ids-success-light);
@@ -247,10 +249,12 @@
 
 .idsChip-warning {
   --_ids-chip-on-fill: var(--ids-warning-fill-text, var(--ids-text-on-color));
+  --_ids-chip-graphic: var(--ids-warning-graphic);
+  --_ids-chip-status: var(--ids-warning-dark);
   --_ids-chip-border: var(--ids-chip-border, var(--ids-warning-lighter));
   --_ids-chip-border-hover: var(--ids-chip-border-hover, var(--ids-warning));
   --_ids-chip-background: var(--ids-chip-background, var(--ids-warning-lightest));
-  --_ids-chip-text: var(--ids-chip-text, var(--ids-warning));
+  --_ids-chip-text: var(--ids-chip-text, var(--_ids-chip-status));
   --_ids-chip-pressed-background: var(--ids-chip-pressed-background, var(--ids-warning));
   --_ids-chip-soft: var(--ids-warning-lightest);
   --_ids-chip-line: var(--ids-warning-light);
@@ -259,10 +263,12 @@
 
 .idsChip-danger {
   --_ids-chip-on-fill: var(--ids-danger-fill-text, var(--ids-text-on-color));
+  --_ids-chip-graphic: var(--ids-danger-graphic);
+  --_ids-chip-status: var(--ids-danger-dark);
   --_ids-chip-border: var(--ids-chip-border, var(--ids-danger-lighter));
   --_ids-chip-border-hover: var(--ids-chip-border-hover, var(--ids-danger));
   --_ids-chip-background: var(--ids-chip-background, var(--ids-danger-tint, var(--ids-danger-lightest)));
-  --_ids-chip-text: var(--ids-chip-text, var(--ids-danger-tint-text, var(--ids-danger)));
+  --_ids-chip-text: var(--ids-chip-text, var(--ids-danger-tint-text, var(--_ids-chip-status)));
   --_ids-chip-pressed-background: var(--ids-chip-pressed-background, var(--ids-danger));
   --_ids-chip-soft: var(--ids-danger-tint, var(--ids-danger-lightest));
   --_ids-chip-line: var(--ids-danger-light);
@@ -275,6 +281,18 @@
  * bordered default with the same specificity.
  */
 
+/* Keep tinted status icons distinct from their text. Pressed and filled
+ * chips, remove buttons and disabled chips inherit their own foreground. */
+.idsChip-root:where(.idsChip-success, .idsChip-warning, .idsChip-danger):where(:not(.idsChip-fill, .idsChip-outline, [aria-pressed="true"], :disabled, [aria-disabled="true"])) :where(svg, .idsIcon-root):where(:not(.idsChip-remove *)) {
+  color: var(--ids-chip-text, var(--_ids-chip-graphic));
+}
+
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  .idsChip-root:where(:scope, :scope *) {
+    --_ids-chip-status: var(--_ids-chip-fill);
+  }
+}
+
 .idsChip-soft {
   --_ids-chip-background: var(--ids-chip-background, var(--_ids-chip-soft));
   --_ids-chip-border: var(--ids-chip-border, transparent);
@@ -283,6 +301,15 @@
 .idsChip-outline {
   --_ids-chip-background: var(--ids-chip-background, transparent);
   --_ids-chip-border: var(--ids-chip-border, var(--_ids-chip-line));
+}
+
+/*
+ * The tint with its border: the default each color already sets for selectable
+ * and closable chips, named as a variant so a read-only chip can ask for it.
+ */
+.idsChip-tintedOutline {
+  background: var(--_ids-chip-background);
+  box-shadow: inset 0 0 0 1px var(--_ids-chip-border);
 }
 
 .idsChip-fill {
@@ -309,7 +336,7 @@
 }
 
 /*
- * A selected soft or outline chip takes the solid pressed look above. A fill
+ * A selected soft, outline or tintedOutline chip takes the pressed look above. A fill
  * chip is already solid, so it keeps its fill and adds an inner canvas ring.
  * A disabled chip is left out, so it keeps the disabled background and text
  * above whether or not it is selected.

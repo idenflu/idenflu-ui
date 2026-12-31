@@ -43,3 +43,25 @@ test('a few virtual rows keep the height of their content in a block parent', as
     expect(await page.locator('.idsDataGrid-scroll').evaluate(element => element.scrollHeight - element.clientHeight)).toBe(0);
   }
 });
+
+test('focus right after a scroll keeps the new position', async ({ page }) => {
+  await mountPackage(page, `
+    const rows = Array.from({ length: 200 }, (_, index) => ({ id: String(index) }));
+    const columns = [{ id: 'number', header: '번호', accessor: row => row.id }];
+    export default () => <ui.DataGrid label="번호 목록" rows={rows} columns={columns} getRowId={row => row.id} selectable virtualized pagination={false} maxHeight={400} />;
+  `, { width: '600px' });
+  const scroll = page.locator('.idsDataGrid-scroll');
+  await scroll.evaluate(element => { element.scrollTop = element.scrollHeight; });
+  await expect(page.locator('tr[data-index="199"]')).toBeInViewport();
+  await page.waitForTimeout(300);
+  // The scroll event of the second move has not arrived when the control gets focus.
+  const moved = await scroll.evaluate(async element => {
+    const row = element.querySelector('tr[data-index="193"]');
+    element.scrollTop -= 250;
+    const top = row.getBoundingClientRect().top;
+    row.querySelector('input').focus({ preventScroll: true });
+    await new Promise(done => setTimeout(done, 400));
+    return Math.abs(row.getBoundingClientRect().top - top);
+  });
+  expect(moved).toBeLessThanOrEqual(1);
+});
