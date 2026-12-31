@@ -274,7 +274,7 @@ export function ProgressDemos() {
         <p className="site-caption">
           기본 브랜드는 Blue라서 두 색이 같습니다. 화면 조정에서 Primary 색을
           바꾸면 브랜드 진행 표시만 바뀝니다. 남은 구간(트랙)은 두 색 모두와
-          3:1 이상 구분되는 Neutral 단계를 사용합니다.
+          3:1 이상 구분되도록 라이트는 #EFEFEF, 다크는 #4F4F4F를 씁니다.
         </p>
         <CodeBlock code={roleCode} language="tsx" copy aria-label="기본 색과 브랜드 색 진행률 코드" />
       </Section>

@@ -28,6 +28,25 @@ const channels = color => [1, 3, 5].map(start => parseInt(color.slice(start, sta
 /** Browsers and the page may round a mixed channel differently by one. */
 const same = (a, b) => channels(a).every((value, index) => Math.abs(value - channels(b)[index]) <= 1);
 
+test('dark weekly and monthly previews keep Info blue when the brand changes', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto(url);
+  const view = parts(page);
+  const area = view.preview('다크');
+  const progress = area.getByRole('progressbar', {name:'진행률'});
+  for (const [label, value] of [['이번 주', 64], ['이번 달', 82]]) {
+    if (value === 82) await view.color('다크').fill('#B79CF2');
+    const choice = area.getByRole('button', {name:label, exact:true});
+    await choice.click();
+    await expect(progress).toHaveJSProperty('value', value);
+    await expect(progress).toHaveCSS('background-image', /rgb\(118, 175, 255\)/);
+    const icon = await painted(area.locator('.idsAlert-info .idsAlert-icon'));
+    expect(icon.foreground).toBe('#76AFFF');
+    expect(same(icon.background, '#1E2731')).toBe(true);
+    expect((await painted(choice)).foreground).toBe(value === 64 ? '#76AFFF' : '#B79CF2');
+  }
+});
+
 for (const [mode, brand] of [['라이트', '#ed0b1d'], ['다크', '#ffcc00']]) {
   test(`the ${mode === '라이트' ? 'light' : 'dark'} results are the colors the real components paint in each state`, async ({page}) => {
     await page.emulateMedia({reducedMotion: 'reduce'});
