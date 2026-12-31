@@ -235,10 +235,12 @@
 
 .idsChip-success {
   --_ids-chip-on-fill: var(--ids-success-fill-text, var(--ids-text-on-color));
+  --_ids-chip-graphic: var(--ids-success-graphic);
+  --_ids-chip-status: var(--ids-success-dark);
   --_ids-chip-border: var(--ids-chip-border, var(--ids-success-lighter));
   --_ids-chip-border-hover: var(--ids-chip-border-hover, var(--ids-success));
   --_ids-chip-background: var(--ids-chip-background, var(--ids-success-lightest));
-  --_ids-chip-text: var(--ids-chip-text, var(--ids-success));
+  --_ids-chip-text: var(--ids-chip-text, var(--_ids-chip-status));
   --_ids-chip-pressed-background: var(--ids-chip-pressed-background, var(--ids-success));
   --_ids-chip-soft: var(--ids-success-lightest);
   --_ids-chip-line: var(--ids-success-light);
@@ -247,10 +249,12 @@
 
 .idsChip-warning {
   --_ids-chip-on-fill: var(--ids-warning-fill-text, var(--ids-text-on-color));
+  --_ids-chip-graphic: var(--ids-warning-graphic);
+  --_ids-chip-status: var(--ids-warning-dark);
   --_ids-chip-border: var(--ids-chip-border, var(--ids-warning-lighter));
   --_ids-chip-border-hover: var(--ids-chip-border-hover, var(--ids-warning));
   --_ids-chip-background: var(--ids-chip-background, var(--ids-warning-lightest));
-  --_ids-chip-text: var(--ids-chip-text, var(--ids-warning));
+  --_ids-chip-text: var(--ids-chip-text, var(--_ids-chip-status));
   --_ids-chip-pressed-background: var(--ids-chip-pressed-background, var(--ids-warning));
   --_ids-chip-soft: var(--ids-warning-lightest);
   --_ids-chip-line: var(--ids-warning-light);
@@ -259,10 +263,12 @@
 
 .idsChip-danger {
   --_ids-chip-on-fill: var(--ids-danger-fill-text, var(--ids-text-on-color));
+  --_ids-chip-graphic: var(--ids-danger-graphic);
+  --_ids-chip-status: var(--ids-danger-dark);
   --_ids-chip-border: var(--ids-chip-border, var(--ids-danger-lighter));
   --_ids-chip-border-hover: var(--ids-chip-border-hover, var(--ids-danger));
   --_ids-chip-background: var(--ids-chip-background, var(--ids-danger-tint, var(--ids-danger-lightest)));
-  --_ids-chip-text: var(--ids-chip-text, var(--ids-danger-tint-text, var(--ids-danger)));
+  --_ids-chip-text: var(--ids-chip-text, var(--ids-danger-tint-text, var(--_ids-chip-status)));
   --_ids-chip-pressed-background: var(--ids-chip-pressed-background, var(--ids-danger));
   --_ids-chip-soft: var(--ids-danger-tint, var(--ids-danger-lightest));
   --_ids-chip-line: var(--ids-danger-light);
@@ -274,6 +280,18 @@
  * selectable or selected. Declared after the colors so it replaces the
  * bordered default with the same specificity.
  */
+
+/* Keep tinted status icons distinct from their text. Pressed and filled
+ * chips, remove buttons and disabled chips inherit their own foreground. */
+.idsChip-root:where(.idsChip-success, .idsChip-warning, .idsChip-danger):where(:not(.idsChip-fill, .idsChip-outline, [aria-pressed="true"], :disabled, [aria-disabled="true"])) :where(svg, .idsIcon-root):where(:not(.idsChip-remove *)) {
+  color: var(--ids-chip-text, var(--_ids-chip-graphic));
+}
+
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  .idsChip-root:where(:scope, :scope *) {
+    --_ids-chip-status: var(--_ids-chip-fill);
+  }
+}
 
 .idsChip-soft {
   --_ids-chip-background: var(--ids-chip-background, var(--_ids-chip-soft));

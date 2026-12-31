@@ -108,7 +108,11 @@ export function deriveColors(mode: "light" | "dark", input: Colors, defaults: Co
     const color = input[token];
     if (!color) continue;
     out[token + "-fill-text"] = readable(mode === "dark" ? "#1d1d1d" : white, color);
-    if (role !== "primary") out["--ids-toast-on-" + role] = readable(mode === "dark" ? "#141414" : white, color);
+    if (role !== "primary") {
+      out["--ids-toast-on-" + role] = readable(mode === "dark" ? "#141414" : white, color);
+      if (role !== "info") out[token + "-graphic"] = color;
+      if (mode === "light") out[token + "-dark"] = readable(color, canvas, input[token + "-lightest"] ?? defaults[token + "-lightest"]);
+    }
     if (role === "info" || role === "danger") {
       const tint = blend(canvas, color, 0.12);
       out[token + "-tint"] = tint;

@@ -1106,9 +1106,9 @@
   --_ids-chart-zone: var(--ids-chart-reference, var(--ids-text-secondary));
   stroke: var(--_ids-chart-zone);
 
-  &:where([data-tone="success"]) { --_ids-chart-zone: var(--ids-success); }
-  &:where([data-tone="warning"]) { --_ids-chart-zone: var(--ids-warning); }
-  &:where([data-tone="danger"]) { --_ids-chart-zone: var(--ids-danger); }
+  &:where([data-tone="success"]) { --_ids-chart-zone: var(--ids-success-graphic); }
+  &:where([data-tone="warning"]) { --_ids-chart-zone: var(--ids-warning-graphic); }
+  &:where([data-tone="danger"]) { --_ids-chart-zone: var(--ids-danger-graphic); }
 
   @media (forced-colors: active) { stroke: CanvasText; }
 }

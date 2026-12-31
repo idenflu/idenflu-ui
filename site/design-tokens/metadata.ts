@@ -135,6 +135,7 @@ const statuses: Record<string, { label: string; terms: string; components: reado
 };
 const steps: Record<string, [label: string, description: string, terms: string]> = {
   "": ["", "채움, 아이콘과 링크의 기본 색입니다.", "base fill 기본 채움"],
+  graphic: ["표시색", "상태 아이콘, 진행률과 차트 구간에 쓰는 색입니다.", "graphic 표시색 아이콘 진행률 게이지"],
   hover: ["호버", "포인터를 올렸을 때의 채움입니다.", "hover 호버"],
   pressed: ["누름", "누르는 동안의 채움입니다.", "pressed active 눌림"],
   light: ["옅은 색", "바탕 쪽으로 한 단계 다가간 색으로, 경계와 보조 채움에 씁니다.", "light 옅은"],
@@ -219,7 +220,7 @@ export function describeToken(key: string): TokenDescription | null {
   if (borders[key]) return description(key, "color", "border", borders[key], "color");
   if (focuses[key]) return description(key, "color", "focus", focuses[key], "focus");
   if (controlColors[key]) return description(key, "color", "control-color", controlColors[key], "control");
-  if ((match = key.match(/^(primary|secondary|info|success|warning|danger)(?:-(hover|pressed|light|lighter|lightest|dark|darkest))?$/))) {
+  if ((match = key.match(/^(primary|secondary|info|success|warning|danger)(?:-(hover|pressed|graphic|light|lighter|lightest|dark|darkest))?$/))) {
     const group = actions[match[1]] ?? statuses[match[1]];
     const [stepLabel, stepText, stepTerms] = steps[match[2] ?? ""];
     const role = actions[match[1]] ? "action" : "feedback";
@@ -228,7 +229,7 @@ export function describeToken(key: string): TokenDescription | null {
       : match[1] === "secondary" ? "보조 색상의 기본 값입니다. 보조 버튼과 중립 채움에 씁니다."
       : `${subject}의 ${stepText}`;
     const text = match[2] ? `${subject}의 ${stepText}` : baseText;
-    return description(key, "color", role, [stepLabel ? `${group.label} ${stepLabel}` : role === "action" ? group.label : `${group.label} 색`, text, `${group.terms} ${stepTerms}`, group.components], role === "feedback" ? "feedback" : "color");
+    return description(key, "color", role, [stepLabel ? `${group.label} ${stepLabel}` : role === "action" ? group.label : `${group.label} 색`, text, `${group.terms} ${stepTerms}`, match[2] === "graphic" ? ["Alert", "Chip", "Progress", "GaugeChart"] : group.components], role === "feedback" ? "feedback" : "color");
   }
   if (key === "space-unit") return description(key, "space", "space-unit", ["간격 기준 단위", "모든 --ids-space-* 단계가 곱하는 기준 길이입니다. 문서의 화면 조정에서 간격 비율을 바꾸면 이 값이 바뀝니다.", "unit base spacing scale"]);
   if ((match = key.match(/^space-(\d{2})$/))) {

@@ -94,7 +94,7 @@ test('Button, field and Select resolve private values where they are drawn', () 
   }
 });
 
-test('brand roles read the brand steps, and Info uses separate blue and cyan palettes', () => {
+test('brand roles read the brand steps, and Info uses a blue independent of the brand', () => {
   for (const step of [100, 200, 400, 500, 600, 700]) {
     assert.match(css, new RegExp(`--ids-color-brand-${step}: var\\(--ids-color-blue-${step}\\);`), `brand ${step} aliases blue ${step}`);
   }
@@ -112,9 +112,12 @@ test('brand roles read the brand steps, and Info uses separate blue and cyan pal
   }
   for (const name of ['--ids-info', '--ids-info-light', '--ids-info-lighter', '--ids-info-lightest', '--ids-info-dark']) {
     const [light, dark] = values(name);
-    assert.match(light, /^var\(--ids-color-blue-\d+\)$/, name);
+    if (name === '--ids-info-lightest') {
+      assert.equal(light, '#edf4ff');
+      assert.equal(dark, '#222f3e');
+    } else assert.match(light, /^var\(--ids-color-blue-\d+\)$/, name);
     assert.doesNotMatch(dark, /--ids-(?:primary|color-brand)/, name);
-    if (name === '--ids-info') assert.equal(dark, '#72c4e6');
+    if (name === '--ids-info') assert.equal(dark, '#76afff');
   }
 });
 

@@ -1162,7 +1162,7 @@ test('Progress colors and segments render with the public stylesheet', {tag:['@t
     return color;
   }, name);
   // #33: the track is a progress-only neutral step, so --ids-control-border keeps its slider meaning.
-  const trackColor = await token(testInfo.project.use.colorScheme === 'dark' ? 'color-neutral-700' : 'color-neutral-200');
+  const trackColor = testInfo.project.use.colorScheme === 'dark' ? await token('color-neutral-700') : 'rgb(239, 239, 239)';
   expect(trackColor).not.toBe(await token('control-border'));
   for (const [, , name, height] of bars) {
     const bar = page.getByRole('progressbar', {name, exact: true});
@@ -1172,14 +1172,15 @@ test('Progress colors and segments render with the public stylesheet', {tag:['@t
       getComputedStyle(element).getPropertyValue('--_ids-progress-fill').trim(),
     );
     expect(fill, name).toBe(await page.locator('html').evaluate((root, property) =>
-      getComputedStyle(root).getPropertyValue(`--ids-${property}`).trim(), name));
+      getComputedStyle(root).getPropertyValue(`--ids-${property}`).trim(),
+      ['success', 'warning', 'danger'].includes(name) ? name + '-graphic' : name));
   }
 
   const circle = page.getByRole('progressbar', {name: '원형 진행률'});
   await expect(circle).toHaveCSS('width', '72px');
   await expect(circle).toHaveText('60%');
   await expect(circle.locator('.idsCircleProgress-track')).toHaveCSS('stroke', trackColor);
-  await expect(circle.locator('.idsCircleProgress-value')).toHaveCSS('stroke', await token('success'));
+  await expect(circle.locator('.idsCircleProgress-value')).toHaveCSS('stroke', await token('success-graphic'));
   const plainCircle = page.getByRole('progressbar', {name: '원형 기본'});
   await expect(plainCircle.locator('.idsCircleProgress-value')).toHaveCSS('stroke', await token('info'));
 
@@ -1249,6 +1250,25 @@ function paintedProgress(page, container) {
     };
   }, container);
 }
+
+test('status progress uses graphic colors with a 3:1 track, independently of primary', {tag:'@theme'}, async ({page}, info) => {
+  const theme = info.project.use.colorScheme;
+  await mountProgressStates(page, theme);
+  for (const role of ['info','success','warning','danger']) {
+    await page.evaluate(role => window.renderProgressStates(64, role), role);
+    const {linear} = await paintedProgress(page, 'progress-card');
+    expect(textContrast(linear.fill, linear.track), role).toBeGreaterThanOrEqual(3);
+  }
+  await page.locator('html').evaluate(root => root.style.setProperty('--ids-info', '#8956bd'));
+  for (const value of [64, 82]) {
+    await page.evaluate(value => window.renderProgressStates(value), value);
+    const result = await paintedProgress(page, 'progress-canvas');
+    for (const type of ['linear','circle','segmented']) expect(result[type].fill).toBe('rgb(137, 86, 189)');
+    await page.evaluate(value => window.renderProgressStates(value, 'primary'), value);
+    expect((await paintedProgress(page, 'progress-canvas')).linear.fill).toBe(
+      theme === 'dark' ? 'rgb(118, 175, 255)' : 'rgb(16, 98, 211)');
+  }
+});
 
 // #33: the default fill and its track stay 3:1 apart in every progress type, and the completed part keeps
 // 3:1 against the canvas and card around it. Measured on painted colors, so a token rename cannot pass it,
@@ -1371,7 +1391,7 @@ test('brand steps move explicit primary badges and progress while info and defau
   const base = await sample();
   // Dark Info uses cyan to distinguish status from the blue brand accent.
   expect(base.tokens).toEqual(theme === 'dark'
-    ? {primary: 'rgb(118, 175, 255)', info: 'rgb(114, 196, 230)'}
+    ? {primary: 'rgb(118, 175, 255)', info: 'rgb(118, 175, 255)'}
     : {primary: 'rgb(16, 98, 211)', info: 'rgb(16, 98, 211)'});
   const brandTag = await page.addStyleTag({content: brandCSS});
   const branded = await sample();
@@ -1606,6 +1626,46 @@ async function checkIndicators(container, expected, count) {
     await expect(icon).toHaveCSS('height', '18px');
   }
 }
+
+test('status icons and text use separate colors in a light area inside a dark theme', {tag:'@theme'}, async ({page}, info) => {
+  const palette = [
+    ['#1062d3', '#1062d3', '#edf4ff'],
+    ['#009968', '#087a55', '#e9f8f0'],
+    ['#d36c00', '#995600', '#fff3de'],
+    ['#ec3e44', '#c53030', '#fff0ef'],
+  ];
+  const bands = ['여유', '주의', '과부하'].map((label, index) => ({
+    label, from: [0, 70, 90][index], to: [70, 90, 100][index], tone: severityIcons[index + 1][0],
+  }));
+  const cases = severityIcons.map(([severity, Icon]) => h('div', {key:severity},
+    h(C.Alert, {severity}, h(C.AlertTitle, null, severity), h(C.AlertDescription, null, '설명')),
+    h(C.Chip, {color:severity}, h(Icon), severity),
+    h(C.Chip, {color:severity, variant:'fill'}, h(Icon), severity)));
+  const charts = [58, 82, 96].map(value => h(C.GaugeChart, {key:value, value, label:'부하', bands, target:85, motion:false}));
+  await mount(page, info, renderToStaticMarkup(h('div', {'data-theme':'dark'},
+    h('div', {'data-theme':'light'}, ...cases, ...charts))), addPublicStyles);
+  const rgb = hex => 'rgb(' + hex.slice(1).match(/../g).map(v => parseInt(v, 16)).join(', ') + ')';
+  for (const [i, [severity]] of severityIcons.entries()) {
+    const [mark, ink, bg] = palette[i].map(rgb);
+    const alert = page.locator('.idsAlert-' + severity), chip = page.locator('.idsChip-' + severity + '.idsChip-soft');
+    await expect(alert.locator('.idsAlert-title')).toHaveCSS('color', ink);
+    await expect(chip).toHaveCSS('color', ink);
+    for (const part of [alert, chip]) {
+      await expect(part).toHaveCSS('background-color', bg);
+      await expect(part.locator('svg')).toHaveCSS('color', mark);
+    }
+    expect(textContrast(mark, bg)).toBeGreaterThanOrEqual(3);
+    expect(textContrast(ink, bg)).toBeGreaterThanOrEqual(4.5);
+    const solid = page.locator('.idsChip-' + severity + '.idsChip-fill');
+    const [icon, fill] = await solid.evaluate(node => [getComputedStyle(node.querySelector('svg')).color, getComputedStyle(node).backgroundColor]);
+    expect(textContrast(icon, fill)).toBeGreaterThanOrEqual(4.5);
+  }
+  for (const [i, band] of bands.entries()) {
+    const meter = page.getByRole('meter').nth(i);
+    await expect(meter).toHaveAttribute('aria-valuetext', new RegExp(band.label));
+    await expect(meter.locator('.idsGaugeChart-zone').nth(i)).toHaveCSS('stroke', rgb(palette[i + 1][0]));
+  }
+});
 
 test('Alert severity, icons, outlines and actions work with the public stylesheet', {tag:['@theme','@mobile']}, async ({page, isMobile},testInfo) => {
   const markup = renderToStaticMarkup(h(React.Fragment, null,

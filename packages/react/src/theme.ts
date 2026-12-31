@@ -18,6 +18,7 @@ type Role =
   | "focus" | "focus-on-danger" | "primary" | "secondary" | "secondary-darkest" | "info" | "success" | "warning" | "danger"
   | `${"primary" | "secondary" | "danger"}-${"hover" | "pressed"}` | `primary-${Shade}`
   | `${"info" | "success" | "warning" | "danger"}-${Shade | "dark"}`
+  | `${"success" | "warning" | "danger"}-graphic`
   | "control-bg-hover" | "control-bg-pressed" | "control-border" | "control-border-hover";
 const optionalColors = [
   "--ids-primary-control", "--ids-primary-control-hover", "--ids-primary-control-pressed", "--ids-text-on-primary",

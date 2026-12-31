@@ -473,15 +473,15 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | 주요 동작 | `--ids-primary` · `--ids-primary-hover` · `--ids-primary-pressed` · `--ids-primary-light` · `--ids-primary-lighter` · `--ids-primary-lightest` |
 | 보조 동작 | `--ids-secondary` · `--ids-secondary-hover` · `--ids-secondary-pressed` · `--ids-secondary-darkest` |
 | 정보 | `--ids-info` · `--ids-info-light` · `--ids-info-lighter` · `--ids-info-lightest` · `--ids-info-dark` |
-| 성공 | `--ids-success` · `--ids-success-light` · `--ids-success-lighter` · `--ids-success-lightest` · `--ids-success-dark` |
-| 경고 | `--ids-warning` · `--ids-warning-light` · `--ids-warning-lighter` · `--ids-warning-lightest` · `--ids-warning-dark` |
-| 위험 | `--ids-danger` · `--ids-danger-light` · `--ids-danger-lighter` · `--ids-danger-lightest` · `--ids-danger-dark` · `--ids-danger-hover` · `--ids-danger-pressed` |
+| 성공 | `--ids-success` · `--ids-success-graphic` · `--ids-success-light` · `--ids-success-lighter` · `--ids-success-lightest` · `--ids-success-dark` |
+| 경고 | `--ids-warning` · `--ids-warning-graphic` · `--ids-warning-light` · `--ids-warning-lighter` · `--ids-warning-lightest` · `--ids-warning-dark` |
+| 위험 | `--ids-danger` · `--ids-danger-graphic` · `--ids-danger-light` · `--ids-danger-lighter` · `--ids-danger-lightest` · `--ids-danger-dark` · `--ids-danger-hover` · `--ids-danger-pressed` |
 <!-- generated:color-roles:end -->
 
 - Green·Amber는 OKLCH 채도를 최대 0.135·0.13으로 Blue·Red(0.18~0.19)보다 낮춰, 완료와 주의를 초록과 주황으로 구분하면서 주요 동작보다 눈에 띄지 않게 합니다. 라이트의 상태 글자 `--ids-success`·`--ids-warning`은 흰 배경에서 5.39:1·6.59:1, 같은 상태의 `-lightest` 배경에서 4.71:1·5.64:1입니다.
 - 다크의 기본 Alert는 넓은 영역의 색을 줄이도록 `-lightest`를 `--ids-canvas`와 70:30으로 섞은 배경을 씁니다. Badge와 선택 메뉴는 `-lightest`를 그대로 쓰고, 라이트 Alert와 배경이 없는 외곽선형 Alert는 바뀌지 않습니다.
 - 다크 테마의 `-light`·`-lighter`·`-lightest`도 라이트와 같이 기본색에서 캔버스 쪽으로 한 단계씩 가까워집니다. 다크 `--ids-primary-hover`·`--ids-primary-pressed`는 채움색을 밝게 섞어 캔버스에서 멀어지며, 루트의 `--ids-primary`를 바꾸면 함께 바뀝니다. 다크의 채움 버튼은 별도로 `--ids-primary-control`, `--ids-primary-control-hover`, `--ids-primary-control-pressed`와 `--ids-text-on-primary`를 읽습니다.
-- 브랜드 단계 `--ids-color-brand-100`~`--ids-color-brand-900`은 기본적으로 같은 번호의 Blue 단계를 따릅니다. 다크 테마는 카드 위에서도 선택이 잘 보이도록 300은 `#76AFFF`, 800은 `#264268`, 900은 `#203857`를 사용합니다. 라이트의 Chip 테두리는 350단계(Blue 300)를 씁니다. 선택한 행의 보조 글자는 Neutral 300(`#B7B7B7`)으로 밝게 표시합니다. `--ids-primary` 계열, `--ids-focus`, `--ids-surface-selected`·`--ids-surface-selected-hover`가 이 단계를 읽고 Info는 라이트에서 파랑, 다크에서 하늘색을 사용합니다. 진행 상태를 나타내는 Chip `info`와 진행 표시의 기본 색은 Info를, `color="primary"`는 브랜드 단계를 따릅니다. 브랜드 색을 바꾸는 방법은 [브랜드 색](../guides/consumer-guide.md#브랜드-색)에, 역할 구분은 [진행 상태와 브랜드 강조](../guides/consumer-guide.md#진행-상태와-브랜드-강조)에 있습니다.
+- 브랜드 단계 `--ids-color-brand-100`~`--ids-color-brand-900`은 기본적으로 같은 번호의 Blue 단계를 따릅니다. 다크 테마는 카드 위에서도 선택이 잘 보이도록 300은 `#76AFFF`, 800은 `#264268`, 900은 `#203857`를 사용합니다. 라이트의 Chip 테두리는 350단계(Blue 300)를 씁니다. 선택한 행의 보조 글자는 Neutral 300(`#B7B7B7`)으로 밝게 표시합니다. `--ids-primary` 계열, `--ids-focus`, `--ids-surface-selected`·`--ids-surface-selected-hover`가 이 단계를 읽고 Info는 기본 파랑(라이트 `#1062D3`, 다크 `#76AFFF`)을 독립적으로 유지합니다. 진행 상태를 나타내는 Chip `info`와 진행 표시의 기본 색은 Info를, `color="primary"`는 브랜드 단계를 따릅니다. 브랜드 색을 바꾸는 방법은 [브랜드 색](../guides/consumer-guide.md#브랜드-색)에, 역할 구분은 [진행 상태와 브랜드 강조](../guides/consumer-guide.md#진행-상태와-브랜드-강조)에 있습니다.
 - 0.18.0에서 중복이거나 한 테마에만 있던 토큰을 제거했습니다. 앱 CSS는 아래처럼 바꿉니다.
 
 | 제거한 토큰 | 대체 토큰 |

@@ -1,12 +1,12 @@
 /*
  * Track steps keep 3:1 against every fill the progress types support in each theme:
  * the default Info fill, the brand Primary at its default steps, and the success,
- * warning and danger fills. Light fills sit on Neutral 200 and dark fills on
+ * warning and danger fills. Light fills sit on a dedicated pale track and dark fills on
  * Neutral 700. The track is private to progress, so --ids-control-border keeps its
  * meaning for buttons and sliders.
  */
 :is(.idsProgress-root, .idsCircleProgress-root, .idsSegmentedProgress-root) {
-  --_ids-progress-track: var(--ids-color-neutral-200);
+  --_ids-progress-track: #efefef;
 }
 
 @scope ([data-theme="dark"]) to ([data-theme="light"]) {
@@ -204,15 +204,15 @@
 
 .idsProgress-success,
 .idsCircleProgress-success {
-  --_ids-progress-fill: var(--ids-success);
+  --_ids-progress-fill: var(--ids-success-graphic);
 }
 
 .idsProgress-warning {
-  --_ids-progress-fill: var(--ids-warning);
+  --_ids-progress-fill: var(--ids-warning-graphic);
 }
 
 .idsProgress-danger {
-  --_ids-progress-fill: var(--ids-danger);
+  --_ids-progress-fill: var(--ids-danger-graphic);
 }
 
 /*
