@@ -5,8 +5,9 @@ import { documentHref } from "../../../document-routes";
 import { normalizeDocumentSearch } from "../../../document-search";
 import { documentFocusRequestEvent } from "../../../shell";
 import { templates, type Template } from "../../../templates/catalog";
-import { mainComponents, templateCategories, templateGuides, type TemplateCategory } from "../../../templates/guide";
-import { SceneImage } from "../../../templates/scene";
+import { templateCategories, templateGuides, type TemplateCategory } from "../../../templates/guide";
+import { useDocumentMode } from "../../../templates/preview";
+import { useTemplateTheme } from "../../../templates/choice";
 
 type Filter = { query: string; category: TemplateCategory | "all" };
 /** Kept in the history entry of the overview, so Back returns to the same list and place. */
@@ -37,6 +38,8 @@ function findTemplates({ query, category }: Filter) {
 }
 
 export function TemplateList({ theme }: { theme: React.ReactNode }) {
+  const mode = useDocumentMode();
+  const edited = useTemplateTheme() === "edited";
   const [filter, setFilter] = React.useState<Filter>(() => {
     const saved = savedList();
     return saved ? { query: saved.query, category: saved.category } : everything;
@@ -89,22 +92,26 @@ export function TemplateList({ theme }: { theme: React.ReactNode }) {
         <p role="status">{filtered && `전체 ${templates.length}종 중 ${shown.length}종이 조건에 맞습니다.`}</p>
         {filtered && shown.length > 0 && <Button size="sm" variant="ghost" color="secondary" onClick={clear}>조건 지우기</Button>}
       </div>
+      {edited && shown.length > 0 && <p className="site-caption">목록 이미지는 기본 테마입니다. 편집한 테마는 각 템플릿을 열면 적용됩니다.</p>}
       {shown.length === 0 ? (
         <EmptyState titleAs="h3" title="조건에 맞는 템플릿이 없습니다" description="검색어를 줄이거나 다른 분류를 골라 보세요."
           actions={<Button variant="outline" color="secondary" onClick={clear}>조건 지우기</Button>} />
       ) : (
         <Grid ref={list} container columns={{ xs: 1, md: 2 }} gap="space-04">
           {shown.map(({ id, title, description }) => {
-            const { category, scene } = templateGuides[id];
+            const { category } = templateGuides[id];
             return (
               <Card key={id} className="pattern-card template-card" onClick={() => saveList({ ...filter, opened: id, scrollY: window.scrollY })}>
-                <SceneImage scene={scene} />
+                <div className="template-card-preview">
+                  <img key={mode} src={`assets/template-previews/${mode}/${id}.webp`} alt=""
+                    width={864} height={540} loading="lazy" decoding="async"
+                    onError={(event) => { event.currentTarget.hidden = true; }} />
+                </div>
                 <div className="template-card-text">
                   <p className="template-card-note">{templateCategories[category]}</p>
                   <CardTitle as="h3"><a href={documentHref(`templates/${id}`)}>{title}</a></CardTitle>
                 </div>
                 <CardDescription className="template-card-description">{description}</CardDescription>
-                <p className="template-card-note">{mainComponents(id).join(" · ")}</p>
               </Card>
             );
           })}

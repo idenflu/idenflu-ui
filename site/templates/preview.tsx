@@ -28,7 +28,7 @@ function subscribeMode(update: () => void) {
   return () => observer.disconnect();
 }
 /** The document's theme. Frames share its saved value, so every open screen changes together. */
-const useMode = () => React.useSyncExternalStore(subscribeMode, () => document.documentElement.dataset.theme ?? "light");
+export const useDocumentMode = () => React.useSyncExternalStore(subscribeMode, () => document.documentElement.dataset.theme ?? "light");
 
 /** How much a desktop screen shrinks to fit its place. */
 function useScale(place: React.RefObject<HTMLElement | null>, active: boolean) {
@@ -83,7 +83,7 @@ export function TemplatePreview({ id, title, theme, onThemeChange, surface = nul
 }) {
   const { settings } = useThemeEditor();
   const [width, setWidth] = React.useState("full");
-  const mode = useMode();
+  const mode = useDocumentMode();
   // While comparing, the screen opened first keeps the theme it had, so it stays where it is.
   const [compared, setCompared] = React.useState<TemplateTheme | null>(null);
   const shown = compared ?? theme;

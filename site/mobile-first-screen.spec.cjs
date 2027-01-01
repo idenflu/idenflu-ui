@@ -72,14 +72,16 @@ for (const section of ['templates-theme', 'templates-theme-title']) {
   });
 }
 
-test('a phone shows two project rows and the first two template titles', async ({page}) => {
+test('a phone shows two project rows and the first template title and screenshot', async ({page}) => {
   await page.setViewportSize({width: 375, height: 812});
   await page.goto('/index.html#/components/data-grid');
   const grid = page.getByRole('group', {name: '프로젝트 데이터그리드', exact: true});
   await expect(grid.getByText('120개 항목', {exact: true})).toBeVisible();
   await expect(grid.locator('tbody tr').nth(1).locator('td').first()).toBeInViewport({ratio: 1});
   await page.goto('/index.html#/templates');
-  await expect(page.locator('#templates-list .template-card h3').nth(1)).toBeInViewport({ratio: 1});
+  await expect(page.locator('#templates-list .template-card h3').first()).toBeInViewport({ratio: 1});
+  await expect(page.locator('#templates-list .template-card img').first()).toBeInViewport();
+  await noOverflow(page);
 });
 
 test('a wide screen shows the current theme and keeps open settings focused across resize', async ({page}) => {

@@ -8,6 +8,7 @@
     "dev": "vite",
     "check": "node scripts/check.mjs",
     "check:changelog": "node scripts/check-release-changelog.mjs",
+    "docs:thumbnails": "npm run build && node site/scripts/template-thumbnails.mjs",
     "docs:tokens": "node scripts/sync-token-docs.mjs",
     "check:tokens": "node scripts/sync-token-docs.mjs --check",
     "docs:api": "node site/scripts/check-api-docs.mjs --write",

@@ -414,11 +414,15 @@ test('the overview chooses the theme and lists every template without running on
   const links = view.locator('a[href^="#/templates/"]');
   await expect.poll(() => links.evaluateAll(items => items.map(item => item.getAttribute('href')))).toEqual(ids.map(id => `#/templates/${id}`));
   await expect(links).toContainText(ids.map(id => titles[id]));
-  // Every card shows what the screen looks like and which components it is made of.
+  // Each card has a screenshot. Component names are still searchable.
   const cards = page.locator('#templates-list article');
   await expect(cards).toHaveCount(ids.length);
-  await expect(cards.locator('svg.template-scene')).toHaveCount(ids.length);
-  for (const text of await cards.locator('p:last-child').allTextContents()) expect(text).toMatch(/^[A-Z][A-Za-z]+( · [A-Z][A-Za-z]+)*$/);
+  const previews = cards.locator('img[loading="lazy"][decoding="async"][alt=""]');
+  const mode = await page.locator('html').getAttribute('data-theme');
+  await expect.poll(() => previews.evaluateAll(images => images.map(img => img.getAttribute('src'))))
+    .toEqual(ids.map(id => `assets/template-previews/${mode}/${id}.webp`));
+  await expect(cards.locator('.template-card-description')).toHaveCount(ids.length);
+  await expect(cards.locator('.template-card-note')).toHaveCount(ids.length);
   // Running, opening, reading and downloading belong to each template's own document.
   await expect(page.locator('main iframe')).toHaveCount(0);
   await expect(view.getByRole('button', {name: /(미리보기|내려받기|소스 보기)$/})).toHaveCount(0);
@@ -639,4 +643,34 @@ test('the document is found by a screen name and an unknown template lists the k
   await expect(page.getByRole('heading', {level: 1, name: '템플릿을 찾을 수 없습니다'})).toBeVisible();
   await page.getByRole('link', {name: /관리자 대시보드/}).click();
   await expect(page.getByRole('heading', {level: 1, name: '매장 운영 현황'})).toBeVisible();
+});
+
+test('template screenshots are lazy, theme-specific and optional for navigation', async ({page}) => {
+  const requested = [];
+  await page.setViewportSize({width:390, height:844});
+  await page.emulateMedia({colorScheme:'light'});
+  await page.route('**/template-previews/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    requested.push(path);
+    return path.endsWith('/light/dashboard.webp') ? route.abort() : route.continue();
+  });
+  await page.goto('/index.html#/templates');
+  const cards = page.locator('#templates-list article');
+  const first = cards.first();
+  await expect(first.locator('img')).toHaveAttribute('hidden', '');
+  await expect(first.getByRole('link', {name: titles.dashboard})).toBeVisible();
+  await expect(first.locator('.template-card-description')).toBeVisible();
+  const layout = () => cards.evaluateAll(list => list.map(el => el.getBoundingClientRect().height));
+  const before = await layout();
+  expect(requested.every(url => url.includes('/light/'))).toBe(true);
+  expect(requested.length).toBeLessThan(ids.length);
+  await page.evaluate(() => window.IdenfluTheme.set('dark'));
+  await expect.poll(() => first.locator('img').evaluate(img => img.naturalWidth)).toBe(864);
+  expect(requested.some(url => url.endsWith('/dark/dashboard.webp'))).toBe(true);
+  expect(await layout()).toEqual(before);
+  expect((await cards.nth(1).boundingBox()).y).toBeGreaterThan((await first.boundingBox()).y);
+  await noOverflow(page);
+  await page.getByRole('searchbox', {name:'업무나 동작으로 찾기'}).fill('DataGrid');
+  await expect(page.getByRole('main').getByRole('link', {name:titles.orders, exact:true})).toBeVisible();
+  await expect(cards).not.toHaveCount(ids.length);
 });
