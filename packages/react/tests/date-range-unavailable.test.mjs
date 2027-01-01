@@ -99,7 +99,9 @@ test('a closed day is neither a start nor an end in either policy', async () => 
   }
 });
 
-test('the calendar stops at the first closed day on both sides of the start', async () => {
+test('the calendar stops at the first closed day on both sides of the start', async t => {
+  // After Clear the calendar reopens on today's month. Keep it on the December fixture.
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 11, 16, 12) });
   const view = await fixture({ defaultValue: ['2026-12-01', '2026-12-02'], min: '2026-12-01', max: '2027-01-29' });
   await view.open();
   const weekends = [5, 6, 12, 13, 19, 20, 26, 27];
