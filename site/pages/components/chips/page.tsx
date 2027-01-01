@@ -3,7 +3,6 @@ import {
   Grid,
   Button,
   Chip,
-  CodeBlock,
   Table,
   TableBody,
   TableCell,
@@ -13,6 +12,7 @@ import {
   TableRow,
 } from "@idenflu/idf-ui-react";
 import { CalendarIcon, GridIcon } from "@idenflu/idf-ui-react/icons";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";
@@ -623,8 +623,9 @@ export function ChipDemos() {
 export function ChipsPage() {
   return <>
     <Section id={chipBasicSection.id} title={chipBasicSection.title} description={chipBasicSection.description}>
-      <ChipStatusDemo />
-      <CodeBlock code={chipCode.status} language="tsx" copy aria-label={`${chipBasicSection.title} 코드`} />
+      <ExampleFrame language="tsx" label={`${chipBasicSection.title} 코드`} code={chipCode.status}>
+        <ChipStatusDemo />
+      </ExampleFrame>
     </Section>
     <Section id="chips-usage" numbered={false} title="사용 기준" description="Chip은 상태·분류 문구를 표시하거나, 누르면 바로 적용되는 선택·필터·입력값 삭제에 사용합니다.">
       <ul className="site-stack">
@@ -641,8 +642,9 @@ export function ChipsPage() {
     <ChipPlaygroundDemos />
     {chipDetailSections.map(({ key, id, title, description, Demo }) => (
       <Section key={key} id={id} title={title} description={description}>
-        <Demo />
-        <CodeBlock code={chipCode[key]} language="tsx" copy aria-label={`${title} 코드`} />
+        <ExampleFrame language="tsx" label={`${title} 코드`} code={chipCode[key]}>
+          <Demo />
+        </ExampleFrame>
       </Section>
     ))}
     <ExampleSource id="doc-components-chips-section-9" code={completeExamples["components/chips"]} />

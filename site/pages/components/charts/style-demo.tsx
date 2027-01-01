@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
-import { BarChart, Box, Caption, Card, CodeBlock, Grid } from "@idenflu/idf-ui-react";
+import { BarChart, Box, Caption, Card, Grid } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 
 const weeks = [
   { id: "11-1", name: "1주", received: 42, completed: 38 },
@@ -71,12 +72,13 @@ function Weekly({ title, color }: { title: string; color?: string }) {
 export function ChartStyleDemo() {
   return (
     <Box display="grid" gap="var(--ids-space-04)" minWidth={0}>
-      <Grid container columns={{ xs: 1, md: 3 }} gap="space-04">
-        <Card data-chart-style="default"><Weekly title="패키지 기본값" /></Card>
-        <Card data-chart-style="area" style={area}><Weekly title="영역 변수" /></Card>
-        <Card data-chart-style="series" style={area}><Weekly title="영역 변수 안에서 계열 color 지정" color="#9065d0" /></Card>
-      </Grid>
-      <CodeBlock code={code} language="tsx" format="none" copy filename="ChartStyleExample.tsx" />
+      <ExampleFrame language="tsx" filename="ChartStyleExample.tsx" code={code}>
+        <Grid container columns={{ xs: 1, md: 3 }} gap="space-04">
+          <Card data-chart-style="default"><Weekly title="패키지 기본값" /></Card>
+          <Card data-chart-style="area" style={area}><Weekly title="영역 변수" /></Card>
+          <Card data-chart-style="series" style={area}><Weekly title="영역 변수 안에서 계열 color 지정" color="#9065d0" /></Card>
+        </Grid>
+      </ExampleFrame>
     </Box>
   );
 }

@@ -1,9 +1,10 @@
 import * as React from 'react';
 import {
-  Box, Button, Card, CardFooter, CardTitle, CodeBlock, DataGrid, Table, TableBody, TableCell,
+  Box, Button, Card, CardFooter, CardTitle, DataGrid, Table, TableBody, TableCell,
   TableContainer, TableHeader, TableHeaderCell, TableRow, TextField,
 } from '@idenflu/idf-ui-react';
 import { createDensityCss, type ScreenDensity } from '@idenflu/idf-ui-react/theme';
+import { ExampleFrame } from '../../../components/ExampleFrame';
 import { Section } from '../../../components/Section';
 
 const densities: readonly { value: ScreenDensity; label: string }[] = [
@@ -120,36 +121,37 @@ export function DensityComparison() {
       title="화면 밀도 비교"
       description="같은 입력, 버튼, 카드와 목록을 세 밀도로 나란히 놓았습니다. 밀도를 지정하지 않은 화면은 기본과 같습니다."
     >
-      <style>{createDensityCss()}</style>
-      <Box display="grid" gap="var(--ids-space-06)" gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 240px), 1fr))" alignItems="start">
-        {densities.map((item) => (
-          <ComparisonPanel key={item.value} density={item.value} label={item.label} />
-        ))}
-      </Box>
-      <TableContainer label="밀도별 측정값" className="site-convenience-api-table">
-        <Table size="sm">
-          <caption className="sr-only">밀도별 측정값: 항목, 조밀, 기본, 여유</caption>
-          <TableHeader>
-            <TableRow>
-              {['항목', 'compact', 'default · 미지정', 'comfortable'].map((header) => (
-                <TableHeaderCell key={header} scope="col">{header}</TableHeaderCell>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {measured.map(([item, ...values]) => (
-              <TableRow key={item}>
-                <TableHeaderCell scope="row">{item}</TableHeaderCell>
-                {values.map((value, index) => <TableCell key={densities[index].value}>{value}</TableCell>)}
+      <ExampleFrame language="tsx" label="밀도 비교 코드" code={comparisonCode}>
+        <style>{createDensityCss()}</style>
+        <Box display="grid" gap="var(--ids-space-06)" gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 240px), 1fr))" alignItems="start">
+          {densities.map((item) => (
+            <ComparisonPanel key={item.value} density={item.value} label={item.label} />
+          ))}
+        </Box>
+        <TableContainer label="밀도별 측정값" className="site-convenience-api-table">
+          <Table size="sm">
+            <caption className="sr-only">밀도별 측정값: 항목, 조밀, 기본, 여유</caption>
+            <TableHeader>
+              <TableRow>
+                {['항목', 'compact', 'default · 미지정', 'comfortable'].map((header) => (
+                  <TableHeaderCell key={header} scope="col">{header}</TableHeaderCell>
+                ))}
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
+            </TableHeader>
+            <TableBody>
+              {measured.map(([item, ...values]) => (
+                <TableRow key={item}>
+                  <TableHeaderCell scope="row">{item}</TableHeaderCell>
+                  {values.map((value, index) => <TableCell key={densities[index].value}>{value}</TableCell>)}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </ExampleFrame>
       <p className="site-caption">
         720px 영역과 16px 루트 글자에서 잰 값입니다. 화살표는 DataGrid 머리글이 고정 높이에서 컨트롤 기준 높이를 따르게 바꾼 값입니다.
       </p>
-      <CodeBlock code={comparisonCode} language="tsx" copy aria-label="밀도 비교 코드" />
     </Section>
   );
 }

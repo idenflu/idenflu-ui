@@ -1,5 +1,6 @@
 import * as React from "react";
-import { CodeBlock, FileUpload, Segmented } from "@idenflu/idf-ui-react";
+import { FileUpload, Segmented } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 
 const fileNames = (files: readonly File[]) =>
@@ -15,37 +16,39 @@ export function AppendFilesDemo() {
       title="파일 추가와 교체"
       description="PDF를 고른 뒤 다른 폴더의 PDF를 다시 고르거나 끌어다 놓으세요. 추가 방식은 기존 목록 뒤에 붙이고, 교체 방식은 새로 고른 파일로 바꿉니다."
     >
-      <Segmented
-        label="선택 방식"
-        size="sm"
-        value={append ? "append" : "replace"}
-        onValueChange={(value) => setAppend(value === "append")}
-        options={[
-          { value: "append", label: "추가" },
-          { value: "replace", label: "교체" },
-        ]}
-      />
-      <FileUpload
-        label="제출 서류"
-        name="documents"
-        multiple
-        append={append}
-        accept="application/pdf"
-        maxSizeBytes={5 * 1024 * 1024}
-        invalidFileBehavior="keep"
-        files={files}
-        onFilesChange={setFiles}
-        helperText={
-          append
-            ? "새로 고른 PDF를 기존 목록 뒤에 추가합니다. 이미 있는 파일은 다시 추가하지 않습니다."
-            : "새로 고른 PDF로 기존 목록을 바꿉니다."
-        }
-      />
-      <p className="component-helper" role="status">
-        {files.length
-          ? `onFilesChange: ${files.length}개 (${fileNames(files)})`
-          : "onFilesChange: 선택한 파일이 없습니다."}
-      </p>
+      <ExampleFrame language="tsx" label="기존 파일에 추가하는 업로드 코드" code={appendFilesUsage}>
+        <Segmented
+          label="선택 방식"
+          size="sm"
+          value={append ? "append" : "replace"}
+          onValueChange={(value) => setAppend(value === "append")}
+          options={[
+            { value: "append", label: "추가" },
+            { value: "replace", label: "교체" },
+          ]}
+        />
+        <FileUpload
+          label="제출 서류"
+          name="documents"
+          multiple
+          append={append}
+          accept="application/pdf"
+          maxSizeBytes={5 * 1024 * 1024}
+          invalidFileBehavior="keep"
+          files={files}
+          onFilesChange={setFiles}
+          helperText={
+            append
+              ? "새로 고른 PDF를 기존 목록 뒤에 추가합니다. 이미 있는 파일은 다시 추가하지 않습니다."
+              : "새로 고른 PDF로 기존 목록을 바꿉니다."
+          }
+        />
+        <p className="component-helper" role="status">
+          {files.length
+            ? `onFilesChange: ${files.length}개 (${fileNames(files)})`
+            : "onFilesChange: 선택한 파일이 없습니다."}
+        </p>
+      </ExampleFrame>
       <dl className="detail-list">
         <div>
           <dt>추가와 교체</dt>
@@ -72,12 +75,6 @@ export function AppendFilesDemo() {
           </dd>
         </div>
       </dl>
-      <CodeBlock
-        language="tsx"
-        aria-label="기존 파일에 추가하는 업로드 코드"
-        copy
-        code={appendFilesUsage}
-      />
     </Section>
   );
 }

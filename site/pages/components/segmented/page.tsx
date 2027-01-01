@@ -1,6 +1,7 @@
-import { Box, CodeBlock, Segmented } from "@idenflu/idf-ui-react";
+import { Box, Segmented } from "@idenflu/idf-ui-react";
 import { ListIcon, GridIcon, CalendarIcon } from "@idenflu/idf-ui-react/icons";
 import { PreviewWidth } from "../../../components/PreviewWidth";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { sizes } from "../control-sizes";
@@ -35,31 +36,26 @@ export function SegmentedDemos() {
         title="선택형 버튼"
         description="선택형 그룹은 항목 중 하나를 선택합니다. 항목은 1px 선을 공유하며, 선택된 항목은 옅은 프라이머리 배경과 그 선을 덮는 강조 테두리로 표시합니다."
       >
-        <Box display="flex" flexWrap="wrap" rowGap={16} columnGap={12}>
-          <Segmented
-            label="보기 방식"
-            options={viewOptions}
-            onValueChange={(value) =>
-              console.log(`${viewLabels[value]} 보기를 선택했습니다.`)
-            }
-          />
-          <Segmented
-            label="조회 기간"
-            options={[
-              { value: "day", label: "일간" },
-              { value: "week", label: "주간" },
-              { value: "month", label: "월간" },
-            ]}
-            defaultValue="week"
-          />
-        </Box>
-        <CodeBlock
-          code={optionsUsage}
-          language="tsx"
-          copy
-          aria-label="선택형 버튼 예제 코드"
-          maxHeight={480}
-        />
+        <ExampleFrame language="tsx" label="선택형 버튼 예제 코드" maxHeight={480} code={optionsUsage}>
+          <Box display="flex" flexWrap="wrap" rowGap={16} columnGap={12}>
+            <Segmented
+              label="보기 방식"
+              options={viewOptions}
+              onValueChange={(value) =>
+                console.log(`${viewLabels[value]} 보기를 선택했습니다.`)
+              }
+            />
+            <Segmented
+              label="조회 기간"
+              options={[
+                { value: "day", label: "일간" },
+                { value: "week", label: "주간" },
+                { value: "month", label: "월간" },
+              ]}
+              defaultValue="week"
+            />
+          </Box>
+        </ExampleFrame>
       </Section>
       <Section
         id="segmented-usage-guide"
@@ -93,41 +89,36 @@ export function SegmentedDemos() {
         title="선택형 버튼 사이즈"
         description="버튼과 같은 sm 32px · md 36px · lg 40px 높이를 사용하며, 아이콘과 좌우 패딩도 함께 조정됩니다."
       >
-        <Box
-          display="flex"
-          flexWrap="wrap"
-          rowGap={16}
-          columnGap={12}
-          overflowX="auto"
-        >
-          {sizes.map((size) => (
-            <Box
-              display="flex"
-              flexDirection="column"
-              justifyContent="center"
-              flexShrink={0}
-              gap={8}
-              key={size}
-            >
-              <span className="site-caption">
-                {size.toUpperCase()}
-                {size === "md" ? " · 기본" : ""}
-              </span>
-              <Segmented
-                label={`${size.toUpperCase()} 보기 방식`}
-                size={size}
-                options={viewOptions}
-              />
-            </Box>
-          ))}
-        </Box>
-        <CodeBlock
-          code={sizesUsage}
-          language="tsx"
-          copy
-          aria-label="선택형 버튼 사이즈 예제 코드"
-          maxHeight={480}
-        />
+        <ExampleFrame language="tsx" label="선택형 버튼 사이즈 예제 코드" maxHeight={480} code={sizesUsage}>
+          <Box
+            display="flex"
+            flexWrap="wrap"
+            rowGap={16}
+            columnGap={12}
+            overflowX="auto"
+          >
+            {sizes.map((size) => (
+              <Box
+                display="flex"
+                flexDirection="column"
+                justifyContent="center"
+                flexShrink={0}
+                gap={8}
+                key={size}
+              >
+                <span className="site-caption">
+                  {size.toUpperCase()}
+                  {size === "md" ? " · 기본" : ""}
+                </span>
+                <Segmented
+                  label={`${size.toUpperCase()} 보기 방식`}
+                  size={size}
+                  options={viewOptions}
+                />
+              </Box>
+            ))}
+          </Box>
+        </ExampleFrame>
       </Section>
       <Section
         id="segmented-narrow"
@@ -135,30 +126,20 @@ export function SegmentedDemos() {
         title="좁은 영역"
         description="모든 항목을 같은 너비로 놓을 수 없으면 글자 길이에 맞춰 줄바꿈합니다. 손잡이로 너비를 바꾸면 줄 수와 선택 표시가 함께 바뀝니다."
       >
-        <PreviewWidth label="Segmented 예제 너비">
-          <SegmentedNarrowExample />
-        </PreviewWidth>
-        <CodeBlock
-          code={sources["segmented/narrow"]}
-          language="tsx"
-          copy
-          aria-label="좁은 영역 예제 코드"
-          maxHeight={480}
-        />
+        <ExampleFrame language="tsx" label="좁은 영역 예제 코드" maxHeight={480} code={sources["segmented/narrow"]}>
+          <PreviewWidth label="Segmented 예제 너비">
+            <SegmentedNarrowExample />
+          </PreviewWidth>
+        </ExampleFrame>
       </Section>
       <Section
         id="segmented-motion"
         title="선택 전환"
         description="항목을 선택하면 세 줄이 함께 바뀝니다. 선택값은 바로 바뀌고 배경과 테두리만 이동합니다. 기기에서 동작 줄이기를 켜면 모두 즉시 전환됩니다."
       >
-        <SegmentedMotionExample />
-        <CodeBlock
-          code={sources["segmented/motion"]}
-          language="tsx"
-          copy
-          aria-label="선택 전환 예제 코드"
-          maxHeight={480}
-        />
+        <ExampleFrame language="tsx" label="선택 전환 예제 코드" maxHeight={480} code={sources["segmented/motion"]}>
+          <SegmentedMotionExample />
+        </ExampleFrame>
       </Section>
       <APIReference />
       <KeyboardReference />

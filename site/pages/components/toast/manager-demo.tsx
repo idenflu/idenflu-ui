@@ -2,11 +2,11 @@ import { useState } from "react";
 import {
   Box,
   Button,
-  CodeBlock,
   Switch,
   ToastProvider,
   useToast,
 } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 
 /** Matches toastManagerCode below so the copied module behaves like this demo. */
@@ -100,15 +100,16 @@ export function ToastManagerDemo() {
       description="ToastProvider는 알림을 표시한 순서대로 쌓고, 동시에 3개를 넘으면 순서대로 대기시킵니다. 같은 id는 새 알림을 추가하지 않고 기존 알림을 갱신합니다. 마우스를 올리거나 알림 안에 포커스가 있는 동안에는 자동으로 닫히지 않습니다."
     >
       <Box display="grid" gap={16} minWidth={0}>
-        <Switch
-          label="5초 뒤 자동으로 닫기"
-          checked={autoClose}
-          onChange={(event) => setAutoClose(event.target.checked)}
-        />
-        <ToastProvider duration={autoClose ? 5000 : null}>
-          <ToastActions />
-        </ToastProvider>
-        <CodeBlock code={toastManagerCode} language="tsx" copy aria-label="여러 알림 관리 예제 코드" />
+        <ExampleFrame language="tsx" label="여러 알림 관리 예제 코드" code={toastManagerCode}>
+          <Switch
+            label="5초 뒤 자동으로 닫기"
+            checked={autoClose}
+            onChange={(event) => setAutoClose(event.target.checked)}
+          />
+          <ToastProvider duration={autoClose ? 5000 : null}>
+            <ToastActions />
+          </ToastProvider>
+        </ExampleFrame>
       </Box>
     </Section>
   );

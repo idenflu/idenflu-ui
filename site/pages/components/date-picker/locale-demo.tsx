@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   Box,
   Button,
-  CodeBlock,
   DatePicker,
   DateRangePicker,
   LocaleProvider,
@@ -12,6 +11,7 @@ import {
   type DateRangeValue,
   type DateValue,
 } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 
 type Language = "ko" | "en";
@@ -63,42 +63,43 @@ export function DatePickerLocaleDemo() {
       description="LocaleProvider로 달력 열기 버튼, 월·요일·날짜 이름, 기본 시작일·종료일 이름, 기본 오류 문구와 알림 닫기 버튼의 언어를 함께 바꿉니다. 언어를 바꿔도 입력값과 확정값은 YYYY-MM-DD로 유지됩니다."
     >
       <Box display="grid" gap={16} minWidth={0}>
-        <Segmented
-          label="표시 언어"
-          options={[
-            { value: "ko", label: "한국어" },
-            { value: "en", label: "English" },
-          ]}
-          value={language}
-          onValueChange={(value) => setLanguage(value as Language)}
-        />
-        <Box lang={language} display="grid" gap={16} minWidth={0}>
-          <LocaleProvider locale={language}>
-            <Box
-              display="grid"
-              gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 280px), 1fr))"
-              gap={16}
-              alignItems="start"
-            >
-              <DatePicker
-                label={text.date}
-                helperText={text.helper}
-                min="2024-01-01"
-                max="2024-12-31"
-                value={date}
-                onValueChange={setDate}
-              />
-              <DateRangePicker label={text.period} value={range} onValueChange={setRange} />
-            </Box>
-            <ToastProvider>
-              <SaveNotice language={language} />
-            </ToastProvider>
-          </LocaleProvider>
-        </Box>
-        <p className="component-helper" role="status" aria-label="언어와 무관한 확정값">
-          확정값: {date ?? "null"} / {range[0] ?? "null"} ~ {range[1] ?? "null"}
-        </p>
-        <CodeBlock code={localeCode} language="tsx" copy aria-label="언어 설정 예제 코드" />
+        <ExampleFrame language="tsx" label="언어 설정 예제 코드" code={localeCode}>
+          <Segmented
+            label="표시 언어"
+            options={[
+              { value: "ko", label: "한국어" },
+              { value: "en", label: "English" },
+            ]}
+            value={language}
+            onValueChange={(value) => setLanguage(value as Language)}
+          />
+          <Box lang={language} display="grid" gap={16} minWidth={0}>
+            <LocaleProvider locale={language}>
+              <Box
+                display="grid"
+                gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 280px), 1fr))"
+                gap={16}
+                alignItems="start"
+              >
+                <DatePicker
+                  label={text.date}
+                  helperText={text.helper}
+                  min="2024-01-01"
+                  max="2024-12-31"
+                  value={date}
+                  onValueChange={setDate}
+                />
+                <DateRangePicker label={text.period} value={range} onValueChange={setRange} />
+              </Box>
+              <ToastProvider>
+                <SaveNotice language={language} />
+              </ToastProvider>
+            </LocaleProvider>
+          </Box>
+          <p className="component-helper" role="status" aria-label="언어와 무관한 확정값">
+            확정값: {date ?? "null"} / {range[0] ?? "null"} ~ {range[1] ?? "null"}
+          </p>
+        </ExampleFrame>
       </Box>
     </Section>
   );

@@ -130,7 +130,7 @@ function directChecks({ changes, specs, sources, records, baseProblem }) {
       } else if (/^site\/(layout-.*\.tsx|styles\/layout-.*\.css)$/.test(file)) {
         group('site/layout', () => ['site/layout-patterns.spec.cjs', 'site/workspace-routing.spec.cjs']);
       } else if (['site/routes.json', 'site/pages/index.ts', 'site/shell.tsx'].includes(file)) {
-        group('site/shell', () => ['site/shell.spec.cjs', 'site/document-navigation.spec.cjs']);
+        group('site/shell', () => ['site/shell.spec.cjs', 'site/topbar.spec.cjs', 'site/document-navigation.spec.cjs']);
       } else if (!noBrowser.some(rule => rule.test(file))) {
         reasons.push(`${file} → 공통 검사만 실행`);
       }

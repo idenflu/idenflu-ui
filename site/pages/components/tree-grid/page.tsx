@@ -1,5 +1,6 @@
-import { CodeBlock, Link, Table, TableBody, TableCell, TableContainer, TableHeader, TableHeaderCell, TableRow } from "@idenflu/idf-ui-react";
+import { Link, Table, TableBody, TableCell, TableContainer, TableHeader, TableHeaderCell, TableRow } from "@idenflu/idf-ui-react";
 import sources from "../../../dist/demo-sources.json";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { TreeGridAPIReference } from "./api-reference";
 import { ControlledTreeGrid } from "./controlled.example";
@@ -39,8 +40,9 @@ export function TreeGridPage() {
       title="조직별 현황"
       description="첫 열의 화살표로 조직, 부서, 팀을 펼치고 접으며 인원과 처리 현황을 비교합니다. 하위 행이 없는 감사실과 팀에는 화살표가 없습니다."
     >
-      <OrganizationGrid />
-      <CodeBlock code={sources["tree-grid/organization"]} language="tsx" format="none" copy filename="OrganizationGrid.tsx" />
+      <ExampleFrame language="tsx" filename="OrganizationGrid.tsx" code={sources["tree-grid/organization"]}>
+        <OrganizationGrid />
+      </ExampleFrame>
     </Section>
     <Section
       id="tree-grid-usage-guide"
@@ -62,16 +64,18 @@ export function TreeGridPage() {
       title="펼침 상태 제어"
       description="펼친 행의 ID를 앱에서 관리합니다. 순서를 바꿔도 같은 ID의 행이 펼쳐져 있습니다. 상태를 직접 관리하지 않으려면 defaultExpanded로 처음 펼칠 행만 지정합니다."
     >
-      <ControlledTreeGrid />
-      <CodeBlock code={sources["tree-grid/controlled"]} language="tsx" format="none" copy filename="ControlledTreeGrid.tsx" />
+      <ExampleFrame language="tsx" filename="ControlledTreeGrid.tsx" code={sources["tree-grid/controlled"]}>
+        <ControlledTreeGrid />
+      </ExampleFrame>
     </Section>
     <Section
       id="tree-grid-selection"
       title="행 선택"
       description="다른 조직에 속한 두 팀을 고르고 본사를 접었다 펼쳐 보세요. 접힌 팀의 선택도 유지됩니다. 폐지한 출력실은 선택할 수 없습니다."
     >
-      <SelectableTreeGrid />
-      <CodeBlock code={sources["tree-grid/selection"]} language="tsx" format="none" copy maxHeight={480} filename="SelectableTreeGrid.tsx" />
+      <ExampleFrame language="tsx" maxHeight={480} filename="SelectableTreeGrid.tsx" code={sources["tree-grid/selection"]}>
+        <SelectableTreeGrid />
+      </ExampleFrame>
       <ul>
         <li>selectionMode를 지정해야 선택 표시가 나타납니다. multiple은 체크박스, single은 라디오로 선택 상태를 배경색과 함께 표시합니다. single에서도 고른 행을 다시 누르면 해제합니다.</li>
         <li>상위 행을 선택해도 하위 행은 선택하지 않고, 하위 행을 모두 선택해도 상위 행은 그대로입니다. 하위 조직까지 함께 처리하려면 onSelectedRowIdsChange에서 필요한 ID를 더하세요.</li>
@@ -84,8 +88,9 @@ export function TreeGridPage() {
       title="같은 단계의 행 정렬"
       description="열 제목을 누를 때마다 오름차순, 내림차순, 원래 순서로 바뀝니다. 팀은 자기 조직 아래에서만 순서를 바꿉니다. 부산지사를 펼치면 팀도 현재 순서로 나타납니다."
     >
-      <SortedTreeGrid />
-      <CodeBlock code={sources["tree-grid/sort"]} language="tsx" format="none" copy maxHeight={480} filename="SortedTreeGrid.tsx" />
+      <ExampleFrame language="tsx" maxHeight={480} filename="SortedTreeGrid.tsx" code={sources["tree-grid/sort"]}>
+        <SortedTreeGrid />
+      </ExampleFrame>
       <ul>
         <li>정렬할 열에 sortable을 지정합니다. 최상위 행끼리, 각 상위 행의 바로 아래 행끼리 정렬하고 전달한 배열은 바꾸지 않습니다.</li>
         <li>숫자는 크기로, 글자는 한국어 순서로 비교하며 글자 속 숫자도 크기로 봅니다. 그래서 2층이 10층보다 앞섭니다. 값이 같으면 전달한 순서를 유지합니다.</li>
@@ -100,8 +105,9 @@ export function TreeGridPage() {
       title="하위 행 검색"
       description="‘운영’을 검색하면 서로 다른 본부의 운영팀이 상위 경로와 함께 나타납니다. 검색어를 지우면 검색 전에 펼친 행으로 돌아갑니다."
     >
-      <SearchTreeGrid />
-      <CodeBlock code={sources["tree-grid/search"]} language="tsx" format="none" copy maxHeight={480} filename="SearchTreeGrid.tsx" />
+      <ExampleFrame language="tsx" maxHeight={480} filename="SearchTreeGrid.tsx" code={sources["tree-grid/search"]}>
+        <SearchTreeGrid />
+      </ExampleFrame>
       <ul>
         <li>query에 검색어를 전달합니다. 접힌 행을 포함해 getChildRows가 반환하는 모든 단계에서 찾고, 일치하는 행이 없는 가지는 숨깁니다. 대소문자와 띄어쓰기는 구분하지 않습니다.</li>
         <li>상위 행이 일치하면 그 아래 행은 일치하지 않아도 모두 볼 수 있습니다. 일치하는 하위 행이 없으면 자동으로 펼치지 않으므로 필요할 때 펼치세요. 경로로만 표시한 상위 행 아래에는 일치하는 하위 행만 나타납니다.</li>
@@ -117,8 +123,9 @@ export function TreeGridPage() {
       title="머리글과 첫 열 고정"
       description="월별 처리 건수를 오른쪽과 아래로 스크롤해 보세요. 조직 이름과 월이 남아 있어 어느 값인지 확인할 수 있습니다."
     >
-      <StickyTreeGrid />
-      <CodeBlock code={sources["tree-grid/sticky"]} language="tsx" format="none" copy maxHeight={480} filename="StickyTreeGrid.tsx" />
+      <ExampleFrame language="tsx" maxHeight={480} filename="StickyTreeGrid.tsx" code={sources["tree-grid/sticky"]}>
+        <StickyTreeGrid />
+      </ExampleFrame>
       <ul>
         <li>maxHeight를 지정하면 넘치는 행을 표 안에서 스크롤하고 머리글을 고정합니다. stickyFirstColumn은 첫 열만 고정하며, 두 속성은 따로 쓸 수 있습니다.</li>
         <li>화면이 좁아 첫 열과 나머지 중 가장 넓은 열을 함께 보일 수 없으면 첫 열도 함께 스크롤합니다. 휴대폰에서도 고정하려면 첫 열의 width를 줄이세요.</li>
@@ -131,8 +138,9 @@ export function TreeGridPage() {
       title="펼칠 때 하위 행 불러오기"
       description="본사와 부산지사를 이어서 펼치면 부산지사의 응답이 먼저 옵니다. 대전지사는 처음에 실패하므로 다시 시도하고, 제주지사에서는 빈 결과를 확인하세요."
     >
-      <LazyTreeGrid />
-      <CodeBlock code={sources["tree-grid/lazy"]} language="tsx" format="none" copy maxHeight={480} filename="LazyTreeGrid.tsx" />
+      <ExampleFrame language="tsx" maxHeight={480} filename="LazyTreeGrid.tsx" code={sources["tree-grid/lazy"]}>
+        <LazyTreeGrid />
+      </ExampleFrame>
       <LoadStatusTable rows={[
           ["idle", "아직 요청하지 않음", "행이 펼쳐져 보이면 onLoadChildRows를 한 번 호출합니다. defaultExpanded나 expanded로 처음부터 펼친 행도 같습니다."],
           ["loading", "요청 중", "하위 행 자리에 대기 상태를 표시합니다. 접었다 다시 펼쳐도 새로 요청하지 않습니다."],

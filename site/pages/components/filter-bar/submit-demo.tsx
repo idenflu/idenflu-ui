@@ -1,7 +1,6 @@
 import * as React from "react";
 import {
   Button,
-  CodeBlock,
   FilterBar,
   MultiSelect,
   Select,
@@ -16,6 +15,7 @@ import {
   type FilterBarFilter,
 } from "@idenflu/idf-ui-react";
 import { RotateIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import {
   defaultCriteria,
@@ -120,58 +120,54 @@ export function SubmitFilterDemo() {
       title="조회한 조건 표시"
       description="조건을 편집한 뒤 Enter나 검색으로 적용합니다. 결과와 적용된 조건은 조회가 끝난 뒤에만 바뀝니다. 상태 필드에서 ×를 누르면 선택만 지우고, 적용된 조건의 ×를 누르면 해당 조건을 빼고 다시 조회합니다. ×를 잇달아 누르면 앞선 해제까지 모아 마지막 조건만 조회합니다. 편집한 값이 조회한 조건과 다르면 아직 적용되지 않았다고 안내합니다. 입력 즉시 결과가 바뀌는 화면에는 이 안내가 필요하지 않습니다."
     >
-      <style>{".project-filter-status { --ids-text-muted: var(--ids-text); }"}</style>
-      <FilterBar
-        classNames={{ fields: "project-filter-fields", actions: "project-filter-actions" }}
-        label="프로젝트 검색"
-        onSubmit={search}
-        filters={appliedProjectFilters(applied)}
-        filtersLabel="적용된 조건"
-        onFilterRemove={remove}
-        actions={
-          <>
-            <Button variant="outline" color="secondary" onClick={reset}>
-              <RotateIcon />
-              초기화
-            </Button>
-            <Button type="submit" loading={pending !== null}>
-              <SearchIcon />
-              검색
-            </Button>
-          </>
-        }
-      >
-        <TextField
-          label="프로젝트명"
-          type="search"
-          value={keyword}
-          onChange={(event) => setKeyword(event.target.value)}
-          placeholder="이름 또는 ID"
-          autoComplete="off"
-        />
-        <Select label="담당 팀" value={team} onValueChange={setTeam} options={teamOptions} />
-        <MultiSelect
-          classNames={{ trigger: "project-filter-status" }}
-          label="상태"
-          value={statuses}
-          onValueChange={setStatuses}
-          options={statusOptions}
-          placeholder="전체 상태"
-          presentation="inline"
-          clearable={statuses.length > 0}
-        />
-      </FilterBar>
-      <p className="component-helper" role="status">
-        {pending ? "조회 중… · " : ""}조회 {queries}회{pending ? "" : ` · 결과 ${rows.length}건`}
-        {edited && " · 변경한 조건이 아직 적용되지 않았습니다."}
-      </p>
-      <ProjectResults rows={rows} label="조회한 프로젝트" />
-      <CodeBlock
-        language="tsx"
-        copy
-        aria-label="조회한 조건을 표시하는 FilterBar 코드"
-        code={submitFilterUsage}
-      />
+      <ExampleFrame language="tsx" label="조회한 조건을 표시하는 FilterBar 코드" code={submitFilterUsage}>
+        <style>{".project-filter-status { --ids-text-muted: var(--ids-text); }"}</style>
+        <FilterBar
+          classNames={{ fields: "project-filter-fields", actions: "project-filter-actions" }}
+          label="프로젝트 검색"
+          onSubmit={search}
+          filters={appliedProjectFilters(applied)}
+          filtersLabel="적용된 조건"
+          onFilterRemove={remove}
+          actions={
+            <>
+              <Button variant="outline" color="secondary" onClick={reset}>
+                <RotateIcon />
+                초기화
+              </Button>
+              <Button type="submit" loading={pending !== null}>
+                <SearchIcon />
+                검색
+              </Button>
+            </>
+          }
+        >
+          <TextField
+            label="프로젝트명"
+            type="search"
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+            placeholder="이름 또는 ID"
+            autoComplete="off"
+          />
+          <Select label="담당 팀" value={team} onValueChange={setTeam} options={teamOptions} />
+          <MultiSelect
+            classNames={{ trigger: "project-filter-status" }}
+            label="상태"
+            value={statuses}
+            onValueChange={setStatuses}
+            options={statusOptions}
+            placeholder="전체 상태"
+            presentation="inline"
+            clearable={statuses.length > 0}
+          />
+        </FilterBar>
+        <p className="component-helper" role="status">
+          {pending ? "조회 중… · " : ""}조회 {queries}회{pending ? "" : ` · 결과 ${rows.length}건`}
+          {edited && " · 변경한 조건이 아직 적용되지 않았습니다."}
+        </p>
+        <ProjectResults rows={rows} label="조회한 프로젝트" />
+      </ExampleFrame>
     </Section>
   );
 }

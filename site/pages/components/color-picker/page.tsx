@@ -1,7 +1,8 @@
 import * as React from "react";
-import { Button, CodeBlock, ColorPicker } from "@idenflu/idf-ui-react";
+import { Button, ColorPicker } from "@idenflu/idf-ui-react";
 import { createThemeCss } from "@idenflu/idf-ui-react/theme";
 import { ExampleSource } from "../../../components/ExampleSource";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
 
@@ -148,8 +149,9 @@ export function ColorPickerPage() {
         title="기본 사용"
         description="코드를 직접 입력하거나 오른쪽 버튼을 눌러 추천 색과 최근 색에서 고릅니다. 두 방법 모두 같은 값과 미리보기를 바꿉니다."
       >
-        <BasicDemo />
-        <ExampleSource id="color-picker-basic-code" code={basicCode} />
+        <ExampleSource id="color-picker-basic-code" code={basicCode}>
+          <BasicDemo />
+        </ExampleSource>
       </Section>
       <Section
         id="color-picker-usage-guide"
@@ -170,40 +172,45 @@ export function ColorPickerPage() {
         title="최근 색"
         description="recentColors와 onRecentColorsChange로 최근 색을 앱에 보관합니다. 이 예제는 브라우저에 4개까지 저장합니다."
       >
-        <RecentDemo />
-        <CodeBlock aria-label="최근 색 코드" language="tsx" copy code={recentCode} />
+        <ExampleFrame label="최근 색 코드" language="tsx" code={recentCode}>
+          <RecentDemo />
+        </ExampleFrame>
       </Section>
       <Section
         id="color-picker-alpha"
         title="투명도"
         description="alpha를 켜면 팝업에 불투명도 조절을 표시합니다. 추천 색을 고르면 현재 불투명도를 유지합니다."
       >
-        <AlphaDemo />
-        <CodeBlock aria-label="투명도 코드" language="tsx" copy code={alphaCode} />
+        <ExampleFrame label="투명도 코드" language="tsx" code={alphaCode}>
+          <AlphaDemo />
+        </ExampleFrame>
       </Section>
       <Section
         id="color-picker-form"
         title="폼 제출과 초기화"
         description="name을 지정하면 확정한 색만 제출합니다. 초기화하면 defaultValue로 돌아가고 최근 색은 남습니다."
       >
-        <FormDemo />
-        <CodeBlock aria-label="폼 제출 코드" language="tsx" copy code={formCode} />
+        <ExampleFrame label="폼 제출 코드" language="tsx" code={formCode}>
+          <FormDemo />
+        </ExampleFrame>
       </Section>
       <Section
         id="color-picker-states"
         title="읽기 전용, 비활성과 오류"
         description="읽기 전용 값은 초점을 받고 제출하며, 비활성 값은 제출하지 않습니다. 둘 다 색상 목록을 열 수 없습니다."
       >
-        <StateDemo />
-        <CodeBlock aria-label="상태 코드" language="tsx" copy code={stateCode} />
+        <ExampleFrame label="상태 코드" language="tsx" code={stateCode}>
+          <StateDemo />
+        </ExampleFrame>
       </Section>
       <Section
         id="color-picker-theme"
         title="테마 색에 적용"
         description="불투명 모드의 값은 createThemeCss와 Theme editor가 받는 #rrggbb 형식이어서 변환 없이 브랜드 색에 사용할 수 있습니다. 투명도 값은 테마 색에 사용할 수 없습니다."
       >
-        <ThemeDemo />
-        <CodeBlock aria-label="테마 색 적용 코드" language="tsx" copy code={themeCode} />
+        <ExampleFrame label="테마 색 적용 코드" language="tsx" code={themeCode}>
+          <ThemeDemo />
+        </ExampleFrame>
       </Section>
       <APIReference />
       <KeyboardReference />

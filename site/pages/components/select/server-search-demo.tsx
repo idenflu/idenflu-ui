@@ -3,7 +3,6 @@ import {
   Chip,
   Button,
   Checkbox,
-  CodeBlock,
   Grid,
   List,
   ListItem,
@@ -11,6 +10,7 @@ import {
   SearchSelect,
   type SelectOption,
 } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 
 type SearchStatus = "success" | "loading" | "error";
@@ -379,10 +379,12 @@ export function SelectServerSearchDemo() {
       title="서버 검색과 다시 시도"
       description={'searchMode="server"는 앱이 전달한 결과를 그대로 표시합니다. 담당자에 ‘E1022’를 입력하면 이도윤이 표시됩니다. ‘다음 응답 실패’를 켜고 검색한 뒤 Enter를 눌러 같은 검색어로 다시 시도할 수 있습니다.'}
     >
-      <Grid container columns={{ xs: 1, md: 2 }} gap={24} alignItems="start">
-        <EmployeeFields fetchEmployees={server.fetchEmployees} />
-        <MockServerPanel server={server} />
-      </Grid>
+      <ExampleFrame language="tsx" label="서버 검색 예시 코드" code={serverSearchExample}>
+        <Grid container columns={{ xs: 1, md: 2 }} gap={24} alignItems="start">
+          <EmployeeFields fetchEmployees={server.fetchEmployees} />
+          <MockServerPanel server={server} />
+        </Grid>
+      </ExampleFrame>
       <ul className="site-stack">
         <li>
           ‘개발’을 입력하면 ‘개’ 응답이 늦게 도착해도 ‘개발’ 결과만 남습니다. onQueryChange는 한글 조합 중 입력을 포함해 검색어가 바뀔 때마다 호출합니다. 앱은 새 요청 전에 이전 요청을 AbortController로 취소하고, 응답을 반영하기 전에 그 요청이 취소되었는지 확인합니다. 요청 수를 줄이려고 디바운스하더라도 searchStatus는 검색어가 바뀐 즉시 loading으로 바꿔 이전 결과를 고를 수 없게 하세요.
@@ -397,7 +399,6 @@ export function SelectServerSearchDemo() {
           서버에서 비활성으로 확인된 항목은 value에 남고 필드 아래에 제외 안내가 표시됩니다. 해당 항목은 FormData와 필수 검증에서 빠집니다. 다른 항목을 선택하거나 서버에서 다시 활성화하면 안내가 사라집니다.
         </li>
       </ul>
-      <CodeBlock code={serverSearchExample} language="tsx" copy aria-label="서버 검색 예시 코드" />
     </Section>
   );
 }

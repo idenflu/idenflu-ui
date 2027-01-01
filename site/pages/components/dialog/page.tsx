@@ -1,7 +1,8 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, Chip, Button, CodeBlock, DescriptionList, DescriptionListItem, Dialog, DialogContent, DialogActions, DialogTitle, IconButton, TextField, Toast } from "@idenflu/idf-ui-react";
+import { Grid, Chip, Button, DescriptionList, DescriptionListItem, Dialog, DialogContent, DialogActions, DialogTitle, IconButton, TextField, Toast } from "@idenflu/idf-ui-react";
 import { XIcon } from "@idenflu/idf-ui-react/icons";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { DeleteProjectsExample } from "./delete-request.example";
@@ -29,55 +30,56 @@ function DialogWidthDemo() {
       title="다이얼로그 너비 비교"
       description="기본 너비는 콘텐츠에 맞춰집니다. 좁은 화면에서는 좌우에 각각 최소 30px의 여백을 두도록 줄어듭니다."
     >
-      <Button
-        variant="outline"
-        onClick={() => {
-          setSize(undefined);
-          setOpen(true);
-        }}
-      >
-        너비 미리보기 열기
-      </Button>
-      <Dialog
-        size={size}
-        open={open}
-        onOpenChange={setOpen}
-        aria-labelledby={titleId}
-      >
-        <DialogTitle id={titleId}>다이얼로그 너비 비교</DialogTitle>
-        <DialogContent>
-          <div className="site-stack">
-            <div className="site-row" role="group" aria-label="너비">
-              {dialogWidths.map(({ value, label }) => (
-                <Button
-                  key={label}
-                  variant="outline"
-                  color="secondary"
-                  aria-pressed={size === value}
-                  onClick={() => setSize(value)}
-                >
-                  {label}
-                </Button>
-              ))}
+      <ExampleFrame language="tsx" label="다이얼로그 너비 예제 코드" code={widthUsage}>
+        <Button
+          variant="outline"
+          onClick={() => {
+            setSize(undefined);
+            setOpen(true);
+          }}
+        >
+          너비 미리보기 열기
+        </Button>
+        <Dialog
+          size={size}
+          open={open}
+          onOpenChange={setOpen}
+          aria-labelledby={titleId}
+        >
+          <DialogTitle id={titleId}>다이얼로그 너비 비교</DialogTitle>
+          <DialogContent>
+            <div className="site-stack">
+              <div className="site-row" role="group" aria-label="너비">
+                {dialogWidths.map(({ value, label }) => (
+                  <Button
+                    key={label}
+                    variant="outline"
+                    color="secondary"
+                    aria-pressed={size === value}
+                    onClick={() => setSize(value)}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+              <p className="site-caption">
+                <code>
+                  {size === undefined
+                    ? "size 생략"
+                    : typeof size === "number"
+                    ? `size={${size}}`
+                    : `size="${size}"`}
+                </code>
+              </p>
             </div>
-            <p className="site-caption">
-              <code>
-                {size === undefined
-                  ? "size 생략"
-                  : typeof size === "number"
-                  ? `size={${size}}`
-                  : `size="${size}"`}
-              </code>
-            </p>
-          </div>
-        </DialogContent>
-        <DialogActions>
-          <Button variant="outline" onClick={() => setOpen(false)}>
-            닫기
-          </Button>
-        </DialogActions>
-      </Dialog>
-      <CodeBlock code={widthUsage} language="tsx" copy aria-label="다이얼로그 너비 예제 코드" />
+          </DialogContent>
+          <DialogActions>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              닫기
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </ExampleFrame>
     </Section>
   );
 }
@@ -116,220 +118,221 @@ export function DialogDemos() {
         title="다이얼로그"
         description="안내, 중요한 결정, 짧은 입력처럼 사용자의 집중이 필요한 상황을 비교합니다."
       >
-        <div className="site-sample-grid">
-          <div className="site-example">
-            <h3 className="site-example-title">안내</h3>
-            <p className="site-caption">
-              내용을 읽고 확인합니다. 배경을 누르거나 Escape로 닫을 수 있습니다.
-            </p>
-            <div className="site-row">
-              <Button variant="outline" onClick={() => setDialog("info")}>
-                안내 열기
-              </Button>
-            </div>
-          </div>
-          <div className="site-example">
-            <h3 className="site-example-title">삭제 확인</h3>
-            <p className="site-caption">
-              삭제 대상을 확인하고 결정합니다. 처음에는 취소 버튼에
-              포커스합니다.
-            </p>
-            <div className="site-row">
-              <Button
-                variant="outline"
-                disabled={deleted}
-                onClick={() => setDialog("delete")}
-              >
-                삭제 확인
-              </Button>
-              {deleted && (
-                <Button
-                  ref={deleteReset}
-                  variant="ghost"
-                  onClick={() => {
-                    setDeleted(false);
-                    setFeedback("샘플 프로젝트를 다시 추가했습니다.");
-                  }}
-                >
-                  다시 추가
+        <ExampleSource id="doc-components-dialog-section-5" code={usage}>
+          <div className="site-sample-grid">
+            <div className="site-example">
+              <h3 className="site-example-title">안내</h3>
+              <p className="site-caption">
+                내용을 읽고 확인합니다. 배경을 누르거나 Escape로 닫을 수 있습니다.
+              </p>
+              <div className="site-row">
+                <Button variant="outline" onClick={() => setDialog("info")}>
+                  안내 열기
                 </Button>
-              )}
+              </div>
             </div>
-            <p role="status" className="component-helper">
-              {deleted ? "샘플 프로젝트 삭제됨" : "샘플 프로젝트 1개"}
-            </p>
-          </div>
-          <div className="site-example">
-            <h3 className="site-example-title">입력과 검증</h3>
-            <p className="site-caption">
-              필수 값을 확인하고, 잘못 입력하면 오류 안내와 함께 입력란으로
-              이동합니다.
-            </p>
-            <div className="site-row">
-              <Button
-                ref={formTrigger}
-                variant="outline"
-                onClick={() => {
-                  setName("");
-                  setError("");
-                  setDialog("form");
-                }}
-              >
-                다이얼로그 열기
-              </Button>
-            </div>
-          </div>
-        </div>
-        <p role="status" className="component-helper">
-          {feedback}
-        </p>
-        <Dialog
-          open={dialog === "info"}
-          onOpenChange={closeDialog}
-          closeOnBackdrop
-          aria-labelledby="site-info-dialog-title"
-          aria-describedby="site-info-dialog-description"
-        >
-          <header>
-            <DialogTitle id="site-info-dialog-title">
-              공유 범위 안내
-            </DialogTitle>
-            <IconButton data-dialog-close="true" label="안내 닫기" onClick={() => setDialog(null)}>
-              <XIcon />
-            </IconButton>
-          </header>
-          <DialogContent>
-            <p id="site-info-dialog-description">
-              초대한 팀원만 프로젝트를 볼 수 있습니다. 공유 범위는 프로젝트
-              설정에서 변경할 수 있습니다.
-            </p>
-          </DialogContent>
-          <DialogActions>
-            <Button ref={infoConfirm} onClick={() => setDialog(null)}>
-              확인
-            </Button>
-          </DialogActions>
-        </Dialog>
-        <Dialog
-          open={dialog === "delete"}
-          onOpenChange={closeDialog}
-          aria-labelledby="site-delete-dialog-title"
-          aria-describedby="site-delete-dialog-description"
-        >
-          <DialogTitle id="site-delete-dialog-title">
-            프로젝트를 삭제할까요?
-          </DialogTitle>
-          <DialogContent>
-            <p id="site-delete-dialog-description">
-              샘플 프로젝트를 목록에서 삭제합니다. 이 예시에서는 삭제 후 다시
-              추가할 수 있습니다.
-            </p>
-            <div className="site-dialog-detail">
-              <strong>샘플 프로젝트</strong>
-              <span className="site-caption">디자인 팀 · 문서 3개</span>
-            </div>
-          </DialogContent>
-          <DialogActions>
-            <Button
-              ref={deleteCancel}
-              variant="outline"
-              onClick={() => setDialog(null)}
-            >
-              취소
-            </Button>
-            <Button
-              color="danger"
-              onClick={() => {
-                setDeleted(true);
-                setFeedback("샘플 프로젝트를 삭제했습니다.");
-                setDialog(null);
-              }}
-            >
-              삭제
-            </Button>
-          </DialogActions>
-        </Dialog>
-        <Dialog
-          open={dialog === "form"}
-          onOpenChange={closeDialog}
-          closeOnBackdrop
-          aria-labelledby="site-project-dialog-title"
-          aria-describedby="site-project-dialog-description"
-        >
-          <header>
-            <div>
-              <DialogTitle id="site-project-dialog-title">
-                새 프로젝트
-              </DialogTitle>
-              <p id="site-project-dialog-description">
-                함께 시작할 프로젝트의 이름을 정해주세요.
+            <div className="site-example">
+              <h3 className="site-example-title">삭제 확인</h3>
+              <p className="site-caption">
+                삭제 대상을 확인하고 결정합니다. 처음에는 취소 버튼에
+                포커스합니다.
+              </p>
+              <div className="site-row">
+                <Button
+                  variant="outline"
+                  disabled={deleted}
+                  onClick={() => setDialog("delete")}
+                >
+                  삭제 확인
+                </Button>
+                {deleted && (
+                  <Button
+                    ref={deleteReset}
+                    variant="ghost"
+                    onClick={() => {
+                      setDeleted(false);
+                      setFeedback("샘플 프로젝트를 다시 추가했습니다.");
+                    }}
+                  >
+                    다시 추가
+                  </Button>
+                )}
+              </div>
+              <p role="status" className="component-helper">
+                {deleted ? "샘플 프로젝트 삭제됨" : "샘플 프로젝트 1개"}
               </p>
             </div>
-            <IconButton data-dialog-close="true"
-              label="새 프로젝트 닫기"
-              onClick={() => setDialog(null)}
-            >
-              <XIcon />
-            </IconButton>
-          </header>
-          <DialogContent>
-            <form
-              id={projectFormId}
-              noValidate
-              onSubmit={(event) => {
-                event.preventDefault();
-                const value = name.trim();
-                if (!value) {
-                  setError("프로젝트 이름을 입력해주세요.");
-                  nameRef.current?.focus();
-                  return;
-                }
-                setFeedback(`${value} 프로젝트를 만들었습니다.`);
-                setToastMessage(`${value} 프로젝트가 생성되었습니다.`);
-                setDialog(null);
+            <div className="site-example">
+              <h3 className="site-example-title">입력과 검증</h3>
+              <p className="site-caption">
+                필수 값을 확인하고, 잘못 입력하면 오류 안내와 함께 입력란으로
+                이동합니다.
+              </p>
+              <div className="site-row">
+                <Button
+                  ref={formTrigger}
+                  variant="outline"
+                  onClick={() => {
+                    setName("");
+                    setError("");
+                    setDialog("form");
+                  }}
+                >
+                  다이얼로그 열기
+                </Button>
+              </div>
+            </div>
+          </div>
+          <p role="status" className="component-helper">
+            {feedback}
+          </p>
+          <Dialog
+            open={dialog === "info"}
+            onOpenChange={closeDialog}
+            closeOnBackdrop
+            aria-labelledby="site-info-dialog-title"
+            aria-describedby="site-info-dialog-description"
+          >
+            <header>
+              <DialogTitle id="site-info-dialog-title">
+                공유 범위 안내
+              </DialogTitle>
+              <IconButton data-dialog-close="true" label="안내 닫기" onClick={() => setDialog(null)}>
+                <XIcon />
+              </IconButton>
+            </header>
+            <DialogContent>
+              <p id="site-info-dialog-description">
+                초대한 팀원만 프로젝트를 볼 수 있습니다. 공유 범위는 프로젝트
+                설정에서 변경할 수 있습니다.
+              </p>
+            </DialogContent>
+            <DialogActions>
+              <Button ref={infoConfirm} onClick={() => setDialog(null)}>
+                확인
+              </Button>
+            </DialogActions>
+          </Dialog>
+          <Dialog
+            open={dialog === "delete"}
+            onOpenChange={closeDialog}
+            aria-labelledby="site-delete-dialog-title"
+            aria-describedby="site-delete-dialog-description"
+          >
+            <DialogTitle id="site-delete-dialog-title">
+              프로젝트를 삭제할까요?
+            </DialogTitle>
+            <DialogContent>
+              <p id="site-delete-dialog-description">
+                샘플 프로젝트를 목록에서 삭제합니다. 이 예시에서는 삭제 후 다시
+                추가할 수 있습니다.
+              </p>
+              <div className="site-dialog-detail">
+                <strong>샘플 프로젝트</strong>
+                <span className="site-caption">디자인 팀 · 문서 3개</span>
+              </div>
+            </DialogContent>
+            <DialogActions>
+              <Button
+                ref={deleteCancel}
+                variant="outline"
+                onClick={() => setDialog(null)}
+              >
+                취소
+              </Button>
+              <Button
+                color="danger"
+                onClick={() => {
+                  setDeleted(true);
+                  setFeedback("샘플 프로젝트를 삭제했습니다.");
+                  setDialog(null);
+                }}
+              >
+                삭제
+              </Button>
+            </DialogActions>
+          </Dialog>
+          <Dialog
+            open={dialog === "form"}
+            onOpenChange={closeDialog}
+            closeOnBackdrop
+            aria-labelledby="site-project-dialog-title"
+            aria-describedby="site-project-dialog-description"
+          >
+            <header>
+              <div>
+                <DialogTitle id="site-project-dialog-title">
+                  새 프로젝트
+                </DialogTitle>
+                <p id="site-project-dialog-description">
+                  함께 시작할 프로젝트의 이름을 정해주세요.
+                </p>
+              </div>
+              <IconButton data-dialog-close="true"
+                label="새 프로젝트 닫기"
+                onClick={() => setDialog(null)}
+              >
+                <XIcon />
+              </IconButton>
+            </header>
+            <DialogContent>
+              <form
+                id={projectFormId}
+                noValidate
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const value = name.trim();
+                  if (!value) {
+                    setError("프로젝트 이름을 입력해주세요.");
+                    nameRef.current?.focus();
+                    return;
+                  }
+                  setFeedback(`${value} 프로젝트를 만들었습니다.`);
+                  setToastMessage(`${value} 프로젝트가 생성되었습니다.`);
+                  setDialog(null);
+                }}
+              >
+                <TextField
+                  ref={nameRef}
+                  label="프로젝트 이름"
+                  name="project"
+                  value={name}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    setError("");
+                  }}
+                  placeholder="예: 앱 리디자인"
+                  maxLength={40}
+                  required
+                  error={error || undefined}
+                />
+              </form>
+            </DialogContent>
+            <DialogActions>
+              <Button variant="outline" onClick={() => setDialog(null)}>
+                취소
+              </Button>
+              <Button type="submit" form={projectFormId}>
+                만들기
+              </Button>
+            </DialogActions>
+          </Dialog>
+          <p className="site-caption">
+            다이얼로그 안에서는 Tab으로 이동하고 Escape로 취소할 수 있습니다.
+            취소하면 실행 버튼으로 돌아갑니다.
+          </p>
+          {toastMessage && (
+            <Toast
+              severity="success"
+              onClose={() => {
+                setToastMessage("");
+                formTrigger.current?.focus();
               }}
             >
-              <TextField
-                ref={nameRef}
-                label="프로젝트 이름"
-                name="project"
-                value={name}
-                onChange={(event) => {
-                  setName(event.target.value);
-                  setError("");
-                }}
-                placeholder="예: 앱 리디자인"
-                maxLength={40}
-                required
-                error={error || undefined}
-              />
-            </form>
-          </DialogContent>
-          <DialogActions>
-            <Button variant="outline" onClick={() => setDialog(null)}>
-              취소
-            </Button>
-            <Button type="submit" form={projectFormId}>
-              만들기
-            </Button>
-          </DialogActions>
-        </Dialog>
-        <p className="site-caption">
-          다이얼로그 안에서는 Tab으로 이동하고 Escape로 취소할 수 있습니다.
-          취소하면 실행 버튼으로 돌아갑니다.
-        </p>
-        {toastMessage && (
-          <Toast
-            severity="success"
-            onClose={() => {
-              setToastMessage("");
-              formTrigger.current?.focus();
-            }}
-          >
-            {toastMessage}
-          </Toast>
-        )}
-        <ExampleSource id="doc-components-dialog-section-5" code={usage} />
+              {toastMessage}
+            </Toast>
+          )}
+        </ExampleSource>
       </Section>
       <Section
         id="dialog-usage-guide"
@@ -358,20 +361,15 @@ export function DialogDemos() {
         title="삭제 요청과 재시도"
         description="선택한 프로젝트를 삭제하면 첫 요청은 실패하고 다시 시도하면 성공합니다. 스위치를 끄면 바로 성공합니다."
       >
-        <DeleteProjectsExample />
+        <ExampleFrame language="tsx" maxHeight={480} label="삭제 요청과 재시도 예제 코드" code={sources["dialog/delete-request"]}>
+          <DeleteProjectsExample />
+        </ExampleFrame>
         <ul>
           <li>제목에는 삭제할 대상과 건수를 적고, 본문에는 함께 사라지는 내용과 되돌릴 수 있는지를 적습니다.</li>
           <li>요청 중에는 삭제 버튼에 loading을 지정하고 onOpenChange의 닫기 요청을 무시합니다. Escape로 닫히거나 요청이 두 번 전송되지 않습니다.</li>
           <li>실패하면 창과 선택을 유지하고, 이유를 알린 뒤 같은 버튼으로 다시 시도하게 합니다.</li>
           <li>성공하면 실행한 버튼이나 삭제한 항목으로 돌아갈 수 없으므로, 결과 문구나 다음 항목으로 포커스를 옮깁니다.</li>
         </ul>
-        <CodeBlock
-          code={sources["dialog/delete-request"]}
-          language="tsx"
-          copy
-          maxHeight={480}
-          aria-label="삭제 요청과 재시도 예제 코드"
-        />
       </Section>
       <Section
         id="dialog-confirm"
@@ -379,7 +377,9 @@ export function DialogDemos() {
         title="ConfirmDialog 확인과 재시도"
         description="프로젝트를 삭제하면 첫 요청은 실패하고 ‘다시 시도’로 성공합니다. 성공하면 다음 프로젝트의 삭제 버튼으로, ‘검토 요청’은 처음 누른 버튼으로 포커스가 돌아옵니다."
       >
-        <ConfirmDeleteProjectExample />
+        <ExampleSource id="dialog-confirm-code" title="ConfirmDialog 전체 코드" label="ConfirmDialog 예제 코드" code={sources["dialog/confirm-delete"]}>
+          <ConfirmDeleteProjectExample />
+        </ExampleSource>
         <ul>
           <li>열림 상태, 요청 실행, pending과 error는 앱이 관리합니다. onConfirm에서 바로 pending을 켜고, 성공하면 open을 false로, 실패하면 pending을 끄고 error를 전달합니다.</li>
           <li>취소는 onOpenChange(false), 확인은 onConfirm으로 구분합니다. 더블 클릭과 Enter를 길게 누르는 입력은 한 번만 전달하고, pending 동안에는 취소·Escape·배경 클릭으로 닫지 않습니다.</li>
@@ -388,197 +388,197 @@ export function DialogDemos() {
           <li>닫히면 호출한 버튼으로 돌아갑니다. 성공한 작업이 그 버튼을 없애면 앱이 다음 작업 대상으로 포커스를 옮깁니다.</li>
           <li>서버는 같은 요청이 다시 와도 한 번만 처리해야 합니다. 화면의 중복 방지는 새로고침이나 다른 창의 요청까지 막지 않습니다.</li>
         </ul>
-        <ExampleSource id="dialog-confirm-code" title="ConfirmDialog 전체 코드" label="ConfirmDialog 예제 코드" code={sources["dialog/confirm-delete"]} />
       </Section>
       <Section
         title="구분선이 있는 다이얼로그"
         description="헤더·본문·하단을 회색 구분선으로 나눕니다. 긴 내용은 본문 안에서만 스크롤되며, 제목과 하단 버튼은 계속 표시됩니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          <div className="site-example">
-            <h3 className="site-example-title">기본 구성</h3>
-            <p className="site-caption">
-              제목과 닫기, 상세 내용, 확인 버튼을 세 영역으로 구성합니다.
-            </p>
-            <div className="site-row">
-              <Button variant="outline" onClick={() => setDialog("divided")}>
-                구분선 타입 열기
-              </Button>
-            </div>
-          </div>
-          <div className="site-example">
-            <h3 className="site-example-title">긴 본문</h3>
-            <p className="site-caption">
-              본문을 스크롤해도 헤더와 하단 버튼의 위치는 유지됩니다.
-            </p>
-            <div className="site-row">
-              <Button
-                variant="outline"
-                onClick={() => setDialog("divided-scroll")}
-              >
-                스크롤 타입 열기
-              </Button>
-            </div>
-          </div>
-        </Grid>
-        <p role="status" className="component-helper">
-          {dividedFeedback}
-        </p>
-        <Dialog
-          variant="divided"
-          open={dialog === "divided"}
-          onOpenChange={closeDialog}
-          closeOnBackdrop
-          aria-labelledby="site-divided-title"
-          aria-describedby="site-divided-description"
-        >
-          <header>
-            <div>
-              <DialogTitle id="site-divided-title">프로젝트 상세</DialogTitle>
-              <p id="site-divided-description">
-                프로젝트의 기본 정보와 공유 범위를 확인합니다.
+        <ExampleFrame language="tsx" label="구분선이 있는 다이얼로그 예제 코드" code={dividedUsage}>
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            <div className="site-example">
+              <h3 className="site-example-title">기본 구성</h3>
+              <p className="site-caption">
+                제목과 닫기, 상세 내용, 확인 버튼을 세 영역으로 구성합니다.
               </p>
-            </div>
-            <IconButton data-dialog-close="true"
-              type="button"
-              label="프로젝트 상세 닫기"
-              onClick={() => setDialog(null)}
-            >
-              <XIcon />
-            </IconButton>
-          </header>
-          <DialogContent>
-            <div className="site-stack">
-              <div>
-                <Chip color="info">진행 중</Chip>
+              <div className="site-row">
+                <Button variant="outline" onClick={() => setDialog("divided")}>
+                  구분선 타입 열기
+                </Button>
               </div>
-              <DescriptionList labelPosition="left">
-                <DescriptionListItem label="프로젝트">디자인 시스템 고도화</DescriptionListItem>
-                <DescriptionListItem label="담당 팀">프로덕트 디자인</DescriptionListItem>
-                <DescriptionListItem label="공유 범위">초대한 팀원만</DescriptionListItem>
-                <DescriptionListItem label="최근 수정">2026-11-03</DescriptionListItem>
-              </DescriptionList>
-              <p>
-                공통 컴포넌트와 패턴을 정리하고, 제품 전반에 일관된 사용 경험을
-                적용합니다.
+            </div>
+            <div className="site-example">
+              <h3 className="site-example-title">긴 본문</h3>
+              <p className="site-caption">
+                본문을 스크롤해도 헤더와 하단 버튼의 위치는 유지됩니다.
               </p>
+              <div className="site-row">
+                <Button
+                  variant="outline"
+                  onClick={() => setDialog("divided-scroll")}
+                >
+                  스크롤 타입 열기
+                </Button>
+              </div>
             </div>
-          </DialogContent>
-          <DialogActions>
-            <Button variant="outline" onClick={() => setDialog(null)}>
-              취소
-            </Button>
-            <Button
-              onClick={() => {
-                setDialog(null);
-                setDividedFeedback("프로젝트 상세를 확인했습니다.");
-              }}
-            >
-              확인
-            </Button>
-          </DialogActions>
-        </Dialog>
-        <Dialog
-          variant="divided"
-          style={{ maxHeight: "min(640px, calc(100dvh - 32px))" }}
-          open={dialog === "divided-scroll"}
-          onOpenChange={closeDialog}
-          closeOnBackdrop
-          aria-labelledby="site-divided-scroll-title"
-          aria-describedby="site-divided-scroll-description"
-        >
-          <header>
-            <div>
-              <DialogTitle id="site-divided-scroll-title">
-                프로젝트 운영 안내
-              </DialogTitle>
-              <p id="site-divided-scroll-description">
-                본문을 스크롤해 항목별 안내를 확인하세요.
-              </p>
-            </div>
-            <IconButton data-dialog-close="true"
-              type="button"
-              label="운영 안내 닫기"
-              onClick={() => setDialog(null)}
-            >
-              <XIcon />
-            </IconButton>
-          </header>
-          <DialogContent tabIndex={0} aria-label="운영 안내 본문">
-            <div className="site-stack">
-              {[
-                [
-                  "프로젝트 개요",
-                  "프로젝트의 목적과 작업 범위를 팀원에게 공유합니다. 목표와 완료 기준을 먼저 정리하면 작업 과정에서 같은 기준으로 의사결정할 수 있습니다.",
-                ],
-                [
-                  "팀원과 역할",
-                  "프로젝트에 필요한 팀원을 초대하고 담당 역할을 정합니다. 새로운 팀원이 참여하면 진행 중인 작업과 필요한 자료를 함께 안내해주세요.",
-                ],
-                [
-                  "공유 범위",
-                  "초대된 팀원만 프로젝트 내용을 확인할 수 있습니다. 외부에 자료를 전달하기 전에는 공유 대상과 공개할 정보의 범위를 확인해주세요.",
-                ],
-                [
-                  "작업 상태",
-                  "시작 전, 진행 중, 검토 중, 완료 상태를 사용해 작업 흐름을 관리합니다. 상태를 변경할 때는 다음 작업자가 확인할 내용을 함께 남겨주세요.",
-                ],
-                [
-                  "일정 관리",
-                  "시작일과 마감일을 등록하고 변경사항을 팀원과 공유합니다. 일정이 조정되면 연결된 작업의 마감일과 검토 시간도 함께 확인해주세요.",
-                ],
-                [
-                  "검토와 피드백",
-                  "검토가 필요한 부분과 원하는 피드백을 구체적으로 적습니다. 결정을 마친 뒤에는 반영한 내용과 남은 작업을 기록해 다음 단계를 이어갑니다.",
-                ],
-                [
-                  "파일과 문서",
-                  "최신 문서를 쉽게 찾을 수 있도록 파일명과 저장 위치를 정리합니다. 확정된 자료와 작업 중인 자료를 구분하고 관련 작업에 링크를 연결해주세요.",
-                ],
-                [
-                  "변경 기록",
-                  "주요 결정과 변경 이유를 기록해 이후에 맥락을 확인할 수 있도록 합니다. 영향을 받는 화면이나 컴포넌트가 있다면 함께 기재해주세요.",
-                ],
-                [
-                  "알림 설정",
-                  "필요한 채널에서 중요한 변경사항을 받아보세요. 담당자가 바뀌거나 검토 요청이 생겼을 때 필요한 사람이 안내를 받을 수 있도록 설정합니다.",
-                ],
-                [
-                  "프로젝트 완료",
-                  "완료 기준을 확인하고 남아 있는 작업과 전달할 자료를 정리합니다. 운영 중 참고할 문서를 남기고 후속 작업의 담당자를 명확하게 안내해주세요.",
-                ],
-              ].map(([title, description], index) => (
-                <section key={title}>
-                  <h3 className="site-example-title">
-                    {index + 1}. {title}
-                  </h3>
-                  <p>{description}</p>
-                </section>
-              ))}
-            </div>
-          </DialogContent>
-          <DialogActions>
-            <Button variant="outline" onClick={() => setDialog(null)}>
-              취소
-            </Button>
-            <Button
-              onClick={() => {
-                setDialog(null);
-                setDividedFeedback("프로젝트 운영 안내를 확인했습니다.");
-              }}
-            >
-              확인
-            </Button>
-          </DialogActions>
-        </Dialog>
-        <CodeBlock code={dividedUsage} language="tsx" copy aria-label="구분선이 있는 다이얼로그 예제 코드" />
+          </Grid>
+          <p role="status" className="component-helper">
+            {dividedFeedback}
+          </p>
+          <Dialog
+            variant="divided"
+            open={dialog === "divided"}
+            onOpenChange={closeDialog}
+            closeOnBackdrop
+            aria-labelledby="site-divided-title"
+            aria-describedby="site-divided-description"
+          >
+            <header>
+              <div>
+                <DialogTitle id="site-divided-title">프로젝트 상세</DialogTitle>
+                <p id="site-divided-description">
+                  프로젝트의 기본 정보와 공유 범위를 확인합니다.
+                </p>
+              </div>
+              <IconButton data-dialog-close="true"
+                type="button"
+                label="프로젝트 상세 닫기"
+                onClick={() => setDialog(null)}
+              >
+                <XIcon />
+              </IconButton>
+            </header>
+            <DialogContent>
+              <div className="site-stack">
+                <div>
+                  <Chip color="info">진행 중</Chip>
+                </div>
+                <DescriptionList labelPosition="left">
+                  <DescriptionListItem label="프로젝트">디자인 시스템 고도화</DescriptionListItem>
+                  <DescriptionListItem label="담당 팀">프로덕트 디자인</DescriptionListItem>
+                  <DescriptionListItem label="공유 범위">초대한 팀원만</DescriptionListItem>
+                  <DescriptionListItem label="최근 수정">2026-11-03</DescriptionListItem>
+                </DescriptionList>
+                <p>
+                  공통 컴포넌트와 패턴을 정리하고, 제품 전반에 일관된 사용 경험을
+                  적용합니다.
+                </p>
+              </div>
+            </DialogContent>
+            <DialogActions>
+              <Button variant="outline" onClick={() => setDialog(null)}>
+                취소
+              </Button>
+              <Button
+                onClick={() => {
+                  setDialog(null);
+                  setDividedFeedback("프로젝트 상세를 확인했습니다.");
+                }}
+              >
+                확인
+              </Button>
+            </DialogActions>
+          </Dialog>
+          <Dialog
+            variant="divided"
+            style={{ maxHeight: "min(640px, calc(100dvh - 32px))" }}
+            open={dialog === "divided-scroll"}
+            onOpenChange={closeDialog}
+            closeOnBackdrop
+            aria-labelledby="site-divided-scroll-title"
+            aria-describedby="site-divided-scroll-description"
+          >
+            <header>
+              <div>
+                <DialogTitle id="site-divided-scroll-title">
+                  프로젝트 운영 안내
+                </DialogTitle>
+                <p id="site-divided-scroll-description">
+                  본문을 스크롤해 항목별 안내를 확인하세요.
+                </p>
+              </div>
+              <IconButton data-dialog-close="true"
+                type="button"
+                label="운영 안내 닫기"
+                onClick={() => setDialog(null)}
+              >
+                <XIcon />
+              </IconButton>
+            </header>
+            <DialogContent tabIndex={0} aria-label="운영 안내 본문">
+              <div className="site-stack">
+                {[
+                  [
+                    "프로젝트 개요",
+                    "프로젝트의 목적과 작업 범위를 팀원에게 공유합니다. 목표와 완료 기준을 먼저 정리하면 작업 과정에서 같은 기준으로 의사결정할 수 있습니다.",
+                  ],
+                  [
+                    "팀원과 역할",
+                    "프로젝트에 필요한 팀원을 초대하고 담당 역할을 정합니다. 새로운 팀원이 참여하면 진행 중인 작업과 필요한 자료를 함께 안내해주세요.",
+                  ],
+                  [
+                    "공유 범위",
+                    "초대된 팀원만 프로젝트 내용을 확인할 수 있습니다. 외부에 자료를 전달하기 전에는 공유 대상과 공개할 정보의 범위를 확인해주세요.",
+                  ],
+                  [
+                    "작업 상태",
+                    "시작 전, 진행 중, 검토 중, 완료 상태를 사용해 작업 흐름을 관리합니다. 상태를 변경할 때는 다음 작업자가 확인할 내용을 함께 남겨주세요.",
+                  ],
+                  [
+                    "일정 관리",
+                    "시작일과 마감일을 등록하고 변경사항을 팀원과 공유합니다. 일정이 조정되면 연결된 작업의 마감일과 검토 시간도 함께 확인해주세요.",
+                  ],
+                  [
+                    "검토와 피드백",
+                    "검토가 필요한 부분과 원하는 피드백을 구체적으로 적습니다. 결정을 마친 뒤에는 반영한 내용과 남은 작업을 기록해 다음 단계를 이어갑니다.",
+                  ],
+                  [
+                    "파일과 문서",
+                    "최신 문서를 쉽게 찾을 수 있도록 파일명과 저장 위치를 정리합니다. 확정된 자료와 작업 중인 자료를 구분하고 관련 작업에 링크를 연결해주세요.",
+                  ],
+                  [
+                    "변경 기록",
+                    "주요 결정과 변경 이유를 기록해 이후에 맥락을 확인할 수 있도록 합니다. 영향을 받는 화면이나 컴포넌트가 있다면 함께 기재해주세요.",
+                  ],
+                  [
+                    "알림 설정",
+                    "필요한 채널에서 중요한 변경사항을 받아보세요. 담당자가 바뀌거나 검토 요청이 생겼을 때 필요한 사람이 안내를 받을 수 있도록 설정합니다.",
+                  ],
+                  [
+                    "프로젝트 완료",
+                    "완료 기준을 확인하고 남아 있는 작업과 전달할 자료를 정리합니다. 운영 중 참고할 문서를 남기고 후속 작업의 담당자를 명확하게 안내해주세요.",
+                  ],
+                ].map(([title, description], index) => (
+                  <section key={title}>
+                    <h3 className="site-example-title">
+                      {index + 1}. {title}
+                    </h3>
+                    <p>{description}</p>
+                  </section>
+                ))}
+              </div>
+            </DialogContent>
+            <DialogActions>
+              <Button variant="outline" onClick={() => setDialog(null)}>
+                취소
+              </Button>
+              <Button
+                onClick={() => {
+                  setDialog(null);
+                  setDividedFeedback("프로젝트 운영 안내를 확인했습니다.");
+                }}
+              >
+                확인
+              </Button>
+            </DialogActions>
+          </Dialog>
+        </ExampleFrame>
       </Section>
       <APIReference />
       <KeyboardReference />

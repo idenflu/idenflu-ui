@@ -1,7 +1,7 @@
 import * as React from "react";
-import { CodeBlock } from "@idenflu/idf-ui-react";
 import { ExampleSource } from "../../../components/ExampleSource";
 import { PreviewWidth } from "../../../components/PreviewWidth";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { APIReference } from "./api-reference";
@@ -21,8 +21,9 @@ export function DescriptionListPage() {
         title="기본 예제"
         description="항목의 이름을 값 위에 두고 한 줄에 하나씩 표시합니다. 값에는 글자뿐 아니라 Chip이나 링크도 넣을 수 있습니다."
       >
-        <EquipmentSummaryExample />
-        <ExampleSource id="description-list-source" code={sources["description-list/basic"]} />
+        <ExampleSource id="description-list-source" code={sources["description-list/basic"]}>
+          <EquipmentSummaryExample />
+        </ExampleSource>
       </Section>
       <Section
         id="description-list-usage"
@@ -44,10 +45,11 @@ export function DescriptionListPage() {
         title="여러 열과 긴 값"
         description="columns는 한 줄에 놓을 최대 개수입니다. 목록이 좁아지면 두 열, 한 열로 줄어듭니다. 계약명과 메모처럼 긴 값은 fullWidth로 한 줄을 모두 사용합니다."
       >
-        <PreviewWidth label="여러 열 예제 너비">
-          <ContractDetailExample />
-        </PreviewWidth>
-        <CodeBlock code={sources["description-list/columns"]} language="tsx" copy maxHeight={480} aria-label="여러 열과 긴 값 코드" />
+        <ExampleFrame language="tsx" maxHeight={480} label="여러 열과 긴 값 코드" code={sources["description-list/columns"]}>
+          <PreviewWidth label="여러 열 예제 너비">
+            <ContractDetailExample />
+          </PreviewWidth>
+        </ExampleFrame>
       </Section>
       <Section
         id="description-list-label-left"
@@ -55,10 +57,11 @@ export function DescriptionListPage() {
         title="이름을 왼쪽에 두기"
         description="이름 열은 120px이며 긴 이름과 긴 값은 각자의 열 안에서 줄을 바꿉니다. 값의 너비가 160px보다 좁아지면 모든 이름이 값 위로 올라갑니다."
       >
-        <PreviewWidth label="왼쪽 이름 예제 너비">
-          <ProjectSettingsExample />
-        </PreviewWidth>
-        <CodeBlock code={sources["description-list/label-left"]} language="tsx" copy maxHeight={480} aria-label="이름을 왼쪽에 두기 코드" />
+        <ExampleFrame language="tsx" maxHeight={480} label="이름을 왼쪽에 두기 코드" code={sources["description-list/label-left"]}>
+          <PreviewWidth label="왼쪽 이름 예제 너비">
+            <ProjectSettingsExample />
+          </PreviewWidth>
+        </ExampleFrame>
       </Section>
       <Section
         id="description-list-empty-value"
@@ -66,9 +69,10 @@ export function DescriptionListPage() {
         title="빈 값"
         description="값이 null이거나 빈 문자열이면 —를 표시합니다. 0은 값으로 봅니다. 다음에 할 일이 있으면 emptyValue에 안내나 버튼을 넣습니다."
       >
-        <CustomerDetailExample onAssign={() => setMessage("담당자 지정을 선택했습니다.")} />
-        <p role="status" className="component-helper">{message}</p>
-        <CodeBlock code={sources["description-list/empty-value"]} language="tsx" copy maxHeight={480} aria-label="빈 값 코드" />
+        <ExampleFrame language="tsx" maxHeight={480} label="빈 값 코드" code={sources["description-list/empty-value"]}>
+          <CustomerDetailExample onAssign={() => setMessage("담당자 지정을 선택했습니다.")} />
+          <p role="status" className="component-helper">{message}</p>
+        </ExampleFrame>
       </Section>
       <APIReference />
     </>

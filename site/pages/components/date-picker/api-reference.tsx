@@ -6,7 +6,7 @@ import { ClassNamesTable, StateTable } from "../style-target-tables";
 import { fieldStyleRows } from "../field-styles";
 
 export function DatePickerAPIReference() {return <>
-  <Section id="date-props" title="속성 · DatePicker / DateRangePicker" description="시간대 없는 날짜 문자열을 사용합니다. Date 객체나 타임스탬프를 직접 전달하지 않습니다."><p className="site-caption">{publicAPINote}</p><ReferenceTable label="DatePicker 공통 속성" contracts={['DatePicker','DateRangePicker']} rows={[
+  <Section id="date-props" part="React API" title="속성 · DatePicker / DateRangePicker" description="시간대 없는 날짜 문자열을 사용합니다. Date 객체나 타임스탬프를 직접 전달하지 않습니다."><p className="site-caption">{publicAPINote}</p><ReferenceTable label="DatePicker 공통 속성" contracts={['DatePicker','DateRangePicker']} rows={[
     ...pickerProps,
     ...focusProps,
     ...labelPositionProps,
@@ -53,7 +53,7 @@ export function DatePickerAPIReference() {return <>
     ['FormData / 초기화','get(name) / form.reset()','name 필요','FormData는 현재 입력 문자열이며 빈 값은 빈 문자열입니다. 요청에서는 부모의 확정값을 사용해 null을 구분하세요. 비제어는 초기값으로 복원하고, 제어는 부모 상태와 필요시 revision key를 함께 초기화합니다.'],
     ['시간대 변환','YYYY-MM-DD','날짜 전용','날짜만 저장한다면 문자열을 유지하세요. UTC를 뜻하는 Z를 붙이거나 Date로 바꿔 날짜가 이동하지 않도록 합니다. 일시 입력이 필요하면 DateTimePicker를 사용하세요.'],
   ]} /></Section>
-  <Section id="date-keyboard" title="키보드" description="달력 버튼을 실행하면 선택 날짜 또는 현재 기준 날짜에 포커스합니다."><ReferenceTable label="DatePicker 키보드" rows={[
+  <Section id="date-keyboard" part="동작과 스타일" title="키보드" description="달력 버튼을 실행하면 선택 날짜 또는 현재 기준 날짜에 포커스합니다."><ReferenceTable label="DatePicker 키보드" rows={[
     ['Enter','날짜 입력','정규화·확정','입력한 날짜를 검증·확정하고 폼의 암묵적 제출을 막습니다.'],
     ['Enter / Space','달력 버튼·날짜 버튼','열기·선택','달력을 열거나 포커스된 날짜를 선택합니다.'],
     ['← / → · ↑ / ↓','달력 날짜','하루·한 주','하루 또는 한 주 단위로 이동하며 허용 범위를 따릅니다. isDateDisabled로 막힌 날짜에도 포커스가 이동하지만 Enter·Space로 선택되지 않습니다.'],

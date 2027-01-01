@@ -43,13 +43,14 @@ export function SaveFormPattern() {
         title="저장 중 상태와 중복 제출"
         description="공지 저장을 두 번 누르거나 Enter를 연달아 눌러도 저장 요청은 한 번만 보냅니다. 모의 서버의 응답을 직접 골라 실패 뒤 재시도와 늦은 응답을 확인하세요."
       >
-        <SavePendingExample />
+        <ExampleCode id="form-save-pending-code" title="저장 중 상태와 중복 제출 전체 코드" code={sources["patterns/save-form/save-pending"]}>
+          <SavePendingExample />
+        </ExampleCode>
         <ul>
           <li>처리 중인 요청을 ref에 기억해 버튼이 다시 렌더링되기 전에 들어온 두 번째 클릭이나 Enter를 무시합니다. 초기화하거나 화면을 떠나면 요청을 취소해 늦은 응답이 화면을 바꾸지 않게 합니다.</li>
           <li>Button의 loading은 스피너와 aria-busy를 표시하고 버튼을 비활성화합니다. 저장하는 동안 입력은 비활성 대신 읽기 전용으로 바꿔 포커스와 보낸 값을 유지합니다.</li>
           <li>서버는 네트워크 재시도나 다른 탭에서 같은 저장이 다시 도착해도 한 번만 처리하도록 요청 키(Idempotency-Key)나 고유 제약으로 중복을 막습니다.</li>
         </ul>
-        <ExampleCode id="form-save-pending-code" title="저장 중 상태와 중복 제출 전체 코드" code={sources["patterns/save-form/save-pending"]} />
       </Section>
     </>
   );

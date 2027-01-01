@@ -13,7 +13,7 @@ test('document chrome includes the original home, breadcrumb and footer', { tag:
   await expect(page.getByRole('heading', {level:1})).toHaveText(/Form follows\s*function\./);
   await expect(page.getByRole('navigation', {name:'현재 위치'})).toContainText('Getting started');
   await expect(page.getByRole('contentinfo')).toHaveText('Idenflu UI · 개발 빌드36px height / 0px radius / 8px spacing');
-  await expect(page.locator('.sidebar-implementation')).toHaveText('React · 개발 빌드');
+  await expect(page.locator('.sidebar-implementation')).toHaveText(isMobile ? 'React · 개발 빌드' : 'React 개발 빌드');
   await expect(page.locator('.docs-topbar')).toHaveCSS('position', 'sticky');
   await expect(page.getByRole('link', {name:'디자인 시스템 갤러리'})).toHaveCount(0);
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
@@ -25,7 +25,7 @@ test('document chrome includes the original home, breadcrumb and footer', { tag:
   await expect(page.locator('#site-nav a[href*="patterns/page/"]')).toHaveCount(0);
 });
 
-test('Docs site displays the registry version supplied by Pages', {tag:['@theme','@mobile']}, async ({page}) => {
+test('Docs site displays the registry version supplied by Pages', {tag:['@theme','@mobile']}, async ({page, isMobile}) => {
   await page.route('**/index.html', async route => {
     const response = await route.fetch();
     const body = (await response.text()).replace('</head>', '<meta name="idenflu-ui-published-version" content="1.2.3"></head>');
@@ -34,7 +34,7 @@ test('Docs site displays the registry version supplied by Pages', {tag:['@theme'
   await page.goto('/index.html#/overview');
   await expect(page.locator('.docs-footer')).toContainText('Idenflu UI · 설치 버전 v1.2.3');
   await expect(page.locator('.docs-footer')).not.toContainText('개발 빌드');
-  await expect(page.locator('.sidebar-implementation')).toHaveText('React · 설치 버전 v1.2.3');
+  await expect(page.locator('.sidebar-implementation')).toHaveText(isMobile ? 'React · 설치 버전 v1.2.3' : '설치 버전 React v1.2.3');
   await expect(page.locator('.overview-framework-list > li').first()).toContainText('v1.2.3');
 });
 

@@ -20,11 +20,11 @@ function CompositionCard({ item, onOpen }: { item: Composition; onOpen: Open }) 
         </div>
         <p className="composition-card-action"><CheckIcon /><span>{item.action}</span></p>
         <div className="composition-card-tools">
-          <Button size="sm" aria-haspopup="dialog" aria-label={`${item.title} 전체 화면으로 열기`} data-view="screen"
+          <Button size="sm" variant="outline" aria-haspopup="dialog" aria-label={`${item.title} 전체 화면으로 열기`} data-view="screen"
             onClick={() => onOpen(item.id, "screen")}>
             <MaximizeIcon />전체 화면으로 열기
           </Button>
-          <Button size="sm" variant="outline" color="secondary" aria-haspopup="dialog" aria-label={`${item.title} 코드 보기`} data-view="code"
+          <Button size="sm" variant="ghost" color="secondary" aria-haspopup="dialog" aria-label={`${item.title} 코드 보기`} data-view="code"
             onClick={() => onOpen(item.id, "code")}>
             코드 보기
           </Button>

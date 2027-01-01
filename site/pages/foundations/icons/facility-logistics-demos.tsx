@@ -3,8 +3,8 @@ import { Chip, Segmented, type ChipProps } from "@idenflu/idf-ui-react";
 import { ActivityIcon, PreventiveMaintenanceIcon, FaultIcon, EmergencyStopIcon, ConveyorBeltIcon, AgvIcon, SorterIcon } from "@idenflu/idf-ui-react/icons";
 import { Icon } from "@idenflu/idf-ui-react/icons/dynamic";
 import type { IconName } from "@idenflu/idf-ui-react/icons/names";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
-import { CodeContent } from "../../../usage-example";
 import { facilityLogisticsIconGroups, iconDescriptions } from "./icon-catalog";
 
 const comparisons: readonly { label: string; items: readonly { name: IconName; note: string }[] }[] = [
@@ -132,33 +132,34 @@ export function FacilityLogisticsIconDemos() {
         title="설비 종류와 가동 상태"
         description="설비 아이콘은 종류만 나타냅니다. 가동·정비·고장·정지는 칩의 문구와 색으로 따로 표시하므로 상태를 바꿔도 설비 아이콘은 그대로 유지됩니다."
       >
-        <Segmented
-          label="예제 설비 상태"
-          value={status}
-          onValueChange={(value) => setStatus(value as EquipmentStatus)}
-          options={(Object.keys(equipmentStatuses) as EquipmentStatus[]).map((value) => ({
-            value,
-            label: equipmentStatuses[value].label,
-          }))}
-        />
-        <ul className="site-icon-expansion-list" aria-label="설비 상태 예시">
-          {equipment.map((item) => (
-            <li key={item.id} data-equipment={item.id}>
-              <span className="site-row">
-                {item.icon}
-                <strong>{item.name}</strong>
-              </span>
-              <Chip color={current.color} variant={status === "stopped" ? "fill" : "soft"}>
-                {current.icon}
-                {current.label}
-              </Chip>
-            </li>
-          ))}
-        </ul>
-        <p role="status" className="component-helper">
-          {equipment.length}개 설비 · {current.label}
-        </p>
-        <CodeContent code={equipmentStatusExample} label="설비 상태 아이콘 예시 코드" />
+        <ExampleFrame language="tsx" label="설비 상태 아이콘 예시 코드" maxHeight={480} code={equipmentStatusExample}>
+          <Segmented
+            label="예제 설비 상태"
+            value={status}
+            onValueChange={(value) => setStatus(value as EquipmentStatus)}
+            options={(Object.keys(equipmentStatuses) as EquipmentStatus[]).map((value) => ({
+              value,
+              label: equipmentStatuses[value].label,
+            }))}
+          />
+          <ul className="site-icon-expansion-list" aria-label="설비 상태 예시">
+            {equipment.map((item) => (
+              <li key={item.id} data-equipment={item.id}>
+                <span className="site-row">
+                  {item.icon}
+                  <strong>{item.name}</strong>
+                </span>
+                <Chip color={current.color} variant={status === "stopped" ? "fill" : "soft"}>
+                  {current.icon}
+                  {current.label}
+                </Chip>
+              </li>
+            ))}
+          </ul>
+          <p role="status" className="component-helper">
+            {equipment.length}개 설비 · {current.label}
+          </p>
+        </ExampleFrame>
       </Section>
     </>
   );

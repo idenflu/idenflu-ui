@@ -32,7 +32,7 @@ export async function collectDemoSources() {
   return sources;
 }
 
-// Resolves the string a CodeBlock or ExampleSource receives: literals, templates whose
+// Resolves the string a CodeBlock or an example frame receives: literals, templates whose
 // substitutions name constants in the same file, string concatenation and JSON.stringify.
 function evaluator(source,root) {
   const constants=new Map();

@@ -375,13 +375,6 @@
   height: 16px;
   color: var(--ids-text-secondary);
 }
-/* Keep long source lines in the code block's own scroll area. */
-.site-example-code {
-  min-width: 0;
-}
-.site-example-code > details {
-  scroll-margin-top: var(--docs-anchor-offset);
-}
 .site-stack {
   display: grid;
   gap: var(--ids-space-04);
@@ -962,18 +955,6 @@ input.site-state-preview-focus:hover {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.react-datetime-source {
-  min-width: 0;
-}
-.react-datetime-source > summary {
-  width: fit-content;
-  padding-block: var(--ids-space-02);
-  color: var(--ids-primary);
-  cursor: pointer;
-}
-.react-datetime-source > .site-stack {
-  margin-top: var(--ids-space-03);
-}
 .site-swatches,
 .site-icons {
   display: grid;
@@ -1204,21 +1185,63 @@ input.site-state-preview-focus:hover {
 }
 @media (min-width: 901px) {
   .site-app {
-    --docs-header-height: 64px;
+    --docs-header-height: 56px;
   }
+  /* One line by default. Larger type wraps the version under the name within the same height. */
   .site-app .sidebar-brand {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    height: var(--docs-header-height);
-    padding-block: 0;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: var(--ids-space-02);
+    /* Follows the top bar when its location wraps, so both bottom lines stay level. */
+    min-height: max(var(--docs-header-height), var(--docs-topbar-height, 0px));
+    padding: 0 var(--ids-space-06);
+    border-bottom-color: var(--ids-border-subtle);
+  }
+  .site-app .sidebar-brand .wordmark {
+    line-height: 1.2;
+    letter-spacing: 0;
   }
   .site-app .sidebar-brand p {
     margin-top: 0;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .site-app .docs-topbar {
     min-height: var(--docs-header-height);
-    padding-block: 12px;
+    padding-block: 8px;
+  }
+  /* The tools take the room the location leaves. Only the search gives way when that runs short. */
+  .site-app .docs-topbar-tools {
+    flex: 1 1 0;
+    justify-content: flex-end;
+    min-width: calc(208px + var(--ids-space-08));
+    gap: 4px;
+  }
+  .site-app .docs-search-open {
+    flex: 0 1 280px;
+    justify-content: flex-start;
+    min-width: 0;
+    margin-inline-end: 8px;
+    color: var(--ids-text-secondary);
+    font-weight: var(--ids-font-weight-regular);
+    white-space: nowrap;
+  }
+  .site-app .docs-search-open kbd {
+    flex: none;
+    min-width: 20px;
+    margin-inline-start: auto;
+    border: 1px solid var(--ids-border);
+    font-size: 12px;
+    line-height: 18px;
+    text-align: center;
+  }
+  /* With the field border and padding, the icon starts where the wordmark and menu text do. */
+  .docs-menu-filter .docs-menu-filter-icon {
+    margin-inline-start: calc(var(--ids-space-01) - 1px);
   }
 }
 @media (max-width: 900px) {
@@ -1591,7 +1614,7 @@ input.site-state-preview-focus:hover {
 .foundation-platform { display:flex; gap:var(--ids-space-03); align-items:baseline; }
 .foundation-platform-name { color:var(--ids-text-accent); font-weight:var(--ids-font-weight-semibold); }
 .foundation-numeric { text-align:end; font-variant-numeric:tabular-nums; }
-.foundation-token-link, .pattern-card a, .design-tokens-link, .design-tokens-back a, .design-tokens-links a, .design-tokens-detail a { color:var(--ids-text-accent); text-decoration:underline; text-underline-offset:0.2em; }
+.foundation-token-link, .design-tokens-link, .design-tokens-back a, .design-tokens-links a, .design-tokens-detail a { color:var(--ids-text-accent); text-decoration:underline; text-underline-offset:0.2em; }
 .foundation-token-link:focus-visible, [class^="design-tokens-"] a:focus-visible { outline:2px solid var(--ids-focus); outline-offset:2px; }
 .foundation-palettes, .foundation-group, .foundation-group-form, .foundation-radius-samples, .foundation-motion-tracks { display:grid; gap:var(--ids-space-04); min-width:0; }
 .foundation-group-sample[data-grouped] .foundation-group-form { gap:var(--ids-space-08); }

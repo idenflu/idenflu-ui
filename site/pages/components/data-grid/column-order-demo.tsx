@@ -1,4 +1,4 @@
-import { CodeBlock } from '@idenflu/idf-ui-react';
+import { ExampleFrame } from '../../../components/ExampleFrame';
 import { Section } from '../../../components/Section';
 import { DeferredExample } from '../../../components/DeferredExample';
 import sources from '../../../dist/demo-sources.json';
@@ -20,9 +20,10 @@ export function DataGridColumnOrderDemo() {
     </dl>
     <h3>처음 순서만 지정</h3>
     <p>저장하지 않는 화면은 defaultColumnOrder로 처음 순서를 정합니다.</p>
-    <DeferredExample height={300}>
-      <SessionOrderGrid />
-    </DeferredExample>
-    <CodeBlock language="tsx" copy maxHeight={360} aria-label="열 순서 바꾸기 코드" code={sources['data-grid/column-order']} />
+    <ExampleFrame language="tsx" maxHeight={360} label="열 순서 바꾸기 코드" code={sources['data-grid/column-order']}>
+      <DeferredExample height={300}>
+        <SessionOrderGrid />
+      </DeferredExample>
+    </ExampleFrame>
   </Section>;
 }

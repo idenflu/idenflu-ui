@@ -15,7 +15,7 @@ import { DocumentSearch, type DocumentSearchHandle } from "./components/Document
 import { MenuFilter, MenuFilterEmpty, filteredMenuItems } from "./components/MenuFilter";
 import { filterMenu, hasMenuFilter, menuGroup } from "./menu-filter";
 import { holdInert } from "./inert";
-import { documentationCommit, installedVersionLabel } from "./published-version";
+import { documentationCommit, installedVersionLabel, packageVersionLabel, publishedVersion } from "./published-version";
 import { VersionNotice } from "./published-version-notice";
 import routes from "./dist/routes.json";
 import navigation from "./dist/navigation.json";
@@ -636,10 +636,19 @@ export function DocumentShell({
           >
             <XIcon />
           </IconButton>
-          <p>Design system</p>
-          <p className="sidebar-implementation">
-            <span>React</span> · {installedVersionLabel}
-          </p>
+          {mobile ? (
+            <>
+              <p>Design system</p>
+              <p className="sidebar-implementation">
+                <span>React</span> · {installedVersionLabel}
+              </p>
+            </>
+          ) : (
+            <p className="sidebar-implementation">
+              {publishedVersion && <span className="sr-only">설치 버전 </span>}
+              React {packageVersionLabel}
+            </p>
+          )}
         </div>
         <MenuFilter
           ref={menuFilter}
@@ -660,6 +669,14 @@ export function DocumentShell({
           id="site-nav"
           ref={nav}
           aria-label="문서 탐색"
+          onKeyDownCapture={(event) => {
+            // Reserve / before the tree treats it as the start of an item name.
+            if (mobile || event.key !== "/" || event.defaultPrevented || event.repeat || event.nativeEvent.isComposing ||
+              event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+            event.stopPropagation();
+            documentSearch.current?.open();
+          }}
           onKeyDown={menuKeyDown}
         >
           {filtering && !matches.length ? (

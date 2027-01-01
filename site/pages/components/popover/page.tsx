@@ -22,55 +22,56 @@ export function PopoverDemos() {
         title="설정 팝오버"
         description="현재 화면에서 간단한 설정을 바꿉니다. 적용을 눌러야 반영되며, 취소하거나 Escape, 바깥 누르기, 트리거로 닫으면 바꾸기 전 설정이 유지됩니다."
       >
-        <div className="site-row">
-          <Popover
-            trigger={
-              <Button variant="outline">
-                <SettingsIcon />
-                표시 설정
-              </Button>
-            }
-            label="표시 설정"
-            open={open}
-            onOpenChange={changeOpen}
-          >
-            <div className="site-popover-body">
-              <div className="site-popover-heading">
-                <strong>표시 설정</strong>
-                <p>목록에서 볼 정보를 선택하세요.</p>
-              </div>
-              <div className="site-popover-options">
-                <Checkbox
-                  label="설명"
-                  checked={draft.description}
-                  onChange={(event) => setDraft({ ...draft, description: event.target.checked })}
-                />
-                <Checkbox
-                  label="상태"
-                  checked={draft.status}
-                  onChange={(event) => setDraft({ ...draft, status: event.target.checked })}
-                />
-              </div>
-              <Box display="flex" flexWrap="wrap" gap={8}>
-                <Button
-                  onClick={() => {
-                    setApplied(draft);
-                    setOpen(false);
-                  }}
-                >
-                  적용
+        <ExampleSource id="doc-components-popover-section-4" code={usage}>
+          <div className="site-row">
+            <Popover
+              trigger={
+                <Button variant="outline">
+                  <SettingsIcon />
+                  표시 설정
                 </Button>
-                <Button variant="ghost" color="secondary" onClick={() => setOpen(false)}>
-                  취소
-                </Button>
-              </Box>
-            </div>
-          </Popover>
-        </div>
-        <p role="status" className="component-helper">
-          {labels.length ? `${labels.join("과 ")} 표시 중` : "표시할 추가 정보가 없습니다."}
-        </p>
-        <ExampleSource id="doc-components-popover-section-4" code={usage} />
+              }
+              label="표시 설정"
+              open={open}
+              onOpenChange={changeOpen}
+            >
+              <div className="site-popover-body">
+                <div className="site-popover-heading">
+                  <strong>표시 설정</strong>
+                  <p>목록에서 볼 정보를 선택하세요.</p>
+                </div>
+                <div className="site-popover-options">
+                  <Checkbox
+                    label="설명"
+                    checked={draft.description}
+                    onChange={(event) => setDraft({ ...draft, description: event.target.checked })}
+                  />
+                  <Checkbox
+                    label="상태"
+                    checked={draft.status}
+                    onChange={(event) => setDraft({ ...draft, status: event.target.checked })}
+                  />
+                </div>
+                <Box display="flex" flexWrap="wrap" gap={8}>
+                  <Button
+                    onClick={() => {
+                      setApplied(draft);
+                      setOpen(false);
+                    }}
+                  >
+                    적용
+                  </Button>
+                  <Button variant="ghost" color="secondary" onClick={() => setOpen(false)}>
+                    취소
+                  </Button>
+                </Box>
+              </div>
+            </Popover>
+          </div>
+          <p role="status" className="component-helper">
+            {labels.length ? `${labels.join("과 ")} 표시 중` : "표시할 추가 정보가 없습니다."}
+          </p>
+        </ExampleSource>
       </Section>
       <Section
         id="popover-usage-guide"

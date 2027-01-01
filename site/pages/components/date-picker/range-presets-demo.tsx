@@ -2,13 +2,13 @@ import { useState } from "react";
 import {
   Box,
   Button,
-  CodeBlock,
   DatePicker,
   DateRangePicker,
   Segmented,
   type DateRangeValue,
   type DateValue,
 } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import {
   matchingPreset,
@@ -163,19 +163,20 @@ export function DateRangePresetsDemo() {
       title="자주 쓰는 조회 기간"
       description="기간 버튼으로 제어형 DateRangePicker의 시작일과 종료일을 함께 바꿉니다. 최근 7일은 오늘을 포함한 7일, 이번 달과 지난달은 각 달의 첫날부터 마지막 날까지이며 로컬 날짜로 계산합니다. 실제 조회 화면은 다른 기준을 쓸 수 있으므로 기준 함수를 앱에 맞게 바꿉니다. 날짜를 직접 고치거나 지우면 눌린 버튼도 값에 맞춰 바뀝니다."
     >
-      <Box display="grid" gap={24} minWidth={0} maxWidth={560}>
-        <DatePicker
-          label="예제 기준일"
-          min={min}
-          max={max}
-          value={base}
-          onValueChange={setBase}
-          helperText="예제에서만 오늘을 대신합니다. 2024-03-01은 윤년의 2월, 2025-01-05는 연도 경계, 2024-01-10은 조회 가능 기간 밖의 지난달을 확인할 수 있습니다."
-        />
-        {/* A new base date starts the example over, as a new day would in an app. */}
-        <DateRangePresets key={base ?? "today"} today={atNoon(base)} />
-      </Box>
-      <CodeBlock code={code} language="tsx" copy aria-label="자주 쓰는 조회 기간 코드" />
+      <ExampleFrame language="tsx" label="자주 쓰는 조회 기간 코드" code={code}>
+        <Box display="grid" gap={24} minWidth={0} maxWidth={560}>
+          <DatePicker
+            label="예제 기준일"
+            min={min}
+            max={max}
+            value={base}
+            onValueChange={setBase}
+            helperText="예제에서만 오늘을 대신합니다. 2024-03-01은 윤년의 2월, 2025-01-05는 연도 경계, 2024-01-10은 조회 가능 기간 밖의 지난달을 확인할 수 있습니다."
+          />
+          {/* A new base date starts the example over, as a new day would in an app. */}
+          <DateRangePresets key={base ?? "today"} today={atNoon(base)} />
+        </Box>
+      </ExampleFrame>
     </Section>
   );
 }

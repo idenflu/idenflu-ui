@@ -53,7 +53,7 @@ const viewProps: readonly APIPropertyRow[] = [
 export function APIReference() {
   return (
     <Section
-      id="charts-api"
+      id="charts-api" part="React API"
       numbered={false}
       title="Charts API"
       description="BarChart, LineChart, ComboChart는 데이터, 숫자 형식, 계열과 구간 선택의 속성 이름을 공유합니다. 각 차트는 나머지 HTML 속성을 바깥 요소에 전달합니다."

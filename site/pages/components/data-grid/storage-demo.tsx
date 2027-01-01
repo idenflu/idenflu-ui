@@ -1,4 +1,4 @@
-import { CodeBlock } from '@idenflu/idf-ui-react';
+import { ExampleFrame } from '../../../components/ExampleFrame';
 import { Section } from '../../../components/Section';
 import { DeferredExample } from '../../../components/DeferredExample';
 import sources from '../../../dist/demo-sources.json';
@@ -6,9 +6,11 @@ import OrderPage from './storage.example';
 
 export function DataGridStorageDemo() {
   return <Section id="data-grid-storage" numbered={false} title="설정 자동 저장" description="storageKey를 지정하면 마지막으로 쓴 설정 한 벌을 이 브라우저에 저장하고 같은 키로 다시 열 때 복원합니다. 설정을 바꾼 뒤 표를 다시 열거나 페이지를 새로 고쳐 확인하세요.">
-    <DeferredExample height={640}>
-      <OrderPage />
-    </DeferredExample>
+    <ExampleFrame language="tsx" maxHeight={360} label="설정 자동 저장 코드" code={sources['data-grid/storage']}>
+      <DeferredExample height={640}>
+        <OrderPage />
+      </DeferredExample>
+    </ExampleFrame>
     <dl className="detail-list">
       <div><dt>따라 해 보기</dt><dd>‘표시 열’에서 거래처를 숨기고 금액으로 정렬한 뒤 ‘묶는 기준’에서 부서를 고르세요. ‘표 다시 열기’나 새로 고침 뒤에도 그대로입니다. 다른 사용자는 처음 설정으로 시작합니다.</dd></div>
       <div><dt>저장하는 값</dt><dd>열 너비(columnWidths), 열 순서(columnOrder), 숨긴 열(hiddenColumnIds), 열 고정(pinnedColumns), 행 밀도(density), 페이지당 행 수(pageSize), 다중 정렬의 우선순위를 포함한 정렬(sortModel), 그룹 기준의 순서(rowGrouping)입니다. persist를 지정하면 그 항목만 저장하고 복원합니다.</dd></div>
@@ -23,6 +25,5 @@ export function DataGridStorageDemo() {
       <div><dt>저장 실패</dt><dd>저장소를 사용할 수 없거나 저장값이 잘못되어도 표의 조회와 조작은 계속할 수 있습니다. 이때는 다시 열었을 때 설정이 복원되지 않을 수 있습니다.</dd></div>
       <div><dt>이름을 붙인 보기와 구분</dt><dd>자동 저장은 마지막 설정 한 벌만 기억합니다. 여러 구성에 이름을 붙여 오가거나 서버에 저장해야 하면 <a className="foundation-token-link" href="#/components/data-grid?section=data-grid-views">이름을 붙인 보기</a>를 사용하세요. 두 저장값은 서로 분리됩니다.</dd></div>
     </dl>
-    <CodeBlock language="tsx" copy maxHeight={360} aria-label="설정 자동 저장 코드" code={sources['data-grid/storage']} />
   </Section>;
 }

@@ -17,6 +17,7 @@ export const Section = ({
   description,
   className = "",
   numbered = true,
+  part,
   children,
 }: {
   id?: string;
@@ -24,6 +25,8 @@ export const Section = ({
   description?: string;
   className?: string;
   numbered?: boolean;
+  /** Mark the start of a reference group without adding a second anchor to the contents. */
+  part?: "React API" | "동작과 스타일";
   children: React.ReactNode;
 }) => {
   const heading = React.useContext(SectionHeadingContext);
@@ -36,6 +39,7 @@ export const Section = ({
       className={`idenflu-ui-section ${className}`}
     >
       <header className="idenflu-ui-section-heading">
+        {part && <p data-section-part="">{part}</p>}
         <h2
           className="idenflu-ui-section-title"
           id={id ? `${id}-title` : undefined}

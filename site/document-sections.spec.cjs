@@ -217,3 +217,22 @@ test('long contents reveal the current link and collapse below 1280px', async ({
   await page.goto(base + 'overview');
   await expect(toc).toHaveCount(0);
 });
+
+test('long references mark the transition without adding a second contents link', {tag:['@theme','@mobile']}, async ({page}) => {
+  for (const [route, api, behavior] of [
+    ['data-grid','data-grid-props','data-grid-styles'],
+    ['charts','charts-api'],
+    ['select','select-props','select-keyboard'],
+    ['date-picker','date-props','date-keyboard'],
+    ['gantt-chart','gantt-chart-api','gantt-chart-keyboard'],
+  ]) {
+    await page.goto(base+'components/'+route+'?section='+api+'-title');
+    await expect(page.locator('#'+api+'-title')).toBeFocused();
+    await expect(page.locator('#'+api+' [data-section-part]')).toHaveText('React API');
+    await expect(page.locator('.docs-toc a[href$="section='+api+'-title"]')).toHaveCount(1);
+    if (behavior) await expect(page.locator('#'+behavior+' [data-section-part]')).toHaveText('동작과 스타일');
+  }
+  await page.goto(base+'components/buttons?section=button-api-title');
+  await expect(page.locator('#button-api-title')).toBeFocused();
+  await expect(page.locator('[data-section-part]')).toHaveCount(0);
+});

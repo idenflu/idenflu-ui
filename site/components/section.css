@@ -23,6 +23,20 @@
   }
 }
 
+/* Long references stay in the same reading and printing order as the examples. */
+.idenflu-ui-section:has(> header > [data-section-part]) {
+  border-top: 2px solid var(--ids-text);
+}
+
+[data-section-part] {
+  margin: 0 0 var(--ids-space-04);
+  color: var(--ids-text-secondary);
+  font-weight: var(--ids-font-weight-semibold);
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-body);
+  break-after: avoid;
+}
+
 /* The first example follows the page summary or the collapsed contents. */
 .route-view > .idenflu-ui-section:first-child {
   padding-block-start: var(--ids-space-06);

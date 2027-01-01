@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Button, CodeBlock, DataState } from "@idenflu/idf-ui-react";
+import { Button, DataState } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 
 type Member = { id: string; name: string; team: string };
@@ -59,34 +60,35 @@ export function DataStateQueryDemo() {
       title="검색어 제어"
       description="query와 onQueryChange로 검색어를 앱 상태와 맞춥니다. 팀 버튼을 누르거나 검색 필드를 고치면 같은 검색어가 바뀌고, 검색 초기화도 onQueryChange로 전달됩니다."
     >
-      <div className="site-stack" data-data-state-query-example>
-        <div className="site-row" role="group" aria-label="팀 바로 찾기">
-          {teams.map((team) => (
-            <Button
-              key={team}
-              size="sm"
-              variant="outline"
-              color="secondary"
-              aria-pressed={query === team}
-              onClick={() => setQuery(team)}
-            >
-              {team}
-            </Button>
-          ))}
+      <ExampleFrame language="tsx" label="DataState 검색어 제어 예시 코드" code={queryExample}>
+        <div className="site-stack" data-data-state-query-example>
+          <div className="site-row" role="group" aria-label="팀 바로 찾기">
+            {teams.map((team) => (
+              <Button
+                key={team}
+                size="sm"
+                variant="outline"
+                color="secondary"
+                aria-pressed={query === team}
+                onClick={() => setQuery(team)}
+              >
+                {team}
+              </Button>
+            ))}
+          </div>
+          <DataState
+            load={load}
+            initialItems={members}
+            searchLabel="팀원 검색"
+            query={query}
+            onQueryChange={setQuery}
+            matches={(member, value) => `${member.name} ${member.team}`.includes(value)}
+            getKey={(member) => member.id}
+            renderItem={(member) => `${member.name} · ${member.team}`}
+          />
+          <p className="site-caption">앱 상태의 검색어: {query ? `“${query}”` : "없음"}</p>
         </div>
-        <DataState
-          load={load}
-          initialItems={members}
-          searchLabel="팀원 검색"
-          query={query}
-          onQueryChange={setQuery}
-          matches={(member, value) => `${member.name} ${member.team}`.includes(value)}
-          getKey={(member) => member.id}
-          renderItem={(member) => `${member.name} · ${member.team}`}
-        />
-        <p className="site-caption">앱 상태의 검색어: {query ? `“${query}”` : "없음"}</p>
-      </div>
-      <CodeBlock code={queryExample} language="tsx" copy aria-label="DataState 검색어 제어 예시 코드" />
+      </ExampleFrame>
     </Section>
   );
 }

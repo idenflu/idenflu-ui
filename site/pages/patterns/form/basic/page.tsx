@@ -18,8 +18,9 @@ export function BasicFormPage() {
   return (
     <>
       <Section id="form-basic" title="기본 정보" description="비워 둔 채 확인을 누르면 첫 오류로 이동하고, 고치는 동안 오류가 바로 바뀝니다.">
-        <BasicFormPattern />
-        <ExampleCode id="form-basic-code" title="기본 정보 전체 코드" code={completeExamples["patterns/form/basic"]} />
+        <ExampleCode id="form-basic-code" title="기본 정보 전체 코드" code={completeExamples["patterns/form/basic"]}>
+          <BasicFormPattern />
+        </ExampleCode>
       </Section>
       <Section
         id="form-basic-usage"
@@ -41,16 +42,19 @@ export function BasicFormPage() {
         </ul>
       </Section>
       <Section id="form-profile" numbered={false} title="내 정보" description="저장한 뒤 값을 다시 고치고 초기화를 누르면 마지막으로 저장한 값으로 돌아갑니다. 이 예제는 서버에 저장하지 않아 페이지를 새로 열면 처음 값이 표시됩니다.">
-        <ProfilePattern />
-        <ExampleCode id="form-profile-code" title="내 정보 전체 코드" code={completeExamples["patterns/form/profile"]} />
+        <ExampleCode id="form-profile-code" title="내 정보 전체 코드" code={completeExamples["patterns/form/profile"]}>
+          <ProfilePattern />
+        </ExampleCode>
       </Section>
       <Section id="form-preferences" numbered={false} title="선택과 환경 설정" description="여러 개를 고르는 알림 채널과 하나만 고르는 연락 방법을 구분합니다. 선택하지 않으면 그룹마다 오류가 표시됩니다.">
-        <PreferencesPattern />
-        <ExampleCode id="form-preferences-code" title="선택과 환경 설정 전체 코드" code={completeExamples["patterns/form/preferences"]} />
+        <ExampleCode id="form-preferences-code" title="선택과 환경 설정 전체 코드" code={completeExamples["patterns/form/preferences"]}>
+          <PreferencesPattern />
+        </ExampleCode>
       </Section>
       <Section id="form-states" numbered={false} title="읽기 전용과 비활성" description="제출값 확인을 눌러 읽기 전용 값은 포함되고 비활성 값은 빠지는지 비교하세요.">
-        <FormStatesPattern />
-        <ExampleCode id="form-states-code" title="읽기 전용과 비활성 전체 코드" code={completeExamples["patterns/form/states"]} />
+        <ExampleCode id="form-states-code" title="읽기 전용과 비활성 전체 코드" code={completeExamples["patterns/form/states"]}>
+          <FormStatesPattern />
+        </ExampleCode>
       </Section>
       <Section
         id="form-required-mark"
@@ -58,8 +62,9 @@ export function BasicFormPage() {
         title="필수 표시 바꾸기"
         description="LocaleProvider의 requiredMark로 폼 전체에 별표를 쓰고, 필드의 requiredMark로 한 필드만 바꿉니다. ‘점검 요청’을 누르면 표시와 관계없이 모든 필수 항목을 검증합니다."
       >
-        <RequiredMarkExample />
-        <ExampleCode id="form-required-mark-code" title="필수 표시 바꾸기 전체 코드" code={sources["patterns/form/basic/required-mark"]} />
+        <ExampleCode id="form-required-mark-code" title="필수 표시 바꾸기 전체 코드" code={sources["patterns/form/basic/required-mark"]}>
+          <RequiredMarkExample />
+        </ExampleCode>
       </Section>
     </>
   );

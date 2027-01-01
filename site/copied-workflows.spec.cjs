@@ -10,7 +10,7 @@ async function copy(page, section, index) {
     });
     window.copied = '';
   });
-  const buttons = page.locator('#' + section + ' .idsCodeBlock-copy');
+  const buttons = page.locator('#' + section).getByRole('button', {name:'코드 복사', exact:true});
   await (index === undefined ? buttons : buttons.nth(index)).click();
   const code = await page.evaluate(() => window.copied);
   expect(code).toContain("import '@idenflu/idf-ui-react/styles.css';");

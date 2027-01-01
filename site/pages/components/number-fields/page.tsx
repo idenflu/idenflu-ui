@@ -6,8 +6,9 @@ import { NumberBindingExample } from "./binding-example";
 import { NumberFieldPlaygroundDemos } from "./playground-demo";
 import { NumberFieldVariantDemo } from "./variant-demo";
 import * as React from "react";
-import { CodeBlock, Grid, NumberField, Switch } from "@idenflu/idf-ui-react";
+import { Grid, NumberField, Switch } from "@idenflu/idf-ui-react";
 import { UserIcon, CalendarIcon } from "@idenflu/idf-ui-react/icons";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 
@@ -19,32 +20,9 @@ export function NumberDemos() {
         title="입력 형식"
         description="정수와 소수의 허용 자릿수를 구분합니다. 입력 후 포커스를 옮기면 형식을 확인합니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          <NumberField
-            label="정수만 입력"
-            defaultValue="12"
-            min="0"
-            max="100"
-            unit="개"
-            helperText="0부터 100까지 정수로 입력합니다."
-          />
-          <NumberField
-            label="소수 입력"
-            defaultValue="12.5"
-            decimals={2}
-            step="0.01"
-            unit="시간"
-            helperText="소수점 두 자리까지 입력할 수 있습니다."
-          />
-        </Grid>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="입력 형식 코드"
           code={`<NumberField
   label="정수만 입력"
   defaultValue="12"
@@ -61,10 +39,33 @@ export function NumberDemos() {
   unit="시간"
   helperText="소수점 두 자리까지 입력할 수 있습니다."
 />`}
-          language="tsx"
-          copy
-          aria-label="입력 형식 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            <NumberField
+              label="정수만 입력"
+              defaultValue="12"
+              min="0"
+              max="100"
+              unit="개"
+              helperText="0부터 100까지 정수로 입력합니다."
+            />
+            <NumberField
+              label="소수 입력"
+              defaultValue="12.5"
+              decimals={2}
+              step="0.01"
+              unit="시간"
+              helperText="소수점 두 자리까지 입력할 수 있습니다."
+            />
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section
         id="number-usage"
@@ -86,73 +87,45 @@ export function NumberDemos() {
         title="천 단위 구분"
         description="입력하는 동안 쉼표를 세 자리마다 다시 맞추고 커서는 입력하던 자리에 둡니다. 끝에 0을 더하거나 가운데 숫자를 지워 확인하세요."
       >
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          <NumberField
-            label="금액"
-            defaultValue="12500"
-            grouping
-            step="1000"
-            unit="원"
-          />
-          <NumberField
-            label="소수 금액"
-            defaultValue="12500.5"
-            grouping
-            decimals={2}
-            step="0.5"
-            unit="원"
-          />
-        </Grid>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="천 단위 구분 코드"
           code={`<NumberField label="금액" defaultValue="12500" grouping step="1000" unit="원" />
 <NumberField label="소수 금액" defaultValue="12500.5" grouping decimals={2} step="0.5" unit="원" />`}
-          language="tsx"
-          copy
-          aria-label="천 단위 구분 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            <NumberField
+              label="금액"
+              defaultValue="12500"
+              grouping
+              step="1000"
+              unit="원"
+            />
+            <NumberField
+              label="소수 금액"
+              defaultValue="12500.5"
+              grouping
+              decimals={2}
+              step="0.5"
+              unit="원"
+            />
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section
         title="정렬과 앞뒤 콘텐츠"
         description="alignment로 숫자를 정렬하고, prefix와 suffix로 입력값 앞뒤에 아이콘이나 텍스트를 표시합니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          <NumberField
-            label="참여 인원"
-            alignment="start"
-            prefix={<UserIcon />}
-            defaultValue="8"
-            min="0"
-            max="100"
-            unit="명"
-            helperText="참여할 인원을 입력해주세요."
-          />
-          <NumberField
-            label="작업 기간"
-            alignment="center"
-            prefix={<CalendarIcon />}
-            defaultValue="3"
-            min="0"
-            step="0.5"
-            decimals={1}
-            suffix="일"
-            helperText="0.5일 단위로 조정할 수 있습니다."
-          />
-        </Grid>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="정렬과 앞뒤 콘텐츠 코드"
           code={`<NumberField
   label="참여 인원"
   alignment="start"
@@ -172,30 +145,43 @@ export function NumberDemos() {
   decimals={1}
   suffix="일"
 />`}
-          language="tsx"
-          copy
-          aria-label="정렬과 앞뒤 콘텐츠 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            <NumberField
+              label="참여 인원"
+              alignment="start"
+              prefix={<UserIcon />}
+              defaultValue="8"
+              min="0"
+              max="100"
+              unit="명"
+              helperText="참여할 인원을 입력해주세요."
+            />
+            <NumberField
+              label="작업 기간"
+              alignment="center"
+              prefix={<CalendarIcon />}
+              defaultValue="3"
+              min="0"
+              step="0.5"
+              decimals={1}
+              suffix="일"
+              helperText="0.5일 단위로 조정할 수 있습니다."
+            />
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section title="좌측 라벨">
-        <div className="site-stack site-horizontal-fields">
-          <NumberField
-            label="월간 한도"
-            labelPosition="left"
-            defaultValue="50000"
-            grouping
-            unit="원"
-            helperText="한 달에 사용할 수 있는 최대 금액입니다."
-          />
-          <NumberField
-            label="월간 사용량"
-            labelPosition="left"
-            defaultValue="20000"
-            grouping
-            unit="원"
-          />
-        </div>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="좌측 라벨 숫자 입력 코드"
           code={`<NumberField
   label="월간 한도"
   labelPosition="left"
@@ -205,112 +191,100 @@ export function NumberDemos() {
   helperText="한 달에 사용할 수 있는 최대 금액입니다."
 />
 <NumberField label="월간 사용량" labelPosition="left" defaultValue="20000" grouping unit="원" />`}
-          language="tsx"
-          copy
-          aria-label="좌측 라벨 숫자 입력 코드"
-        />
+        >
+          <div className="site-stack site-horizontal-fields">
+            <NumberField
+              label="월간 한도"
+              labelPosition="left"
+              defaultValue="50000"
+              grouping
+              unit="원"
+              helperText="한 달에 사용할 수 있는 최대 금액입니다."
+            />
+            <NumberField
+              label="월간 사용량"
+              labelPosition="left"
+              defaultValue="20000"
+              grouping
+              unit="원"
+            />
+          </div>
+        </ExampleFrame>
       </Section>
       <Section
         title="증감 단위"
         description="증감 버튼을 짧게 누르면 step만큼 한 번, 누르고 있으면 0.4초 뒤부터 계속 바뀌며 오래 누를수록 빨라집니다. 손을 떼거나 포인터가 버튼을 벗어나면 그때의 값에서 멈춥니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          <NumberField label="1 단위" defaultValue="8" step="1" />
-          <NumberField label="10 단위" defaultValue="20" step="10" />
-          <NumberField
-            label="0.1 단위"
-            defaultValue="1.2"
-            decimals={1}
-            step="0.1"
-          />
-          <NumberField
-            label="0.5 단위"
-            defaultValue="2.5"
-            decimals={1}
-            step="0.5"
-          />
-        </Grid>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="증감 단위 코드"
           code={`<NumberField label="1 단위" defaultValue="8" step="1" />
 <NumberField label="10 단위" defaultValue="20" step="10" />
 <NumberField label="0.1 단위" defaultValue="1.2" decimals={1} step="0.1" />
 <NumberField label="0.5 단위" defaultValue="2.5" decimals={1} step="0.5" />`}
-          language="tsx"
-          copy
-          aria-label="증감 단위 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            <NumberField label="1 단위" defaultValue="8" step="1" />
+            <NumberField label="10 단위" defaultValue="20" step="10" />
+            <NumberField
+              label="0.1 단위"
+              defaultValue="1.2"
+              decimals={1}
+              step="0.1"
+            />
+            <NumberField
+              label="0.5 단위"
+              defaultValue="2.5"
+              decimals={1}
+              step="0.5"
+            />
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section
         title="포커스 동작"
         description="기본 커서 이동과 첫 포커스에서 값 전체를 선택하는 동작을 비교합니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          <NumberField label="기본 동작" defaultValue="12500" grouping />
-          <NumberField
-            label="전체 선택 옵션"
-            defaultValue="12500"
-            grouping
-            selectOnFocus={selectAll}
-          />
-        </Grid>
-        <Switch
-          label="포커스 시 전체 선택"
-          checked={selectAll}
-          onChange={(event) => setSelectAll(event.target.checked)}
-        />
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="포커스 동작 코드"
           code={`<NumberField label="기본 동작" defaultValue="12500" grouping />
 <NumberField label="전체 선택 옵션" defaultValue="12500" grouping selectOnFocus />`}
-          language="tsx"
-          copy
-          aria-label="포커스 동작 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            <NumberField label="기본 동작" defaultValue="12500" grouping />
+            <NumberField
+              label="전체 선택 옵션"
+              defaultValue="12500"
+              grouping
+              selectOnFocus={selectAll}
+            />
+          </Grid>
+          <Switch
+            label="포커스 시 전체 선택"
+            checked={selectAll}
+            onChange={(event) => setSelectAll(event.target.checked)}
+          />
+        </ExampleFrame>
       </Section>
       <Section title="범위와 상태">
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          <NumberField
-            label="최소·최대 범위"
-            defaultValue="5"
-            min="0"
-            max="5"
-            unit="명"
-            helperText="0~5명, 최댓값에서 증가 버튼이 비활성화됩니다."
-          />
-          <NumberField
-            label="수량"
-            required
-            helperText="값을 비운 뒤 포커스를 옮겨 검증을 확인하세요."
-          />
-          <NumberField
-            label="읽기 전용"
-            defaultValue="12.5"
-            decimals={1}
-            readOnly
-          />
-          <NumberField label="비활성" defaultValue="0" disabled />
-        </Grid>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="범위와 상태 코드"
           code={`<NumberField
   label="최소·최대 범위"
   defaultValue="5"
@@ -322,37 +296,64 @@ export function NumberDemos() {
 <NumberField label="수량" required />
 <NumberField label="읽기 전용" defaultValue="12.5" decimals={1} readOnly />
 <NumberField label="비활성" defaultValue="0" disabled />`}
-          language="tsx"
-          copy
-          aria-label="범위와 상태 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            <NumberField
+              label="최소·최대 범위"
+              defaultValue="5"
+              min="0"
+              max="5"
+              unit="명"
+              helperText="0~5명, 최댓값에서 증가 버튼이 비활성화됩니다."
+            />
+            <NumberField
+              label="수량"
+              required
+              helperText="값을 비운 뒤 포커스를 옮겨 검증을 확인하세요."
+            />
+            <NumberField
+              label="읽기 전용"
+              defaultValue="12.5"
+              decimals={1}
+              readOnly
+            />
+            <NumberField label="비활성" defaultValue="0" disabled />
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section title="사이즈">
-        <Grid
-          container
-          columns={{ xs: 1, md: 3 }}
-          gap={24}
-          alignItems="start"
-          className="site-size-grid"
-        >
-          {sizes.map((size) => (
-            <NumberField
-              key={size}
-              size={size}
-              label={`${size.toUpperCase()} 숫자 입력`}
-              defaultValue="10"
-              unit="개"
-            />
-          ))}
-        </Grid>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="숫자 입력 크기 코드"
           code={`{(["sm", "md", "lg"] as const).map((size) => (
   <NumberField key={size} size={size} label={\`\${size.toUpperCase()} 숫자 입력\`} defaultValue="10" unit="개" />
 ))}`}
-          language="tsx"
-          copy
-          aria-label="숫자 입력 크기 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, md: 3 }}
+            gap={24}
+            alignItems="start"
+            className="site-size-grid"
+          >
+            {sizes.map((size) => (
+              <NumberField
+                key={size}
+                size={size}
+                label={`${size.toUpperCase()} 숫자 입력`}
+                defaultValue="10"
+                unit="개"
+              />
+            ))}
+          </Grid>
+        </ExampleFrame>
       </Section>
       <NumberFieldVariantDemo />
       <Section
@@ -360,8 +361,13 @@ export function NumberDemos() {
         title="값 바인딩과 폼 제출"
         description="쉼표가 있는 표시값, 확정된 문자열, 실제 제출값을 비교합니다. 임시 입력까지 초기화하는 방법도 예제 코드에 포함합니다."
       >
-        <NumberBindingExample />
-        <ExampleSource id="doc-components-number-fields-section-15" code={completeExamples["components/number-fields"]} title="값 바인딩과 폼 제출 전체 TSX" />
+        <ExampleSource
+          id="doc-components-number-fields-section-15"
+          code={completeExamples["components/number-fields"]}
+          title="값 바인딩과 폼 제출 전체 TSX"
+        >
+          <NumberBindingExample />
+        </ExampleSource>
       </Section>
       <TemporalFieldFormExample kind="number" />
       <NumberFieldAPIReference />

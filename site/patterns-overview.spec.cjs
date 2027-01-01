@@ -164,10 +164,56 @@ test('pattern cards fill the row by their number and open from blank space or th
   const link = card.getByRole('link');
   const href = await link.getAttribute('href');
   await link.focus();
-  expect(await link.evaluate((node) => getComputedStyle(node, '::after').outlineStyle)).toBe('solid');
+  await expect(card).toHaveCSS('outline-style', 'solid');
   const {width, height} = await card.boundingBox();
   await card.click({position:{x:width - 8, y:height - 8}});
   await expect(page).toHaveURL(new RegExp(`${href}$`));
+});
+
+for (const [name, path, selector] of [
+  ['pattern', overview, '[data-pattern-group] .pattern-card'],
+  ['template', '/index.html#/templates', '#templates-list .pattern-card'],
+]) {
+  test(`${name} cards keep a plain title until they are pointed at or focused`, {tag:['@mobile','@theme']}, async ({page, isMobile}) => {
+    await page.goto(path);
+    const card = page.locator(selector).first();
+    const link = card.getByRole('link');
+    await expect(link).toBeVisible();
+    const text = await page.locator('h1').evaluate((node) => getComputedStyle(node).color);
+    await expect(link).toHaveCSS('color', text);
+    await expect(link).toHaveCSS('text-decoration-line', 'none');
+    // A touch screen cannot hover, so an arrow marks the card instead.
+    const arrow = await card.locator('h3').evaluate((node) => getComputedStyle(node, '::after').content);
+    if (isMobile) expect(arrow).toContain('→');
+    else {
+      expect(arrow).toBe('none');
+      const border = await card.evaluate((node) => getComputedStyle(node).borderTopColor);
+      await card.hover();
+      await expect(link).toHaveCSS('text-decoration-line', 'underline');
+      await expect(link).not.toHaveCSS('color', text);
+      await expect(card).not.toHaveCSS('border-top-color', border);
+      await page.mouse.move(0, 0);
+      await expect(link).toHaveCSS('text-decoration-line', 'none');
+    }
+
+    // Tab away and back, so that the focus comes from the keyboard.
+    await link.focus();
+    await page.keyboard.press('Tab');
+    await expect(card).toHaveCSS('outline-style', 'none');
+    await page.keyboard.press('Shift+Tab');
+    await expect(link).toBeFocused();
+    await expect(card).toHaveCSS('outline-style', 'solid');
+    await expect(link).toHaveCSS('text-decoration-line', 'underline');
+    await page.emulateMedia({forcedColors:'active'});
+    await expect(card).toHaveCSS('outline-style', 'solid');
+    await expect(card).toHaveCSS('border-top-style', 'solid');
+    await expectNoPageOverflow(page);
+  });
+}
+
+test('links inside sentences keep their underline', async ({page}) => {
+  await page.goto(overview);
+  await expect(page.locator('#patterns-overview-flow p').getByRole('link', {name:'템플릿 개요', exact:true})).toHaveCSS('text-decoration-line', 'underline');
 });
 
 test('a wide document compares three layouts in a row with both actions on one line', async ({page}) => {

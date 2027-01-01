@@ -86,7 +86,7 @@ export const MenuFilter = React.forwardRef<HTMLInputElement, {
         size="sm"
         autoComplete="off"
         spellCheck={false}
-        prefix={<FilterIcon />}
+        prefix={<FilterIcon className="docs-menu-filter-icon" />}
         prefixDecorative
         placeholder="메뉴 이름으로 좁히기"
         aria-controls="site-nav"

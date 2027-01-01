@@ -11,6 +11,7 @@ import {
   TableRow,
   TextField,
 } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { spaceUses } from "../foundation-scales";
 import {
@@ -184,37 +185,38 @@ export function SpacingDemos() {
         description="Grid의 gap에 토큰 문자열을 지정하면 간격 단계를 따르고, 숫자를 지정하면 px로 고정됩니다. 화면 조정에서 간격을 125%로 바꾸면 왼쪽은 24px에서 30px로 바뀌고 오른쪽은 24px을 유지합니다."
       >
         <PlatformNote platform="React" />
-        <Grid container columns={{ xs: 1, md: 2 }} gap="var(--ids-space-06)" alignItems="start">
-          <section className="site-example" aria-labelledby="spacing-scale-title" data-spacing-example="scale">
-            <h3 className="site-example-title" id="spacing-scale-title">
-              간격 단계를 따름 · <code>gap="var(--ids-space-06)"</code>
-            </h3>
-            <div ref={scaleGrid}>
-              <Grid container gap="var(--ids-space-06)" columns={{ xs: 1, sm: 2 }}>
-                <TextField label="프로젝트명" defaultValue="Idenflu UI" />
-                <TextField label="담당자" defaultValue="김하늘" />
-              </Grid>
-            </div>
-            <p className="site-caption" data-gap-caption>
-              기본 {formatDefault("--ids-space-06")} · 현재 간격 {px(gaps.scale)}
-            </p>
-          </section>
-          <section className="site-example" aria-labelledby="spacing-fixed-title" data-spacing-example="fixed">
-            <h3 className="site-example-title" id="spacing-fixed-title">
-              px 고정 · <code>gap={"{24}"}</code>
-            </h3>
-            <div ref={fixedGrid}>
-              <Grid container gap={24} columns={{ xs: 1, sm: 2 }}>
-                <TextField label="프로젝트명" defaultValue="Idenflu UI" />
-                <TextField label="담당자" defaultValue="김하늘" />
-              </Grid>
-            </div>
-            <p className="site-caption" data-gap-caption>
-              고정 24px · 현재 간격 {px(gaps.fixed)}
-            </p>
-          </section>
-        </Grid>
-        <CodeBlock code={gridCode} language="tsx" copy maxHeight={480} aria-label="간격 React 코드" />
+        <ExampleFrame language="tsx" maxHeight={480} label="간격 React 코드" code={gridCode}>
+          <Grid container columns={{ xs: 1, md: 2 }} gap="var(--ids-space-06)" alignItems="start">
+            <section className="site-example" aria-labelledby="spacing-scale-title" data-spacing-example="scale">
+              <h3 className="site-example-title" id="spacing-scale-title">
+                간격 단계를 따름 · <code>gap="var(--ids-space-06)"</code>
+              </h3>
+              <div ref={scaleGrid}>
+                <Grid container gap="var(--ids-space-06)" columns={{ xs: 1, sm: 2 }}>
+                  <TextField label="프로젝트명" defaultValue="Idenflu UI" />
+                  <TextField label="담당자" defaultValue="김하늘" />
+                </Grid>
+              </div>
+              <p className="site-caption" data-gap-caption>
+                기본 {formatDefault("--ids-space-06")} · 현재 간격 {px(gaps.scale)}
+              </p>
+            </section>
+            <section className="site-example" aria-labelledby="spacing-fixed-title" data-spacing-example="fixed">
+              <h3 className="site-example-title" id="spacing-fixed-title">
+                px 고정 · <code>gap={"{24}"}</code>
+              </h3>
+              <div ref={fixedGrid}>
+                <Grid container gap={24} columns={{ xs: 1, sm: 2 }}>
+                  <TextField label="프로젝트명" defaultValue="Idenflu UI" />
+                  <TextField label="담당자" defaultValue="김하늘" />
+                </Grid>
+              </div>
+              <p className="site-caption" data-gap-caption>
+                고정 24px · 현재 간격 {px(gaps.fixed)}
+              </p>
+            </section>
+          </Grid>
+        </ExampleFrame>
         <p className="site-caption">
           <a href={tokenHref("--ids-space-06") ?? "#/foundations/tokens"}>--ids-space-06 토큰 상세</a>에서 같은 기본값과 계산식을 확인할 수 있습니다.
         </p>

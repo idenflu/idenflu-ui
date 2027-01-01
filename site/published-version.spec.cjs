@@ -23,7 +23,8 @@ const sourceRow = (page, term) => section(page, '토큰 찾기').locator('.desig
 const notice = page => page.getByText('최신 소스 기준 문서입니다.');
 const expectVersion = async (page, label) => {
   await expect(page.locator('.docs-footer')).toContainText(`Idenflu UI · ${label}`);
-  await expect(page.locator('.sidebar-implementation')).toHaveText(`React · ${label}`);
+  // Beside the wordmark the version has no visible prefix; "설치 버전" stays for screen readers.
+  await expect(page.locator('.sidebar-implementation')).toHaveText(label === '개발 빌드' ? 'React 개발 빌드' : label.replace('설치 버전 ', '설치 버전 React '));
 };
 
 test('every document says once that the install may differ while the package has unpublished changes', async ({ page }) => {

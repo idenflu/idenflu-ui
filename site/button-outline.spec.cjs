@@ -8,7 +8,7 @@ test('outline buttons keep semantic colors, keyboard focus and disabled behavior
   const primary=outline.getByRole('button',{name:'저장',exact:true});
   const secondary=outline.getByRole('button',{name:'취소',exact:true});
   const danger=outline.getByRole('button',{name:'삭제',exact:true});
-  const disabled=page.getByRole('group',{name:'Outline 버튼 상태',exact:true}).locator('button:disabled').first();
+  const disabled=page.locator('#button-states tr[data-button-variant="outline"]').locator('button:disabled').first();
   const colors=await page.evaluate(()=>{
     const probe=document.createElement('span');document.body.append(probe);
     const resolve=token=>{probe.style.color=`var(${token})`;return getComputedStyle(probe).color;};
@@ -55,7 +55,7 @@ test('outline buttons keep semantic colors, keyboard focus and disabled behavior
   }
   await disabled.click({force:true});
   // A later enabled click proves events are flowing, so the disabled handler really did not run.
-  await page.getByRole('group',{name:'Outline 버튼 상태',exact:true}).locator('button:enabled').click();
+  await page.locator('#button-states tr[data-button-variant="outline"]').locator('button:enabled').click();
   await expect.poll(()=>logs).toContain('Outline 버튼을 실행했습니다.');
   expect(logs).not.toContain('비활성 버튼은 실행되지 않습니다.');
 });

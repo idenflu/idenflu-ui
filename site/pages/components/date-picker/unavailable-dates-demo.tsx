@@ -2,11 +2,11 @@ import * as React from "react";
 import {
   Box,
   Button,
-  CodeBlock,
   DatePicker,
   Grid,
   type DateValue,
 } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 
 const code = `import { useState, type FormEvent } from 'react';
@@ -74,63 +74,65 @@ export function DateUnavailableDemo() {
       title="휴무일과 마감일 막기"
       description="달력에서 주말과 성탄절, 예약이 마감된 12월 24일과 31일을 확인하세요. 20261224를 직접 입력한 뒤 Enter를 눌러도 같은 제한이 적용됩니다."
     >
-      <Box
-        as="form"
-        display="grid"
-        gap={12}
-        onSubmit={(event: React.FormEvent<HTMLFormElement>) => {
-          event.preventDefault();
-          // 이 예시는 요청을 보내지 않습니다. 12월 30일은 제출 직전에 마감된 것으로 응답합니다.
-          if (date === closingOnSubmit) {
-            setServerError(
-              "방금 예약이 마감된 날짜입니다. 다른 날짜를 선택해주세요."
-            );
-            setBooked((previous) => [...previous, closingOnSubmit]);
-            setResult("");
-            return;
-          }
-          setResult(`${date} 예약을 요청했습니다.`);
-        }}
-      >
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          <DatePicker
-            label="미팅 날짜"
-            name="meetingDate"
-            required
-            min="2026-12-01"
-            max="2027-02-26"
-            isDateDisabled={isClosed}
-            value={date}
-            onValueChange={(value) => {
-              setDate(value);
-              setServerError("");
+      <ExampleFrame language="tsx" label="휴무일과 마감일 막기 코드" code={code}>
+        <Box
+          as="form"
+          display="grid"
+          gap={12}
+          onSubmit={(event: React.FormEvent<HTMLFormElement>) => {
+            event.preventDefault();
+            // 이 예시는 요청을 보내지 않습니다. 12월 30일은 제출 직전에 마감된 것으로 응답합니다.
+            if (date === closingOnSubmit) {
+              setServerError(
+                "방금 예약이 마감된 날짜입니다. 다른 날짜를 선택해주세요."
+              );
+              setBooked((previous) => [...previous, closingOnSubmit]);
               setResult("");
-            }}
-            error={serverError || undefined}
-            helperText="평일만 예약할 수 있습니다. 2027년 1월은 예약을 받지 않습니다. 12월 30일을 제출하면 방금 마감된 것으로 응답합니다."
-          />
-        </Grid>
-        <div className="site-row">
-          <Button type="submit">예약 요청</Button>
-        </div>
-      </Box>
-      <p
-        className="component-helper"
-        role="status"
-        aria-label="휴무일 예제 확정값"
-      >
-        확정값 {date} · 마감일 {booked.join(", ")}
-      </p>
-      <p className="component-helper" aria-live="polite">
-        {result}
-      </p>
+              return;
+            }
+            setResult(`${date} 예약을 요청했습니다.`);
+          }}
+        >
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            <DatePicker
+              label="미팅 날짜"
+              name="meetingDate"
+              required
+              min="2026-12-01"
+              max="2027-02-26"
+              isDateDisabled={isClosed}
+              value={date}
+              onValueChange={(value) => {
+                setDate(value);
+                setServerError("");
+                setResult("");
+              }}
+              error={serverError || undefined}
+              helperText="평일만 예약할 수 있습니다. 2027년 1월은 예약을 받지 않습니다. 12월 30일을 제출하면 방금 마감된 것으로 응답합니다."
+            />
+          </Grid>
+          <div className="site-row">
+            <Button type="submit">예약 요청</Button>
+          </div>
+        </Box>
+        <p
+          className="component-helper"
+          role="status"
+          aria-label="휴무일 예제 확정값"
+        >
+          확정값 {date} · 마감일 {booked.join(", ")}
+        </p>
+        <p className="component-helper" aria-live="polite">
+          {result}
+        </p>
+      </ExampleFrame>
       <dl className="detail-list">
         <div>
           <dt>날짜 판단</dt>
@@ -152,12 +154,6 @@ export function DateUnavailableDemo() {
           </dd>
         </div>
       </dl>
-      <CodeBlock
-        code={code}
-        language="tsx"
-        copy
-        aria-label="휴무일과 마감일 막기 코드"
-      />
     </Section>
   );
 }

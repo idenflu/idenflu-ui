@@ -1,8 +1,9 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { PopupPlacementDemos } from "../../../convenience-api-demos";
 import * as React from "react";
-import { Button, CodeBlock, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, DropdownMenuLink } from "@idenflu/idf-ui-react";
+import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, DropdownMenuLink } from "@idenflu/idf-ui-react";
 import { SettingsIcon, CopyIcon, LinkIcon, TrashIcon, ExternalLinkIcon } from "@idenflu/idf-ui-react/icons";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
 
@@ -40,24 +41,25 @@ export function MenuDemos() {
           </DropdownMenu>
         </div>
         <h3>항목 밀도</h3>
-        <div className="site-row">
-          {(["sm", "md", "lg"] as const).map((size) => (
-            <DropdownMenu
-              key={size}
-              size={size}
-              trigger={<Button variant="outline">{size.toUpperCase()}</Button>}
-              label={`${size.toUpperCase()} 작업 메뉴`}
-              onSelect={(value) => setFeedback(`${value} 동작을 선택했습니다.`)}
-            >
-              <DropdownMenuItem value="수정">수정</DropdownMenuItem>
-              <DropdownMenuItem value="복사">복사</DropdownMenuItem>
-            </DropdownMenu>
-          ))}
-        </div>
-        <p role="status" className="component-helper">
-          {feedback}
-        </p>
-        <ExampleSource id="doc-components-dropdown-menu-section-4" code={usage} />
+        <ExampleSource id="doc-components-dropdown-menu-section-4" code={usage}>
+          <div className="site-row">
+            {(["sm", "md", "lg"] as const).map((size) => (
+              <DropdownMenu
+                key={size}
+                size={size}
+                trigger={<Button variant="outline">{size.toUpperCase()}</Button>}
+                label={`${size.toUpperCase()} 작업 메뉴`}
+                onSelect={(value) => setFeedback(`${value} 동작을 선택했습니다.`)}
+              >
+                <DropdownMenuItem value="수정">수정</DropdownMenuItem>
+                <DropdownMenuItem value="복사">복사</DropdownMenuItem>
+              </DropdownMenu>
+            ))}
+          </div>
+          <p role="status" className="component-helper">
+            {feedback}
+          </p>
+        </ExampleSource>
       </Section>
       <Section
         id="dropdown-menu-usage-guide"
@@ -79,22 +81,9 @@ export function MenuDemos() {
         title="링크 항목"
         description="다른 화면으로 이동하는 항목은 DropdownMenuLink로 만듭니다. 방향키로 이동해 Enter로 열 수 있고, 새 탭에서 열거나 주소를 복사할 수도 있습니다."
       >
-        <div className="site-row">
-          <DropdownMenu
-            trigger={<Button variant="outline" color="secondary">더 보기</Button>}
-            label="프로젝트 메뉴"
-            onSelect={() => setFeedback("이름 복사 동작을 선택했습니다.")}
-          >
-            <DropdownMenuItem value="copy">이름 복사</DropdownMenuItem>
-            <DropdownMenuDivider />
-            <DropdownMenuLink href="#/installation?section=installation-migration-title">변경 이력</DropdownMenuLink>
-            <DropdownMenuLink href="#/overview" target="_blank" icon={<ExternalLinkIcon />}>
-              새 탭에서 열기
-            </DropdownMenuLink>
-          </DropdownMenu>
-        </div>
-        <CodeBlock
-          aria-label="링크 항목 코드"
+        <ExampleFrame
+          label="링크 항목 코드"
+          language="jsx"
           code={`<DropdownMenu
   trigger={<Button variant="outline" color="secondary">더 보기</Button>}
   label="프로젝트 메뉴"
@@ -110,9 +99,22 @@ export function MenuDemos() {
 
 // 라우터 링크는 render에 넘깁니다. 링크만 있는 메뉴에는 onSelect가 필요 없습니다.
 <DropdownMenuLink render={<Link to="/projects/1/history" />}>변경 이력</DropdownMenuLink>`}
-          language="jsx"
-          copy
-        />
+        >
+          <div className="site-row">
+            <DropdownMenu
+              trigger={<Button variant="outline" color="secondary">더 보기</Button>}
+              label="프로젝트 메뉴"
+              onSelect={() => setFeedback("이름 복사 동작을 선택했습니다.")}
+            >
+              <DropdownMenuItem value="copy">이름 복사</DropdownMenuItem>
+              <DropdownMenuDivider />
+              <DropdownMenuLink href="#/installation?section=installation-migration-title">변경 이력</DropdownMenuLink>
+              <DropdownMenuLink href="#/overview" target="_blank" icon={<ExternalLinkIcon />}>
+                새 탭에서 열기
+              </DropdownMenuLink>
+            </DropdownMenu>
+          </div>
+        </ExampleFrame>
       </Section>
       <PopupPlacementDemos kind="menu" />
       <APIReference />

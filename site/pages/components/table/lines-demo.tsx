@@ -1,6 +1,5 @@
 import {
   Box,
-  CodeBlock,
   Table,
   TableBody,
   TableCell,
@@ -9,6 +8,7 @@ import {
   TableRow,
   type TableProps,
 } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 
 const projects = [
@@ -37,41 +37,43 @@ export function TableLinesDemo() {
       title="열 구분선과 좌우 외곽선"
       description="showColumnDividers는 본문의 이웃한 열 사이에, showSideBorders는 표의 왼쪽과 오른쪽 가장자리에 세로선을 표시합니다. 두 속성의 기본값은 false이며 따로 켤 수 있습니다."
     >
-      <Box
-        display="grid"
-        gap="var(--ids-space-06)"
-        gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 440px), 1fr))"
-      >
-        {combinations.map(({ title, use, lines }) => (
-          <Box key={title} minWidth={0}>
-            <p className="site-caption">
-              <strong>{title}</strong> · {use}
-            </p>
-            <Box mt="var(--ids-space-02)">
-              <Table scrollLabel={`${title} 프로젝트 예산`} {...lines}>
-                <TableHeader>
-                  <TableRow>
-                    <TableHeaderCell scope="col">프로젝트</TableHeaderCell>
-                    <TableHeaderCell scope="col">담당자</TableHeaderCell>
-                    <TableHeaderCell scope="col" style={numeric}>진행률</TableHeaderCell>
-                    <TableHeaderCell scope="col" style={numeric}>예산</TableHeaderCell>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {projects.map((project) => (
-                    <TableRow key={project.name}>
-                      <TableCell>{project.name}</TableCell>
-                      <TableCell>{project.owner}</TableCell>
-                      <TableCell style={numeric}>{project.progress}%</TableCell>
-                      <TableCell style={numeric}>{project.budget.toLocaleString("ko-KR")}원</TableCell>
+      <ExampleFrame language="tsx" label="열 구분선과 좌우 외곽선 예제 코드" code={linesUsage}>
+        <Box
+          display="grid"
+          gap="var(--ids-space-06)"
+          gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 440px), 1fr))"
+        >
+          {combinations.map(({ title, use, lines }) => (
+            <Box key={title} minWidth={0}>
+              <p className="site-caption">
+                <strong>{title}</strong> · {use}
+              </p>
+              <Box mt="var(--ids-space-02)">
+                <Table scrollLabel={`${title} 프로젝트 예산`} {...lines}>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHeaderCell scope="col">프로젝트</TableHeaderCell>
+                      <TableHeaderCell scope="col">담당자</TableHeaderCell>
+                      <TableHeaderCell scope="col" style={numeric}>진행률</TableHeaderCell>
+                      <TableHeaderCell scope="col" style={numeric}>예산</TableHeaderCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {projects.map((project) => (
+                      <TableRow key={project.name}>
+                        <TableCell>{project.name}</TableCell>
+                        <TableCell>{project.owner}</TableCell>
+                        <TableCell style={numeric}>{project.progress}%</TableCell>
+                        <TableCell style={numeric}>{project.budget.toLocaleString("ko-KR")}원</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </Box>
             </Box>
-          </Box>
-        ))}
-      </Box>
+          ))}
+        </Box>
+      </ExampleFrame>
       <ul>
         <li>
           어느 조합에서도 위아래 경계와 행 구분선은 남고, 행 높이와 열 너비는 바뀌지 않습니다.
@@ -87,12 +89,6 @@ export function TableLinesDemo() {
           테두리가 있는 카드에 여백 없이 넣을 때는 showSideBorders를 켜지 않아야 양옆 선이 겹치지 않습니다.
         </li>
       </ul>
-      <CodeBlock
-        language="tsx"
-        copy
-        aria-label="열 구분선과 좌우 외곽선 예제 코드"
-        code={linesUsage}
-      />
     </Section>
   );
 }

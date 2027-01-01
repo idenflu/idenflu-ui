@@ -6,6 +6,7 @@ import { packageVersionLabel } from "../../../published-version";
 import { templates } from "../../../templates/catalog";
 import overview from "../../../dist/design-principles.json";
 import { InterfaceLayers, PrincipleMark } from "./illustrations";
+import { LiveScreen } from "./live-screen";
 
 const frameworks = [
   { name: "React", package: "@idenflu/idf-ui-react" },
@@ -50,6 +51,8 @@ export function OverviewPage() {
         </div>
         <InterfaceLayers />
       </section>
+
+      <LiveScreen />
 
       <section className="overview-principles" aria-labelledby="overview-principles-title">
         <h2 id="overview-principles-title">{overview.principles.title}</h2>

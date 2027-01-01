@@ -206,12 +206,12 @@ test('project dialog rejects whitespace and creates a named project with dismiss
     const title = element.querySelector('.idsDialog-title').getBoundingClientRect();
     const description = element.querySelector('.idsDialog-title + p').getBoundingClientRect();
     const button = element.querySelector('.idsIconButton-root').getBoundingClientRect();
-    return {titleRight:title.right, descriptionRight:description.right, descriptionLeft:description.left, titleLeft:title.left, buttonLeft:button.left, buttonTop:button.top, titleTop:title.top, square:Math.abs(button.width - button.height)};
+    return {titleRight:title.right, descriptionRight:description.right, descriptionLeft:description.left, titleLeft:title.left, buttonLeft:button.left, buttonCenter:button.top + button.height / 2, titleCenter:title.top + title.height / 2, square:Math.abs(button.width - button.height)};
   });
   expect(placement.titleRight).toBeLessThanOrEqual(placement.buttonLeft);
   expect(placement.descriptionRight).toBeLessThanOrEqual(placement.buttonLeft);
   expect(placement.descriptionLeft).toBeCloseTo(placement.titleLeft, 0);
-  expect(placement.buttonTop).toBeCloseTo(placement.titleTop, 0);
+  expect(placement.buttonCenter).toBeCloseTo(placement.titleCenter, 0);
   expect(placement.square).toBeLessThan(1);
   await close.click();
   await expect(dialog).toBeHidden();
@@ -246,10 +246,10 @@ test('informational and destructive dialogs cancel safely and restore sample dat
     const box = node => node.getBoundingClientRect();
     const close = box(element.querySelector(':scope > header .idsIconButton-root'));
     const title = box(element.querySelector(':scope > header .idsDialog-title'));
-    return {closeLeft:close.left, titleRight:title.right, closeTop:close.top, titleTop:title.top, square:Math.abs(close.width - close.height), closeWidth:close.width, dialogWidth:box(element).width};
+    return {closeLeft:close.left, titleRight:title.right, closeCenter:close.top + close.height / 2, titleCenter:title.top + title.height / 2, square:Math.abs(close.width - close.height), closeWidth:close.width, dialogWidth:box(element).width};
   });
   expect(infoLayout.titleRight).toBeLessThanOrEqual(infoLayout.closeLeft);
-  expect(infoLayout.closeTop).toBeCloseTo(infoLayout.titleTop, 0);
+  expect(infoLayout.closeCenter).toBeCloseTo(infoLayout.titleCenter, 0);
   expect(infoLayout.square).toBeLessThan(1);
   expect(infoLayout.closeWidth).toBeLessThan(infoLayout.dialogWidth / 2);
   await page.keyboard.press('Escape');
@@ -369,7 +369,9 @@ test('scrollable tabs example fills its parent and overflows without resizing th
   await expect(list.getByRole('tab')).toHaveCount(14);
   await expect.poll(() => list.evaluate(element => {
     const root = element.closest('.site-tabs-overflow');
-    const parentWidth = root.parentElement.getBoundingClientRect().width;
+    // The preview around the tabs has its own padding.
+    const parent = getComputedStyle(root.parentElement);
+    const parentWidth = root.parentElement.clientWidth - parseFloat(parent.paddingLeft) - parseFloat(parent.paddingRight);
     const list = element.getBoundingClientRect();
     const trigger = root.querySelector('button[aria-label="전체 탭"]')?.getBoundingClientRect();
     if (!trigger?.width) return Infinity;

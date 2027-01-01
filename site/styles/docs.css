@@ -59,7 +59,7 @@
 .docs-layout {
   --docs-anchor-gap: calc(var(--ids-space-08) + var(--ids-space-01));
   --docs-anchor-offset: calc(
-    var(--docs-topbar-height, 64px) + var(--docs-anchor-gap)
+    var(--docs-topbar-height, 56px) + var(--docs-anchor-gap)
   );
   min-height: 100vh;
 }
@@ -365,8 +365,6 @@
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   align-items: center;
   gap: var(--ids-space-08);
-  padding-bottom: var(--ids-space-10);
-  border-bottom: 1px solid var(--ids-border);
 }
 .route-overview .eyebrow {
   margin-bottom: var(--ids-space-05);
@@ -501,7 +499,6 @@
 @container (max-width: 560px) {
   .route-overview .hero {
     grid-template-columns: 1fr;
-    padding-bottom: var(--ids-space-07);
   }
   .route-overview .hero h1 {
     font-size: clamp(36px, 16cqi, 64px);

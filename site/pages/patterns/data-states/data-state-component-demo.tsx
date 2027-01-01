@@ -1,5 +1,6 @@
 import * as React from "react";
-import { CodeBlock, DataState, Segmented } from "@idenflu/idf-ui-react";
+import { DataState, Segmented } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 
 type Outcome = "success" | "error" | "empty";
@@ -99,28 +100,29 @@ export function DataStateComponentDemo() {
       title="DataState 컴포넌트"
       description="검색 필드, 상태 문구, 동작 버튼과 목록을 한 번에 구성합니다. 다음 조회 결과를 고른 뒤 DataState의 버튼으로 요청합니다."
     >
-      <div className="site-stack" data-data-state-example>
-        <Segmented
-          label="다음 조회 결과"
-          value={outcome}
-          onValueChange={(value) => setOutcome(value as Outcome)}
-          options={outcomes}
-        />
-        <DataState
-          load={load}
-          initialItems={members}
-          searchLabel="팀원 검색"
-          matches={(member, query) => `${member.name} ${member.team}`.includes(query)}
-          getKey={(member) => member.id}
-          renderItem={(member) => `${member.name} · ${member.team}`}
-        />
-      </div>
+      <ExampleFrame language="tsx" label="DataState 예시 코드" code={dataStateExample}>
+        <div className="site-stack" data-data-state-example>
+          <Segmented
+            label="다음 조회 결과"
+            value={outcome}
+            onValueChange={(value) => setOutcome(value as Outcome)}
+            options={outcomes}
+          />
+          <DataState
+            load={load}
+            initialItems={members}
+            searchLabel="팀원 검색"
+            matches={(member, query) => `${member.name} ${member.team}`.includes(query)}
+            getKey={(member) => member.id}
+            renderItem={(member) => `${member.name} · ${member.team}`}
+          />
+        </div>
+      </ExampleFrame>
       <ul className="site-stack">
         <li>동작 버튼은 상태에 따라 새로고침, 다시 시도, 목록 불러오기, 검색 초기화로 바뀌고 같은 위치를 유지합니다.</li>
         <li>요청 중에는 버튼이 로딩 상태가 되어 중복 요청을 막고, 요청이 끝나면 키보드 포커스를 버튼으로 되돌립니다.</li>
         <li>검색 초기화는 검색어를 지우고 검색 필드로 포커스를 옮깁니다. 검색 필드의 지우기 버튼도 사용할 수 있습니다.</li>
       </ul>
-      <CodeBlock code={dataStateExample} language="tsx" copy aria-label="DataState 예시 코드" />
     </Section>
   );
 }

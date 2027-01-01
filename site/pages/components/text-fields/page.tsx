@@ -1,8 +1,9 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { HiddenLabelDemos } from "../../../convenience-api-demos";
 import * as React from "react";
-import { Box, Grid, Button, CodeBlock, TextArea, TextField } from "@idenflu/idf-ui-react";
+import { Box, Grid, Button, TextArea, TextField } from "@idenflu/idf-ui-react";
 import { SearchIcon, MailIcon, CheckIcon, LockIcon, UserIcon } from "@idenflu/idf-ui-react/icons";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { sizes } from "../control-sizes";
@@ -197,36 +198,36 @@ export function TextFields() {
         title="기본 입력"
         description="라벨로 입력 목적을 설명하고, 필요한 형식은 도움말로 안내합니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          <TextField
-            label="프로젝트 이름"
-            defaultValue="디자인 시스템"
-            helperText="목록에서 쉽게 구분할 이름을 입력해주세요."
-          />
-          <TextField
-            label="담당자"
-            placeholder="이름을 입력해주세요"
-            autoComplete="name"
-          />
-        </Grid>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="기본 입력 코드"
           code={`<TextField
   label="프로젝트 이름"
   defaultValue="디자인 시스템"
   helperText="목록에서 쉽게 구분할 이름을 입력해주세요."
 />
 <TextField label="담당자" placeholder="이름을 입력해주세요" autoComplete="name" />`}
-          language="tsx"
-          copy
-          aria-label="기본 입력 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            <TextField
+              label="프로젝트 이름"
+              defaultValue="디자인 시스템"
+              helperText="목록에서 쉽게 구분할 이름을 입력해주세요."
+            />
+            <TextField
+              label="담당자"
+              placeholder="이름을 입력해주세요"
+              autoComplete="name"
+            />
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section
         id="text-field-usage"
@@ -247,8 +248,9 @@ export function TextFields() {
         title="필수와 선택"
         description="필수·선택 여부를 라벨에 표시합니다. 이름을 비운 채 확인하면 오류를 안내하고, 회사명은 생략할 수 있습니다."
       >
-        <RequiredTextFields />
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="필수와 선택 입력 코드"
           code={`const [name, setName] = useState("");
 const [error, setError] = useState("");
 
@@ -277,31 +279,17 @@ const [error, setError] = useState("");
   />
   <Button type="submit">입력 확인</Button>
 </form>`}
-          language="tsx"
-          copy
-          aria-label="필수와 선택 입력 코드"
-        />
+        >
+          <RequiredTextFields />
+        </ExampleFrame>
       </Section>
       <Section
         title="좌측 라벨"
         description="설정처럼 관련 항목을 연속해서 입력할 때 라벨의 시작점을 맞춥니다."
       >
-        <div className="site-stack site-horizontal-fields">
-          <TextField
-            label="웹사이트"
-            labelPosition="left"
-            prefix="https://"
-            defaultValue="idenflu.app"
-            helperText="프로토콜을 제외한 주소를 입력해주세요."
-          />
-          <TextField
-            label="이메일 계정"
-            labelPosition="left"
-            suffix="@idenflu.com"
-            defaultValue="minsu"
-          />
-        </div>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="좌측 라벨 입력 코드"
           code={`<TextField
   label="웹사이트"
   labelPosition="left"
@@ -310,10 +298,23 @@ const [error, setError] = useState("");
   helperText="프로토콜을 제외한 주소를 입력해주세요."
 />
 <TextField label="이메일 계정" labelPosition="left" suffix="@idenflu.com" defaultValue="minsu" />`}
-          language="tsx"
-          copy
-          aria-label="좌측 라벨 입력 코드"
-        />
+        >
+          <div className="site-stack site-horizontal-fields">
+            <TextField
+              label="웹사이트"
+              labelPosition="left"
+              prefix="https://"
+              defaultValue="idenflu.app"
+              helperText="프로토콜을 제외한 주소를 입력해주세요."
+            />
+            <TextField
+              label="이메일 계정"
+              labelPosition="left"
+              suffix="@idenflu.com"
+              defaultValue="minsu"
+            />
+          </div>
+        </ExampleFrame>
       </Section>
       <Section
         id="text-field-left-labels"
@@ -321,80 +322,55 @@ const [error, setError] = useState("");
         title="좌측 라벨 폼"
         description="모든 필드에 labelPosition=&quot;left&quot;를 지정하면 라벨과 입력의 시작점이 같습니다. 라벨 열의 기본 너비는 120px이며, 폼에 --ids-field-label-width를 지정하면 모든 필드에 적용됩니다. 화면 너비가 600px 이하이면 라벨이 입력 위로 올라갑니다."
       >
-        <div className="site-horizontal-fields">
-          <LeftLabelsExample />
-        </div>
-        <CodeBlock
-          code={sources["text-fields/left-labels"]}
-          language="tsx"
-          copy
-          maxHeight={480}
-          aria-label="좌측 라벨 폼 코드"
-        />
+        <ExampleFrame language="tsx" maxHeight={480} label="좌측 라벨 폼 코드" code={sources["text-fields/left-labels"]}>
+          <div className="site-horizontal-fields">
+            <LeftLabelsExample />
+          </div>
+        </ExampleFrame>
       </Section>
       <Section
         title="텍스트 정렬"
         description="일반 문장은 왼쪽, 코드와 숫자는 내용의 성격에 맞춰 정렬합니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, md: 3 }}
-          gap={24}
-          alignItems="start"
-          className="site-size-grid"
-        >
-          <TextField
-            label="왼쪽 정렬"
-            alignment="start"
-            defaultValue="프로젝트 이름"
-          />
-          <TextField
-            label="가운데 정렬"
-            alignment="center"
-            defaultValue="A-1024"
-          />
-          <TextField
-            label="오른쪽 정렬"
-            alignment="end"
-            defaultValue="12,500"
-          />
-        </Grid>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="텍스트 정렬 코드"
           code={`<TextField label="왼쪽 정렬" alignment="start" defaultValue="프로젝트 이름" />
 <TextField label="가운데 정렬" alignment="center" defaultValue="A-1024" />
 <TextField label="오른쪽 정렬" alignment="end" defaultValue="12,500" />`}
-          language="tsx"
-          copy
-          aria-label="텍스트 정렬 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, md: 3 }}
+            gap={24}
+            alignItems="start"
+            className="site-size-grid"
+          >
+            <TextField
+              label="왼쪽 정렬"
+              alignment="start"
+              defaultValue="프로젝트 이름"
+            />
+            <TextField
+              label="가운데 정렬"
+              alignment="center"
+              defaultValue="A-1024"
+            />
+            <TextField
+              label="오른쪽 정렬"
+              alignment="end"
+              defaultValue="12,500"
+            />
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section
         title="프리픽스와 서픽스"
         description="고정된 주소나 단위는 입력값과 구분하며 제출할 값에는 포함하지 않습니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          <TextField
-            label="프로젝트 주소"
-            prefix="idenflu.app /"
-            defaultValue="idenflu"
-            helperText="프로젝트의 짧은 주소를 입력해주세요."
-          />
-          <TextField
-            label="너비"
-            inputMode="numeric"
-            suffix="px"
-            defaultValue="100"
-            helperText="값의 단위를 오른쪽에 표시합니다."
-          />
-        </Grid>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="프리픽스와 서픽스 코드"
           code={`<TextField
   label="프로젝트 주소"
   prefix="idenflu.app /"
@@ -408,17 +384,38 @@ const [error, setError] = useState("");
   defaultValue="100"
   helperText="값의 단위를 오른쪽에 표시합니다."
 />`}
-          language="tsx"
-          copy
-          aria-label="프리픽스와 서픽스 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            <TextField
+              label="프로젝트 주소"
+              prefix="idenflu.app /"
+              defaultValue="idenflu"
+              helperText="프로젝트의 짧은 주소를 입력해주세요."
+            />
+            <TextField
+              label="너비"
+              inputMode="numeric"
+              suffix="px"
+              defaultValue="100"
+              helperText="값의 단위를 오른쪽에 표시합니다."
+            />
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section
         title="아이콘과 입력 보조"
         description="검색 초기화, 이메일 검증, 비밀번호 표시와 글자 수를 직접 확인할 수 있습니다. 사번의 EMP-는 고정 표시이므로 0001처럼 뒤의 번호만 입력하며, 입력값에도 번호만 담깁니다. 뜻이 있는 prefix에는 prefixDecorative를 생략해 스크린 리더에 입력의 설명으로 전달합니다."
       >
-        <TextFieldHelpers />
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="아이콘과 입력 보조 코드"
           code={`const [search, setSearch] = useState("");
 const [emailError, setEmailError] = useState("");
 const [description, setDescription] = useState("");
@@ -457,91 +454,90 @@ const [description, setDescription] = useState("");
   onChange={(event) => setDescription(event.target.value)}
   helperText={\`\${description.length} / 160\`}
 />`}
-          language="tsx"
-          copy
-          aria-label="아이콘과 입력 보조 코드"
-        />
+        >
+          <TextFieldHelpers />
+        </ExampleFrame>
         <ExampleSource id="doc-components-text-fields-section-12" code={usage} />
       </Section>
       <Section title="입력 상태">
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          <TextField
-            label="기본 상태"
-            placeholder="내용을 입력해주세요"
-            helperText="입력 전의 기본 상태입니다."
-          />
-          <TextField
-            label="오류 상태"
-            defaultValue="잘못된 값"
-            error="입력한 내용을 확인해주세요."
-          />
-          <TextField
-            label="읽기 전용"
-            readOnly
-            defaultValue="IDN-1024"
-            helperText="값을 읽고 복사할 수 있습니다."
-          />
-          <TextField
-            label="비활성"
-            disabled
-            defaultValue="수정할 수 없음"
-            helperText="현재 사용할 수 없는 항목입니다."
-          />
-        </Grid>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="입력 상태 코드"
           code={`<TextField label="기본 상태" placeholder="내용을 입력해주세요" helperText="입력 전의 기본 상태입니다." />
 <TextField label="오류 상태" defaultValue="잘못된 값" error="입력한 내용을 확인해주세요." />
 <TextField label="읽기 전용" readOnly defaultValue="IDN-1024" helperText="값을 읽고 복사할 수 있습니다." />
 <TextField label="비활성" disabled defaultValue="수정할 수 없음" helperText="현재 사용할 수 없는 항목입니다." />`}
-          language="tsx"
-          copy
-          aria-label="입력 상태 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            <TextField
+              label="기본 상태"
+              placeholder="내용을 입력해주세요"
+              helperText="입력 전의 기본 상태입니다."
+            />
+            <TextField
+              label="오류 상태"
+              defaultValue="잘못된 값"
+              error="입력한 내용을 확인해주세요."
+            />
+            <TextField
+              label="읽기 전용"
+              readOnly
+              defaultValue="IDN-1024"
+              helperText="값을 읽고 복사할 수 있습니다."
+            />
+            <TextField
+              label="비활성"
+              disabled
+              defaultValue="수정할 수 없음"
+              helperText="현재 사용할 수 없는 항목입니다."
+            />
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section
         title="사이즈"
         description="같은 크기의 TextField와 TextArea는 글자가 시작하는 위치가 같습니다. TextArea의 높이는 rows로 정하고, autoHeight를 지정하면 내용에 맞춥니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, md: 3 }}
-          gap={24}
-          alignItems="start"
-          className="site-size-grid"
-        >
-          {sizes.map((size) => (
-            <Box key={size} display="grid" gap="var(--ids-space-04)">
-              <TextField
-                size={size}
-                label={`${size.toUpperCase()} 텍스트 입력`}
-                defaultValue="Idenflu UI"
-              />
-              <TextArea
-                size={size}
-                label={`${size.toUpperCase()} 여러 줄 입력`}
-                defaultValue="디자인 시스템"
-              />
-            </Box>
-          ))}
-        </Grid>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="텍스트 입력 크기 코드"
           code={`{(["sm", "md", "lg"] as const).map((size) => (
   <Box key={size} display="grid" gap="var(--ids-space-04)">
     <TextField size={size} label={\`\${size.toUpperCase()} 텍스트 입력\`} defaultValue="Idenflu UI" />
     <TextArea size={size} label={\`\${size.toUpperCase()} 여러 줄 입력\`} defaultValue="디자인 시스템" />
   </Box>
 ))}`}
-          language="tsx"
-          copy
-          aria-label="텍스트 입력 크기 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, md: 3 }}
+            gap={24}
+            alignItems="start"
+            className="site-size-grid"
+          >
+            {sizes.map((size) => (
+              <Box key={size} display="grid" gap="var(--ids-space-04)">
+                <TextField
+                  size={size}
+                  label={`${size.toUpperCase()} 텍스트 입력`}
+                  defaultValue="Idenflu UI"
+                />
+                <TextArea
+                  size={size}
+                  label={`${size.toUpperCase()} 여러 줄 입력`}
+                  defaultValue="디자인 시스템"
+                />
+              </Box>
+            ))}
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section
         id="text-area-auto-height"
@@ -549,13 +545,9 @@ const [description, setDescription] = useState("");
         title="내용에 맞춘 높이"
         description="autoHeight를 지정하면 입력한 내용만큼 높이가 늘고 줄어듭니다. rows는 처음 높이, maxRows는 늘어날 최대 줄 수입니다. 여러 줄을 입력해 확인하세요."
       >
-        <AutoHeightExample />
-        <CodeBlock
-          code={sources["text-fields/auto-height"]}
-          language="tsx"
-          copy
-          aria-label="내용에 맞춘 높이 코드"
-        />
+        <ExampleFrame language="tsx" label="내용에 맞춘 높이 코드" code={sources["text-fields/auto-height"]}>
+          <AutoHeightExample />
+        </ExampleFrame>
       </Section>
       <TextFieldVariantDemo />
       <HiddenLabelDemos />

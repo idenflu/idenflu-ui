@@ -34,8 +34,9 @@ export function BoxDemos() {
   return (
     <>
       <Section title="스타일을 prop으로 지정" description="기본 태그는 div이며 as로 HTML 태그를 바꿀 수 있습니다. pt, pb, pr, pl로 방향별 안쪽 여백을, mt, mb, ml, mr로 방향별 바깥 여백을 지정합니다. 숫자는 px로 적용되며 디자인 토큰은 CSS 변수로 사용할 수 있습니다.">
-        <ProjectInfoBox />
-        <ExampleSource id="doc-components-box-section-2" code={completeExamples["components/box"]} />
+        <ExampleSource id="doc-components-box-section-2" code={completeExamples["components/box"]}>
+          <ProjectInfoBox />
+        </ExampleSource>
       </Section>
       <Section id="box-usage" numbered={false} title="사용 기준" description="Box는 HTML 태그와 인라인 스타일을 prop으로 지정하는 범용 컨테이너입니다.">
         <ul className="site-stack">

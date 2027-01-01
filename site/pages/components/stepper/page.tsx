@@ -1,7 +1,8 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Button, CodeBlock, Stepper } from "@idenflu/idf-ui-react";
+import { Button, Stepper } from "@idenflu/idf-ui-react";
 import { GridIcon, CalendarIcon, CheckIcon } from "@idenflu/idf-ui-react/icons";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 
@@ -26,37 +27,38 @@ export function StepperDemos() {
         title="단계 진행"
         description="이전·다음 버튼으로 단계를 이동하며 현재 단계와 완료된 단계를 구분합니다."
       >
-        <Stepper
-          aria-label="프로젝트 생성 단계"
-          steps={steps}
-          currentStep={current}
-        />
-        <div className="step-panel">
-          <strong ref={titleRef} tabIndex={-1}>{steps[current]}</strong>
-          <p>
-            {current === 0
-              ? "프로젝트 정보를 입력합니다."
-              : current === 1
-              ? "함께 작업할 팀원을 초대합니다."
-              : "입력한 내용을 확인합니다."}
-          </p>
-        </div>
-        <div className="site-row">
-          <Button
-            variant="outline"
-            disabled={current === 0}
-            onClick={() => go(current - 1)}
-          >
-            이전
-          </Button>
-          <Button
-            disabled={current === steps.length - 1}
-            onClick={() => go(current + 1)}
-          >
-            다음
-          </Button>
-        </div>
-        <ExampleSource id="doc-components-stepper-section-3" code={usage} />
+        <ExampleSource id="doc-components-stepper-section-3" code={usage}>
+          <Stepper
+            aria-label="프로젝트 생성 단계"
+            steps={steps}
+            currentStep={current}
+          />
+          <div className="step-panel">
+            <strong ref={titleRef} tabIndex={-1}>{steps[current]}</strong>
+            <p>
+              {current === 0
+                ? "프로젝트 정보를 입력합니다."
+                : current === 1
+                ? "함께 작업할 팀원을 초대합니다."
+                : "입력한 내용을 확인합니다."}
+            </p>
+          </div>
+          <div className="site-row">
+            <Button
+              variant="outline"
+              disabled={current === 0}
+              onClick={() => go(current - 1)}
+            >
+              이전
+            </Button>
+            <Button
+              disabled={current === steps.length - 1}
+              onClick={() => go(current + 1)}
+            >
+              다음
+            </Button>
+          </div>
+        </ExampleSource>
       </Section>
       <Section
         id="stepper-usage"
@@ -76,25 +78,26 @@ export function StepperDemos() {
         title="아이콘이 있는 단계"
         description="단계 이름과 함께 아이콘을 표시합니다."
       >
-        <Stepper
-          aria-label="프로젝트 작업 단계"
-          steps={[
-            <span className="site-icon-label">
-              <GridIcon />
-              구성
-            </span>,
-            <span className="site-icon-label">
-              <CalendarIcon />
-              일정
-            </span>,
-            <span className="site-icon-label">
-              <CheckIcon />
-              확인
-            </span>,
-          ]}
-          currentStep={1}
-        />
-        <CodeBlock code={iconCode} language="tsx" copy aria-label="아이콘이 있는 단계 코드" />
+        <ExampleFrame language="tsx" label="아이콘이 있는 단계 코드" code={iconCode}>
+          <Stepper
+            aria-label="프로젝트 작업 단계"
+            steps={[
+              <span className="site-icon-label">
+                <GridIcon />
+                구성
+              </span>,
+              <span className="site-icon-label">
+                <CalendarIcon />
+                일정
+              </span>,
+              <span className="site-icon-label">
+                <CheckIcon />
+                확인
+              </span>,
+            ]}
+            currentStep={1}
+          />
+        </ExampleFrame>
       </Section>
       <APIReference />
     </>

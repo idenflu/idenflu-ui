@@ -1,7 +1,8 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Button, CodeBlock, List, ListItem, SelectableList, SelectableListItem } from "@idenflu/idf-ui-react";
+import { Button, List, ListItem, SelectableList, SelectableListItem } from "@idenflu/idf-ui-react";
 import { GridIcon, CalendarIcon } from "@idenflu/idf-ui-react/icons";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
 
@@ -38,15 +39,16 @@ export function ListDemos() {
         title="기본 목록"
         description="정보의 제목과 보조 상태를 함께 읽을 수 있도록 배치합니다."
       >
-        <List>
-          {items.slice(0, 3).map((item) => (
-            <ListItem key={item.name}>
-              <span>{item.name}</span>
-              <span className="site-list-state">{item.state}</span>
-            </ListItem>
-          ))}
-        </List>
-        <ExampleSource id="doc-components-list-section-6" code={usage} />
+        <ExampleSource id="doc-components-list-section-6" code={usage}>
+          <List>
+            {items.slice(0, 3).map((item) => (
+              <ListItem key={item.name}>
+                <span>{item.name}</span>
+                <span className="site-list-state">{item.state}</span>
+              </ListItem>
+            ))}
+          </List>
+        </ExampleSource>
       </Section>
       <Section
         id="list-usage"
@@ -67,90 +69,94 @@ export function ListDemos() {
         title="선택 목록"
         description="항목을 선택하면 현재 선택을 표시합니다. 사용할 수 없는 항목은 비활성으로 구분합니다."
       >
-        <SelectableList aria-label="프로젝트 선택">
-          {items.map((item) => (
-            <SelectableListItem
-              key={item.name}
-              disabled={item.disabled}
-              aria-current={selected === item.name ? true : undefined}
-              onClick={() => setSelected(item.name)}
-            >
-              <span>
-                <strong>{item.name}</strong>
-                <small>{item.description}</small>
-              </span>
-              <span className="site-list-state">{item.state}</span>
-            </SelectableListItem>
-          ))}
-        </SelectableList>
-        <p role="status" className="component-helper">
-          선택: {selected}
-        </p>
-        <CodeBlock code={selectableCode} language="tsx" copy aria-label="선택 목록 코드" />
+        <ExampleFrame language="tsx" label="선택 목록 코드" code={selectableCode}>
+          <SelectableList aria-label="프로젝트 선택">
+            {items.map((item) => (
+              <SelectableListItem
+                key={item.name}
+                disabled={item.disabled}
+                aria-current={selected === item.name ? true : undefined}
+                onClick={() => setSelected(item.name)}
+              >
+                <span>
+                  <strong>{item.name}</strong>
+                  <small>{item.description}</small>
+                </span>
+                <span className="site-list-state">{item.state}</span>
+              </SelectableListItem>
+            ))}
+          </SelectableList>
+          <p role="status" className="component-helper">
+            선택: {selected}
+          </p>
+        </ExampleFrame>
       </Section>
       <Section
         title="아이콘이 있는 목록"
         description="각 항목의 종류를 텍스트와 아이콘으로 함께 표시합니다."
       >
-        <List>
-          <ListItem>
-            <span className="site-icon-label">
-              <GridIcon />
-              컴포넌트
-            </span>
-            <span>24개</span>
-          </ListItem>
-          <ListItem>
-            <span className="site-icon-label">
-              <CalendarIcon />
-              프로젝트 일정
-            </span>
-            <span>3개</span>
-          </ListItem>
-        </List>
-        <CodeBlock code={iconCode} language="tsx" copy aria-label="아이콘이 있는 목록 코드" />
+        <ExampleFrame language="tsx" label="아이콘이 있는 목록 코드" code={iconCode}>
+          <List>
+            <ListItem>
+              <span className="site-icon-label">
+                <GridIcon />
+                컴포넌트
+              </span>
+              <span>24개</span>
+            </ListItem>
+            <ListItem>
+              <span className="site-icon-label">
+                <CalendarIcon />
+                프로젝트 일정
+              </span>
+              <span>3개</span>
+            </ListItem>
+          </List>
+        </ExampleFrame>
       </Section>
       <Section
         id="list-max-height"
         title="최대 높이에서 스크롤"
         description="maxHeight를 128px로 지정하면 넘치는 항목은 목록 안에서 스크롤됩니다."
       >
-        <List aria-label="최대 높이가 있는 프로젝트 목록" maxHeight={128}>
-          {items.map((item) => (
-            <ListItem key={item.name}>{item.name}</ListItem>
-          ))}
-        </List>
-        <CodeBlock code={maxHeightCode} language="tsx" copy aria-label="최대 높이 목록 코드" />
+        <ExampleFrame language="tsx" label="최대 높이 목록 코드" code={maxHeightCode}>
+          <List aria-label="최대 높이가 있는 프로젝트 목록" maxHeight={128}>
+            {items.map((item) => (
+              <ListItem key={item.name}>{item.name}</ListItem>
+            ))}
+          </List>
+        </ExampleFrame>
       </Section>
       <Section
         id="list-fill-height"
         title="남은 높이 채우기"
         description="fillHeight는 항목이 적어도 세로 Flex 컨테이너의 남은 높이를 채웁니다. 항목을 더 표시하면 목록 안에서 스크롤됩니다."
       >
-        <div style={{ display: "flex", flexDirection: "column", height: "min(216px, 55vh)" }}>
-          <div className="site-row">
-            <h3 id="fill-height-projects-title" className="site-example-title">프로젝트 목록</h3>
-            <Button size="sm" variant="outline" disabled={showAllProjects} onClick={() => setShowAllProjects(true)}>
-              항목 더 보기
-            </Button>
+        <ExampleFrame language="tsx" label="남은 높이 채우기 코드" code={fillHeightCode}>
+          <div style={{ display: "flex", flexDirection: "column", height: "min(216px, 55vh)" }}>
+            <div className="site-row">
+              <h3 id="fill-height-projects-title" className="site-example-title">프로젝트 목록</h3>
+              <Button size="sm" variant="outline" disabled={showAllProjects} onClick={() => setShowAllProjects(true)}>
+                항목 더 보기
+              </Button>
+            </div>
+            <SelectableList fillHeight aria-labelledby="fill-height-projects-title">
+              {(showAllProjects ? items : items.slice(0, 2)).map((item) => (
+                <SelectableListItem
+                  key={item.name}
+                  disabled={item.disabled}
+                  aria-current={fillHeightSelection === item.name ? true : undefined}
+                  onClick={() => setFillHeightSelection(item.name)}
+                >
+                  {item.name}
+                </SelectableListItem>
+              ))}
+            </SelectableList>
+            <p role="status" className="component-helper" style={{ margin: 0 }}>
+              선택: {fillHeightSelection}
+            </p>
           </div>
-          <SelectableList fillHeight aria-labelledby="fill-height-projects-title">
-            {(showAllProjects ? items : items.slice(0, 2)).map((item) => (
-              <SelectableListItem
-                key={item.name}
-                disabled={item.disabled}
-                aria-current={fillHeightSelection === item.name ? true : undefined}
-                onClick={() => setFillHeightSelection(item.name)}
-              >
-                {item.name}
-              </SelectableListItem>
-            ))}
-          </SelectableList>
-          <p role="status" className="component-helper" style={{ margin: 0 }}>
-            선택: {fillHeightSelection}
-          </p>
-        </div>
-        <CodeBlock code={fillHeightCode} language="tsx" copy aria-label="남은 높이 채우기 코드" />
+        </ExampleFrame>
       </Section>
       <APIReference />
       <KeyboardReference />

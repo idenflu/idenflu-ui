@@ -11,67 +11,68 @@ export function TooltipDemos() {
         title="기본 툴팁"
         description="버튼에 마우스를 올리거나 키보드로 포커스하면 보조 설명을 표시합니다. 버튼을 실행하거나 Escape 키를 누르면 닫힙니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          <div className="site-example">
-            <h3 className="site-example-title">텍스트 버튼</h3>
-            <div className="site-row">
-              <Tooltip content="프로젝트를 구분할 수 있는 이름입니다.">
-                <Button variant="outline">프로젝트 이름</Button>
-              </Tooltip>
-            </div>
-          </div>
-          <div className="site-example">
-            <h3 className="site-example-title">아이콘 버튼</h3>
-            <div className="site-row">
-              <Tooltip content="화면에 표시할 항목을 설정합니다.">
-                <IconButton
-                  type="button"
-                  label="표시 설정 도움말"
-                >
-                  <SettingsIcon />
-                </IconButton>
-              </Tooltip>
-            </div>
-          </div>
-          <div className="site-example">
-            <h3 className="site-example-title">표시·숨김 지연</h3>
-            <div className="site-row">
-              <Tooltip
-                content="잠시 후 표시되고 숨겨집니다."
-                enterDelay={500}
-                leaveDelay={500}
-              >
-                <Button variant="outline">지연 툴팁</Button>
-              </Tooltip>
-            </div>
-          </div>
-          <div className="site-example">
-            <h3 className="site-example-title">배치 방향</h3>
-            <div className="site-row">
-              {([
-                ["top", "위"],
-                ["bottom", "아래"],
-                ["left", "왼쪽"],
-                ["right", "오른쪽"],
-              ] as const).map(([placement, label]) => (
-                <Tooltip key={placement} placement={placement} content={`${label}에 표시되는 툴팁`}>
-                  <Button variant="outline">{label}</Button>
+        <ExampleSource id="doc-components-tooltip-section-2" code={usage}>
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            <div className="site-example">
+              <h3 className="site-example-title">텍스트 버튼</h3>
+              <div className="site-row">
+                <Tooltip content="프로젝트를 구분할 수 있는 이름입니다.">
+                  <Button variant="outline">프로젝트 이름</Button>
                 </Tooltip>
-              ))}
+              </div>
             </div>
-          </div>
-        </Grid>
+            <div className="site-example">
+              <h3 className="site-example-title">아이콘 버튼</h3>
+              <div className="site-row">
+                <Tooltip content="화면에 표시할 항목을 설정합니다.">
+                  <IconButton
+                    type="button"
+                    label="표시 설정 도움말"
+                  >
+                    <SettingsIcon />
+                  </IconButton>
+                </Tooltip>
+              </div>
+            </div>
+            <div className="site-example">
+              <h3 className="site-example-title">표시·숨김 지연</h3>
+              <div className="site-row">
+                <Tooltip
+                  content="잠시 후 표시되고 숨겨집니다."
+                  enterDelay={500}
+                  leaveDelay={500}
+                >
+                  <Button variant="outline">지연 툴팁</Button>
+                </Tooltip>
+              </div>
+            </div>
+            <div className="site-example">
+              <h3 className="site-example-title">배치 방향</h3>
+              <div className="site-row">
+                {([
+                  ["top", "위"],
+                  ["bottom", "아래"],
+                  ["left", "왼쪽"],
+                  ["right", "오른쪽"],
+                ] as const).map(([placement, label]) => (
+                  <Tooltip key={placement} placement={placement} content={`${label}에 표시되는 툴팁`}>
+                    <Button variant="outline">{label}</Button>
+                  </Tooltip>
+                ))}
+              </div>
+            </div>
+          </Grid>
+        </ExampleSource>
         <p className="site-caption">
           필수 설명과 오류 안내는 툴팁 안에만 넣지 않습니다.
         </p>
-        <ExampleSource id="doc-components-tooltip-section-2" code={usage} />
       </Section>
       <Section
         id="tooltip-usage-guide"

@@ -1,5 +1,6 @@
 import { Box, ButtonLink, CodeBlock } from "@idenflu/idf-ui-react";
 import { ExternalLinkIcon, PlusIcon } from "@idenflu/idf-ui-react/icons";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 
 export const ButtonLinkDemos = () => {
@@ -12,26 +13,10 @@ export const ButtonLinkDemos = () => {
     >
       <Box display="grid" gap={16} minWidth={0} data-button-link="anchor">
         <h3 className="site-example-title">주소로 이동</h3>
-        <Box display="flex" flexWrap="wrap" alignItems="center" gap={12}>
-          <ButtonLink href="#/patterns/form/project">
-            <PlusIcon />
-            새 프로젝트
-          </ButtonLink>
-          <ButtonLink variant="outline" color="secondary" href="#/patterns/project-list">
-            상세 보기
-          </ButtonLink>
-          <ButtonLink
-            variant="ghost"
-            href="#/overview"
-            target="_blank"
-            aria-label="문서 처음 화면 (새 탭)"
-          >
-            문서 처음 화면
-            <ExternalLinkIcon />
-          </ButtonLink>
-        </Box>
-        <CodeBlock
-          aria-label="링크 버튼 코드"
+        <ExampleFrame
+          layout="center"
+          label="링크 버튼 코드"
+          language="jsx"
           code={`<ButtonLink href="/projects/new">
   <PlusIcon />
   새 프로젝트
@@ -43,9 +28,26 @@ export const ButtonLinkDemos = () => {
   문서 처음 화면
   <ExternalLinkIcon />
 </ButtonLink>`}
-          language="jsx"
-          copy
-        />
+        >
+          <Box display="flex" flexWrap="wrap" alignItems="center" gap={12}>
+            <ButtonLink href="#/patterns/form/project">
+              <PlusIcon />
+              새 프로젝트
+            </ButtonLink>
+            <ButtonLink variant="outline" color="secondary" href="#/patterns/project-list">
+              상세 보기
+            </ButtonLink>
+            <ButtonLink
+              variant="ghost"
+              href="#/overview"
+              target="_blank"
+              aria-label="문서 처음 화면 (새 탭)"
+            >
+              문서 처음 화면
+              <ExternalLinkIcon />
+            </ButtonLink>
+          </Box>
+        </ExampleFrame>
       </Box>
       <Box display="grid" gap={16} minWidth={0}>
         <h3 className="site-example-title">라우터 링크 연결</h3>

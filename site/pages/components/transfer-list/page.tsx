@@ -1,4 +1,5 @@
-import { Alert, AlertDescription, AlertTitle, CodeBlock } from "@idenflu/idf-ui-react";
+import { Alert, AlertDescription, AlertTitle } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { APIReference, KeyboardReference } from "./api-reference";
@@ -20,15 +21,15 @@ export function TransferListPage() {
         title="항목을 옮기고 순서 정하기"
         description="왼쪽에서 열을 여러 개 체크해 추가하고, 오른쪽에서 체크한 열을 위아래로 옮겨 보세요. ‘되돌리기’를 누르면 직전 변경부터 하나씩 취소합니다."
       >
-        <ReportColumns />
+        <ExampleFrame language="tsx" maxHeight={320} label="항목 이동과 순서 변경 코드" code={sources["transfer-list/columns"]}>
+          <ReportColumns />
+        </ExampleFrame>
         <ul>
           <li>체크는 옮길 항목을 고르는 표시입니다. 오른쪽 목록에 있는 항목만 value에 들어가고, 배열 순서는 화면에 보이는 순서와 같습니다.</li>
           <li>제거한 항목은 items에 적은 원래 위치로 돌아갑니다.</li>
           <li>disabled인 항목은 현재 목록에 고정되어 옮길 수 없습니다. 오른쪽에 있으면 값에 계속 포함됩니다. 다른 항목의 순서를 바꾸면 위치는 달라질 수 있습니다.</li>
           <li>여러 항목을 체크하고 순서를 바꾸면 한 칸씩 함께 움직이고, 맨 위나 맨 아래에 닿은 항목은 그 자리에 멈춥니다.</li>
         </ul>
-        <CodeBlock language="tsx" copy maxHeight={320} aria-label="항목 이동과 순서 변경 코드"
-          code={sources["transfer-list/columns"]} />
       </Section>
       <Section
         id="transfer-list-usage-guide"
@@ -64,14 +65,14 @@ export function TransferListPage() {
         title="폼에서 저장하기"
         description="담당자를 고르지 않고 저장하면 필수 안내가 나옵니다. 담당자를 추가해 저장하면 이 예제의 첫 요청은 실패하고, 다시 저장하면 완료됩니다."
       >
-        <InspectorAssignment />
+        <ExampleFrame language="tsx" maxHeight={320} label="폼 저장과 다시 시도 코드" code={sources["transfer-list/form"]}>
+          <InspectorAssignment />
+        </ExampleFrame>
         <ul>
           <li>name을 지정하면 고른 항목마다 같은 이름으로 제출합니다. FormData.getAll()이 화면 순서대로 값을 돌려줍니다.</li>
           <li>폼을 초기화하면 처음 값과 순서로 돌아가고 체크, 검색어, 되돌리기 기록을 지웁니다. value를 지정했다면 앱이 onReset에서 값을 되돌립니다.</li>
           <li>저장하지 못해도 고른 항목을 비우지 않습니다. 무엇을 저장하지 못했는지와 다시 시도할 방법을 알립니다.</li>
         </ul>
-        <CodeBlock language="tsx" copy maxHeight={320} aria-label="폼 저장과 다시 시도 코드"
-          code={sources["transfer-list/form"]} />
       </Section>
       <Section
         id="transfer-list-states"
@@ -79,10 +80,10 @@ export function TransferListPage() {
         title="읽기 전용, 비활성, 오류"
         description="상태를 바꿔 조작할 수 있는 부분을 비교하세요. 순서가 필요 없는 권한 목록이므로 순서 변경과 검색을 껐습니다."
       >
-        <RolePermissions />
+        <ExampleFrame language="tsx" maxHeight={320} label="이동 목록 상태 코드" code={sources["transfer-list/states"]}>
+          <RolePermissions />
+        </ExampleFrame>
         <p>읽기 전용은 옮기는 버튼과 체크박스를 숨기고 값을 제출합니다. 비활성은 값을 바꾸는 조작과 검색을 막고 제출에서도 제외하며, 긴 목록은 키보드로 스크롤해 볼 수 있습니다.</p>
-        <CodeBlock language="tsx" copy maxHeight={320} aria-label="이동 목록 상태 코드"
-          code={sources["transfer-list/states"]} />
       </Section>
       <APIReference />
       <KeyboardReference />

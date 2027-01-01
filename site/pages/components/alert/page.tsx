@@ -1,7 +1,8 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, Alert, AlertDescription, AlertTitle, Button, CodeBlock } from "@idenflu/idf-ui-react";
+import { Grid, Alert, AlertDescription, AlertTitle, Button } from "@idenflu/idf-ui-react";
 import { InfoIcon } from "@idenflu/idf-ui-react/icons";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 import { AlertPlaygroundDemos } from "./playground-demo";
@@ -29,22 +30,23 @@ export function AlertDemos() {
         title="인라인 알림"
         description="관련된 입력이나 작업 영역 가까이에 안내와 결과를 표시합니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          {messages.map(([severity, title, description]) => (
-            <Alert key={severity} severity={severity}>
-              <AlertTitle>{title}</AlertTitle>
-              <AlertDescription>{description}</AlertDescription>
-            </Alert>
-          ))}
-        </Grid>
-        <CodeBlock code={inlineCode} language="tsx" copy aria-label="인라인 알림 코드" />
+        <ExampleFrame language="tsx" label="인라인 알림 코드" code={inlineCode}>
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            {messages.map(([severity, title, description]) => (
+              <Alert key={severity} severity={severity}>
+                <AlertTitle>{title}</AlertTitle>
+                <AlertDescription>{description}</AlertDescription>
+              </Alert>
+            ))}
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section
         id="alert-usage"
@@ -65,78 +67,81 @@ export function AlertDemos() {
         title="테두리가 있는 알림"
         description="outline을 사용해 알림의 경계를 표시합니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          {messages.map(([severity, title, description]) => (
-            <Alert key={severity} severity={severity} variant="outline">
-              <AlertTitle>{title}</AlertTitle>
-              <AlertDescription>{description}</AlertDescription>
-            </Alert>
-          ))}
-        </Grid>
-        <CodeBlock code={outlineCode} language="tsx" copy aria-label="테두리가 있는 알림 코드" />
+        <ExampleFrame language="tsx" label="테두리가 있는 알림 코드" code={outlineCode}>
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            {messages.map(([severity, title, description]) => (
+              <Alert key={severity} severity={severity} variant="outline">
+                <AlertTitle>{title}</AlertTitle>
+                <AlertDescription>{description}</AlertDescription>
+              </Alert>
+            ))}
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section
         title="아이콘 설정"
         description="기본 아이콘을 바꾸거나 숨길 수 있습니다."
       >
-        <Alert severity="warning" icon={<InfoIcon />}>
-          <AlertTitle>저장 공간 확인</AlertTitle>
-          <AlertDescription>남은 저장 공간을 확인해 주세요.</AlertDescription>
-        </Alert>
-        <Alert icon={null}>
-          <AlertDescription>변경사항은 저장 후 적용됩니다.</AlertDescription>
-        </Alert>
-        <CodeBlock code={iconCode} language="tsx" copy aria-label="알림 아이콘 설정 코드" />
+        <ExampleFrame language="tsx" label="알림 아이콘 설정 코드" code={iconCode}>
+          <Alert severity="warning" icon={<InfoIcon />}>
+            <AlertTitle>저장 공간 확인</AlertTitle>
+            <AlertDescription>남은 저장 공간을 확인해 주세요.</AlertDescription>
+          </Alert>
+          <Alert icon={null}>
+            <AlertDescription>변경사항은 저장 후 적용됩니다.</AlertDescription>
+          </Alert>
+        </ExampleFrame>
       </Section>
       <Section
         id="alert-live-feedback"
         title="작업 결과 알림"
         description='작업 후 새로 나타나는 완료 안내에는 role="status", 즉시 알려야 하는 오류에는 role="alert"를 지정합니다.'
       >
-        <div className="site-row">
-          <Button variant="outline" onClick={() => setResult("success")}>
-            완료 예시 표시
-          </Button>
-          <Button variant="outline" onClick={() => setResult("danger")}>
-            오류 예시 표시
-          </Button>
-        </div>
-        {result === "success" && (
-          <Alert severity="success" role="status">
-            <AlertTitle>저장 완료</AlertTitle>
-            <AlertDescription>모든 변경사항을 저장했습니다.</AlertDescription>
-          </Alert>
-        )}
-        {result === "danger" && (
-          <Alert
-            severity="danger"
-            variant="outline"
-            action={
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => setResult("success")}
-              >
-                다시 시도
-              </Button>
-            }
-          >
-            <div role="alert">
-              <AlertTitle>저장 실패</AlertTitle>
-              <AlertDescription>
-                연결을 확인한 뒤 다시 시도해 주세요.
-              </AlertDescription>
-            </div>
-          </Alert>
-        )}
-        <ExampleSource id="doc-components-alert-section-5" code={usage} />
+        <ExampleSource id="doc-components-alert-section-5" code={usage}>
+          <div className="site-row">
+            <Button variant="outline" onClick={() => setResult("success")}>
+              완료 예시 표시
+            </Button>
+            <Button variant="outline" onClick={() => setResult("danger")}>
+              오류 예시 표시
+            </Button>
+          </div>
+          {result === "success" && (
+            <Alert severity="success" role="status">
+              <AlertTitle>저장 완료</AlertTitle>
+              <AlertDescription>모든 변경사항을 저장했습니다.</AlertDescription>
+            </Alert>
+          )}
+          {result === "danger" && (
+            <Alert
+              severity="danger"
+              variant="outline"
+              action={
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => setResult("success")}
+                >
+                  다시 시도
+                </Button>
+              }
+            >
+              <div role="alert">
+                <AlertTitle>저장 실패</AlertTitle>
+                <AlertDescription>
+                  연결을 확인한 뒤 다시 시도해 주세요.
+                </AlertDescription>
+              </div>
+            </Alert>
+          )}
+        </ExampleSource>
       </Section>
       <APIReference />
     </>

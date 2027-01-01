@@ -1,5 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { CodeBlock } from '@idenflu/idf-ui-react';
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from '../../../components/Section';
 import { APIReference, KeyboardReference } from "./api-reference";
 import { HighlightDemo } from "./highlight-demo";
@@ -56,16 +57,19 @@ export function CodeBlockDemos() {
       </ul>
     </Section>
     <Section title="JSON 포맷팅" description="공백 4칸으로 들여씁니다. 본문 높이가 160px을 넘으면 본문 안에서 스크롤합니다.">
-      <CodeBlock code={payload} language="json" format="pretty" indentSize={4} copy maxHeight={160} aria-label="스케줄 Payload JSON" />
-      <ExampleSource id="doc-components-code-block-section-5" code={codeBlockUsage} />
+      <ExampleSource id="doc-components-code-block-section-5" code={codeBlockUsage}>
+        <CodeBlock code={payload} language="json" format="pretty" indentSize={4} copy maxHeight={160} aria-label="스케줄 Payload JSON" />
+      </ExampleSource>
     </Section>
     <Section title="긴 JSON 줄바꿈" description="wrap을 켜면 공백이 없는 긴 문자열도 본문 너비에 맞춰 줄바꿈됩니다.">
-      <CodeBlock code={longPath} language="json" format="pretty" wrap aria-label="긴 경로 JSON" />
-      <CodeBlock code={wrapUsage} language="tsx" copy aria-label="긴 JSON 줄바꿈 예제 코드" />
+      <ExampleFrame code={wrapUsage} language="tsx" label="긴 JSON 줄바꿈 예제 코드">
+        <CodeBlock code={longPath} language="json" format="pretty" wrap aria-label="긴 경로 JSON" />
+      </ExampleFrame>
     </Section>
     <Section title="XML 포맷팅" description="기본 들여쓰기는 공백 2칸입니다. wrap을 켜면 긴 줄을 본문 너비에 맞춰 표시합니다.">
-      <CodeBlock code={settings} language="xml" format="pretty" wrap />
-      <CodeBlock code={xmlUsage} language="tsx" copy aria-label="XML 포맷팅 예제 코드" />
+      <ExampleFrame code={xmlUsage} language="tsx" label="XML 포맷팅 예제 코드">
+        <CodeBlock code={settings} language="xml" format="pretty" wrap />
+      </ExampleFrame>
     </Section>
     <Section title="포맷팅 동작">
       <ul>

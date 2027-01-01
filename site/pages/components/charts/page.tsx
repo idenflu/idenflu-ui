@@ -3,8 +3,9 @@ import { TemperatureLimits } from "./references.example";
 import { Capacity } from "./gauge.example";
 import { InventoryChanges } from "./waterfall.example";
 import {
-  Alert, AlertDescription, AlertTitle, CodeBlock, Table, TableBody, TableCell, TableContainer, TableHeader, TableHeaderCell, TableRow,
+  Alert, AlertDescription, AlertTitle, Table, TableBody, TableCell, TableContainer, TableHeader, TableHeaderCell, TableRow,
 } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { documentHref } from "../../../document-routes";
@@ -49,15 +50,9 @@ export function ChartsPage() {
         title="첫 표시와 값 변경의 모션"
         description="수치를 바꾸면 같은 항목의 도형이 이전 값에서 새 값으로 움직입니다. 처음부터 다시 보기로 첫 표시를 확인하고, 모션을 꺼 최종 상태와 비교하세요."
       >
-        <ChartMotion />
-        <CodeBlock
-          code={sources["charts/motion"]}
-          language="tsx"
-          copy
-          maxHeight={480}
-          filename="ChartMotion.tsx"
-          aria-label="차트 모션 코드"
-        />
+        <ExampleFrame language="tsx" maxHeight={480} filename="ChartMotion.tsx" label="차트 모션 코드" code={sources["charts/motion"]}>
+          <ChartMotion />
+        </ExampleFrame>
         <ul>
           <li>처음에는 막대가 기준선에서 자라고, 선과 면은 첫 관측점부터, 파이와 도넛은 12시 방향부터 시계 방향으로, ProportionBar는 시작점부터 드러납니다. Sparkline은 짧게 나타납니다. 축, 격자와 범례는 처음부터 표시합니다.</li>
           <li>값이 바뀌면 막대의 길이, 선의 점, 조각과 구간의 경계가 이어집니다. 막대와 선은 categoryKey의 값과 계열 key로, 파이·도넛과 ProportionBar는 항목 id로 비교합니다. 순서나 구성이 달라지면 바로 바꿉니다. Sparkline은 점 개수나 값이 없는 위치가 달라지면 바로 바꿉니다.</li>
@@ -88,8 +83,9 @@ export function ChartsPage() {
         title="여러 계열을 막대로 비교"
         description="묶은 막대, 누적 막대, 전월과 비교하는 가로 막대, 목표선을 둔 막대입니다. tone과 color를 지정하지 않으면 계열을 파랑, 초록, 주황, 보라 순서로 구분하며 LineChart, ProportionBar, PieChart와 순서가 같습니다."
       >
-        <ChannelBars />
-        <CodeBlock code={sources["charts/channel-bars"]} language="tsx" format="none" copy filename="ChannelBars.tsx" />
+        <ExampleFrame language="tsx" filename="ChannelBars.tsx" code={sources["charts/channel-bars"]}>
+          <ChannelBars />
+        </ExampleFrame>
       </Section>
       <Section
         id="charts-combo"
@@ -97,15 +93,9 @@ export function ChartsPage() {
         title="막대와 선을 한 차트에서 비교"
         description="첫 차트는 처리 건수와 월별 목표를 한 축에, 둘째 차트는 접수 건수와 처리율을 두 축에 표시합니다. 접수 건수를 두 배로 바꿔도 11월 처리율 85%의 높이는 그대로입니다."
       >
-        <ComboCharts />
-        <CodeBlock
-          code={sources["charts/combo"]}
-          language="tsx"
-          copy
-          maxHeight={480}
-          filename="ComboCharts.tsx"
-          aria-label="복합 차트 코드"
-        />
+        <ExampleFrame language="tsx" maxHeight={480} filename="ComboCharts.tsx" label="복합 차트 코드" code={sources["charts/combo"]}>
+          <ComboCharts />
+        </ExampleFrame>
         <ul>
           <li>단위가 같은 계열은 한 축에 둡니다. 같은 수치는 막대 끝과 점의 높이가 같아 목표를 넘었는지 바로 읽을 수 있습니다.</li>
           <li>단위가 다를 때만 계열의 <code>axis</code>를 <code>right</code>로 지정합니다. <strong>두 축에서 높이가 같거나 선과 막대가 만나는 것은 값이 같다는 뜻이 아닙니다.</strong> 축의 범위를 바꾸면 만나는 위치도 바뀌므로 값은 툴팁이나 눈금에서 읽으세요.</li>
@@ -121,8 +111,15 @@ export function ChartsPage() {
         title="폭포 차트로 재고 변동 보기"
         description="입고와 출고를 차례로 반영해 장부 수량을 계산합니다. 장부 소계 101개에 반품과 폐기를 반영한 기말 수량은 112개입니다. 항목을 선택하면 증감과 누계를 함께 읽을 수 있습니다."
       >
-        <InventoryChanges />
-        <CodeBlock code={sources["charts/waterfall"]} language="tsx" copy maxHeight={480} filename="InventoryChanges.tsx" aria-label="폭포 차트로 재고 변동 보기 코드" />
+        <ExampleFrame
+          language="tsx"
+          maxHeight={480}
+          filename="InventoryChanges.tsx"
+          label="폭포 차트로 재고 변동 보기 코드"
+          code={sources["charts/waterfall"]}
+        >
+          <InventoryChanges />
+        </ExampleFrame>
       </Section>
       <Section
         id="charts-gauge"
@@ -130,8 +127,9 @@ export function ChartsPage() {
         title="게이지로 설비 부하율 보기"
         description="부하율을 바꿔 목표 위치와 상태를 확인하세요. 70%부터 주의, 90%부터 과부하입니다. 정확한 값과 상태를 글자로도 표시합니다."
       >
-        <Capacity />
-        <CodeBlock code={sources["charts/gauge"]} language="tsx" copy maxHeight={480} filename="Capacity.tsx" aria-label="게이지로 설비 부하율 보기 코드" />
+        <ExampleFrame language="tsx" maxHeight={480} filename="Capacity.tsx" label="게이지로 설비 부하율 보기 코드" code={sources["charts/gauge"]}>
+          <Capacity />
+        </ExampleFrame>
       </Section>
       <Section
         id="charts-references"
@@ -139,8 +137,15 @@ export function ChartsPage() {
         title="기준선과 정상·주의 구간"
         description="온도가 정상 범위를 벗어나는 시점을 확인하세요. 막대와 선에는 referenceLines와 referenceBands를 지정합니다. 복합 차트에서는 leftAxis 또는 rightAxis에 해당 단위의 기준을 넣습니다."
       >
-        <TemperatureLimits />
-        <CodeBlock code={sources["charts/references"]} language="tsx" copy maxHeight={480} filename="TemperatureLimits.tsx" aria-label="기준선과 정상·주의 구간 코드" />
+        <ExampleFrame
+          language="tsx"
+          maxHeight={480}
+          filename="TemperatureLimits.tsx"
+          label="기준선과 정상·주의 구간 코드"
+          code={sources["charts/references"]}
+        >
+          <TemperatureLimits />
+        </ExampleFrame>
       </Section>
       <Section
         id="charts-dense"
@@ -148,8 +153,9 @@ export function ChartsPage() {
         title="긴 기간의 데이터 탐색"
         description="365일을 선택한 뒤 좌우로 드래그하거나 시작과 끝을 바꿔 확대하세요. 촘촘한 막대는 한 계열의 도형을 묶어 그립니다. 선은 같은 픽셀의 첫 값과 끝값, 최솟값과 최댓값을 남깁니다. 방향키와 CSV는 표시 기간의 모든 원본 항목을 사용합니다."
       >
-        <DailyVolume />
-        <CodeBlock code={sources["charts/dense"]} language="tsx" copy maxHeight={480} filename="DailyVolume.tsx" aria-label="긴 기간의 데이터 탐색 코드" />
+        <ExampleFrame language="tsx" maxHeight={480} filename="DailyVolume.tsx" label="긴 기간의 데이터 탐색 코드" code={sources["charts/dense"]}>
+          <DailyVolume />
+        </ExampleFrame>
       </Section>
       <Section
         id="charts-compare"
@@ -157,15 +163,9 @@ export function ChartsPage() {
         title="계열 숨기기와 구간 확대"
         description="범례에서 이메일과 방문을 숨긴 뒤 시작을 10월 3주, 끝을 11월 2주로 바꿔 두 채널의 4주를 비교하세요. 전체 보기로 돌아와도 숨긴 채널은 그대로입니다."
       >
-        <ChartCompare />
-        <CodeBlock
-          code={sources["charts/compare"]}
-          language="tsx"
-          copy
-          maxHeight={480}
-          filename="ChartCompare.tsx"
-          aria-label="계열 숨기기와 구간 확대 코드"
-        />
+        <ExampleFrame language="tsx" maxHeight={480} filename="ChartCompare.tsx" label="계열 숨기기와 구간 확대 코드" code={sources["charts/compare"]}>
+          <ChartCompare />
+        </ExampleFrame>
         <ul>
           <li><code>legendToggle</code>을 켜면 범례의 이름이 버튼이 됩니다. 이름에 마우스를 올리거나 키보드로 이동하면 같은 차트에서 그 계열만 원래 색으로 남고 나머지는 옅어집니다. 숨긴 계열을 가리킬 때는 옅어지지 않습니다. 터치에서는 누르면 숨기거나 다시 표시하기만 합니다.</li>
           <li>숨긴 계열은 이름에 취소선을 긋고 마커를 흐리게 표시하며, 범례에 남아 다시 켤 수 있습니다. 마지막 계열까지 숨기면 ‘모든 계열을 숨겼습니다.’를 표시해 데이터가 없는 상태와 구분합니다.</li>
@@ -183,15 +183,15 @@ export function ChartsPage() {
         title="복합 차트에서 계열 숨기기와 구간 확대"
         description="처리율을 숨기면 오른쪽 축도 사라집니다. 시작을 6월, 끝을 9월로 바꾼 뒤 전체 보기로 돌아와도 처리율은 숨긴 채로 있습니다."
       >
-        <ComboCompare />
-        <CodeBlock
-          code={sources["charts/combo-view"]}
+        <ExampleFrame
           language="tsx"
-          copy
           maxHeight={480}
           filename="ComboCompare.tsx"
-          aria-label="복합 차트의 계열 숨기기와 구간 확대 코드"
-        />
+          label="복합 차트의 계열 숨기기와 구간 확대 코드"
+          code={sources["charts/combo-view"]}
+        >
+          <ComboCompare />
+        </ExampleFrame>
         <ul>
           <li>막대와 선을 같은 범례에서 숨깁니다. 남은 계열의 색, 기호와 축은 바뀌지 않고, 툴팁과 방향키는 표시 중인 계열과 구간만 읽습니다.</li>
           <li>축은 그 축을 쓰는 계열을 모두 숨기면 사라지고, 하나라도 다시 표시하면 돌아옵니다. 단위와 지정한 <code>domain</code>은 그대로입니다. <code>domain</code>이 없으면 표시 중인 값에 맞춰 눈금이 바뀝니다.</li>
@@ -203,15 +203,9 @@ export function ChartsPage() {
         title="PNG·SVG·CSV로 저장하기"
         description="첫 차트의 범례에서 방문을 숨기고 시작을 11월 1주로 바꾼 뒤, 내보내기에서 형식을 고르세요. 이미지와 CSV 모두 11월 1주부터 4주까지, 남은 세 채널의 데이터만 담습니다."
       >
-        <ChartExport />
-        <CodeBlock
-          code={sources["charts/export"]}
-          language="tsx"
-          copy
-          maxHeight={480}
-          filename="ChartExport.tsx"
-          aria-label="차트 내보내기 코드"
-        />
+        <ExampleFrame language="tsx" maxHeight={480} filename="ChartExport.tsx" label="차트 내보내기 코드" code={sources["charts/export"]}>
+          <ChartExport />
+        </ExampleFrame>
         <TableContainer label="내보내기 형식별 내용">
           <Table size="sm">
             <caption className="sr-only">PNG, SVG, CSV 파일의 쓰임, 내용과 확인할 점</caption>
@@ -277,15 +271,9 @@ export function ChartsPage() {
         title="직선·곡선·계단형으로 잇기"
         description="같은 재고를 curve만 바꿔 비교합니다. 수량을 세지 않은 11월 5일에는 선과 면이 모두 끊기고, 11월 6일의 0개는 값으로 그립니다. Sparkline에도 같은 값을 씁니다."
       >
-        <StockCurves />
-        <CodeBlock
-          code={sources["charts/stock-curves"]}
-          language="tsx"
-          copy
-          maxHeight={480}
-          filename="StockCurves.tsx"
-          aria-label="재고 연결 방식 비교 코드"
-        />
+        <ExampleFrame language="tsx" maxHeight={480} filename="StockCurves.tsx" label="재고 연결 방식 비교 코드" code={sources["charts/stock-curves"]}>
+          <StockCurves />
+        </ExampleFrame>
       </Section>
       <Section
         id="charts-share"
@@ -293,15 +281,9 @@ export function ChartsPage() {
         title="파이와 도넛으로 구성비 보기"
         description="한 시점의 구성비를 조각으로 나눕니다. 조각을 가리키거나 방향키로 옮기면 이름, 건수와 비중이 보입니다. 도넛 가운데에는 전체 건수를 넣었습니다. 마지막 예제는 조각 옆에 이름과 비중을 적고, 자리가 좁으면 이름을 아래 범례로 옮깁니다."
       >
-        <ShareCharts />
-        <CodeBlock
-          code={sources["charts/share-charts"]}
-          language="tsx"
-          copy
-          maxHeight={480}
-          filename="ShareCharts.tsx"
-          aria-label="파이와 도넛 코드"
-        />
+        <ExampleFrame language="tsx" maxHeight={480} filename="ShareCharts.tsx" label="파이와 도넛 코드" code={sources["charts/share-charts"]}>
+          <ShareCharts />
+        </ExampleFrame>
         <ul>
           <li>범례에는 기본으로 건수와 비중을 함께 적습니다. legendValues로 비중을 빼거나 범례를 숨기면 valueLabels가 auto일 때 조각 안에 비중을 적습니다. 범례와 함께 조각에도 숫자를 적으려면 valueLabels를 share나 value로 지정하세요. 자리가 부족한 숫자는 생략합니다.</li>
           <li>범례를 둘 자리가 없는 작은 카드에는 formatSliceLabel로 이름과 비중을 함께 적고 valueLabelPlacement를 outside로 지정하세요. 생략된 라벨의 값은 툴팁에서 확인하므로 모든 수치가 보여야 하면 범례나 표를 함께 둡니다.</li>

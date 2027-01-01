@@ -1,6 +1,7 @@
 import * as React from 'react';
-import { Grid, Button, Checkbox, CodeBlock, DropdownMenu, DropdownMenuItem, MultiSelect, Popover, SearchSelect, Select, TextField } from '@idenflu/idf-ui-react';
+import { Grid, Button, Checkbox, DropdownMenu, DropdownMenuItem, MultiSelect, Popover, SearchSelect, Select, TextField } from '@idenflu/idf-ui-react';
 import { SearchIcon, ListIcon, GridIcon, CalendarIcon } from '@idenflu/idf-ui-react/icons';
+import { ExampleFrame } from './components/ExampleFrame';
 import { Section } from './components/Section';
 import { HiddenLabelReference, PopupPlacementReference, menuAlignCode, popoverAlignCode } from './convenience-api-reference';
 
@@ -63,18 +64,20 @@ const hiddenLabelCompareCode = {
 export function HiddenLabelDemos({ kind = 'text-field' }: { kind?: 'text-field' | 'select' }) {
   return <>
     <Section id={`${kind}-hide-label-toolbar`} title="라벨을 숨긴 검색과 필터" description="검색과 필터를 한 줄에 배치합니다. 화면의 라벨 공간은 제거하고 입력의 접근 가능한 이름은 유지합니다.">
-      <HiddenLabelToolbar />
-      <CodeBlock code={hiddenLabelToolbarCode} language="tsx" copy aria-label="라벨을 숨긴 검색과 필터 코드" />
+      <ExampleFrame language="tsx" label="라벨을 숨긴 검색과 필터 코드" code={hiddenLabelToolbarCode}>
+        <HiddenLabelToolbar />
+      </ExampleFrame>
     </Section>
     <Section id={`${kind}-hide-label-compare`} title="보이는 라벨과 숨김 라벨" description="같은 label을 유지한 채 hideLabel만 바꿉니다. Tab으로 이동해도 입력 이름과 선택 동작은 같습니다.">
-      {kind === 'text-field' ? <Grid container columns={{xs:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
-        <div className="site-stack"><h3 className="site-example-title">기본 라벨</h3><TextField label="프로젝트 검색" type="search" placeholder="프로젝트 검색" prefix={<SearchIcon />} prefixDecorative /></div>
-        <div className="site-stack"><h3 className="site-example-title">hideLabel</h3><TextField label="프로젝트 검색" hideLabel type="search" placeholder="프로젝트 검색" prefix={<SearchIcon />} prefixDecorative /></div>
-      </Grid> : <Grid container columns={{xs:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
-        <div className="site-stack"><h3 className="site-example-title">기본 라벨</h3><Select label="담당 팀" options={teams} defaultValue="design" /><SearchSelect label="팀 검색" options={teams} placeholder="팀 검색" /><MultiSelect label="참여 팀" options={teams} defaultValue={['design']} clearable /></div>
-        <div className="site-stack"><h3 className="site-example-title">hideLabel</h3><Select label="담당 팀" hideLabel options={teams} defaultValue="design" /><SearchSelect label="팀 검색" hideLabel options={teams} placeholder="팀 검색" /><MultiSelect label="참여 팀" hideLabel options={teams} defaultValue={['design']} clearable /></div>
-      </Grid>}
-      <CodeBlock code={hiddenLabelCompareCode[kind]} language="tsx" copy aria-label="보이는 라벨과 숨김 라벨 코드" />
+      <ExampleFrame language="tsx" label="보이는 라벨과 숨김 라벨 코드" code={hiddenLabelCompareCode[kind]}>
+        {kind === 'text-field' ? <Grid container columns={{xs:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
+          <div className="site-stack"><h3 className="site-example-title">기본 라벨</h3><TextField label="프로젝트 검색" type="search" placeholder="프로젝트 검색" prefix={<SearchIcon />} prefixDecorative /></div>
+          <div className="site-stack"><h3 className="site-example-title">hideLabel</h3><TextField label="프로젝트 검색" hideLabel type="search" placeholder="프로젝트 검색" prefix={<SearchIcon />} prefixDecorative /></div>
+        </Grid> : <Grid container columns={{xs:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
+          <div className="site-stack"><h3 className="site-example-title">기본 라벨</h3><Select label="담당 팀" options={teams} defaultValue="design" /><SearchSelect label="팀 검색" options={teams} placeholder="팀 검색" /><MultiSelect label="참여 팀" options={teams} defaultValue={['design']} clearable /></div>
+          <div className="site-stack"><h3 className="site-example-title">hideLabel</h3><Select label="담당 팀" hideLabel options={teams} defaultValue="design" /><SearchSelect label="팀 검색" hideLabel options={teams} placeholder="팀 검색" /><MultiSelect label="참여 팀" hideLabel options={teams} defaultValue={['design']} clearable /></div>
+        </Grid>}
+      </ExampleFrame>
     </Section>
     <HiddenLabelReference kind={kind} />
   </>;
@@ -107,13 +110,18 @@ export function PopupPlacementDemos({ kind = 'popover' }: { kind?: 'popover' | '
 
   return <>
     <Section id={`${kind}-align-demo`} title="트리거 기준 정렬" description="세 버튼을 각각 열어 placement에 따라 패널을 트리거의 시작점·가운데·끝점에 맞춘 모습을 비교합니다. RTL을 켜면 start와 end가 글의 방향에 맞춰 바뀝니다.">
-      <Checkbox label="RTL 방향으로 확인" checked={rtl} onChange={event => setRtl(event.target.checked)} />
-      <div className="site-convenience-align-grid" dir={rtl ? 'rtl' : 'ltr'}>{placements.map(placement => <div key={placement} className="site-convenience-align-example">
-        <h3 className="site-example-title"><code>placement="{placement}"</code></h3>
-        {kind === 'popover' ? <PlacedPopover placement={placement} /> : <DropdownMenu trigger={<Button variant="outline">{placement}</Button>} label={`${placement} 보기 방식`} placement={placement} onSelect={setView}>{menuItems.map(item => <DropdownMenuItem key={item.value} value={item.value} icon={item.icon}>{item.label}</DropdownMenuItem>)}</DropdownMenu>}
-      </div>)}</div>
-      {kind === 'menu' && <p role="status" className="component-helper">선택한 보기: {view}</p>}
-      <CodeBlock code={kind === 'popover' ? popoverAlignCode : menuAlignCode} language="tsx" copy aria-label={kind === 'popover' ? '트리거 기준 정렬 팝오버 예제 코드' : '트리거 기준 정렬 메뉴 예제 코드'} />
+      <ExampleFrame
+        language="tsx"
+        label={kind === 'popover' ? '트리거 기준 정렬 팝오버 예제 코드' : '트리거 기준 정렬 메뉴 예제 코드'}
+        code={kind === 'popover' ? popoverAlignCode : menuAlignCode}
+      >
+        <Checkbox label="RTL 방향으로 확인" checked={rtl} onChange={event => setRtl(event.target.checked)} />
+        <div className="site-convenience-align-grid" dir={rtl ? 'rtl' : 'ltr'}>{placements.map(placement => <div key={placement} className="site-convenience-align-example">
+          <h3 className="site-example-title"><code>placement="{placement}"</code></h3>
+          {kind === 'popover' ? <PlacedPopover placement={placement} /> : <DropdownMenu trigger={<Button variant="outline">{placement}</Button>} label={`${placement} 보기 방식`} placement={placement} onSelect={setView}>{menuItems.map(item => <DropdownMenuItem key={item.value} value={item.value} icon={item.icon}>{item.label}</DropdownMenuItem>)}</DropdownMenu>}
+        </div>)}</div>
+        {kind === 'menu' && <p role="status" className="component-helper">선택한 보기: {view}</p>}
+      </ExampleFrame>
     </Section>
     <PopupPlacementReference kind={kind} />
   </>;

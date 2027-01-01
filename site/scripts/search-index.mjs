@@ -295,7 +295,11 @@ function createIndexer(root) {
       const attributes=await attributesOf(opening,module,env);
       if(/^[A-Z]/.test(tag) && !attributes.has('rows')) {
         const found=await lookup(module,tag);
-        if(isComponent(found) && await instanceAnchor(found,await propsEnvironment(found.node,found.module,attributes))) return;
+        if(isComponent(found) && await instanceAnchor(found,await propsEnvironment(found.node,found.module,attributes))) {
+          // The heading and code belong to the example's own entry; its preview still describes this section.
+          for(const child of jsxChildren(node)) await walk(child);
+          return;
+        }
       }
       for(const [name,value] of attributes) {
         if(labelAttributes.has(name)) add(terms.labels,value);
@@ -395,7 +399,10 @@ function createIndexer(root) {
             entries.push({kind:'heading',...written,title:await headingText(node,module,env),numbered:!marked,dialog:inDialog,terms:newTerms()});
           } else if(anchor) {
             // The group around the heading, such as ExampleSource's code, describes it.
-            const group=searchable(anchor) && node.parent && ts.isJsxElement(node.parent) ? node.parent : node;
+            // ExampleFrame takes the heading as an attribute.
+            const owner=node.parent && ts.isJsxExpression(node.parent) && ts.isJsxAttribute(node.parent.parent) ? node.parent.parent.parent.parent : node.parent;
+            const host=owner && ts.isJsxOpeningElement(owner) ? owner.parent : owner;
+            const group=searchable(anchor) && host && isJsxTagged(host) ? host : node;
             const terms=newTerms();
             if(searchable(anchor)) await collectTerms(group,module,env,terms,0,new Set(),group);
             entries.push({kind:'anchor',explicit:anchor.explicit,unknown:anchor.unknown,title:anchor.title,numbered:false,dialog:inDialog,terms});

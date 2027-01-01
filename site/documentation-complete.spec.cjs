@@ -26,7 +26,7 @@ test('copying a complete example includes its state, handlers and local styles',
   const region=page.getByRole('region',{name:'React 사용 예시 코드',exact:true});
   const code=await region.textContent();
   // Each table section has its own copy button; use the complete example's.
-  const block=page.locator('.idsCodeBlock-root').filter({has:region});
+  const block=page.locator('[data-example-frame]').filter({has:region});
   await block.getByRole('button',{name:'코드 복사',exact:true}).click();
   await expect(block.getByText('코드를 복사했습니다.',{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(code);
@@ -73,7 +73,8 @@ test('field API sections are linked in the contents and Number fields can be fou
   }
   const {input:search,documents,sections}=await openDocumentSearch(page);
   await search.fill('천 단위');
-  await expect(documents).toHaveCount(1);
+  await expect(documents).toHaveCount(2);
+  await expect(documents).toContainText(['NumberField', 'DataGrid']);
   await expect(sections).toHaveCount(1);
   await expect(sections).toContainText('천 단위 구분');
   await search.press('Enter');

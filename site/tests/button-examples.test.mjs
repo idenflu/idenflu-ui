@@ -13,7 +13,7 @@ const {build}=packageRequire('esbuild');
 const {JSDOM}=packageRequire('jsdom');
 const folder=join(siteRoot,'pages/components/buttons');
 
-/** Every CodeBlock code on the Buttons page, keyed by file:line. Identifiers name a const in the same file. */
+/** Every example and CodeBlock code on the Buttons page, keyed by file:line. Identifiers name a const in the same file. */
 async function buttonSnippets() {
   const snippets={};
   for(const name of (await readdir(folder)).filter(file=>file.endsWith('.tsx'))) {
@@ -27,9 +27,10 @@ async function buttonSnippets() {
     };
     for(const statement of source.statements) if(ts.isVariableStatement(statement)) for(const declaration of statement.declarationList.declarations) if(ts.isIdentifier(declaration.name) && declaration.initializer) constants.set(declaration.name.text,declaration.initializer);
     const visit=node=>{
-      if(ts.isJsxSelfClosingElement(node) && node.tagName.getText(source)==='CodeBlock') {
-        const code=node.attributes.properties.find(property=>ts.isJsxAttribute(property) && property.name.getText(source)==='code');
-        const language=node.attributes.properties.find(property=>ts.isJsxAttribute(property) && property.name.getText(source)==='language');
+      const element=ts.isJsxElement(node) ? node.openingElement : ts.isJsxSelfClosingElement(node) ? node : null;
+      if(['CodeBlock','ExampleFrame'].includes(element?.tagName.getText(source))) {
+        const code=element.attributes.properties.find(property=>ts.isJsxAttribute(property) && property.name.getText(source)==='code');
+        const language=element.attributes.properties.find(property=>ts.isJsxAttribute(property) && property.name.getText(source)==='language');
         // Only React snippets are typechecked; the style section also shows CSS.
         if(language?.initializer?.text==='css') return;
         const value=code.initializer;

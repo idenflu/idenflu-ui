@@ -1,6 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Grid, Avatar, CodeBlock } from "@idenflu/idf-ui-react";
+import { Grid, Avatar } from "@idenflu/idf-ui-react";
 import { UserIcon } from "@idenflu/idf-ui-react/icons";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
@@ -54,8 +55,9 @@ export function AvatarDemos() {
         title="원형 아바타"
         description="기본 모양입니다. 크기별 이니셜과 사용자를 지정하지 않은 기본 아이콘을 비교합니다."
       >
-        <AvatarExamples />
-        <ExampleSource id="doc-components-avatar-section-4" code={usage} />
+        <ExampleSource id="doc-components-avatar-section-4" code={usage}>
+          <AvatarExamples />
+        </ExampleSource>
       </Section>
       <Section
         id="avatar-usage"
@@ -76,57 +78,59 @@ export function AvatarDemos() {
         title="사각형 아바타"
         description='팀이나 제품처럼 사람과 구분할 대상에는 shape="square"를 지정해 같은 크기와 색상을 각진 모서리로 표시합니다.'
       >
-        <AvatarExamples shape="square" />
-        <CodeBlock code={squareCode} language="tsx" copy aria-label="사각형 아바타 코드" />
+        <ExampleFrame language="tsx" label="사각형 아바타 코드" code={squareCode}>
+          <AvatarExamples shape="square" />
+        </ExampleFrame>
       </Section>
       <Section
         title="아바타 그룹"
         description="참여자를 모아 표시하고, 남은 인원은 숫자로 안내합니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          {(["circle", "square"] as const).map((shape) => (
-            <div className="site-example" key={shape}>
-              <h3 className="site-example-title">
-                {shape === "square" ? "사각형" : "원형"}
-              </h3>
-              <div
-                className="avatar-group"
-                role="group"
-                aria-label={`${
+        <ExampleFrame language="tsx" label="아바타 그룹 코드" code={groupCode}>
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            {(["circle", "square"] as const).map((shape) => (
+              <div className="site-example" key={shape}>
+                <h3 className="site-example-title">
+                  {shape === "square" ? "사각형" : "원형"}
+                </h3>
+                <div
+                  className="avatar-group"
+                  role="group"
+                  aria-label={`${
                   shape === "square" ? "사각형" : "원형"
                 } 참여자 4명`}
-              >
-                {people.map((person, index) => (
-                  <Avatar
-                    key={person.name}
-                    shape={shape}
-                    color={index === 1 ? "neutral" : "primary"}
-                    role="img"
-                    aria-label={person.name}
-                  >
-                    {person.initial}
-                  </Avatar>
-                ))}
-                <Avatar
-                  shape={shape}
-                  color="neutral"
-                  role="img"
-                  aria-label="외 1명"
                 >
-                  +1
-                </Avatar>
+                  {people.map((person, index) => (
+                    <Avatar
+                      key={person.name}
+                      shape={shape}
+                      color={index === 1 ? "neutral" : "primary"}
+                      role="img"
+                      aria-label={person.name}
+                    >
+                      {person.initial}
+                    </Avatar>
+                  ))}
+                  <Avatar
+                    shape={shape}
+                    color="neutral"
+                    role="img"
+                    aria-label="외 1명"
+                  >
+                    +1
+                  </Avatar>
+                </div>
               </div>
-            </div>
-          ))}
-        </Grid>
-        <CodeBlock code={groupCode} language="tsx" copy aria-label="아바타 그룹 코드" />
+            ))}
+          </Grid>
+        </ExampleFrame>
       </Section>
       <APIReference />
     </>

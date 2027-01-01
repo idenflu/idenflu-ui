@@ -1,6 +1,5 @@
 import * as React from "react";
 import {
-  CodeBlock,
   FilterBar,
   Select,
   Table,
@@ -14,6 +13,7 @@ import {
   type FilterBarFilter,
 } from "@idenflu/idf-ui-react";
 import { SearchIcon } from "@idenflu/idf-ui-react/icons";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { members, optionLabel, teamOptions } from "./sample-data";
 
@@ -41,64 +41,60 @@ export function LiveFilterDemo() {
       title="입력 즉시 반영"
       description="onSubmit 없이 사용하면 검색 버튼 없이 값을 바꿀 때마다 목록이 바뀝니다. Enter는 아무것도 제출하지 않고, 필터 초기화는 두 조건을 한 번에 기본값으로 되돌립니다."
     >
-      <FilterBar
-        label="멤버 필터"
-        filters={filters}
-        filtersLabel="적용된 조건"
-        onFilterRemove={(filter) =>
-          filter.id === "query" ? setQuery("") : setTeam("all")
-        }
-        onFiltersClear={() => {
-          setQuery("");
-          setTeam("all");
-        }}
-      >
-        <TextField
-          label="멤버 검색"
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          prefix={<SearchIcon />}
-          prefixDecorative
-          placeholder="이름 또는 이메일"
-        />
-        <Select label="소속 팀" value={team} onValueChange={setTeam} options={teamOptions} />
-      </FilterBar>
-      <p className="component-helper" role="status">
-        전체 {members.length}명 중 {visible.length}명을 표시합니다.
-      </p>
-      <TableContainer label="검색한 멤버">
-        <Table size="sm">
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell scope="col">이름</TableHeaderCell>
-              <TableHeaderCell scope="col">이메일</TableHeaderCell>
-              <TableHeaderCell scope="col">소속 팀</TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visible.length ? (
-              visible.map((member) => (
-                <TableRow key={member.id}>
-                  <TableHeaderCell scope="row">{member.name}</TableHeaderCell>
-                  <TableCell>{member.email}</TableCell>
-                  <TableCell>{optionLabel(teamOptions, member.team)}</TableCell>
-                </TableRow>
-              ))
-            ) : (
+      <ExampleFrame language="tsx" label="입력 즉시 반영하는 FilterBar 코드" code={liveFilterUsage}>
+        <FilterBar
+          label="멤버 필터"
+          filters={filters}
+          filtersLabel="적용된 조건"
+          onFilterRemove={(filter) =>
+            filter.id === "query" ? setQuery("") : setTeam("all")
+          }
+          onFiltersClear={() => {
+            setQuery("");
+            setTeam("all");
+          }}
+        >
+          <TextField
+            label="멤버 검색"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            prefix={<SearchIcon />}
+            prefixDecorative
+            placeholder="이름 또는 이메일"
+          />
+          <Select label="소속 팀" value={team} onValueChange={setTeam} options={teamOptions} />
+        </FilterBar>
+        <p className="component-helper" role="status">
+          전체 {members.length}명 중 {visible.length}명을 표시합니다.
+        </p>
+        <TableContainer label="검색한 멤버">
+          <Table size="sm">
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={3}>검색 결과가 없습니다.</TableCell>
+                <TableHeaderCell scope="col">이름</TableHeaderCell>
+                <TableHeaderCell scope="col">이메일</TableHeaderCell>
+                <TableHeaderCell scope="col">소속 팀</TableHeaderCell>
               </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
-      <CodeBlock
-        language="tsx"
-        copy
-        aria-label="입력 즉시 반영하는 FilterBar 코드"
-        code={liveFilterUsage}
-      />
+            </TableHeader>
+            <TableBody>
+              {visible.length ? (
+                visible.map((member) => (
+                  <TableRow key={member.id}>
+                    <TableHeaderCell scope="row">{member.name}</TableHeaderCell>
+                    <TableCell>{member.email}</TableCell>
+                    <TableCell>{optionLabel(teamOptions, member.team)}</TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={3}>검색 결과가 없습니다.</TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </ExampleFrame>
     </Section>
   );
 }

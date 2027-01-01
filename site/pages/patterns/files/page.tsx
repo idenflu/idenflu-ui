@@ -46,7 +46,9 @@ export function FilesPattern() {
         title="CSV로 여러 행 일괄 등록"
         description="예제 CSV를 내려받아 고른 뒤 행별 오류를 확인합니다. 오류 행을 고쳐 다시 검증하고 등록합니다. 혼합 예제의 정민수 행은 서버에서 거부되어 부분 실패를 재현합니다."
       >
-        <CsvImportExample />
+        <ExampleSource id="files-import-code" title="CSV 일괄 등록 전체 코드" label="CSV 일괄 등록 예제 코드" code={sources["patterns/files/import"]}>
+          <CsvImportExample />
+        </ExampleSource>
         <ul>
           <li>작은 CSV 한 종류를 다룹니다. UTF-8, 100KB, 데이터 100행까지이며 첫 줄은 ‘사번,이름,이메일,입사일’입니다. 큰 파일이나 Excel은 서버에서 읽는 별도 흐름이 필요합니다.</li>
           <li>원본 행은 제목 줄을 1행으로 센 파일의 줄 번호입니다. 정렬하거나 오류 행만 보아도 고친 값은 같은 원본 행에 남습니다.</li>
@@ -54,7 +56,6 @@ export function FilesPattern() {
           <li>화면의 검사는 입력을 돕는 용도입니다. 서버는 형식과 권한, 기존 데이터의 중복을 다시 검사해야 합니다.</li>
           <li>중복 생성 방지는 서버의 책임입니다. 요청마다 다시 시도해도 바뀌지 않는 키를 보내고, 사번처럼 업무상 고유한 값은 저장소 제약으로 막습니다. 예제의 모의 서버는 두 가지를 함께 확인합니다.</li>
         </ul>
-        <ExampleSource id="files-import-code" title="CSV 일괄 등록 전체 코드" label="CSV 일괄 등록 예제 코드" code={sources["patterns/files/import"]} />
       </Section>
       <Section
         id="form-inquiry"
@@ -62,8 +63,9 @@ export function FilesPattern() {
         title="상세 문의"
         description="긴 글과 파일 하나를 폼 제출 한 번으로 보냅니다. 제출에 실패하면 글과 고른 파일을 그대로 두고 다시 보내게 합니다."
       >
-        <InquiryPattern />
-        <ExampleCode id="form-inquiry-code" title="상세 문의 전체 코드" code={completeExamples["patterns/form/inquiry"]} />
+        <ExampleCode id="form-inquiry-code" title="상세 문의 전체 코드" code={completeExamples["patterns/form/inquiry"]}>
+          <InquiryPattern />
+        </ExampleCode>
       </Section>
     </>
   );

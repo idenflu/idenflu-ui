@@ -14,7 +14,8 @@ import { DateRangePresetsDemo } from "./range-presets-demo";
 import { DateUnavailableDemo } from "./unavailable-dates-demo";
 import { UnavailableRangeExample } from "./unavailable-range.example";
 import { DatePickerPlaygroundDemos, DateRangePickerPlaygroundDemos } from "./playground-demo";
-import { CodeBlock, Grid, DatePicker, DateRangePicker } from "@idenflu/idf-ui-react";
+import { Grid, DatePicker, DateRangePicker } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 
@@ -25,27 +26,9 @@ export function DateDemos() {
         title="날짜 선택"
         description="직접 입력하거나 달력에서 선택합니다. 숫자 8자리 입력도 날짜 형식으로 정리합니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          <DatePicker
-            label="날짜"
-            helperText="YYYY-MM-DD 또는 숫자 8자리로 입력해주세요."
-          />
-          <DatePicker
-            label="범위 제한 날짜"
-            min="2026-11-01"
-            max="2026-11-30"
-            defaultValue="2026-11-02"
-            helperText="2026년 11월 안에서 선택합니다."
-          />
-        </Grid>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="날짜 선택 코드"
           code={`<DatePicker label="날짜" helperText="YYYY-MM-DD 또는 숫자 8자리로 입력해주세요." />
 <DatePicker
   label="범위 제한 날짜"
@@ -54,10 +37,28 @@ export function DateDemos() {
   defaultValue="2026-11-02"
   helperText="2026년 11월 안에서 선택합니다."
 />`}
-          language="tsx"
-          copy
-          aria-label="날짜 선택 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            <DatePicker
+              label="날짜"
+              helperText="YYYY-MM-DD 또는 숫자 8자리로 입력해주세요."
+            />
+            <DatePicker
+              label="범위 제한 날짜"
+              min="2026-11-01"
+              max="2026-11-30"
+              defaultValue="2026-11-02"
+              helperText="2026년 11월 안에서 선택합니다."
+            />
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section
         id="date-usage"
@@ -79,30 +80,30 @@ export function DateDemos() {
         title="기간 선택"
         description="달력에서 시작일과 종료일을 차례로 선택하고, 입력으로 수정할 수도 있습니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          <DateRangePicker
-            label="기간"
-            helperText="시작일과 종료일을 선택하세요."
-          />
-          <DateRangePicker
-            label="선택된 기간"
-            defaultValue={["2026-11-02", "2026-11-06"]}
-          />
-        </Grid>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="기간 선택 코드"
           code={`<DateRangePicker label="기간" helperText="시작일과 종료일을 선택하세요." />
 <DateRangePicker label="선택된 기간" defaultValue={["2026-11-02", "2026-11-06"]} />`}
-          language="tsx"
-          copy
-          aria-label="기간 선택 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            <DateRangePicker
+              label="기간"
+              helperText="시작일과 종료일을 선택하세요."
+            />
+            <DateRangePicker
+              label="선택된 기간"
+              defaultValue={["2026-11-02", "2026-11-06"]}
+            />
+          </Grid>
+        </ExampleFrame>
       </Section>
       <DateRangePickerPlaygroundDemos />
       {/* Unnumbered so the generated addresses of the following sections stay the same. */}
@@ -113,14 +114,9 @@ export function DateDemos() {
         title="달 이동 방향"
         description="달력을 열고 상단 화살표를 누르면 다음 달은 오른쪽에서, 이전 달은 왼쪽에서 들어옵니다. 연도·월 목록도 같은 방향으로 움직이며 제목과 요일은 제자리에 있습니다. 속도는 가장 가까운 data-motion을 따르고, 없음이나 운영체제의 동작 줄이기에서는 바로 바뀝니다."
       >
-        <DateMotionExample />
-        <CodeBlock
-          code={sources["date-picker/motion"]}
-          language="tsx"
-          copy
-          aria-label="달 이동 방향 코드"
-          maxHeight={480}
-        />
+        <ExampleFrame language="tsx" label="달 이동 방향 코드" maxHeight={480} code={sources["date-picker/motion"]}>
+          <DateMotionExample />
+        </ExampleFrame>
       </Section>
       <DateUnavailableDemo />
       <Section
@@ -129,7 +125,9 @@ export function DateDemos() {
         title="휴무일을 포함하는 기간"
         description="두 필드에서 2026년 12월 18일 금요일부터 21일 월요일까지 골라 보세요. 시설 예약은 주말을 지나는 기간을 막고, 배송은 출발일과 도착일만 확인합니다."
       >
-        <UnavailableRangeExample />
+        <ExampleFrame language="tsx" label="휴무일을 포함하는 기간 코드" maxHeight={480} code={sources["date-picker/unavailable-range"]}>
+          <UnavailableRangeExample />
+        </ExampleFrame>
         <dl className="detail-list">
           <div>
             <dt>중간 날짜 검사</dt>
@@ -148,89 +146,82 @@ export function DateDemos() {
             <dd>휴일 목록과 남은 자리는 앱이 관리합니다. 화면을 연 뒤에 마감된 날짜는 서버가 제출을 받을 때 다시 확인해야 합니다.</dd>
           </div>
         </dl>
-        <CodeBlock
-          code={sources["date-picker/unavailable-range"]}
-          language="tsx"
-          copy
-          aria-label="휴무일을 포함하는 기간 코드"
-          maxHeight={480}
-        />
       </Section>
       <DateRangePresetsDemo />
       <Section title="입력 상태">
-        <Grid
-          container
-          columns={{ xs: 1, sm: 2 }}
-          rowGap={24}
-          columnGap={32}
-          alignItems="start"
-          className="site-field-grid"
-        >
-          <DatePicker
-            label="읽기 전용 날짜"
-            defaultValue="2026-11-02"
-            readOnly
-          />
-          <DatePicker label="비활성 날짜" disabled />
-          <DateRangePicker
-            label="읽기 전용 기간"
-            defaultValue={["2026-11-02", "2026-11-06"]}
-            readOnly
-          />
-          <DateRangePicker label="비활성 기간" disabled />
-        </Grid>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="날짜 입력 상태 코드"
           code={`<DatePicker label="읽기 전용 날짜" defaultValue="2026-11-02" readOnly />
 <DatePicker label="비활성 날짜" disabled />
 <DateRangePicker label="읽기 전용 기간" defaultValue={["2026-11-02", "2026-11-06"]} readOnly />
 <DateRangePicker label="비활성 기간" disabled />`}
-          language="tsx"
-          copy
-          aria-label="날짜 입력 상태 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, sm: 2 }}
+            rowGap={24}
+            columnGap={32}
+            alignItems="start"
+            className="site-field-grid"
+          >
+            <DatePicker
+              label="읽기 전용 날짜"
+              defaultValue="2026-11-02"
+              readOnly
+            />
+            <DatePicker label="비활성 날짜" disabled />
+            <DateRangePicker
+              label="읽기 전용 기간"
+              defaultValue={["2026-11-02", "2026-11-06"]}
+              readOnly
+            />
+            <DateRangePicker label="비활성 기간" disabled />
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section title="사이즈">
-        <Grid
-          container
-          columns={{ xs: 1, md: 3 }}
-          gap={24}
-          alignItems="start"
-          className="site-size-grid"
-        >
-          {sizes.map((size) => (
-            <DatePicker
-              key={size}
-              label={`${size.toUpperCase()} 날짜`}
-              size={size}
-            />
-          ))}
-        </Grid>
-        <Grid
-          container
-          columns={{ xs: 1, md: 3 }}
-          gap={24}
-          alignItems="start"
-          className="site-size-grid"
-        >
-          {sizes.map((size) => (
-            <DateRangePicker
-              key={size}
-              label={`${size.toUpperCase()} 기간`}
-              size={size}
-            />
-          ))}
-        </Grid>
-        <CodeBlock
+        <ExampleFrame
+          language="tsx"
+          label="날짜 선택 크기 코드"
           code={`{(["sm", "md", "lg"] as const).map((size) => (
   <DatePicker key={size} size={size} label={\`\${size.toUpperCase()} 날짜\`} />
 ))}
 {(["sm", "md", "lg"] as const).map((size) => (
   <DateRangePicker key={size} size={size} label={\`\${size.toUpperCase()} 기간\`} />
 ))}`}
-          language="tsx"
-          copy
-          aria-label="날짜 선택 크기 코드"
-        />
+        >
+          <Grid
+            container
+            columns={{ xs: 1, md: 3 }}
+            gap={24}
+            alignItems="start"
+            className="site-size-grid"
+          >
+            {sizes.map((size) => (
+              <DatePicker
+                key={size}
+                label={`${size.toUpperCase()} 날짜`}
+                size={size}
+              />
+            ))}
+          </Grid>
+          <Grid
+            container
+            columns={{ xs: 1, md: 3 }}
+            gap={24}
+            alignItems="start"
+            className="site-size-grid"
+          >
+            {sizes.map((size) => (
+              <DateRangePicker
+                key={size}
+                label={`${size.toUpperCase()} 기간`}
+                size={size}
+              />
+            ))}
+          </Grid>
+        </ExampleFrame>
       </Section>
       <DatePickerVariantDemo />
       {/* Unnumbered so the generated addresses of the following sections stay the same. */}
@@ -241,8 +232,9 @@ export function DateDemos() {
         title="값 바인딩과 폼 제출"
         description="날짜·기간의 확정값과 폼 제출 이름을 확인합니다. 기간은 시작·종료 이름으로 나뉘며 날짜 문자열에 시간대를 붙이지 않습니다."
       >
-        <DateBindingExample />
-        <ExampleSource id="doc-components-date-picker-section-11" code={completeExamples["components/date-picker"]} title="값 바인딩과 폼 제출 전체 TSX" />
+        <ExampleSource id="doc-components-date-picker-section-11" code={completeExamples["components/date-picker"]} title="값 바인딩과 폼 제출 전체 TSX">
+          <DateBindingExample />
+        </ExampleSource>
       </Section>
       <TemporalFieldFormExample kind="date" />
       <DatePickerLocaleDemo />

@@ -1,12 +1,11 @@
 import {
-  Box,
   Button,
-  CodeBlock,
-  Grid,
   IconButton,
   type ButtonVariant,
 } from "@idenflu/idf-ui-react";
 import { SaveIcon } from "@idenflu/idf-ui-react/icons";
+import { ExampleFrame } from "../../../components/ExampleFrame";
+import { ExampleMatrix } from "../../../components/ExampleMatrix";
 import { Section } from "../../../components/Section";
 import { ButtonLoadingDemos } from "./loading-demo";
 
@@ -26,66 +25,12 @@ export const ButtonStateDemos = () => {
     <Section
       id="button-states"
       title="상태"
-      description="각 예제는 기본, 비활성, 처리 중, 비활성 아이콘 버튼 순서입니다. 첫 버튼에 마우스를 올리거나 눌러 보세요. Tab으로 이동하면 포커스 링이 표시되고 비활성·처리 중 버튼은 건너뜁니다."
+      description="variant마다 기본, 비활성, 처리 중, 비활성 아이콘 버튼을 비교합니다. 기본 버튼에 마우스를 올리거나 눌러 보세요. Tab으로 이동하면 포커스 링이 표시되고 비활성·처리 중 버튼은 건너뜁니다."
     >
-      {/* Fit columns to the document width so narrow screens stack the variants instead of squeezing their buttons. */}
-      <Grid
-        container
-        columns={1}
-        display="grid"
-        gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 256px), 1fr))"
-        gap={16}
-      >
-        {variants.map(({ value, label, description }) => (
-          <Box
-            key={value}
-            className="site-example"
-            role="group"
-            aria-label={`${label} 버튼 상태`}
-            data-button-variant={value}
-            display="flex"
-            flexDirection="column"
-            gap={16}
-            border="1px solid var(--ids-border-subtle)"
-          >
-            <h3 className="site-example-title">{label}</h3>
-            <Box display="flex" flexWrap="wrap" alignItems="center" gap={12}>
-              <Button
-                variant={value}
-                onClick={() => console.log(`${label} 버튼을 실행했습니다.`)}
-              >
-                저장
-              </Button>
-              <Button
-                variant={value}
-                disabled
-                onClick={() => console.log("비활성 버튼은 실행되지 않습니다.")}
-              >
-                저장
-              </Button>
-              <Button
-                variant={value}
-                loading
-                onClick={() => console.log("처리 중 버튼은 실행되지 않습니다.")}
-              >
-                저장
-              </Button>
-              <IconButton
-                variant={value}
-                color="primary"
-                label="저장"
-                disabled
-                tooltip={false}
-                onClick={() => console.log("비활성 버튼은 실행되지 않습니다.")}
-              >
-                <SaveIcon />
-              </IconButton>
-            </Box>
-            <p className="site-caption">{description}</p>
-          </Box>
-        ))}
-      </Grid>
-      <CodeBlock aria-label="상태 코드"
+      <ExampleFrame
+        layout="table"
+        label="상태 코드"
+        language="tsx"
         code={`{(["default", "soft", "outline", "ghost"] as const).map((variant) => (
   <Box key={variant} display="flex" flexWrap="wrap" alignItems="center" gap={12}>
     <Button variant={variant}>저장</Button>
@@ -96,9 +41,43 @@ export const ButtonStateDemos = () => {
     </IconButton>
   </Box>
 ))}`}
-        language="tsx"
-        copy
-      />
+      >
+        <ExampleMatrix
+          label="Button variant별 상태"
+          corner="variant"
+          columns={["기본", "비활성", "처리 중", "비활성 아이콘"]}
+          rows={variants.map(({ value, label }) => ({
+            name: value,
+            attributes: { "data-button-variant": value },
+            cells: [
+              <Button variant={value} onClick={() => console.log(`${label} 버튼을 실행했습니다.`)}>
+                저장
+              </Button>,
+              <Button variant={value} disabled onClick={() => console.log("비활성 버튼은 실행되지 않습니다.")}>
+                저장
+              </Button>,
+              <Button variant={value} loading onClick={() => console.log("처리 중 버튼은 실행되지 않습니다.")}>
+                저장
+              </Button>,
+              <IconButton
+                variant={value}
+                color="primary"
+                label="저장"
+                disabled
+                tooltip={false}
+                onClick={() => console.log("비활성 버튼은 실행되지 않습니다.")}
+              >
+                <SaveIcon />
+              </IconButton>,
+            ],
+          }))}
+        />
+      </ExampleFrame>
+      <ul aria-label="마우스를 올리거나 누를 때">
+        {variants.map(({ value, description }) => (
+          <li key={value}><code>{value}</code>: {description}</li>
+        ))}
+      </ul>
       <ButtonLoadingDemos />
     </Section>
   );

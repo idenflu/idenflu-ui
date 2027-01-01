@@ -2,11 +2,11 @@ import * as React from "react";
 import {
   Box,
   Button,
-  CodeBlock,
   Grid,
   TreeSelect,
   type TreeSelectNode,
 } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { TreeSelectAPIReference } from "./api-reference";
 
@@ -92,28 +92,24 @@ function SearchDemo() {
       title="같은 이름의 부서를 경로로 구분"
       description="‘운영팀’을 검색하면 본사와 지사의 운영팀이 상위 경로와 함께 보입니다. 가지를 펼치거나 검색해도 값은 그대로이고, 말단 항목을 고르면 필드에 경로가, 상태에는 고유 값이 표시됩니다."
     >
-      <Box maxWidth="360px">
-        <TreeSelect
-          label="소속 부서"
-          items={departments}
-          value={department}
-          onValueChange={(value) => {
-            setDepartment(value);
-            setChanges((count) => count + 1);
-          }}
-          helperText="상위 부서를 펼치거나 부서 이름으로 검색하세요."
-        />
-      </Box>
-      <p role="status" className="component-helper">
-        선택한 값: {department || "없음"} · 경로:{" "}
-        {pathOf(departments, department) ?? "없음"} · onValueChange {changes}회
-      </p>
-      <CodeBlock
-        language="tsx"
-        copy
-        aria-label="같은 이름의 부서 선택 예제 코드"
-        code={searchUsage}
-      />
+      <ExampleFrame language="tsx" label="같은 이름의 부서 선택 예제 코드" code={searchUsage}>
+        <Box maxWidth="360px">
+          <TreeSelect
+            label="소속 부서"
+            items={departments}
+            value={department}
+            onValueChange={(value) => {
+              setDepartment(value);
+              setChanges((count) => count + 1);
+            }}
+            helperText="상위 부서를 펼치거나 부서 이름으로 검색하세요."
+          />
+        </Box>
+        <p role="status" className="component-helper">
+          선택한 값: {department || "없음"} · 경로:{" "}
+          {pathOf(departments, department) ?? "없음"} · onValueChange {changes}회
+        </p>
+      </ExampleFrame>
     </Section>
   );
 }
@@ -126,40 +122,36 @@ function FormDemo() {
       title="폼 제출과 필수 검증"
       description="빈 값으로 제출하면 필수 오류를 표시하고 필드로 포커스를 옮깁니다. 제출값에는 선택한 항목의 고유 값만 들어가며, 초기화하면 처음 값과 펼침 상태로 돌아갑니다."
     >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          setSubmitted(String(new FormData(event.currentTarget).get("approver") ?? ""));
-        }}
-        onReset={() => setSubmitted(null)}
-      >
-        <Box display="grid" gap="var(--ids-space-04)" maxWidth="360px">
-          <TreeSelect
-            label="결재 부서"
-            name="approver"
-            items={departments}
-            required
-            clearable
-            defaultExpanded={["hq"]}
-            helperText="결재를 받을 부서를 선택하세요."
-          />
-          <Box display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
-            <Button type="submit">제출</Button>
-            <Button type="reset" variant="outline">
-              초기화
-            </Button>
+      <ExampleFrame language="tsx" label="TreeSelect 폼 제출 예제 코드" code={formUsage}>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSubmitted(String(new FormData(event.currentTarget).get("approver") ?? ""));
+          }}
+          onReset={() => setSubmitted(null)}
+        >
+          <Box display="grid" gap="var(--ids-space-04)" maxWidth="360px">
+            <TreeSelect
+              label="결재 부서"
+              name="approver"
+              items={departments}
+              required
+              clearable
+              defaultExpanded={["hq"]}
+              helperText="결재를 받을 부서를 선택하세요."
+            />
+            <Box display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
+              <Button type="submit">제출</Button>
+              <Button type="reset" variant="outline">
+                초기화
+              </Button>
+            </Box>
           </Box>
-        </Box>
-      </form>
-      <p role="status" className="component-helper">
-        제출한 approver 값: {submitted === null ? "아직 없음" : submitted}
-      </p>
-      <CodeBlock
-        language="tsx"
-        copy
-        aria-label="TreeSelect 폼 제출 예제 코드"
-        code={formUsage}
-      />
+        </form>
+        <p role="status" className="component-helper">
+          제출한 approver 값: {submitted === null ? "아직 없음" : submitted}
+        </p>
+      </ExampleFrame>
     </Section>
   );
 }
@@ -173,25 +165,21 @@ function SelectableParentsDemo() {
       title="상위 항목 선택"
       description="공지 대상처럼 본사 전체나 팀 하나를 모두 고를 수 있어야 하면 selectableParents를 켭니다. 이름을 누르면 선택하고, 오른쪽 화살표를 누르면 펼치거나 접습니다."
     >
-      <Box maxWidth="360px">
-        <TreeSelect
-          label="공지 대상"
-          items={departments}
-          selectableParents
-          value={scope}
-          onValueChange={setScope}
-          helperText="부서를 고르면 하위 팀까지 공지합니다."
-        />
-      </Box>
-      <p role="status" className="component-helper">
-        선택한 값: {scope || "없음"} · 경로: {pathOf(departments, scope) ?? "없음"}
-      </p>
-      <CodeBlock
-        language="tsx"
-        copy
-        aria-label="상위 항목 선택 예제 코드"
-        code={selectableParentsUsage}
-      />
+      <ExampleFrame language="tsx" label="상위 항목 선택 예제 코드" code={selectableParentsUsage}>
+        <Box maxWidth="360px">
+          <TreeSelect
+            label="공지 대상"
+            items={departments}
+            selectableParents
+            value={scope}
+            onValueChange={setScope}
+            helperText="부서를 고르면 하위 팀까지 공지합니다."
+          />
+        </Box>
+        <p role="status" className="component-helper">
+          선택한 값: {scope || "없음"} · 경로: {pathOf(departments, scope) ?? "없음"}
+        </p>
+      </ExampleFrame>
       <ul>
         <li>키보드로는 Enter나 Space로 선택하고 →와 ←로 펼치거나 접습니다.</li>
         <li>
@@ -211,26 +199,22 @@ function LongPathDemo() {
       title="긴 경로와 깊은 계층"
       description="좁은 필드에서는 상위 경로를 말줄임으로 줄이고 선택한 항목 이름을 남깁니다. 열면 선택 항목의 상위 가지가 펼쳐지고, 긴 이름은 팝업 안에서 어절 단위로 줄바꿈합니다."
     >
-      <Grid container columns={{ xs: 1, sm: 2 }} rowGap={24} columnGap={32}>
-        <Box maxWidth="220px">
+      <ExampleFrame language="tsx" label="긴 경로 TreeSelect 예제 코드" code={longPathUsage}>
+        <Grid container columns={{ xs: 1, sm: 2 }} rowGap={24} columnGap={32}>
+          <Box maxWidth="220px">
+            <TreeSelect
+              label="좁은 필드"
+              items={deepDepartments}
+              defaultValue="corp-cx-quality"
+            />
+          </Box>
           <TreeSelect
-            label="좁은 필드"
+            label="넓은 필드"
             items={deepDepartments}
             defaultValue="corp-cx-quality"
           />
-        </Box>
-        <TreeSelect
-          label="넓은 필드"
-          items={deepDepartments}
-          defaultValue="corp-cx-quality"
-        />
-      </Grid>
-      <CodeBlock
-        language="tsx"
-        copy
-        aria-label="긴 경로 TreeSelect 예제 코드"
-        code={longPathUsage}
-      />
+        </Grid>
+      </ExampleFrame>
     </Section>
   );
 }
@@ -242,38 +226,34 @@ function StatesDemo() {
       title="읽기 전용·비활성·오류"
       description="읽기 전용은 경로를 보여 주고 값을 제출하지만 팝업을 열지 않습니다. 비활성 필드는 제출하지 않습니다. 외부 오류는 Select와 같은 방식으로 표시하고 연결합니다."
     >
-      <Grid container columns={{ xs: 1, sm: 2 }} rowGap={24} columnGap={32}>
-        <TreeSelect
-          label="읽기 전용"
-          items={departments}
-          defaultValue="branch-ops"
-          readOnly
-        />
-        <TreeSelect
-          label="비활성"
-          items={departments}
-          defaultValue="hq-ops"
-          disabled
-        />
-        <TreeSelect
-          label="외부 오류"
-          items={departments}
-          error="선택한 부서의 결재자가 지정되지 않았습니다."
-          defaultValue="hq-finance"
-        />
-        <TreeSelect
-          label="채운 입력 영역"
-          items={departments}
-          variant="fill"
-          placeholder="부서 선택"
-        />
-      </Grid>
-      <CodeBlock
-        language="tsx"
-        copy
-        aria-label="TreeSelect 상태 예제 코드"
-        code={statesUsage}
-      />
+      <ExampleFrame language="tsx" label="TreeSelect 상태 예제 코드" code={statesUsage}>
+        <Grid container columns={{ xs: 1, sm: 2 }} rowGap={24} columnGap={32}>
+          <TreeSelect
+            label="읽기 전용"
+            items={departments}
+            defaultValue="branch-ops"
+            readOnly
+          />
+          <TreeSelect
+            label="비활성"
+            items={departments}
+            defaultValue="hq-ops"
+            disabled
+          />
+          <TreeSelect
+            label="외부 오류"
+            items={departments}
+            error="선택한 부서의 결재자가 지정되지 않았습니다."
+            defaultValue="hq-finance"
+          />
+          <TreeSelect
+            label="채운 입력 영역"
+            items={departments}
+            variant="fill"
+            placeholder="부서 선택"
+          />
+        </Grid>
+      </ExampleFrame>
     </Section>
   );
 }

@@ -7,6 +7,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { APIReference } from "./api-reference";
@@ -30,8 +31,9 @@ export function LinkPage() {
         title="문장 안의 링크"
         description="Link는 놓인 곳의 글자 크기와 굵기, 줄바꿈을 따릅니다. 색만으로 구분하지 않도록 밑줄을 함께 표시합니다. color에 inherit을 지정하면 글자색도 주변을 따릅니다."
       >
-        <SentenceLinkExample />
-        <CodeBlock code={sources["link/sentence"]} language="tsx" copy aria-label="문장 안의 링크 코드" />
+        <ExampleFrame language="tsx" label="문장 안의 링크 코드" code={sources["link/sentence"]}>
+          <SentenceLinkExample />
+        </ExampleFrame>
       </Section>
       <Section
         id="link-usage"
@@ -70,16 +72,18 @@ export function LinkPage() {
         title="표 안의 링크"
         description="행마다 링크가 반복되면 underline에 hover를 지정해 밑줄을 줄입니다. 마우스를 올리거나 키보드로 포커스하면 밑줄이 나타납니다."
       >
-        <TableLinkExample />
-        <CodeBlock code={sources["link/table"]} language="tsx" copy maxHeight={480} aria-label="표 안의 링크 코드" />
+        <ExampleFrame language="tsx" maxHeight={480} label="표 안의 링크 코드" code={sources["link/table"]}>
+          <TableLinkExample />
+        </ExampleFrame>
       </Section>
       <Section
         id="link-external"
         title="새 탭과 외부 링크"
         description="target이 _blank이면 아이콘을 표시하고 스크린 리더에 새 탭에서 열린다고 알립니다. 같은 탭에서 외부 사이트로 이동할 때는 showExternalIcon으로 아이콘만 표시합니다."
       >
-        <ExternalLinkExample />
-        <CodeBlock code={sources["link/external"]} language="tsx" copy aria-label="새 탭과 외부 링크 코드" />
+        <ExampleFrame language="tsx" label="새 탭과 외부 링크 코드" code={sources["link/external"]}>
+          <ExternalLinkExample />
+        </ExampleFrame>
         <ul>
           <li>아이콘은 링크의 마지막 글자, 뒤에 붙는 조사와 같은 줄에 놓입니다.</li>
           <li>작성하던 내용을 잃을 수 있거나 두 화면을 비교해야 할 때만 새 탭에서 엽니다.</li>

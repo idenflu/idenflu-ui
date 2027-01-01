@@ -1,5 +1,6 @@
-import { Alert, AlertDescription, AlertTitle, CodeBlock } from "@idenflu/idf-ui-react";
+import { Alert, AlertDescription, AlertTitle } from "@idenflu/idf-ui-react";
 import { ExampleCode } from "../../../components/ExampleCode";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { APIReference, KeyboardReference } from "./api-reference";
@@ -24,14 +25,9 @@ export function KanbanBoardPage() {
         title="상태별로 작업 옮기기"
         description="카드를 끌어 다른 열로 옮기거나 열 안에서 순서를 바꿉니다. 터치 화면에서는 카드의 손잡이를 끕니다. 끌기 어려우면 이동 메뉴를 사용하세요. 담당자는 카드에 보이는 이름을 눌러 바꿉니다."
       >
-        <WorkOrderBoard />
-        <CodeBlock
-          language="tsx"
-          copy
-          maxHeight={320}
-          aria-label="상태별로 작업 옮기기 코드"
-          code={sources["kanban-board/work-orders"]}
-        />
+        <ExampleFrame language="tsx" maxHeight={320} label="상태별로 작업 옮기기 코드" code={sources["kanban-board/work-orders"]}>
+          <WorkOrderBoard />
+        </ExampleFrame>
       </Section>
       <Section
         id="kanban-board-usage-guide"
@@ -78,7 +74,9 @@ export function KanbanBoardPage() {
         title="업무 보드"
         description="필터, 정렬, 가로 묶기와 상세 수정, 일괄 변경, 실행 취소를 한 화면에 모은 예제입니다. 카드 제목을 누르면 상세 화면을 열고, ‘여러 장 선택’을 누르면 카드를 골라 한 번에 바꿉니다."
       >
-        <TaskBoard />
+        <ExampleCode id="kanban-board-tasks-code" title="업무 보드 전체 코드" code={sources["kanban-board/task-board"]}>
+          <TaskBoard />
+        </ExampleCode>
         <ul>
           <li>
             <strong>필터</strong> · 화면에 보일 카드는 filterCard로 정합니다. 숨긴 카드도 열의 최대
@@ -118,18 +116,15 @@ export function KanbanBoardPage() {
             규칙이 기대는 ‘완료’ 열은 locked로 이름과 삭제를 막습니다.
           </li>
         </ul>
-        <ExampleCode
-          id="kanban-board-tasks-code"
-          title="업무 보드 전체 코드"
-          code={sources["kanban-board/task-board"]}
-        />
       </Section>
       <Section
         id="kanban-board-rules"
         title="이동 제한과 빈 열"
         description="‘라벨 용지 20롤’을 ‘발주’로 옮겨 보세요. 옮길 수 없는 이유를 열과 이동 메뉴에 표시합니다. ‘승인 대기’에는 두 장까지만 둘 수 있습니다."
       >
-        <PurchaseRules />
+        <ExampleFrame language="tsx" maxHeight={320} label="이동 제한과 빈 열 코드" code={sources["kanban-board/rules"]}>
+          <PurchaseRules />
+        </ExampleFrame>
         <ul>
           <li>
             열에 limit을 지정하면 제목 아래에 찬 정도를 표시합니다. 자리가 얼마 남지 않으면 ‘1장 더
@@ -150,20 +145,15 @@ export function KanbanBoardPage() {
           </li>
           <li>카드가 없는 열에도 놓을 수 있습니다.</li>
         </ul>
-        <CodeBlock
-          language="tsx"
-          copy
-          maxHeight={320}
-          aria-label="이동 제한과 빈 열 코드"
-          code={sources["kanban-board/rules"]}
-        />
       </Section>
       <Section
         id="kanban-board-save"
         title="저장 실패와 복구"
         description="카드를 옮기거나 담당자를 바꾸면 요청이 실패해 이전 상태로 돌아갑니다. ‘저장 실패 재현’을 끄고 다시 시도하면 저장합니다."
       >
-        <SaveWithRecovery />
+        <ExampleFrame language="tsx" maxHeight={320} label="저장 실패와 복구 코드" code={sources["kanban-board/save"]}>
+          <SaveWithRecovery />
+        </ExampleFrame>
         <ul>
           <li>
             변경을 먼저 화면에 적용하고 저장합니다. 저장하는 카드에는 busy를 지정해 다음 변경을
@@ -181,13 +171,6 @@ export function KanbanBoardPage() {
             이를 알립니다.
           </li>
         </ul>
-        <CodeBlock
-          language="tsx"
-          copy
-          maxHeight={320}
-          aria-label="저장 실패와 복구 코드"
-          code={sources["kanban-board/save"]}
-        />
       </Section>
       <Section
         id="kanban-board-many-cards"
@@ -195,7 +178,9 @@ export function KanbanBoardPage() {
         title="많은 카드"
         description="카드 1,500장 가운데 보이는 카드만 렌더링합니다. 열을 스크롤하거나 카드를 잡고 End를 눌러 끝까지 옮겨 보세요."
       >
-        <ManyCards />
+        <ExampleCode id="kanban-board-many-cards-code" title="많은 카드 전체 코드" code={sources["kanban-board/many-cards"]}>
+          <ManyCards />
+        </ExampleCode>
         <ul>
           <li>
             virtualized를 지정하면 보드의 높이가 정해지고 열마다 따로 스크롤합니다. style이나
@@ -214,11 +199,6 @@ export function KanbanBoardPage() {
             새로 만들면 모든 카드를 다시 계산합니다.
           </li>
         </ul>
-        <ExampleCode
-          id="kanban-board-many-cards-code"
-          title="많은 카드 전체 코드"
-          code={sources["kanban-board/many-cards"]}
-        />
       </Section>
       <APIReference />
       <KeyboardReference />

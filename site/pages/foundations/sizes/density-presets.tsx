@@ -1,6 +1,7 @@
 import * as React from 'react';
-import { Button, CodeBlock, DataGrid, Grid, Segmented, Select, TextField } from '@idenflu/idf-ui-react';
+import { Button, DataGrid, Grid, Segmented, Select, TextField } from '@idenflu/idf-ui-react';
 import { createDensityCss, createThemeCss, type ScreenDensity } from '@idenflu/idf-ui-react/theme';
+import { ExampleFrame } from '../../../components/ExampleFrame';
 import { Section } from '../../../components/Section';
 
 // A color-only brand. Heights and spacing stay with the screen density.
@@ -52,47 +53,48 @@ function DensityPanel({ title, initialBrand, initialDensity }: { title: string; 
   return (
     <section aria-label={title} data-density-panel className="site-stack" style={{ minWidth: 0 }}>
       <h3 className="site-example-title">{title}</h3>
-      <Segmented label={title + ' 브랜드'} options={brandOptions} value={brandName} onValueChange={setBrandName} />
-      <Segmented label={title + ' 밀도'} options={densityOptions} value={density} onValueChange={(value) => setDensity(value as ScreenDensity)} />
-      <div
-        data-density-area
-        data-brand={brandName === 'default' ? undefined : brandName}
-        data-screen-density={density}
-        style={{ display: 'grid', gap: 'var(--ids-space-03)', gridTemplateColumns: 'minmax(0, 1fr)', padding: 'var(--ids-space-04)', background: 'var(--ids-canvas)', color: 'var(--ids-text)' }}
-      >
-        <form
-          noValidate
-          style={{ display: 'grid', gap: 'var(--ids-space-03)', gridTemplateColumns: 'minmax(0, 1fr)' }}
-          onSubmit={(event) => {
-            event.preventDefault();
-            setFailed(!name.trim());
-            setSaved(name.trim() ? `${name.trim()} 저장` : '');
-          }}
+      <ExampleFrame language="tsx" maxHeight={320} label={title + ' 설정 코드'} code={settingsCode(brandName, density)}>
+        <Segmented label={title + ' 브랜드'} options={brandOptions} value={brandName} onValueChange={setBrandName} />
+        <Segmented label={title + ' 밀도'} options={densityOptions} value={density} onValueChange={(value) => setDensity(value as ScreenDensity)} />
+        <div
+          data-density-area
+          data-brand={brandName === 'default' ? undefined : brandName}
+          data-screen-density={density}
+          style={{ display: 'grid', gap: 'var(--ids-space-03)', gridTemplateColumns: 'minmax(0, 1fr)', padding: 'var(--ids-space-04)', background: 'var(--ids-canvas)', color: 'var(--ids-text)' }}
         >
-          <TextField
-            label="외부 협력사와 함께 확인할 프로젝트 이름"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            error={failed && !name.trim() ? '프로젝트 이름을 입력해 주세요.' : undefined}
+          <form
+            noValidate
+            style={{ display: 'grid', gap: 'var(--ids-space-03)', gridTemplateColumns: 'minmax(0, 1fr)' }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              setFailed(!name.trim());
+              setSaved(name.trim() ? `${name.trim()} 저장` : '');
+            }}
+          >
+            <TextField
+              label="외부 협력사와 함께 확인할 프로젝트 이름"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              error={failed && !name.trim() ? '프로젝트 이름을 입력해 주세요.' : undefined}
+            />
+            <Select label="진행 상태" options={statusOptions} defaultValue="active" />
+            <Button type="submit">저장</Button>
+            <p className="site-caption" role="status">{saved}</p>
+          </form>
+          <DataGrid
+            label={title + ' 프로젝트'}
+            rows={rows}
+            columns={[
+              { id: 'name', header: '프로젝트', accessor: (row) => row.name },
+              { id: 'owner', header: '담당자', accessor: (row) => row.owner },
+            ]}
+            getRowId={(row) => row.id}
+            selectable
+            defaultSelectedRowIds={['spring']}
+            pagination={false}
           />
-          <Select label="진행 상태" options={statusOptions} defaultValue="active" />
-          <Button type="submit">저장</Button>
-          <p className="site-caption" role="status">{saved}</p>
-        </form>
-        <DataGrid
-          label={title + ' 프로젝트'}
-          rows={rows}
-          columns={[
-            { id: 'name', header: '프로젝트', accessor: (row) => row.name },
-            { id: 'owner', header: '담당자', accessor: (row) => row.owner },
-          ]}
-          getRowId={(row) => row.id}
-          selectable
-          defaultSelectedRowIds={['spring']}
-          pagination={false}
-        />
-      </div>
-      <CodeBlock code={settingsCode(brandName, density)} language="tsx" copy maxHeight={320} aria-label={title + ' 설정 코드'} />
+        </div>
+      </ExampleFrame>
     </section>
   );
 }

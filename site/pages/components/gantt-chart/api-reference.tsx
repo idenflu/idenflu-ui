@@ -5,7 +5,7 @@ import { ClassNamesTable, StateTable } from "../style-target-tables";
 export function APIReference() {
   return (
     <Section
-      id="gantt-chart-api"
+      id="gantt-chart-api" part="React API"
       numbered={false}
       title="GanttChart API"
       description="작업마다 한 행을 만들고 시간 축에 막대를 놓습니다. 날짜는 시간대가 없는 하루 단위로 계산합니다."
@@ -224,7 +224,7 @@ export function APIReference() {
 export function KeyboardReference() {
   return (
     <Section
-      id="gantt-chart-keyboard"
+      id="gantt-chart-keyboard" part="동작과 스타일"
       numbered={false}
       title="키보드"
       description="Tab으로 작업 목록에 한 번 들어갑니다. 선택한 작업이 있으면 그 작업에서 시작합니다."

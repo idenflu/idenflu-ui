@@ -197,10 +197,10 @@ test('disabled chips have a separate section and reject interaction', {tag:['@th
   await expect(remove).toBeDisabled();
   await expect(section(page, '선택 칩').getByRole('group', {name:'분야 필터'}).getByRole('button')).toHaveCount(3);
 
-  // Tab skips the three disabled chips: the color code is followed by the disabled section's code.
+  // Tab skips the three disabled chips: the color code is followed by the disabled section's code actions.
   await section(page, '색상').getByRole('region', {name:'색상 코드', exact:true}).focus();
   await page.keyboard.press('Tab');
-  await expect(examples.getByRole('button', {name:'코드 복사', exact:true})).toBeFocused();
+  await expect(examples.locator('.site-example-actions').getByRole('button').first()).toBeFocused();
 });
 
 test('pill chips keep their shape when selected using the keyboard', {tag:'@theme'}, async ({page}) => {

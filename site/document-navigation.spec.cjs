@@ -91,6 +91,10 @@ test('brand, overview cards and document links use the theme before and after na
   }
   await page.locator('main').focus();
   await page.keyboard.press('Tab');
+  await expect(page.locator('.overview-live header a')).toBeFocused();
+  // The interactive order example now precedes the cards. Enter the cards from the keyboard.
+  await cards.nth(1).focus();
+  await page.keyboard.press('Shift+Tab');
   await expect(card).toBeFocused();
   await expect(card).toHaveCSS('outline-color', focus);
   await expect(card).toHaveCSS('outline-style', 'solid');

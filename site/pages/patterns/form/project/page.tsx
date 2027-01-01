@@ -64,8 +64,9 @@ const errorRules = [
 export function ProjectFormPage() {
   return <>
     <Section id="form-project" title="프로젝트 등록" description="비워 둔 채 제출하면 오류 요약에 고칠 항목이 모입니다. 다음 서버 응답을 저장 실패로 바꿔 입력이 남아 있는지, 다시 제출할 수 있는지도 확인하세요.">
-      <ProjectPattern />
-      <ExampleCode id="form-project-code" title="프로젝트 등록 전체 코드" code={completeExamples["patterns/form/project"]} />
+      <ExampleCode id="form-project-code" title="프로젝트 등록 전체 코드" code={completeExamples["patterns/form/project"]}>
+        <ProjectPattern />
+      </ExampleCode>
     </Section>
     <Section id="form-project-usage" numbered={false} title="사용 기준" description="무엇이 잘못됐는지에 따라 오류를 표시할 위치와 복구 방법을 나눕니다.">
       <TableContainer label="오류 종류별 표시와 복구">
@@ -103,12 +104,14 @@ export function ProjectFormPage() {
       </ul>
     </Section>
     <Section id="form-password" numbered={false} title="비밀번호 변경" description="새 비밀번호와 확인값을 맞춘 뒤 새 비밀번호만 고치면 확인값도 다시 검사합니다.">
-      <PasswordPattern />
-      <ExampleCode id="form-password-code" title="비밀번호 변경 전체 코드" code={completeExamples["patterns/form/password"]} />
+      <ExampleCode id="form-password-code" title="비밀번호 변경 전체 코드" code={completeExamples["patterns/form/password"]}>
+        <PasswordPattern />
+      </ExampleCode>
     </Section>
     <Section id="form-booking" numbered={false} title="일정 예약" description="2026-12-30을 제출하면 그사이 마감된 날짜로 거절됩니다. 다른 입력은 유지되고 날짜로 포커스가 이동합니다.">
-      <BookingPattern />
-      <ExampleCode id="form-booking-code" title="일정 예약 전체 코드" code={completeExamples["patterns/form/booking"]} />
+      <ExampleCode id="form-booking-code" title="일정 예약 전체 코드" code={completeExamples["patterns/form/booking"]}>
+        <BookingPattern />
+      </ExampleCode>
     </Section>
   </>;
 }

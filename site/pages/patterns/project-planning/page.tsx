@@ -78,7 +78,9 @@ export function ProjectPlanningPage() {
       title="내보내기와 인쇄"
       description="화면을 캡처하지 않고 같은 데이터로 출력용 그림을 새로 그립니다. 스크롤해 가려진 부분도 모두 들어가고 다크 테마에서도 흰 배경으로 만듭니다."
     >
-      <PlanningExportExample />
+      <ExampleCode id="project-planning-export-code" title="간트 차트와 보드 내보내기 전체 코드" code={completeExamples["patterns/project-planning/export"]}>
+        <PlanningExportExample />
+      </ExampleCode>
       <ul>
         <li>조건에 맞는 작업만 내보냅니다. 간트 차트는 현재 배율로, 보드는 접은 열까지 그립니다.</li>
         <li>간트 차트는 ganttPages에 tasks를, 보드는 boardPages에 columns와 cards를 전달합니다. 이미지에는 React 요소를 넣을 수 없으므로 renderCard의 내용은 describe에서 글로 적습니다.</li>
@@ -86,7 +88,6 @@ export function ProjectPlanningPage() {
         <li>앱 안의 브라우저처럼 다운로드나 인쇄를 막는 환경에서는 파일이 저장되지 않을 수 있습니다. 웹 페이지는 저장 완료를 알 수 없어 ‘다운로드를 요청했다’고 안내합니다.</li>
       </ul>
       <RuleTable label="형식별 내용과 한계" head={["형식", "내용", "한계"]} rows={outputs} />
-      <ExampleCode id="project-planning-export-code" title="간트 차트와 보드 내보내기 전체 코드" code={completeExamples["patterns/project-planning/export"]} />
     </Section>
     <Section
       id="project-planning-storage"

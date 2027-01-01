@@ -71,6 +71,28 @@ test('ten layouts are compared side by side with a schematic, their parts and th
   await section.screenshot({path:info.outputPath('compositions.png')});
 });
 
+test('opening a layout stands out over its code without a filled button, and closing returns to it', {tag:['@mobile','@theme']}, async ({page}) => {
+  await page.goto(overview);
+  const buttons = page.locator('#patterns-overview-compositions').getByRole('button');
+  await expect(buttons).toHaveCount(compositions.length * 2);
+  await page.mouse.move(0, 0);
+  for (const button of await buttons.all()) await expect(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const item = compositions[0];
+  const open = openButton(page, item), code = openButton(page, item, '코드 보기');
+  // The first action has an edge. The second one has neither an edge nor the same color.
+  const look = button => button.evaluate(node => [getComputedStyle(node).boxShadow, getComputedStyle(node).color]);
+  const [openLook, codeLook] = [await look(open), await look(code)];
+  expect(openLook[0]).not.toBe('none');
+  expect(codeLook[0]).not.toBe(openLook[0]);
+  expect(codeLook[1]).not.toBe(openLook[1]);
+  for (const button of [open, code]) {
+    await button.click();
+    await viewer(page, item.title).getByRole('button', {name:'전체 화면 닫기', exact:true}).click();
+    await expect(page.locator('.composition-viewer')).toHaveCount(0);
+    await expect(button).toBeFocused();
+  }
+});
+
 test('a card address and the document search lead to one layout', {tag:'@mobile'}, async ({page, isMobile}) => {
   const {id, title} = compositions[7];
   await page.goto(`${overview}?section=${id}`);

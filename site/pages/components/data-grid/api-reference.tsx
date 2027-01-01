@@ -362,7 +362,7 @@ export function FilterGrid() {
 
 export function DataGridReference() {
   return <>
-    <Section id="data-grid-props" title="속성 · DataGridProps<T>" className="site-grid-reference" description="필수 데이터부터 상태·표시·내보내기까지 실제 지원하는 속성입니다. 이벤트 콜백의 타입과 연결 방법은 아래 이벤트 표에서 확인하세요.">
+    <Section id="data-grid-props" part="React API" title="속성 · DataGridProps<T>" className="site-grid-reference" description="필수 데이터부터 상태·표시·내보내기까지 실제 지원하는 속성입니다. 이벤트 콜백의 타입과 연결 방법은 아래 이벤트 표에서 확인하세요.">
       <p className="site-grid-reference-notes">기본값이 undefined인 선택 속성은 생략할 수 있습니다. 제어 속성은 부모 값이 우선하고, default 속성은 최초 비제어 상태에만 적용됩니다. ref는 그리드의 루트 div를 가리킵니다.</p>
       <p className="site-grid-reference-notes">{publicAPINote}</p>
       <PropertyTable title="데이터와 조회 상태" contracts="DataGrid<T>" rows={dataProps} />
@@ -587,7 +587,7 @@ const filters: DataGridFilters = {
       <CodeExample title="제어 상태와 숫자 셀 편집">{controlledExample}</CodeExample>
     </Section>
 
-    <Section id="data-grid-styles" title="스타일과 표시 사용자화" className="site-grid-reference" description="레이아웃은 지원 속성으로 지정하고, 세부 표현은 className과 classNames에 앱의 클래스를 전달해 바꿉니다.">
+    <Section id="data-grid-styles" part="동작과 스타일" title="스타일과 표시 사용자화" className="site-grid-reference" description="레이아웃은 지원 속성으로 지정하고, 세부 표현은 className과 classNames에 앱의 클래스를 전달해 바꿉니다.">
       <DetailTable title="스타일을 지정하는 지원 API" rows={[
         ['className', '그리드 바깥 요소에 클래스를 추가합니다. DataGridProps는 일반 div 속성을 상속하지 않으므로 style 대신 이 클래스에 CSS를 작성합니다.'],
         ['classNames', '안쪽 영역에 클래스를 추가합니다. 키와 붙는 요소는 아래 표에서 확인하세요.'],

@@ -1,4 +1,4 @@
-import { CodeBlock } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { APIReference, KeyboardReference } from "./api-reference";
@@ -14,14 +14,9 @@ export function ImageViewerPage() {
         title="이미지 열어 보기"
         description="이미지를 누르면 화면 전체에 엽니다. 휠이나 두 손가락으로 확대하고 끌어서 옮깁니다. 이전·다음 버튼, ←·→ 키, 옆으로 밀기로 이미지를 넘깁니다."
       >
-        <InspectionImages />
-        <CodeBlock
-          language="tsx"
-          copy
-          maxHeight={320}
-          aria-label="이미지 열어 보기 코드"
-          code={sources["image-viewer/gallery"]}
-        />
+        <ExampleFrame language="tsx" maxHeight={320} label="이미지 열어 보기 코드" code={sources["image-viewer/gallery"]}>
+          <InspectionImages />
+        </ExampleFrame>
       </Section>
       <Section
         id="image-viewer-usage-guide"
@@ -59,7 +54,9 @@ export function ImageViewerPage() {
         title="FileUpload로 고른 이미지 보기"
         description="이미지를 여러 장 고른 뒤 ‘이미지 보기’를 누릅니다. 고른 파일은 이 브라우저 안에서만 읽고 어디에도 전송하지 않습니다."
       >
-        <PhotoAttachment />
+        <ExampleFrame language="tsx" maxHeight={320} label="첨부한 이미지 보기 코드" code={sources["image-viewer/file-upload"]}>
+          <PhotoAttachment />
+        </ExampleFrame>
         <ul>
           <li>
             File을 src에 그대로 전달합니다. 로컬 주소는 이미지를 표시할 때 만들고, 다른
@@ -74,20 +71,15 @@ export function ImageViewerPage() {
             표시할 수 없습니다.’로 안내하고, 서버에서도 형식을 다시 검사합니다.
           </li>
         </ul>
-        <CodeBlock
-          language="tsx"
-          copy
-          maxHeight={320}
-          aria-label="첨부한 이미지 보기 코드"
-          code={sources["image-viewer/file-upload"]}
-        />
       </Section>
       <Section
         id="image-viewer-download"
         title="원본 다운로드"
         description="송장을 열고 다운로드 버튼을 두 번 눌러 보세요. 이 예제는 첫 요청이 실패해 오류를 안내하고, 다시 누르면 성공합니다. 실제 파일은 내려받지 않습니다."
       >
-        <PrivateOriginal />
+        <ExampleFrame language="tsx" maxHeight={320} label="원본 다운로드 코드" code={sources["image-viewer/download"]}>
+          <PrivateOriginal />
+        </ExampleFrame>
         <ul>
           <li>
             downloadable만 지정하면 원본을 내려받아 name으로 저장합니다. 화면에 줄인 이미지를
@@ -103,13 +95,6 @@ export function ImageViewerPage() {
             권한 확인이 필요한 원본은 onDownload에서 요청합니다.
           </li>
         </ul>
-        <CodeBlock
-          language="tsx"
-          copy
-          maxHeight={320}
-          aria-label="원본 다운로드 코드"
-          code={sources["image-viewer/download"]}
-        />
       </Section>
       <Section
         id="image-viewer-safety"

@@ -62,7 +62,7 @@ test('former form documents open their example, and a shared code address opens 
     await expect(page).toHaveURL(`${base}${route}?section=${section}-code-title`);
     const code = page.locator(`#${section}-code-title`);
     await expect(code).toBeFocused();
-    await expect(code).toHaveAttribute('open', '');
+    await expect(code).toHaveAttribute('data-code-open', '');
     // Shared links must leave the code title below the sticky header.
     await expect.poll(() => code.evaluate(item =>
       item.getBoundingClientRect().top - document.querySelector('.docs-topbar').getBoundingClientRect().bottom

@@ -178,10 +178,9 @@ test('booking summary reaches the attendance radio group and keeps choices throu
 test('project and booking copy code includes the error summary, form error and mock server', async ({page}) => {
   await page.goto('/index.html#/patterns/form/project');
   for (const [route, title, server] of [['project', '프로젝트 등록', 'saveProject'], ['booking', '일정 예약', 'saveBooking']]) {
-    // The code starts closed below its example.
     const code = page.getByRole('region', {name:`${title} 전체 코드`, exact:true});
-    await expect(code).toHaveCount(0);
-    await page.locator(`#form-${route}-code-title > summary`).click();
+    await expect(page.locator(`#form-${route}-code-title`)).toHaveAttribute('data-code-open', '');
+    await expect(code).toBeVisible();
     for (const text of ['function useServerForm(', 'function ErrorSummary(', 'function FormFailure(', 'aria-describedby={describedBy}', `function ${server}(`]) {
       await expect(code, `${route}: ${text}`).toContainText(text);
     }

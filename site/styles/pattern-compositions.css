@@ -82,27 +82,53 @@
   & > .idenflu-ui-section-content {
     margin-top: var(--ids-space-04);
   }
-  /* The title link covers its card, so blank space opens the document too. */
   & .pattern-card {
-    position: relative;
     padding: var(--ids-space-04);
+  }
+}
 
-    &:hover {
-      border-color: var(--ids-primary);
-    }
-    & a::after {
+/*
+ * Linked cards of the pattern and template overviews. The title link covers its card, so blank
+ * space opens the document too. The title keeps the text color until the card is pointed at or
+ * focused. The focus ring is on the card itself, so a card that clips its contents still shows it.
+ */
+.pattern-card {
+  position: relative;
+
+  & h3 a {
+    color: var(--ids-text);
+    text-decoration: none;
+    text-underline-offset: 0.2em;
+
+    &::after {
       content: "";
       position: absolute;
       inset: 0;
-      border-radius: var(--ids-control-radius);
     }
-    & a:focus-visible {
+    &:focus-visible {
       outline: none;
     }
-    & a:focus-visible::after {
-      outline: 2px solid var(--ids-focus);
-      outline-offset: 2px;
+  }
+  &:is(:hover, :has(a:focus-visible)) {
+    border-color: var(--ids-primary);
+
+    & h3 a {
+      color: var(--ids-text-accent);
+      text-decoration: underline;
     }
+  }
+  &:has(a:focus-visible) {
+    outline: 2px solid var(--ids-focus);
+    outline-offset: 2px;
+  }
+}
+/* Without a pointer to hover with, an arrow after the title tells that the card opens something. */
+@media (hover: none) {
+  .pattern-card h3::after {
+    content: "→";
+    content: "→" / "";
+    margin-inline-start: var(--ids-space-01);
+    color: var(--ids-text-accent);
   }
 }
 

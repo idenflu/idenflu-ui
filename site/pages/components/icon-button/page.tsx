@@ -1,6 +1,7 @@
 import * as React from 'react';
-import { Button, CodeBlock, IconButton } from '@idenflu/idf-ui-react';
+import { Button, IconButton } from '@idenflu/idf-ui-react';
 import { PlusIcon, SettingsIcon, BookmarkFillIcon, BookmarkIcon, RotateIcon, InfoIcon, TrashIcon } from '@idenflu/idf-ui-react/icons';
+import { ExampleFrame } from '../../../components/ExampleFrame';
 import { Section } from '../../../components/Section';
 import { ExampleSource } from '../../../components/ExampleSource';
 import { IconButtonKeyboardReference, IconButtonReference } from './api-reference';
@@ -15,17 +16,18 @@ export function IconButtonDemos() {
 
   return <>
     <Section id="icon-button-sizes" title="아이콘 전용 버튼" description="label은 버튼의 접근 가능한 이름입니다. tooltip만 추가하면 label을 툴팁으로 보여 주고, 다른 안내가 필요하면 tooltip에 내용을 지정합니다. 위치와 표시·숨김 지연도 설정할 수 있습니다.">
-      <div className="site-convenience-icon-sizes">{(['sm', 'md', 'lg'] as const).map(size => <div key={size} className="site-convenience-icon-sample">
-        <IconButton label={`${size.toUpperCase()} 설정`} tooltip size={size} onClick={() => setFeedback(`${size.toUpperCase()} 설정 버튼을 눌렀습니다.`)}><SettingsIcon /></IconButton>
-        <span className="site-caption">{size.toUpperCase()}</span>
-      </div>)}</div>
-      <div className="site-row">{(['top', 'bottom', 'left', 'right'] as const).map(placement => <IconButton key={placement} tooltipPlacement={placement} label={`${placement} 설정`} tooltip><SettingsIcon /></IconButton>)}</div>
-      <div className="site-row">
-        <IconButton label="지연 툴팁 설정" tooltip="표시 500ms, 숨김 300ms" tooltipPlacement="bottom"
-          tooltipEnterDelay={500} tooltipLeaveDelay={300}><SettingsIcon /></IconButton>
-      </div>
-      <p role="status" className="component-helper">{feedback}</p>
-      <CodeBlock code={sizeCode} language="tsx" copy aria-label="아이콘 전용 버튼 예제 코드" />
+      <ExampleFrame layout="center" language="tsx" label="아이콘 전용 버튼 예제 코드" code={sizeCode}>
+        <div className="site-convenience-icon-sizes">{(['sm', 'md', 'lg'] as const).map(size => <div key={size} className="site-convenience-icon-sample">
+          <IconButton label={`${size.toUpperCase()} 설정`} tooltip size={size} onClick={() => setFeedback(`${size.toUpperCase()} 설정 버튼을 눌렀습니다.`)}><SettingsIcon /></IconButton>
+          <span className="site-caption">{size.toUpperCase()}</span>
+        </div>)}</div>
+        <div className="site-row">{(['top', 'bottom', 'left', 'right'] as const).map(placement => <IconButton key={placement} tooltipPlacement={placement} label={`${placement} 설정`} tooltip><SettingsIcon /></IconButton>)}</div>
+        <div className="site-row">
+          <IconButton label="지연 툴팁 설정" tooltip="표시 500ms, 숨김 300ms" tooltipPlacement="bottom"
+            tooltipEnterDelay={500} tooltipLeaveDelay={300}><SettingsIcon /></IconButton>
+        </div>
+        <p role="status" className="component-helper">{feedback}</p>
+      </ExampleFrame>
     </Section>
     <Section id="icon-button-usage-guide" numbered={false} title="사용 기준" description="공간이 좁은 도구 모음이나 표의 행 동작처럼 아이콘만으로 의미가 전달되는 반복 동작에 IconButton을 사용합니다.">
       <ul>
@@ -38,22 +40,24 @@ export function IconButtonDemos() {
     </Section>
     <IconButtonPlaygroundDemos />
     <Section id="icon-button-appearance" numbered={false} title="외형" description="variant와 color는 Button과 같은 값을 사용합니다. 기본값은 배경이 없는 ghost와 secondary입니다. 옆의 버튼보다 눈에 띄어야 하지만 화면의 주요 동작은 아니라면 옅은 배경의 soft를 사용합니다. secondary의 soft는 default와 모양이 같습니다. 선택된 행처럼 --ids-surface-selected를 칠한 영역에서는 outline을 사용합니다.">
-      {appearances.map(({ color, label, icon: ActionIcon }) => <div key={color} className="site-row" data-icon-button-color={color}>
-        {(['default', 'soft', 'outline', 'ghost'] as const).map(variant => <IconButton key={variant} variant={variant} color={color} label={`${label} ${variant}`} tooltip={variant}><ActionIcon /></IconButton>)}
-      </div>)}
-      <CodeBlock code={appearanceCode} language="tsx" copy aria-label="아이콘 버튼 외형 예제 코드" />
+      <ExampleFrame layout="center" language="tsx" label="아이콘 버튼 외형 예제 코드" code={appearanceCode}>
+        {appearances.map(({ color, label, icon: ActionIcon }) => <div key={color} className="site-row" data-icon-button-color={color}>
+          {(['default', 'soft', 'outline', 'ghost'] as const).map(variant => <IconButton key={variant} variant={variant} color={color} label={`${label} ${variant}`} tooltip={variant}><ActionIcon /></IconButton>)}
+        </div>)}
+      </ExampleFrame>
     </Section>
     <Section id="icon-button-states" title="툴팁과 선택 상태" description="북마크를 저장하면 아이콘이 Fill로 채워지고 해제하거나 초기화하면 Outline으로 돌아옵니다. 자세히 보기를 펼칠 수 있습니다. 비활성 버튼과 ref로 포커스를 이동하는 동작도 확인할 수 있습니다.">
-      <div className="site-row">
-        <IconButton ref={bookmarkRef} label="북마크" variant="outline" aria-pressed={bookmarked} onClick={() => setBookmarked(value => !value)}>{bookmarked ? <BookmarkFillIcon /> : <BookmarkIcon />}</IconButton>
-        <IconButton label="북마크 초기화" tooltip={<span>저장한 북마크를 해제합니다.</span>} onClick={() => setBookmarked(false)}><RotateIcon /></IconButton>
-        <IconButton label="자세히 보기" aria-expanded={details} aria-controls={detailsId} onClick={() => setDetails(value => !value)}><InfoIcon /></IconButton>
-        <IconButton label="삭제할 항목 없음" disabled><TrashIcon /></IconButton>
-        <Button variant="outline" onClick={() => bookmarkRef.current?.focus()}>북마크로 포커스</Button>
-      </div>
-      <p role="status" className="component-helper">{bookmarked ? '북마크 저장됨' : '북마크 해제됨'}</p>
-      <p id={detailsId} hidden={!details} className="component-helper">북마크로 자주 찾는 항목을 저장합니다. 아이콘 모양과 aria-pressed를 함께 갱신합니다.</p>
-      <ExampleSource id="icon-button-bookmark-example" title="접근 가능한 북마크와 도구 버튼" code={iconButtonCode} />
+      <ExampleSource layout="center" id="icon-button-bookmark-example" title="접근 가능한 북마크와 도구 버튼" code={iconButtonCode}>
+        <div className="site-row">
+          <IconButton ref={bookmarkRef} label="북마크" variant="outline" aria-pressed={bookmarked} onClick={() => setBookmarked(value => !value)}>{bookmarked ? <BookmarkFillIcon /> : <BookmarkIcon />}</IconButton>
+          <IconButton label="북마크 초기화" tooltip={<span>저장한 북마크를 해제합니다.</span>} onClick={() => setBookmarked(false)}><RotateIcon /></IconButton>
+          <IconButton label="자세히 보기" aria-expanded={details} aria-controls={detailsId} onClick={() => setDetails(value => !value)}><InfoIcon /></IconButton>
+          <IconButton label="삭제할 항목 없음" disabled><TrashIcon /></IconButton>
+          <Button variant="outline" onClick={() => bookmarkRef.current?.focus()}>북마크로 포커스</Button>
+        </div>
+        <p role="status" className="component-helper">{bookmarked ? '북마크 저장됨' : '북마크 해제됨'}</p>
+        <p id={detailsId} hidden={!details} className="component-helper">북마크로 자주 찾는 항목을 저장합니다. 아이콘 모양과 aria-pressed를 함께 갱신합니다.</p>
+      </ExampleSource>
     </Section>
     <IconButtonReference />
     <IconButtonKeyboardReference />

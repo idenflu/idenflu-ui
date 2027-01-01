@@ -146,7 +146,7 @@ function SearchPalette({ documents, input, initialQuery, onSelect }: {
 
 export type DocumentSearchHandle = {
   /** Opens the search with a query already entered elsewhere, such as in the menu filter. */
-  open: (query: string) => void;
+  open: (query?: string) => void;
 };
 
 /** The search button in the top bar and its dialog, also opened with / or ⌘K and Ctrl+K. */
@@ -165,7 +165,7 @@ export const DocumentSearch = React.forwardRef<DocumentSearchHandle, {
   React.useImperativeHandle(ref, () => ({
     open: (query) => {
       // The dialog returns focus here, because the control that asked may be in the closed mobile menu.
-      trigger.current?.focus();
+      if (query !== undefined) trigger.current?.focus();
       show(query);
     },
   }), []);

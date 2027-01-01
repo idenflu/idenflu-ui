@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const { expectIcon } = require('./tests/icon-shapes.cjs');
 
 // Demo results, excluding the copy feedback status that every CodeBlock in the same section renders.
-const demoStatus = scope => scope.getByRole('status').and(scope.page().locator(':not(.idsCodeBlock-root [role="status"])'));
+const demoStatus = scope => scope.getByRole('status').and(scope.page().locator(':not(.idsCodeBlock-root [role="status"], .site-example-message)'));
 
 test('React text field examples support search clearing and password visibility', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/index.html#/components/text-fields');

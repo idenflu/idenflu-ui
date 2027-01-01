@@ -1,12 +1,12 @@
 import * as React from "react";
 import {
   Checkbox,
-  CodeBlock,
   DropdownMenuItem,
   SplitButton,
   TextField,
 } from "@idenflu/idf-ui-react";
 import { ExampleSource } from "../../../components/ExampleSource";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
 
@@ -180,8 +180,9 @@ export function SplitButtonPage() {
         title="저장 폼"
         description="‘저장’은 바로 실행하고, 화살표를 눌러 ‘저장 후 계속 등록’이나 ‘사본으로 저장’을 고릅니다. 메뉴를 열고 닫는 것만으로는 폼을 제출하지 않습니다."
       >
-        <SaveFormDemo />
-        <ExampleSource id="split-button-save-code" code={saveCode} />
+        <ExampleSource id="split-button-save-code" code={saveCode}>
+          <SaveFormDemo />
+        </ExampleSource>
       </Section>
       <Section
         id="split-button-usage-guide"
@@ -203,24 +204,27 @@ export function SplitButtonPage() {
         title="외형과 크기"
         description="variant, color, size를 두 버튼에 함께 적용합니다."
       >
-        <VariantDemo />
-        <CodeBlock aria-label="외형과 크기 코드" language="tsx" copy code={variantCode} />
+        <ExampleFrame label="외형과 크기 코드" language="tsx" code={variantCode}>
+          <VariantDemo />
+        </ExampleFrame>
       </Section>
       <Section
         id="split-button-width"
         title="좁은 화면과 전체 너비"
         description="fullWidth는 컨테이너를 채우고 남는 너비를 기본 작업에 줍니다. 긴 이름은 줄을 바꾸며 메뉴 버튼의 너비와 두 버튼의 높이는 함께 유지합니다."
       >
-        <WidthDemo />
-        <CodeBlock aria-label="전체 너비 코드" language="tsx" copy code={widthCode} />
+        <ExampleFrame label="전체 너비 코드" language="tsx" code={widthCode}>
+          <WidthDemo />
+        </ExampleFrame>
       </Section>
       <Section
         id="split-button-states"
         title="비활성과 처리 중"
         description="disabled와 loading은 두 버튼에 함께 적용합니다. 추가 작업 하나만 막으려면 DropdownMenuItem에 disabled를 지정합니다."
       >
-        <StateDemo />
-        <CodeBlock aria-label="비활성과 처리 중 코드" language="tsx" copy code={stateCode} />
+        <ExampleFrame label="비활성과 처리 중 코드" language="tsx" code={stateCode}>
+          <StateDemo />
+        </ExampleFrame>
       </Section>
       <APIReference />
       <KeyboardReference />

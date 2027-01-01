@@ -45,10 +45,12 @@
 
 - 컴포넌트는 한 분류에만 넣고, 여러 용도가 있으면 사용자가 그 컴포넌트를 찾는 가장 흔한 이유로 정합니다. 예를 들어 Segmented는 보기 방식을 고르므로 입력, DropdownMenu는 명령을 실행하므로 동작에 둡니다.
 - Components의 분류 안에서는 제목을 알파벳순으로 둡니다. Patterns에서는 먼저 볼 문서를 앞에 둡니다.
+- Components와 Patterns의 분류는 문서 순서와 검색에만 사용합니다. 사이드 메뉴에는 중분류나 분류 사이의 간격을 추가하지 않습니다. 메뉴를 한 번만 펼쳐 모든 문서를 같은 단계에서 탐색할 수 있게 합니다.
 - Patterns 분류는 [패턴 개요](../../site/pages/patterns/overview/page.tsx)의 섹션과 같습니다. 패턴을 추가하면 이 페이지의 `patternGuides`에 언제 보는 예제인지 적습니다.
 - 상위 메뉴는 Getting started, Foundations, Components, Patterns, Templates 순서입니다. Templates는 분류 없이 `group`에 `Templates`만 적고, 템플릿 개요(`templates`) 다음에 [템플릿 목록](../../site/templates/catalog.ts)의 순서대로 `templates/<id>` 문서를 둡니다.
+- 템플릿을 추가하거나 화면 구성을 바꾸면 Playwright Chromium을 설치한 환경에서 저장소 루트의 `npm run docs:thumbnails`로 라이트·다크 이미지를 다시 만듭니다. [촬영 스크립트](../../site/scripts/template-thumbnails.mjs)의 상세 화면 선택을 확인하고 `site/assets/template-previews/`의 WebP를 검토해 함께 커밋합니다. 개요는 기본 테마 이미지만 제공하며 편집한 테마는 상세에서 확인합니다.
 - 템플릿이 있는 업무의 사용 기준, 오류와 복구, 테스트 절차는 해당 템플릿 문서에 적고 같은 업무의 패턴 문서를 따로 만들지 않습니다. 실행 예제 섹션의 ID는 `<id>-example`이며, 미리보기와 내려받기는 템플릿 개요가 아닌 각 문서에 둡니다.
-- 목적이 같은 짧은 예제는 한 문서의 섹션으로 모읍니다. 대표 예제와 사용 기준을 앞에 두고, 예제마다 `id`와 접힌 전체 코드([ExampleCode](../../site/components/ExampleCode.tsx))를 둡니다.
+- 목적이 같은 짧은 예제는 한 문서의 섹션으로 모읍니다. 대표 예제와 사용 기준을 앞에 두고, 예제마다 `id`를 지정하고 [ExampleCode](../../site/components/ExampleCode.tsx)로 미리보기와 전체 코드를 묶습니다.
 - 문서를 합치면 이전 주소를 [이동한 주소 목록](../../site/document-routes.ts)의 `movedDocuments`와 `movedSections`에 추가합니다. 문서의 주소만 바뀌고 섹션 ID가 그대로라면 `renamedDocuments`에 추가합니다. 요청한 섹션을 유지해 새 주소를 열고, 섹션이 없으면 문서 처음을 엽니다. 이전 제목으로 검색해 해당 예제로 이동하려면 `routes.json`의 `examples`에 섹션 ID와 제목을 적습니다. 같은 제목을 문서의 `aliases`에 중복해서 적을 필요는 없습니다.
 
 `npm run test:site`가 분류의 순서와 누락, 패턴 개요 및 템플릿 목록과의 일치를 확인합니다.
@@ -59,9 +61,24 @@
 
 - 실행 예제는 `@idenflu/idf-ui-react`와 `@idenflu/idf-ui-react/icons`의 공개 경로에서 컴포넌트와 아이콘을 가져옵니다. 배치가 필요하면 `Box`나 기존 레이아웃 컴포넌트를 사용하고, 컴포넌트의 기본 동작이 예제 전용 스타일에 가려지지 않도록 합니다.
 - 한 섹션에서 확인할 동작을 하나로 좁힙니다. 예를 들어 버튼 너비는 동일한 그리드에서 기본 버튼과 `fullWidth` 버튼을 비교합니다. 상태·이벤트가 핵심이면 사용자가 조작하고 결과를 확인할 수 있게 만듭니다. [버튼 너비 예제](../../site/pages/components/buttons/full-width-demo.tsx)
-- 복사 코드는 관련 데모 바로 아래에 `CodeBlock`으로 표시합니다. 소스 예제는 `format="none"`의 기본 동작을 사용해 원문을 유지하고 복사할 코드에는 `copy`를 지정합니다. JSX 조각은 화면에서 보여 주는 핵심 props와 일치시킵니다. 독립 실행 예제로 제공할 때는 import, 상태, 이벤트, 예제에 필요한 배치를 포함합니다. [전체 TSX 예제 생성기](../../site/scripts/complete-examples.mjs)
+- 미리보기와 복사 코드는 [ExampleFrame](../../site/components/ExampleFrame.tsx) 하나로 묶습니다. 구성과 접는 기준은 [예제 프레임](#예제-프레임)을 따릅니다. 복사 코드는 원문 그대로 표시합니다. JSX 조각은 화면에서 보여 주는 핵심 props와 일치시킵니다. 독립 실행 예제로 제공할 때는 import, 상태, 이벤트, 예제에 필요한 배치를 포함합니다. [전체 TSX 예제 생성기](../../site/scripts/complete-examples.mjs)
 - 여러 속성을 조합해 보여 줄 때는 공용 [PropsPlayground](../../site/components/PropsPlayground.tsx)를 사용합니다. 조작값의 기본값은 공개 API의 기본값과 같게 두고, 미리보기와 `code()`가 같은 속성 객체를 쓰도록 합니다. 기본값과 같은 속성은 코드에서 생략합니다. `code()`는 import, 상태, 이벤트를 포함한 독립 모듈을 반환하며 조작 UI는 넣지 않습니다. 생성기의 import 줄과 `export` 줄은 서로 다른 문자열로 두어 페이지의 인라인 복사 예제로 수집되지 않게 하고, 대표 조합의 타입 검사와 미리보기 일치를 테스트에 추가합니다. [Button 조합 편집기](../../site/pages/components/buttons/playground-demo.tsx) 배치와 공유 기준은 [조합 편집기](#조합-편집기)를 따릅니다.
 - 아이콘만 표시하는 버튼에는 접근 가능한 이름을 지정합니다. 로딩·비활성·선택처럼 사용자가 확인할 상태는 패키지의 공개 props로 구현합니다.
+
+### 예제 프레임
+
+```tsx
+<ExampleFrame language="tsx" label="버튼 크기 코드" code={sizeCode}>
+  <ButtonSizes />
+</ExampleFrame>
+```
+
+- **구성** — 미리보기를 children으로 넣고, 조작 결과를 알리는 문구도 그 안에 둡니다. 설명 문단과 목록은 프레임 밖에 둡니다. `label`은 코드 영역의 이름이며 한 문서에서 겹치지 않게 적습니다.
+- **코드 표시** — 모든 코드를 처음부터 펼쳐 둡니다. 12줄을 넘으면 줄 수와 ‘코드 접기’를 표시하며, 접은 상태에서도 전체 코드를 복사할 수 있습니다. 12줄 이하는 접기 없이 바로 읽고 복사합니다.
+- **배치** — 기본값 `fill`은 필드와 표가 폭을 채웁니다. 버튼처럼 작은 컴포넌트는 `layout="center"`로 가운데에 둡니다. Grid `container`처럼 부모 폭이 필요한 예제에는 `center`를 쓰지 않습니다. 두 속성의 조합을 비교하면 `layout="table"`과 [ExampleMatrix](../../site/components/ExampleMatrix.tsx)를 사용하고, 390px에서 모든 열이 보이도록 긴 설명은 표 밖에 적습니다.
+- **주소가 있는 코드** — 목차에 제목을 표시하려면 [ExampleSource](../../site/components/ExampleSource.tsx), 제목 없이 주소만 필요하면 [ExampleCode](../../site/components/ExampleCode.tsx)를 사용합니다. 그 주소로 들어오면 접힌 코드가 열립니다.
+- **나중에 표시하는 예제** — `DeferredExample`은 프레임 안에 둡니다. 코드와 프레임은 바로 표시되고 미리보기 높이만 예약됩니다.
+- **예외** — 설치 명령이나 스타일 지정 방법처럼 미리보기가 없는 코드는 `CodeBlock`을 그대로 씁니다. 컴포넌트 문서의 예외와 이유는 [예제 프레임 검사](../../site/tests/example-frames.test.mjs)에 적습니다. 조합 편집기는 속성과 코드 수정 기능이 있는 자체 프레임을 유지합니다.
 
 ### 조합 편집기
 
@@ -86,6 +103,8 @@
 - **검사** — 대표 조합을 [조합 편집기 검사](../../site/tests/props-playground.test.mjs)에 추가합니다. 변경 표시, 너비 조절, 링크 복원은 [공통 회귀 검사](../../site/playground-sharing.spec.cjs)가 확인합니다. 새 편집기 이름은 [공용 목록](../../site/tests/playground.cjs)의 `documentEditors`에 추가합니다. [플레이그라운드 검사](../../site/playground-live-code.spec.cjs)와 [문서 검사](../../site/playground-code-editing.spec.cjs)가 이 목록의 코드를 모두 실행합니다. 상태 표본을 추가하면 [상태 비교 검사](../../site/playground-states.spec.cjs)의 `interactive`에도 실제로 조작할 부분을 적습니다. 이 검사는 표본의 색과 테두리를 실제 마우스·키보드 조작 결과와 대조합니다. 표본 설정은 [단위 검사](../../site/tests/playground-states.test.mjs)가 확인합니다.
 
 ## API 표
+
+1440px 화면에서 긴 참조 표가 이어지는 DataGrid, Charts, Select, GanttChart, DatePicker 문서는 본문에도 목차의 구획을 표시합니다. API 표가 시작하는 `Section`에는 `part="React API"`, 그 뒤 키보드나 스타일 설명이 시작하는 곳에는 `part="동작과 스타일"`을 지정합니다. Charts는 API로 끝납니다. 구획 표시는 별도 목차 항목이나 주소를 만들지 않습니다.
 
 - 컴포넌트의 주요 공개 props를 `api-reference.tsx`에 정리하고 공용 [ReferenceTable](../../site/pages/components/field-api-table.tsx)을 사용합니다. 값, 상태, 이벤트, 접근성, 폼 연결, 하위 컴포넌트 구성에 필요한 속성을 우선합니다. 색상, 크기, CSS 변수 등 외형만 바꾸는 항목은 예제로 안내할 수 있습니다. 설명할 동작 속성이 없는 컴포넌트는 API 표를 생략할 수 있습니다. [Button API 표](../../site/pages/components/buttons/api-reference.tsx)
 - [API 검사 스크립트](../../site/scripts/check-api-docs.mjs)에 표 파일과 검사할 공개 계약을 등록합니다. `Button`처럼 네이티브 속성이 많은 컴포넌트는 문서에서 설명할 속성을 `Pick<ComponentProps<typeof UI.Button>, ...>`으로 지정할 수 있습니다. 타입은 공개 선언에서 생성하고, 기본값과 동작 설명은 패키지 구현을 확인해 작성합니다.

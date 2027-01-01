@@ -249,9 +249,14 @@ test('numbered addresses follow the contents when sections are added or removed'
     await mkdir(join(root, 'pages/sample'), {recursive:true});
     await writeFile(join(root, 'routes.json'), JSON.stringify([{route:'overview'}, {route:'components/sample'}]));
     await writeFile(join(root, 'components/Section.tsx'), 'export const Section = (props: any) => <section {...props} />;\n');
-    await writeFile(join(root, 'components/ExampleSource.tsx'), `import { CodeBlock } from "@idenflu/idf-ui-react";
-export function ExampleSource({ id, code, title = "React 사용 예시" }: { id: string; code: string; title?: string }) {
-  return <div><h3 id={id} data-document-section>{title}</h3><CodeBlock code={code} /></div>;
+    await writeFile(join(root, 'components/ExampleSource.tsx'), `import { ExampleFrame } from "./ExampleFrame";
+export function ExampleSource({ id, code, title = "React 사용 예시", children }: { id: string; code: string; title?: string; children?: any }) {
+  return <ExampleFrame code={code} heading={<h3 id={id} data-document-section>{title}</h3>}>{children}</ExampleFrame>;
+}
+`);
+    await writeFile(join(root, 'components/ExampleFrame.tsx'), `import { CodeBlock } from "@idenflu/idf-ui-react";
+export function ExampleFrame({ code, heading, children }: { code: string; heading?: any; children?: any }) {
+  return <div>{children}<div>{heading}</div><CodeBlock code={code} /></div>;
 }
 `);
     await writeFile(join(root, 'pages/index.ts'), 'import { SamplePage } from "./sample/page";\nexport const documentPages = { "components/sample": { Page: SamplePage } };\n');
@@ -265,7 +270,7 @@ export function SamplePage() {
     {items.map(({ key, id, title }) => <Section key={key} id={id} title={title}><p>{title}</p></Section>)}
     <Section title="복사 예제">
       <ExampleSource id="doc-components-sample-section-4" code={'<button aria-label="공통 복사" />'} />
-      <ExampleSource id="sample-code" title="북마크 도구" code={'<button aria-label="북마크 저장" />'} />
+      <ExampleSource id="sample-code" title="북마크 도구" code={'<button aria-label="북마크 저장" />'}><button aria-label="북마크 미리보기" /></ExampleSource>
     </Section>
     <h2>직접 쓴 제목</h2>
     <div data-document-example=""><h2>예제 속 제목</h2></div>
@@ -290,7 +295,7 @@ export function SamplePage() {
     ]);
     const entries = await generateSearchIndex(root);
     assert.deepEqual(entries.find(entry => entry.section === 'sample-code').keywords, ['북마크 저장']);
-    assert.deepEqual(entries.find(entry => entry.section === 'doc-components-sample-section-4-2').keywords, [commonExampleTitle, '공통 복사']);
+    assert.deepEqual(entries.find(entry => entry.section === 'doc-components-sample-section-4-2').keywords, [commonExampleTitle, '공통 복사', '북마크 미리보기']);
     assert.ok(!entries.some(entry => entry.title === '대화상자 제목'));
 
     // Removing the first section renumbers the following headings the same way the shell does.
@@ -309,6 +314,61 @@ export function SamplePage() {
       'sample-guide', 'doc-components-sample-section-1', 'sample-fixed', 'doc-components-sample-section-3',
       'sample-code', 'doc-components-sample-section-4-2', 'doc-components-sample-section-5',
     ]);
+  } finally {
+    await rm(root, {recursive:true, force:true});
+  }
+});
+
+// #360: previews moved into the example frames as children and the heading became a frame attribute.
+test('a framed example keeps preview labels in its section and code labels with its heading', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'search-frames-'));
+  try {
+    await mkdir(join(root, 'components'), {recursive:true});
+    await mkdir(join(root, 'pages/sample'), {recursive:true});
+    await writeFile(join(root, 'routes.json'), JSON.stringify([{route:'overview'}, {route:'components/sample'}]));
+    await writeFile(join(root, 'components/Section.tsx'), 'export const Section = (props: any) => <section {...props} />;\n');
+    // The frames the documents really use, so a change of their structure is checked here.
+    for (const name of ['ExampleFrame', 'ExampleSource', 'ExampleCode']) {
+      await writeFile(join(root, `components/${name}.tsx`), await readFile(new URL(`../components/${name}.tsx`, import.meta.url), 'utf8'));
+    }
+    await writeFile(join(root, 'pages/index.ts'), 'import { SamplePage } from "./sample/page";\nexport const documentPages = { "components/sample": { Page: SamplePage } };\n');
+    await writeFile(join(root, 'pages/sample/page.tsx'), `import { Section } from "../../components/Section";
+import { ExampleFrame } from "../../components/ExampleFrame";
+import { ExampleSource } from "../../components/ExampleSource";
+import { ExampleCode } from "../../components/ExampleCode";
+function Wrapped() {
+  return <ExampleSource id="sample-wrapped" title="감싼 도구" label="감싼 코드" code={'<button aria-label="감싼 복사" />'}><button aria-label="감싼 미리보기" /></ExampleSource>;
+}
+export function SamplePage() {
+  return <>
+    <Section id="sample-titled" title="제목 있는 예제">
+      <ExampleSource id="sample-tools" title="저장 도구" label="도구 코드" code={'<button aria-label="도구 복사" />'}><button aria-label="도구 미리보기" /></ExampleSource>
+    </Section>
+    <Section id="sample-nested" title="감싼 예제"><Wrapped /></Section>
+    <Section id="sample-shared" title="공통 예제">
+      <ExampleSource id="sample-shared-code" code={'<button aria-label="공통 복사" />'}><button aria-label="공통 미리보기" /></ExampleSource>
+    </Section>
+    <Section id="sample-collapsed" title="접힌 예제">
+      <ExampleCode id="sample-collapsed-code" title="접힌 전체 코드" code={'<button aria-label="접힌 복사" />'}><button aria-label="접힌 미리보기" /></ExampleCode>
+    </Section>
+    <Section id="sample-frame" title="직접 쓴 틀">
+      <ExampleFrame label="틀 코드" language="tsx" code={'<button aria-label="틀 복사" />'}><button aria-label="틀 미리보기" /></ExampleFrame>
+    </Section>
+  </>;
+}`);
+    const entries = new Map((await generateSearchIndex(root)).map(entry => [entry.section, [...entry.keywords].sort()]));
+    const expected = {
+      'sample-titled': ['도구 미리보기'],
+      'sample-tools': ['도구 코드', '도구 복사'],
+      'sample-nested': ['감싼 미리보기'],
+      'sample-wrapped': ['감싼 코드', '감싼 복사'],
+      // The shared title is not searched, so its code stays with the section.
+      'sample-shared': [commonExampleTitle, `${commonExampleTitle} 코드`, '공통 미리보기', '공통 복사'],
+      'sample-collapsed': ['접힌 전체 코드', '접힌 복사', '접힌 미리보기'],
+      'sample-frame': ['틀 코드', '틀 복사', '틀 미리보기'],
+    };
+    assert.deepEqual([...entries.keys()].sort(), Object.keys(expected).sort());
+    for (const [section, keywords] of Object.entries(expected)) assert.deepEqual(entries.get(section), keywords.sort(), section);
   } finally {
     await rm(root, {recursive:true, force:true});
   }

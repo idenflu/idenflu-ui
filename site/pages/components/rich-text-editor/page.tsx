@@ -1,4 +1,5 @@
-import { Alert, AlertDescription, AlertTitle, CodeBlock } from "@idenflu/idf-ui-react";
+import { Alert, AlertDescription, AlertTitle } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { APIReference, KeyboardReference } from "./api-reference";
@@ -21,10 +22,11 @@ export function RichTextEditorPage() {
         title="서식 있는 글 쓰기"
         description="글자를 선택해 서식을 바꾸고 목록, 링크, 이미지와 표를 넣어 보세요. 표 안에 커서를 두면 표 도구에서 행과 열을 더하거나 지웁니다."
       >
-        <div data-document-example>
-          <InspectionReport />
-        </div>
-        <CodeBlock language="tsx" copy maxHeight={320} aria-label="서식 있는 글 쓰기 코드" code={sources["rich-text-editor/report"]} />
+        <ExampleFrame language="tsx" maxHeight={320} label="서식 있는 글 쓰기 코드" code={sources["rich-text-editor/report"]}>
+          <div data-document-example>
+            <InspectionReport />
+          </div>
+        </ExampleFrame>
       </Section>
       <Section
         id="rich-text-editor-usage-guide"
@@ -59,9 +61,11 @@ export function RichTextEditorPage() {
         title="이미지를 서버에 올리기"
         description="이미지를 첨부해 보세요. 이 예제는 첫 요청이 실패하고 ‘다시 시도’를 누르면 성공합니다. 파일은 전송하지 않고 준비한 그림을 대신 표시합니다."
       >
-        <div data-document-example>
-          <ImageUpload />
-        </div>
+        <ExampleFrame language="tsx" maxHeight={320} label="이미지를 서버에 올리기 코드" code={sources["rich-text-editor/upload"]}>
+          <div data-document-example>
+            <ImageUpload />
+          </div>
+        </ExampleFrame>
         <ul>
           <li>
             onImageUpload를 생략하면 이미지를 base64로 문서에 넣습니다. 문서가 커지므로 저장하는 앱에서는
@@ -85,27 +89,28 @@ export function RichTextEditorPage() {
             실제 내용을 다시 검사하세요.
           </li>
         </ul>
-        <CodeBlock language="tsx" copy maxHeight={320} aria-label="이미지를 서버에 올리기 코드" code={sources["rich-text-editor/upload"]} />
       </Section>
       <Section
         id="rich-text-editor-form"
         title="폼에서 필수 입력과 오류 처리"
         description="본문을 비운 채 등록하면 편집기로 이동합니다. 글만 쓰고 등록하면 서버 오류를 흉내 낸 문구를 표시합니다."
       >
-        <div data-document-example>
-          <NoticeForm />
-        </div>
-        <CodeBlock language="tsx" copy maxHeight={320} aria-label="필수 입력과 오류 처리 코드" code={sources["rich-text-editor/form"]} />
+        <ExampleFrame language="tsx" maxHeight={320} label="필수 입력과 오류 처리 코드" code={sources["rich-text-editor/form"]}>
+          <div data-document-example>
+            <NoticeForm />
+          </div>
+        </ExampleFrame>
       </Section>
       <Section
         id="rich-text-editor-html"
         title="HTML을 불러와 읽기 전용으로 표시"
         description="버튼을 누르면 저장된 HTML에서 스크립트, 이벤트 속성과 javascript: 주소를 빼고 표시합니다."
       >
-        <div data-document-example>
-          <StoredHtml />
-        </div>
-        <CodeBlock language="tsx" copy maxHeight={320} aria-label="HTML 불러오기 코드" code={sources["rich-text-editor/html"]} />
+        <ExampleFrame language="tsx" maxHeight={320} label="HTML 불러오기 코드" code={sources["rich-text-editor/html"]}>
+          <div data-document-example>
+            <StoredHtml />
+          </div>
+        </ExampleFrame>
       </Section>
       <Section
         id="rich-text-editor-safety"

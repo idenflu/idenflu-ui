@@ -1,4 +1,4 @@
-import { Box, Button, CodeBlock, IconButton } from "@idenflu/idf-ui-react";
+import { Box, Button, IconButton } from "@idenflu/idf-ui-react";
 import {
   CopyIcon,
   DownloadIcon,
@@ -6,6 +6,7 @@ import {
   SettingsIcon,
   TrashIcon,
 } from "@idenflu/idf-ui-react/icons";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 
 export const ButtonIconsDemos = () => {
@@ -17,28 +18,10 @@ export const ButtonIconsDemos = () => {
     >
       <Box display="grid" gap={16} minWidth={0} data-button-icons="text">
         <h3 className="site-example-title">아이콘과 문구</h3>
-        <Box display="flex" flexWrap="wrap" alignItems="center" gap={12}>
-          <Button onClick={() => console.log("새로 만들기를 선택했습니다.")}>
-            <PlusIcon />
-            새로 만들기
-          </Button>
-          <Button
-            variant="outline"
-            color="secondary"
-            onClick={() => console.log("다운로드를 선택했습니다.")}
-          >
-            <DownloadIcon />
-            다운로드
-          </Button>
-          <Button
-            variant="soft"
-            onClick={() => console.log("새 프로젝트를 선택했습니다.")}
-          >
-            <PlusIcon />
-            새 프로젝트
-          </Button>
-        </Box>
-        <CodeBlock aria-label="아이콘 조합 코드"
+        <ExampleFrame
+          layout="center"
+          label="아이콘 조합 코드"
+          language="jsx"
           code={`<Button>
   <PlusIcon />
   새로 만들기
@@ -51,9 +34,29 @@ export const ButtonIconsDemos = () => {
   <PlusIcon />
   새 프로젝트
 </Button>`}
-          language="jsx"
-          copy
-        />
+        >
+          <Box display="flex" flexWrap="wrap" alignItems="center" gap={12}>
+            <Button onClick={() => console.log("새로 만들기를 선택했습니다.")}>
+              <PlusIcon />
+              새로 만들기
+            </Button>
+            <Button
+              variant="outline"
+              color="secondary"
+              onClick={() => console.log("다운로드를 선택했습니다.")}
+            >
+              <DownloadIcon />
+              다운로드
+            </Button>
+            <Button
+              variant="soft"
+              onClick={() => console.log("새 프로젝트를 선택했습니다.")}
+            >
+              <PlusIcon />
+              새 프로젝트
+            </Button>
+          </Box>
+        </ExampleFrame>
       </Box>
       <Box display="grid" gap={16} minWidth={0} data-button-icons="only">
         <h3 className="site-example-title">아이콘만 표시</h3>
@@ -66,47 +69,10 @@ export const ButtonIconsDemos = () => {
             IconButton 예제
           </a>
         </p>
-        <Box display="flex" flexWrap="wrap" alignItems="center" gap={12}>
-          <IconButton
-            variant="default"
-            color="primary"
-            label="추가"
-            onClick={() => console.log("추가를 선택했습니다.")}
-          >
-            <PlusIcon />
-          </IconButton>
-          <IconButton
-            variant="outline"
-            color="primary"
-            label="다운로드"
-            onClick={() => console.log("다운로드를 선택했습니다.")}
-          >
-            <DownloadIcon />
-          </IconButton>
-          <IconButton
-            variant="default"
-            label="복사"
-            onClick={() => console.log("복사를 선택했습니다.")}
-          >
-            <CopyIcon />
-          </IconButton>
-          <IconButton
-            color="primary"
-            label="설정 열기"
-            onClick={() => console.log("설정을 선택했습니다.")}
-          >
-            <SettingsIcon />
-          </IconButton>
-          <IconButton
-            variant="default"
-            color="danger"
-            label="삭제"
-            onClick={() => console.log("삭제를 선택했습니다.")}
-          >
-            <TrashIcon />
-          </IconButton>
-        </Box>
-        <CodeBlock aria-label="아이콘 전용 버튼 코드"
+        <ExampleFrame
+          layout="center"
+          label="아이콘 전용 버튼 코드"
+          language="jsx"
           code={`<IconButton variant="default" color="primary" label="추가">
   <PlusIcon />
 </IconButton>
@@ -122,9 +88,48 @@ export const ButtonIconsDemos = () => {
 <IconButton variant="default" color="danger" label="삭제">
   <TrashIcon />
 </IconButton>`}
-          language="jsx"
-          copy
-        />
+        >
+          <Box display="flex" flexWrap="wrap" alignItems="center" gap={12}>
+            <IconButton
+              variant="default"
+              color="primary"
+              label="추가"
+              onClick={() => console.log("추가를 선택했습니다.")}
+            >
+              <PlusIcon />
+            </IconButton>
+            <IconButton
+              variant="outline"
+              color="primary"
+              label="다운로드"
+              onClick={() => console.log("다운로드를 선택했습니다.")}
+            >
+              <DownloadIcon />
+            </IconButton>
+            <IconButton
+              variant="default"
+              label="복사"
+              onClick={() => console.log("복사를 선택했습니다.")}
+            >
+              <CopyIcon />
+            </IconButton>
+            <IconButton
+              color="primary"
+              label="설정 열기"
+              onClick={() => console.log("설정을 선택했습니다.")}
+            >
+              <SettingsIcon />
+            </IconButton>
+            <IconButton
+              variant="default"
+              color="danger"
+              label="삭제"
+              onClick={() => console.log("삭제를 선택했습니다.")}
+            >
+              <TrashIcon />
+            </IconButton>
+          </Box>
+        </ExampleFrame>
       </Box>
     </Section>
   );

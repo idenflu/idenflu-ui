@@ -4,11 +4,11 @@ import {
   Grid,
   Checkbox,
   CheckboxGroup,
-  CodeBlock,
   Radio,
   RadioGroup,
   Switch,
 } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import {
   APIReference,
@@ -44,70 +44,66 @@ function SelectionExamples() {
         title="선택 컨트롤"
         description="복수 선택은 체크박스, 하나의 선택은 라디오, 즉시 반영되는 설정은 스위치로 표현합니다."
       >
-        <Grid
-          container
-          columns={{ xs: 1, md: 3 }}
-          gap={24}
-          alignItems="start"
-          className="site-size-grid"
-        >
-          <div className="site-example">
-            <CheckboxGroup label="체크박스">
-              <Checkbox
-                label="전체 선택"
-                checked={selected.length === choices.length}
-                indeterminate={
-                  selected.length > 0 && selected.length < choices.length
-                }
-                onChange={(event) =>
-                  setSelected(
-                    event.target.checked
-                      ? choices.map((item) => item.value)
-                      : []
-                  )
-                }
-              />
-              {choices.map((item) => (
+        <ExampleFrame language="tsx" label="선택 컨트롤 예제 코드" code={controlsUsage}>
+          <Grid
+            container
+            columns={{ xs: 1, md: 3 }}
+            gap={24}
+            alignItems="start"
+            className="site-size-grid"
+          >
+            <div className="site-example">
+              <CheckboxGroup label="체크박스">
                 <Checkbox
-                  key={item.value}
-                  label={item.label}
-                  checked={selected.includes(item.value)}
-                  onChange={(event) => {
-                    const checked = event.target.checked;
-                    setSelected((current) =>
-                      checked
-                        ? [...current, item.value]
-                        : current.filter((value) => value !== item.value)
-                    );
-                  }}
+                  label="전체 선택"
+                  checked={selected.length === choices.length}
+                  indeterminate={
+                    selected.length > 0 && selected.length < choices.length
+                  }
+                  onChange={(event) =>
+                    setSelected(
+                      event.target.checked
+                        ? choices.map((item) => item.value)
+                        : []
+                    )
+                  }
                 />
-              ))}
-              <Checkbox label="비활성 옵션" disabled />
-            </CheckboxGroup>
-          </div>
-          <div className="site-example">
-            <RadioGroup label="라디오" defaultValue="personal">
-              <Radio label="개인" value="personal" />
-              <Radio label="팀" value="team" />
-              <Radio label="조직" value="organization" />
-              <Radio label="비활성" value="disabled" disabled />
-            </RadioGroup>
-          </div>
-          <div className="site-example">
-            <CheckboxGroup label="스위치">
-              <Switch label="알림" defaultChecked />
-              <Switch label="자동 저장" />
-              <Switch label="비활성 스위치" disabled />
-              <Switch label="켜진 비활성 스위치" disabled defaultChecked />
-            </CheckboxGroup>
-          </div>
-        </Grid>
-        <CodeBlock
-          language="tsx"
-          copy
-          aria-label="선택 컨트롤 예제 코드"
-          code={controlsUsage}
-        />
+                {choices.map((item) => (
+                  <Checkbox
+                    key={item.value}
+                    label={item.label}
+                    checked={selected.includes(item.value)}
+                    onChange={(event) => {
+                      const checked = event.target.checked;
+                      setSelected((current) =>
+                        checked
+                          ? [...current, item.value]
+                          : current.filter((value) => value !== item.value)
+                      );
+                    }}
+                  />
+                ))}
+                <Checkbox label="비활성 옵션" disabled />
+              </CheckboxGroup>
+            </div>
+            <div className="site-example">
+              <RadioGroup label="라디오" defaultValue="personal">
+                <Radio label="개인" value="personal" />
+                <Radio label="팀" value="team" />
+                <Radio label="조직" value="organization" />
+                <Radio label="비활성" value="disabled" disabled />
+              </RadioGroup>
+            </div>
+            <div className="site-example">
+              <CheckboxGroup label="스위치">
+                <Switch label="알림" defaultChecked />
+                <Switch label="자동 저장" />
+                <Switch label="비활성 스위치" disabled />
+                <Switch label="켜진 비활성 스위치" disabled defaultChecked />
+              </CheckboxGroup>
+            </div>
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section
         id="selection-usage-guide"
@@ -148,49 +144,46 @@ function SelectionExamples() {
         title="스위치 사이즈"
         description="기본 크기는 md입니다. 트랙은 작고 가볍게, 클릭 영역은 같은 사이즈의 입력 컨트롤 높이로 유지합니다. 묶음의 size는 안의 Switch에 전달됩니다. 라벨을 누르거나 Tab·Space로 조작해보세요."
       >
-        <Grid
-          container
-          columns={{ xs: 1, md: 3 }}
-          gap={24}
-          alignItems="start"
-          className="site-size-grid"
-        >
-          {(
-            [
-              { size: "sm", track: "28 × 16", thumb: 12, target: 32 },
-              { size: "md", track: "36 × 20", thumb: 16, target: 38 },
-              { size: "lg", track: "44 × 24", thumb: 20, target: 44 },
-            ] as const
-          ).map((item) => (
-            <div key={item.size} className="site-example">
-              <CheckboxGroup
-                label={`${item.size.toUpperCase()} 스위치 예시${
+        <ExampleFrame language="tsx" label="스위치 사이즈 예제 코드" code={switchSizesUsage}>
+          <Grid
+            container
+            columns={{ xs: 1, md: 3 }}
+            gap={24}
+            alignItems="start"
+            className="site-size-grid"
+          >
+            {(
+              [
+                { size: "sm", track: "28 × 16", thumb: 12, target: 32 },
+                { size: "md", track: "36 × 20", thumb: 16, target: 38 },
+                { size: "lg", track: "44 × 24", thumb: 20, target: 44 },
+              ] as const
+            ).map((item) => (
+              <div key={item.size} className="site-example">
+                <CheckboxGroup
+                  label={`${item.size.toUpperCase()} 스위치 예시${
                   item.size === "md" ? " · 기본" : ""
                 }`}
-                size={item.size}
-                helperText={`트랙 ${item.track}px · 핸들 ${item.thumb}px · 클릭 영역 높이 ${item.target}px`}
-              >
-                <Switch label="이메일 알림" defaultChecked />
-                <Switch label="자동 저장" />
-                <Switch label="비활성 · 꺼짐" disabled />
-                <Switch label="비활성 · 켜짐" disabled defaultChecked />
-              </CheckboxGroup>
-            </div>
-          ))}
-        </Grid>
-        <CodeBlock
-          language="tsx"
-          copy
-          aria-label="스위치 사이즈 예제 코드"
-          code={switchSizesUsage}
-        />
+                  size={item.size}
+                  helperText={`트랙 ${item.track}px · 핸들 ${item.thumb}px · 클릭 영역 높이 ${item.target}px`}
+                >
+                  <Switch label="이메일 알림" defaultChecked />
+                  <Switch label="자동 저장" />
+                  <Switch label="비활성 · 꺼짐" disabled />
+                  <Switch label="비활성 · 켜짐" disabled defaultChecked />
+                </CheckboxGroup>
+              </div>
+            ))}
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section title="선택 예시" description="알림 수신 여부를 선택합니다.">
-        <div className="site-row">
-          <Checkbox label="메일로 받기" />
-          <Switch label="일정 알림" />
-        </div>
-        <ExampleSource id="doc-components-selection-section-5" code={usage} />
+        <ExampleSource id="doc-components-selection-section-5" code={usage}>
+          <div className="site-row">
+            <Checkbox label="메일로 받기" />
+            <Switch label="일정 알림" />
+          </div>
+        </ExampleSource>
       </Section>
     </>
   );
@@ -203,51 +196,47 @@ function SelectionDescriptionExamples() {
       title="description 예시"
       description="선택했을 때 적용되는 내용을 라벨 아래에 설명할 수 있습니다."
     >
-      <Grid
-        container
-        columns={{ xs: 1, md: 3 }}
-        gap={24}
-        alignItems="start"
-        className="site-size-grid"
-      >
-        <div className="site-example">
-          <CheckboxGroup label="체크박스">
-            <Checkbox
-              label="프로젝트 소식 받기"
-              description="새 기능과 주요 변경 사항을 이메일로 받습니다."
-            />
-          </CheckboxGroup>
-        </div>
-        <div className="site-example">
-          <RadioGroup label="라디오" defaultValue="immediate">
-            <Radio
-              value="immediate"
-              label="즉시 받기"
-              description="새 알림이 생길 때마다 전송합니다."
-            />
-            <Radio
-              value="weekly"
-              label="주간 요약"
-              description="매주 월요일에 지난주 알림을 한 번에 전송합니다."
-            />
-          </RadioGroup>
-        </div>
-        <div className="site-example">
-          <CheckboxGroup label="스위치">
-            <Switch
-              label="마감 알림"
-              description="마감 하루 전에 알림을 보냅니다."
-              defaultChecked
-            />
-          </CheckboxGroup>
-        </div>
-      </Grid>
-      <CodeBlock
-        language="tsx"
-        copy
-        aria-label="선택 설명 예제 코드"
-        code={descriptionUsage}
-      />
+      <ExampleFrame language="tsx" label="선택 설명 예제 코드" code={descriptionUsage}>
+        <Grid
+          container
+          columns={{ xs: 1, md: 3 }}
+          gap={24}
+          alignItems="start"
+          className="site-size-grid"
+        >
+          <div className="site-example">
+            <CheckboxGroup label="체크박스">
+              <Checkbox
+                label="프로젝트 소식 받기"
+                description="새 기능과 주요 변경 사항을 이메일로 받습니다."
+              />
+            </CheckboxGroup>
+          </div>
+          <div className="site-example">
+            <RadioGroup label="라디오" defaultValue="immediate">
+              <Radio
+                value="immediate"
+                label="즉시 받기"
+                description="새 알림이 생길 때마다 전송합니다."
+              />
+              <Radio
+                value="weekly"
+                label="주간 요약"
+                description="매주 월요일에 지난주 알림을 한 번에 전송합니다."
+              />
+            </RadioGroup>
+          </div>
+          <div className="site-example">
+            <CheckboxGroup label="스위치">
+              <Switch
+                label="마감 알림"
+                description="마감 하루 전에 알림을 보냅니다."
+                defaultChecked
+              />
+            </CheckboxGroup>
+          </div>
+        </Grid>
+      </ExampleFrame>
     </Section>
   );
 }
@@ -261,53 +250,49 @@ function SelectionGroupExamples() {
       title="묶음 제목과 오류"
       description="CheckboxGroup과 RadioGroup은 항목을 fieldset으로 묶고 제목, 필수 표시, 도움말, 오류를 묶음에 연결합니다. 항목을 고르면 오류가 사라지고, 방향키로 Radio 사이를 이동합니다."
     >
-      <Grid
-        container
-        columns={{ xs: 1, sm: 2 }}
-        gap={24}
-        alignItems="start"
-        className="site-size-grid"
-      >
-        <div className="site-example">
-          <RadioGroup
-            label="점검 주기"
-            name="cycle"
-            required
-            value={cycle}
-            onValueChange={setCycle}
-            helperText="설비를 점검할 간격입니다."
-            error={cycle ? undefined : "점검 주기를 선택하세요."}
-          >
-            <Radio label="매일" value="daily" />
-            <Radio label="매주" value="weekly" />
-            <Radio label="매월" value="monthly" />
-            <Radio label="분기 · 준비 중" value="quarterly" disabled />
-          </RadioGroup>
-        </div>
-        <div className="site-example">
-          <CheckboxGroup
-            label="알림 채널"
-            name="channels"
-            required
-            value={channels}
-            onValueChange={setChannels}
-            helperText="선택한 채널로 점검 결과를 보냅니다."
-            error={
-              channels.length ? undefined : "알림 채널을 하나 이상 선택하세요."
-            }
-          >
-            <Checkbox label="이메일" value="email" />
-            <Checkbox label="문자 메시지" value="sms" />
-            <Checkbox label="푸시 알림" value="push" />
-          </CheckboxGroup>
-        </div>
-      </Grid>
-      <CodeBlock
-        language="tsx"
-        copy
-        aria-label="선택 묶음 예제 코드"
-        code={groupUsage}
-      />
+      <ExampleFrame language="tsx" label="선택 묶음 예제 코드" code={groupUsage}>
+        <Grid
+          container
+          columns={{ xs: 1, sm: 2 }}
+          gap={24}
+          alignItems="start"
+          className="site-size-grid"
+        >
+          <div className="site-example">
+            <RadioGroup
+              label="점검 주기"
+              name="cycle"
+              required
+              value={cycle}
+              onValueChange={setCycle}
+              helperText="설비를 점검할 간격입니다."
+              error={cycle ? undefined : "점검 주기를 선택하세요."}
+            >
+              <Radio label="매일" value="daily" />
+              <Radio label="매주" value="weekly" />
+              <Radio label="매월" value="monthly" />
+              <Radio label="분기 · 준비 중" value="quarterly" disabled />
+            </RadioGroup>
+          </div>
+          <div className="site-example">
+            <CheckboxGroup
+              label="알림 채널"
+              name="channels"
+              required
+              value={channels}
+              onValueChange={setChannels}
+              helperText="선택한 채널로 점검 결과를 보냅니다."
+              error={
+                channels.length ? undefined : "알림 채널을 하나 이상 선택하세요."
+              }
+            >
+              <Checkbox label="이메일" value="email" />
+              <Checkbox label="문자 메시지" value="sms" />
+              <Checkbox label="푸시 알림" value="push" />
+            </CheckboxGroup>
+          </div>
+        </Grid>
+      </ExampleFrame>
     </Section>
   );
 }
@@ -319,26 +304,22 @@ function SelectionOrientationExample() {
       title="가로 배치"
       description="orientation='horizontal'은 항목을 한 줄에 놓고, 줄이 모자라면 다음 줄로 넘깁니다. 화면 폭을 줄여 줄바꿈을 확인해보세요."
     >
-      <div className="site-example">
-        <CheckboxGroup
-          label="표시할 열"
-          name="columns"
-          orientation="horizontal"
-          defaultValue={["name", "status"]}
-        >
-          <Checkbox label="설비 이름" value="name" />
-          <Checkbox label="상태" value="status" />
-          <Checkbox label="담당자" value="owner" />
-          <Checkbox label="마지막 점검일" value="lastInspection" />
-          <Checkbox label="다음 점검 예정일" value="nextInspection" />
-        </CheckboxGroup>
-      </div>
-      <CodeBlock
-        language="tsx"
-        copy
-        aria-label="선택 묶음 가로 배치 예제 코드"
-        code={orientationUsage}
-      />
+      <ExampleFrame language="tsx" label="선택 묶음 가로 배치 예제 코드" code={orientationUsage}>
+        <div className="site-example">
+          <CheckboxGroup
+            label="표시할 열"
+            name="columns"
+            orientation="horizontal"
+            defaultValue={["name", "status"]}
+          >
+            <Checkbox label="설비 이름" value="name" />
+            <Checkbox label="상태" value="status" />
+            <Checkbox label="담당자" value="owner" />
+            <Checkbox label="마지막 점검일" value="lastInspection" />
+            <Checkbox label="다음 점검 예정일" value="nextInspection" />
+          </CheckboxGroup>
+        </div>
+      </ExampleFrame>
     </Section>
   );
 }

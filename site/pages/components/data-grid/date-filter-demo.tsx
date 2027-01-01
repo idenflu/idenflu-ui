@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { CodeBlock, DataGrid, type DataGridColumn, type DataGridFilters } from '@idenflu/idf-ui-react';
+import { DataGrid, type DataGridColumn, type DataGridFilters } from '@idenflu/idf-ui-react';
+import { ExampleFrame } from '../../../components/ExampleFrame';
 import { Section } from '../../../components/Section';
 import { DeferredExample } from '../../../components/DeferredExample';
 import { ProjectStatusChip } from '../../../status-definitions';
@@ -25,11 +26,13 @@ export function DataGridDateFilterDemo() {
   const [filters, setFilters] = React.useState<DataGridFilters>({ due: { min: '2026-12-01', max: '2026-12-31' } });
   return <Section id="data-grid-date-filter" numbered={false} title="날짜 기간 필터" className="site-grid-reference"
     description="열에 filter: 'date'를 지정하면 시작일과 종료일을 포함한 기간으로 찾습니다. 한쪽만 입력하면 그날부터 또는 그날까지의 행을 표시합니다.">
-    <DeferredExample height={420}>
-      <DataGrid label="기간 필터 데이터그리드" rows={rows} columns={columns}
-        getRowId={row => row.id} getRowLabel={row => row.name}
-        filters={filters} onFiltersChange={setFilters} searchLabel="점검 작업 검색" pagination={false} />
-    </DeferredExample>
+    <ExampleFrame language="tsx" label="날짜 기간 필터 코드" code={dateFilterCode}>
+      <DeferredExample height={420}>
+        <DataGrid label="기간 필터 데이터그리드" rows={rows} columns={columns}
+          getRowId={row => row.id} getRowLabel={row => row.name}
+          filters={filters} onFiltersChange={setFilters} searchLabel="점검 작업 검색" pagination={false} />
+      </DeferredExample>
+    </ExampleFrame>
     <ul>
       <li>필터 값은 number와 같은 {'{ min, max }'} 형식이며 YYYY-MM-DD 날짜를 담습니다. 입력하지 않은 쪽은 키를 생략합니다.</li>
       <li>열 너비가 약 270px보다 좁으면 두 입력을 위아래로 놓습니다. 날짜가 모두 보이려면 150px 이상으로 지정합니다.</li>
@@ -37,7 +40,6 @@ export function DataGridDateFilterDemo() {
       <li>저장한 시각을 특정 지역의 날짜로 찾거나 Date 객체를 쓸 때는 저장일 열처럼 accessor에서 날짜 문자열로 바꿉니다.</li>
       <li>값이 비었거나 날짜가 아닌 행은 기간을 지정하면 표시하지 않습니다.</li>
     </ul>
-    <CodeBlock language="tsx" aria-label="날짜 기간 필터 코드" copy code={dateFilterCode} />
   </Section>;
 }
 

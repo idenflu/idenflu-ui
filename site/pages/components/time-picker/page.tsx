@@ -2,6 +2,7 @@ import { ClassNamesTable, StateTable } from "../style-target-tables";
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from 'react';
 import { Grid, Button, CodeBlock, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, TimePicker, type TimeValue } from '@idenflu/idf-ui-react';
+import { ExampleFrame } from '../../../components/ExampleFrame';
 import { Section } from '../../../components/Section';
 import {publicAPIType, publicAPINote, type APIContracts} from '../../../public-api';
 import {TemporalFieldFormExample} from '../../../temporal-field-form-example';
@@ -43,12 +44,13 @@ export function TimePickerDemos() {
   const [message,setMessage] = React.useState('');
   return <>
     <Section title="시간 선택" description="날짜 없이 시·분만 선택합니다. 패널에서 고른 시간은 확인을 눌러야 반영되고 취소하면 확정된 값은 유지됩니다.">
-      <div className="site-stack" style={{maxWidth:360}}>
-        <TimePicker id="time-basic" label="시작 시간" name="startTime" value={time} onValueChange={setTime} minuteStep={15} helperText="15분 단위로 선택하거나 HH:mm 형식으로 직접 입력하세요." />
-        <TimePicker id="time-entry" label="직접 입력" helperText="9:05 또는 0905를 입력한 뒤 Enter를 누르면 09:05로 정리합니다." />
-      </div>
-      <p role="status" className="component-helper">확정된 시간: {time ?? '선택하지 않음'}</p>
-      <ExampleSource id="doc-components-time-picker-section-11" code={timePickerUsage} />
+      <ExampleSource id="doc-components-time-picker-section-11" code={timePickerUsage}>
+        <div className="site-stack" style={{maxWidth:360}}>
+          <TimePicker id="time-basic" label="시작 시간" name="startTime" value={time} onValueChange={setTime} minuteStep={15} helperText="15분 단위로 선택하거나 HH:mm 형식으로 직접 입력하세요." />
+          <TimePicker id="time-entry" label="직접 입력" helperText="9:05 또는 0905를 입력한 뒤 Enter를 누르면 09:05로 정리합니다." />
+        </div>
+        <p role="status" className="component-helper">확정된 시간: {time ?? '선택하지 않음'}</p>
+      </ExampleSource>
     </Section>
     <Section id="time-picker-usage" numbered={false} title="사용 기준" description="날짜 없이 하루 안의 시각만 다룰 때 TimePicker를 사용합니다. 값은 HH:mm 또는 HH:mm:ss 문자열입니다.">
       <ul className="site-stack">
@@ -60,11 +62,10 @@ export function TimePickerDemos() {
       </ul>
     </Section>
     <Section title="범위와 분 단위" description="선택 목록과 직접 입력에 같은 범위·분 단위 검증을 적용합니다. 허용되지 않는 시간은 비활성으로 표시합니다.">
-      <Grid container columns={{xs:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
-        <TimePicker id="time-bounded" label="예약 가능 시간" min="09:00" max="18:00" defaultValue="10:30" minuteStep={30} helperText="09:00–18:00 사이에서 30분 단위로 선택합니다." />
-        <TimePicker id="time-hourly" label="정각 시간" defaultValue="14:00" minuteStep={60} helperText="분은 00만 선택할 수 있습니다." />
-      </Grid>
-      <CodeBlock code={`<TimePicker
+      <ExampleFrame
+        language="tsx"
+        label="범위와 분 단위 코드"
+        code={`<TimePicker
   label="예약 가능 시간"
   min="09:00"
   max="18:00"
@@ -72,13 +73,19 @@ export function TimePickerDemos() {
   minuteStep={30}
   helperText="09:00–18:00 사이에서 30분 단위로 선택합니다."
 />
-<TimePicker label="정각 시간" defaultValue="14:00" minuteStep={60} helperText="분은 00만 선택할 수 있습니다." />`} language="tsx" copy aria-label="범위와 분 단위 코드" />
+<TimePicker label="정각 시간" defaultValue="14:00" minuteStep={60} helperText="분은 00만 선택할 수 있습니다." />`}
+      >
+        <Grid container columns={{xs:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
+          <TimePicker id="time-bounded" label="예약 가능 시간" min="09:00" max="18:00" defaultValue="10:30" minuteStep={30} helperText="09:00–18:00 사이에서 30분 단위로 선택합니다." />
+          <TimePicker id="time-hourly" label="정각 시간" defaultValue="14:00" minuteStep={60} helperText="분은 00만 선택할 수 있습니다." />
+        </Grid>
+      </ExampleFrame>
     </Section>
     <Section title="초 선택" description="초 선택을 켜면 시·분·초를 같은 너비의 패널에서 선택합니다.">
-      <div className="site-stack" style={{maxWidth:360}}>
-        <TimePicker id="time-seconds" label="초 단위 시간" name="preciseTime" showSeconds secondStep={5} defaultValue="09:30:15" min="09:00:10" max="18:00:50" helperText="5초 단위로 선택하거나 HH:mm:ss 형식으로 입력하세요." />
-      </div>
-      <CodeBlock code={`<TimePicker
+      <ExampleFrame
+        language="tsx"
+        label="초 선택 시간 코드"
+        code={`<TimePicker
   label="초 단위 시간"
   name="preciseTime"
   showSeconds
@@ -86,28 +93,33 @@ export function TimePickerDemos() {
   defaultValue="09:30:15"
   min="09:00:10"
   max="18:00:50"
-/>`} language="tsx" copy aria-label="초 선택 시간 코드" />
+/>`}
+      >
+        <div className="site-stack" style={{maxWidth:360}}>
+          <TimePicker id="time-seconds" label="초 단위 시간" name="preciseTime" showSeconds secondStep={5} defaultValue="09:30:15" min="09:00:10" max="18:00:50" helperText="5초 단위로 선택하거나 HH:mm:ss 형식으로 입력하세요." />
+        </div>
+      </ExampleFrame>
     </Section>
     <Section title="입력 상태" description="읽기 전용·비활성·부모 오류 메시지를 기존 필드와 같은 방식으로 표시합니다.">
-      <Grid container columns={{xs:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
-        <TimePicker label="읽기 전용 시간" defaultValue="09:30" readOnly />
-        <TimePicker label="비활성 시간" defaultValue="09:30" disabled />
-        <TimePicker label="오류 상태" defaultValue="08:30" error="운영 시간 안에서 선택해주세요." />
-      </Grid>
-      <CodeBlock code={`<TimePicker label="읽기 전용 시간" defaultValue="09:30" readOnly />
+      <ExampleFrame
+        language="tsx"
+        label="시간 입력 상태 코드"
+        code={`<TimePicker label="읽기 전용 시간" defaultValue="09:30" readOnly />
 <TimePicker label="비활성 시간" defaultValue="09:30" disabled />
-<TimePicker label="오류 상태" defaultValue="08:30" error="운영 시간 안에서 선택해주세요." />`} language="tsx" copy aria-label="시간 입력 상태 코드" />
+<TimePicker label="오류 상태" defaultValue="08:30" error="운영 시간 안에서 선택해주세요." />`}
+      >
+        <Grid container columns={{xs:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
+          <TimePicker label="읽기 전용 시간" defaultValue="09:30" readOnly />
+          <TimePicker label="비활성 시간" defaultValue="09:30" disabled />
+          <TimePicker label="오류 상태" defaultValue="08:30" error="운영 시간 안에서 선택해주세요." />
+        </Grid>
+      </ExampleFrame>
     </Section>
     <Section title="폼 입력과 초기화" description="필수 입력을 검증하고 확정된 시간만 폼에 제출합니다. 초기화하면 최초 기본값으로 돌아갑니다.">
-      <form className="site-stack" style={{maxWidth:360}} onReset={()=>setMessage('')} onSubmit={event=>{
-        event.preventDefault();
-        setMessage(`${new FormData(event.currentTarget).get('notificationTime')}에 알림을 예약했습니다.`);
-      }}>
-        <TimePicker id="time-required" label="알림 시간" name="notificationTime" required minuteStep={15} helperText="시간을 선택하거나 0915처럼 입력해주세요." />
-        <div className="site-row"><Button type="submit">예약하기</Button><Button type="reset" variant="outline">초기화</Button></div>
-        <p role="status" className="component-helper">{message}</p>
-      </form>
-      <CodeBlock code={`<form
+      <ExampleFrame
+        language="tsx"
+        label="폼 입력과 초기화 코드"
+        code={`<form
   onSubmit={(event) => {
     event.preventDefault();
     const time = new FormData(event.currentTarget).get("notificationTime");
@@ -118,13 +130,28 @@ export function TimePickerDemos() {
   <Button type="reset" variant="outline">
     초기화
   </Button>
-</form>`} language="tsx" copy aria-label="폼 입력과 초기화 코드" />
+</form>`}
+      >
+        <form className="site-stack" style={{maxWidth:360}} onReset={()=>setMessage('')} onSubmit={event=>{
+          event.preventDefault();
+          setMessage(`${new FormData(event.currentTarget).get('notificationTime')}에 알림을 예약했습니다.`);
+        }}>
+          <TimePicker id="time-required" label="알림 시간" name="notificationTime" required minuteStep={15} helperText="시간을 선택하거나 0915처럼 입력해주세요." />
+          <div className="site-row"><Button type="submit">예약하기</Button><Button type="reset" variant="outline">초기화</Button></div>
+          <p role="status" className="component-helper">{message}</p>
+        </form>
+      </ExampleFrame>
     </Section>
     <Section title="사이즈" description="SM·MD·LG 필드에 같은 시간 선택 동작을 제공합니다.">
-      <Grid container columns={{xs:1,md:3}} gap={24} alignItems="start" className="site-size-grid">{(['sm','md','lg'] as const).map(size=><TimePicker key={size} label={`${size.toUpperCase()} 시간`} size={size} defaultValue="14:30" minuteStep={15} />)}</Grid>
-      <CodeBlock code={`{(["sm", "md", "lg"] as const).map((size) => (
+      <ExampleFrame
+        language="tsx"
+        label="시간 선택 크기 코드"
+        code={`{(["sm", "md", "lg"] as const).map((size) => (
   <TimePicker key={size} size={size} label={\`\${size.toUpperCase()} 시간\`} defaultValue="14:30" minuteStep={15} />
-))}`} language="tsx" copy aria-label="시간 선택 크기 코드" />
+))}`}
+      >
+        <Grid container columns={{xs:1,md:3}} gap={24} alignItems="start" className="site-size-grid">{(['sm','md','lg'] as const).map(size=><TimePicker key={size} label={`${size.toUpperCase()} 시간`} size={size} defaultValue="14:30" minuteStep={15} />)}</Grid>
+      </ExampleFrame>
     </Section>
     <TimePickerVariantDemo />
     <TemporalFieldFormExample kind="time" />

@@ -12,7 +12,7 @@ const sharedStyles:readonly Row[]=[
 ];
 
 export function SelectAPIReference() {return <>
-  <Section id="select-props" title="속성 · Select / SearchSelect / MultiSelect" description="Select와 SearchSelect는 단일 문자열, MultiSelect는 문자열 배열을 사용합니다. 네이티브 select의 모든 속성을 자동으로 전달하는 컴포넌트는 아닙니다.">
+  <Section id="select-props" part="React API" title="속성 · Select / SearchSelect / MultiSelect" description="Select와 SearchSelect는 단일 문자열, MultiSelect는 문자열 배열을 사용합니다. 네이티브 select의 모든 속성을 자동으로 전달하는 컴포넌트는 아닙니다.">
     <p className="site-caption">{publicAPINote}</p>
     <ReferenceTable label="Select 공통 속성" contracts={['Select','SearchSelect','MultiSelect']} rows={[
       ['label / hideLabel','필수 / false','label은 숨겨도 접근 가능한 이름으로 유지합니다. hideLabel은 화면의 라벨과 라벨 여백을 제거합니다.'],
@@ -86,7 +86,7 @@ export function SelectAPIReference() {return <>
     ['태그형 조작','presentation="inline"','—','빈 공간·플레이스홀더·프리픽스 아이콘을 눌러도 옵션 목록을 엽니다. searchable이면 팝업 검색창에, 아니면 트리거에 포커스합니다. 열린 상태에서 빈 공간을 다시 눌러도 검색어와 목록을 유지합니다. 태그의 X 버튼은 비활성 선택값을 포함해 해당 값만 제거하고, 태그 라벨을 눌러도 선택값과 목록은 바뀌지 않습니다. X 버튼과 전체 지우기 버튼은 닫힌 목록을 열지 않습니다.'],
     ['읽기 전용·비활성 태그','readOnly / disabled','false','readOnly 태그는 포커스를 받지 않는 읽기 전용 Chip으로 표시합니다. +N개는 ‘{label} 선택 항목 N개 더 보기’ 버튼이며, 선택값을 바꿀 수 없는 전체 값 목록을 엽니다. Escape로 닫으면 이 버튼으로 포커스가 돌아갑니다. disabled는 개수로 줄이지 않고 모든 선택값을 줄바꿈해 표시하며 빈 공간을 눌러도 반응하지 않습니다.'],
   ]} /></Section>
-  <Section id="select-keyboard" title="키보드" description="검색형은 열리면 검색창에 포커스합니다. 태그·선택 지우기·전체 지우기·더 보기 버튼도 Tab으로 조작합니다."><ReferenceTable label="Select 키보드" rows={[
+  <Section id="select-keyboard" part="동작과 스타일" title="키보드" description="검색형은 열리면 검색창에 포커스합니다. 태그·선택 지우기·전체 지우기·더 보기 버튼도 Tab으로 조작합니다."><ReferenceTable label="Select 키보드" rows={[
     ['Enter / Space','트리거','열기·닫기','닫힌 트리거를 실행합니다. 목록이 열린 트리거에서 Enter·Space는 활성 옵션을 선택합니다. 검색창의 Space는 검색 문자를 입력합니다.'],
     ['↑ / ↓','트리거·검색창','열기·이동','목록을 열거나 비활성 항목을 건너뛰며 활성 옵션을 이동합니다. 닫힌 SearchSelect는 글자를 입력해도 열리고, 표시하던 선택값 대신 입력한 글자로 새로 검색합니다.'],
     ['문자 입력','검색창이 없는 트리거','이름으로 이동','닫혀 있으면 목록을 열고, 입력한 문자로 시작하는 다음 유효 옵션을 활성 옵션으로 만듭니다. Enter·Space를 눌러야 선택합니다. 0.5초 안에 이어 입력하면 단어로 찾고, 같은 문자를 반복하면 그 문자로 시작하는 옵션을 차례로 이동합니다. 한글은 ㅎ, ㅏ, ㄴ처럼 누른 순서대로 비교하며, 자판이 영문이어도 같은 글쇠의 한글 이름을 찾습니다.'],

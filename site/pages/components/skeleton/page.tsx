@@ -1,5 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { CodeBlock, Grid, Skeleton } from "@idenflu/idf-ui-react";
+import { Grid, Skeleton } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 
@@ -7,19 +8,20 @@ export function SkeletonDemos() {
   return (
     <>
       <Section title="스켈레톤 카드">
-        <div
-          className="skeleton-card"
-          role="status"
-          aria-label="콘텐츠를 불러오는 중"
-        >
-          <Skeleton shape="circle" width={44} height={44} />
-          <div style={{ display: "grid", gap: 14 }}>
-            <Skeleton width="42%" height={14} />
-            <Skeleton width="100%" height={10} />
-            <Skeleton width="72%" height={10} />
+        <ExampleSource id="doc-components-skeleton-section-4" code={usage}>
+          <div
+            className="skeleton-card"
+            role="status"
+            aria-label="콘텐츠를 불러오는 중"
+          >
+            <Skeleton shape="circle" width={44} height={44} />
+            <div style={{ display: "grid", gap: 14 }}>
+              <Skeleton width="42%" height={14} />
+              <Skeleton width="100%" height={10} />
+              <Skeleton width="72%" height={10} />
+            </div>
           </div>
-        </div>
-        <ExampleSource id="doc-components-skeleton-section-4" code={usage} />
+        </ExampleSource>
       </Section>
       <Section
         id="skeleton-usage"
@@ -36,44 +38,46 @@ export function SkeletonDemos() {
         </ul>
       </Section>
       <Section title="모양">
-        <Grid container columns={{ xs: 1, md: 3 }} gap={24}>
-          {(["square", "rounded", "circle"] as const).map((shape) => (
-            <div
-              className="site-example site-stack"
-              key={shape}
-            >
-              <h3 className="site-example-title">{shape}</h3>
-              <Skeleton
-                shape={shape}
-                width={44}
-                height={44}
-                animation={false}
-              />
-            </div>
-          ))}
-        </Grid>
-        <CodeBlock code={shapeCode} language="tsx" copy aria-label="스켈레톤 모양 코드" />
+        <ExampleFrame language="tsx" label="스켈레톤 모양 코드" code={shapeCode}>
+          <Grid container columns={{ xs: 1, md: 3 }} gap={24}>
+            {(["square", "rounded", "circle"] as const).map((shape) => (
+              <div
+                className="site-example site-stack"
+                key={shape}
+              >
+                <h3 className="site-example-title">{shape}</h3>
+                <Skeleton
+                  shape={shape}
+                  width={44}
+                  height={44}
+                  animation={false}
+                />
+              </div>
+            ))}
+          </Grid>
+        </ExampleFrame>
       </Section>
       <Section title="애니메이션">
-        <Grid container columns={{ xs: 1, md: 3 }} gap={24}>
-          {(["pulse", "wave", false] as const).map((animation) => (
-            <div
-              className="site-example site-stack"
-              key={String(animation)}
-            >
-              <h3 className="site-example-title">
-                {String(animation)}
-              </h3>
-              <Skeleton
-                shape="rounded"
-                width="100%"
-                height={24}
-                animation={animation}
-              />
-            </div>
-          ))}
-        </Grid>
-        <CodeBlock code={animationCode} language="tsx" copy aria-label="스켈레톤 애니메이션 코드" />
+        <ExampleFrame language="tsx" label="스켈레톤 애니메이션 코드" code={animationCode}>
+          <Grid container columns={{ xs: 1, md: 3 }} gap={24}>
+            {(["pulse", "wave", false] as const).map((animation) => (
+              <div
+                className="site-example site-stack"
+                key={String(animation)}
+              >
+                <h3 className="site-example-title">
+                  {String(animation)}
+                </h3>
+                <Skeleton
+                  shape="rounded"
+                  width="100%"
+                  height={24}
+                  animation={animation}
+                />
+              </div>
+            ))}
+          </Grid>
+        </ExampleFrame>
       </Section>
       <APIReference />
     </>

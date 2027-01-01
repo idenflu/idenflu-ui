@@ -1,4 +1,4 @@
-import { CodeBlock } from '@idenflu/idf-ui-react';
+import { ExampleFrame } from '../../../components/ExampleFrame';
 import { Section } from '../../../components/Section';
 import { DeferredExample } from '../../../components/DeferredExample';
 import sources from '../../../dist/demo-sources.json';
@@ -6,9 +6,11 @@ import OrderGrid from './cell-editors.example';
 
 export function DataGridCellEditorsDemo() {
   return <Section id="data-grid-cell-editors" numbered={false} title="값에 맞는 셀 편집기" description="품목과 수량은 입력하고 상태는 목록에서, 납기일은 달력에서, 거래처는 검색해 고릅니다. 출고 완료한 주문은 편집할 수 없습니다.">
-    <DeferredExample height={420}>
-      <OrderGrid />
-    </DeferredExample>
+    <ExampleFrame language="tsx" maxHeight={360} label="셀 편집기 코드" code={sources['data-grid/cell-editors']}>
+      <DeferredExample height={420}>
+        <OrderGrid />
+      </DeferredExample>
+    </ExampleFrame>
     <dl className="detail-list">
       <div><dt>편집 시작</dt><dd>값을 두 번 클릭하거나 연필 버튼을 누르세요. 연필 버튼에 포커스를 두고 F2를 눌러도 열립니다.</dd></div>
       <div><dt>수량 조절</dt><dd>NumberField에 직접 입력하거나 위아래 방향키로 값을 바꿉니다. 셀 너비가 충분하면 증감 버튼도 표시합니다.</dd></div>
@@ -21,6 +23,5 @@ export function DataGridCellEditorsDemo() {
       <div><dt>날짜 형식</dt><dd>2026.12.24나 20261224로 입력해도 YYYY-MM-DD로 전달합니다. 읽을 수 없는 날짜는 저장하지 않고 고칠 수 있도록 그대로 둡니다.</dd></div>
       <div><dt>다른 입력 추가</dt><dd>editor에 함수를 전달하면 앱의 입력을 같은 초안과 검사, 포커스 규칙으로 사용합니다. inputProps를 입력에 연결하면 오류를 설명으로 읽습니다. 고르는 즉시 저장하려면 고른 값을 commit에 전달하세요.</dd></div>
     </dl>
-    <CodeBlock language="tsx" copy maxHeight={360} aria-label="셀 편집기 코드" code={sources['data-grid/cell-editors']} />
   </Section>;
 }

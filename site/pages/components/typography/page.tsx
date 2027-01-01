@@ -1,5 +1,4 @@
 import {
-  CodeBlock,
   Table,
   TableBody,
   TableCell,
@@ -7,6 +6,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { tokenNumber } from "../../foundations/foundation-parts";
@@ -38,8 +38,9 @@ export function TypographyPage() {
         title="Heading 크기"
         description="페이지 제목은 lg, 섹션 제목은 md, 작은 묶음의 제목은 sm으로 표시합니다. 제목 단계는 as로 따로 지정합니다."
       >
-        <HeadingSizesExample />
-        <CodeBlock code={sources["typography/heading"]} language="tsx" copy aria-label="Heading 크기 코드" />
+        <ExampleFrame language="tsx" label="Heading 크기 코드" code={sources["typography/heading"]}>
+          <HeadingSizesExample />
+        </ExampleFrame>
       </Section>
       <Section
         id="typography-usage"
@@ -62,8 +63,9 @@ export function TypographyPage() {
         title="Text 굵기와 색"
         description="본문 크기로 문단과 문장 안의 글자를 표시합니다. 굵기와 색으로 중요도를 구분합니다. 한글은 띄어쓰기에서 줄을 바꾸고, 영역보다 긴 낱말만 중간에서 끊습니다."
       >
-        <TextStylesExample />
-        <CodeBlock code={sources["typography/text"]} language="tsx" copy aria-label="Text 굵기와 색 코드" />
+        <ExampleFrame language="tsx" label="Text 굵기와 색 코드" code={sources["typography/text"]}>
+          <TextStylesExample />
+        </ExampleFrame>
       </Section>
       <TextPlaygroundDemos />
       <Section
@@ -71,8 +73,9 @@ export function TypographyPage() {
         title="Caption 보조 설명"
         description="파일 정보, 기준 시각처럼 본문을 보충하는 짧은 글을 작은 글자와 보조색으로 표시합니다."
       >
-        <CaptionExample />
-        <CodeBlock code={sources["typography/caption"]} language="tsx" copy aria-label="Caption 보조 설명 코드" />
+        <ExampleFrame language="tsx" label="Caption 보조 설명 코드" code={sources["typography/caption"]}>
+          <CaptionExample />
+        </ExampleFrame>
       </Section>
       <CaptionPlaygroundDemos />
       <Section
@@ -106,37 +109,41 @@ export function TypographyPage() {
         title="정렬"
         description="align으로 글자를 정렬하고, 생략하면 바깥 요소의 정렬을 이어받습니다. 문장 안의 span은 글자만큼만 자리를 차지하므로 문단을 정렬할 때는 as에 p를 지정합니다."
       >
-        <TextAlignExample />
-        <CodeBlock code={sources["typography/align"]} language="tsx" copy aria-label="정렬 코드" />
+        <ExampleFrame language="tsx" label="정렬 코드" code={sources["typography/align"]}>
+          <TextAlignExample />
+        </ExampleFrame>
       </Section>
       <Section
         id="typography-content"
         title="한글·영문·금액"
         description="영문에는 lang을 지정해 스크린 리더가 영어로 읽게 합니다. 금액 열은 끝에 맞추고 tabularNums로 자릿수를 맞춥니다."
       >
-        <SettlementTableExample />
-        <CodeBlock code={sources["typography/content"]} language="tsx" copy maxHeight={480} aria-label="한글·영문·금액 코드" />
+        <ExampleFrame language="tsx" maxHeight={480} label="한글·영문·금액 코드" code={sources["typography/content"]}>
+          <SettlementTableExample />
+        </ExampleFrame>
       </Section>
       <Section
         id="typography-overflow"
         title="한 줄과 여러 줄 말줄임"
         description="truncate는 한 줄, lineClamp는 지정한 줄 수까지 표시합니다. 가려진 내용을 봐야 하는 화면에서는 상세 화면이나 펼치기 버튼으로 전체 내용을 제공하세요."
       >
-        <TextOverflowExample />
-        <CodeBlock code={sources["typography/overflow"]} language="tsx" copy maxHeight={480} aria-label="말줄임 코드" />
+        <ExampleFrame language="tsx" maxHeight={480} label="말줄임 코드" code={sources["typography/overflow"]}>
+          <TextOverflowExample />
+        </ExampleFrame>
       </Section>
       <Section
         id="typography-semantics"
         title="태그와 의미"
         description="as는 스크린 리더와 문서 구조에 전달할 의미를, size와 weight는 보이는 모습을 정합니다. 아래 두 제목은 h3와 h4이지만 크기가 같습니다."
       >
-        <TextSemanticsExample />
+        <ExampleFrame language="tsx" label="태그와 의미 코드" code={sources["typography/semantics"]}>
+          <TextSemanticsExample />
+        </ExampleFrame>
         <ul className="site-stack">
           <li>제목 단계는 h2 다음에 h3처럼 순서대로 사용합니다. 글자를 키우려고 단계를 바꾸지 말고 <code>size</code>를 바꿉니다.</li>
           <li>제목이 아닌 글자를 굵게 표시할 때는 Heading 대신 Text의 <code>weight</code>를 사용합니다.</li>
           <li>꼭 알아야 할 내용은 <code>strong</code>, 어조를 달리할 말은 <code>em</code>으로 표시합니다. 모양만 바꾸려면 기본 <code>span</code>을 사용합니다.</li>
         </ul>
-        <CodeBlock code={sources["typography/semantics"]} language="tsx" copy aria-label="태그와 의미 코드" />
       </Section>
       <APIReference />
     </>

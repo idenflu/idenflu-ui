@@ -1,0 +1,278 @@
+/*
+ * The working order screen of the overview. See pages/getting-started/overview/live-screen.tsx.
+ * Widths follow the .route-overview container.
+ */
+.overview-live > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: var(--ids-space-06);
+
+  & > p {
+    grid-column: 1;
+    margin: 0;
+    color: var(--ids-text-secondary);
+  }
+  & > a {
+    grid-area: 2 / 2;
+  }
+}
+/* The dots and corner marks of the illustration go on behind the screen it stands for. */
+.overview-live-stage {
+  position: relative;
+  margin-top: var(--ids-space-06);
+  padding: var(--ids-space-10);
+  color: var(--ids-primary);
+  background: radial-gradient(circle, color-mix(in srgb, var(--ids-primary) 26%, transparent) 1px, transparent 1px) center / 16px 16px;
+
+  & > i {
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    background:
+      linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+
+    &[data-corner^="start"] { top: var(--ids-space-03); }
+    &[data-corner^="end"] { bottom: var(--ids-space-03); }
+    &[data-corner$="start"] { left: var(--ids-space-03); }
+    &[data-corner$="end"] { right: var(--ids-space-03); }
+  }
+}
+.overview-window {
+  min-width: 0;
+  border: 1px solid var(--ids-border);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-surface-raised);
+  color: var(--ids-text);
+  box-shadow: var(--ids-shadow-card-medium);
+}
+/* Keeps about the height of the screen, so the text below hardly moves when it arrives. */
+.overview-window-pending {
+  display: grid;
+  place-content: center;
+  min-height: 700px;
+  padding: var(--ids-space-05);
+  color: var(--ids-text-secondary);
+}
+.overview-window-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-02) var(--ids-space-03);
+  padding: var(--ids-space-04) var(--ids-space-05);
+  border-bottom: 1px solid var(--ids-border-subtle);
+
+  & > h3 {
+    margin: 0;
+    font-size: var(--ids-font-size-title);
+    line-height: var(--ids-line-height-title);
+    font-weight: var(--ids-font-weight-semibold);
+  }
+  & > span {
+    margin-inline-end: auto;
+    color: var(--ids-text-secondary);
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+  }
+}
+.overview-window-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 16em) minmax(0, 1fr);
+
+  & > dl {
+    display: grid;
+    margin: 0;
+    border-inline-end: 1px solid var(--ids-border-subtle);
+  }
+  & > dl > div {
+    display: grid;
+    align-content: center;
+    gap: var(--ids-space-01);
+    min-width: 0;
+    padding: var(--ids-space-04) var(--ids-space-05);
+  }
+  & > dl > div + div {
+    border-top: 1px solid var(--ids-border-subtle);
+  }
+  & dt {
+    color: var(--ids-text-secondary);
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+  }
+  & dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--ids-space-02);
+    margin: 0;
+  }
+  & strong {
+    font-size: calc(var(--ids-font-size-base) + 6px);
+    line-height: 1.4;
+    font-weight: var(--ids-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  & small {
+    margin-inline-start: 2px;
+    font-size: var(--ids-font-size-caption);
+    font-weight: var(--ids-font-weight-regular);
+    letter-spacing: 0;
+  }
+  & dd > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--ids-text-secondary);
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+
+    & svg { color: var(--ids-danger); }
+    &[data-up] svg { color: var(--ids-success); }
+  }
+  /* The chart */
+  & > :last-child {
+    min-width: 0;
+    padding: var(--ids-space-04) var(--ids-space-05);
+  }
+}
+.overview-window-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) 10em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ids-space-02);
+  padding: var(--ids-space-03) var(--ids-space-05);
+  border-top: 1px solid var(--ids-border-subtle);
+
+  & > [role="status"] {
+    padding-inline-start: var(--ids-space-02);
+    color: var(--ids-text-secondary);
+  }
+  & > :last-child {
+    justify-self: end;
+  }
+}
+.overview-window table { min-width: 0; }
+.overview-window :is(th, td) {
+  &.overview-order-check {
+    width: 52px;
+    padding-inline: var(--ids-space-05) 0;
+  }
+  &.overview-order-amount {
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  &.overview-order-status {
+    white-space: nowrap;
+  }
+  &.overview-order-empty {
+    padding-block: var(--ids-space-08);
+    color: var(--ids-text-secondary);
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    & > p { margin: 0 0 var(--ids-space-03); }
+  }
+}
+.overview-order-narrow {
+  display: none;
+}
+
+@container (max-width: 760px) {
+  .overview-live-stage {
+    padding: var(--ids-space-06) var(--ids-space-04);
+  }
+  .overview-window-pending {
+    min-height: 780px;
+  }
+  .overview-window-summary {
+    grid-template-columns: minmax(0, 1fr);
+
+    & > dl {
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      border-inline-end: 0;
+      border-bottom: 1px solid var(--ids-border-subtle);
+    }
+    & > dl > div + div {
+      border-top: 0;
+    }
+  }
+  .overview-window-filter {
+    grid-template-columns: minmax(0, 1fr) 10em;
+  }
+}
+@container (max-width: 560px) {
+  .overview-live > header {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--ids-space-02);
+
+    & > a {
+      grid-area: auto;
+      justify-self: start;
+    }
+  }
+  .overview-live-stage {
+    margin-inline: calc(var(--ids-space-02) * -1);
+    padding: var(--ids-space-05) var(--ids-space-02);
+
+    & > i { display: none; }
+  }
+  .overview-window-pending {
+    min-height: 940px;
+  }
+  .overview-window-head,
+  .overview-window-filter {
+    padding-inline: var(--ids-space-03);
+  }
+  .overview-window-summary {
+    & > dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & > dl > div {
+      grid-template-columns: 6em minmax(0, 1fr);
+      align-items: center;
+      padding: var(--ids-space-02) var(--ids-space-03);
+    }
+    & > :last-child {
+      padding-inline: var(--ids-space-03);
+    }
+  }
+  /* The search takes a line, then the status beside the button, then the result. */
+  .overview-window-filter {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    & > :first-child,
+    & > [role="status"] {
+      grid-column: 1 / -1;
+    }
+    & > [role="status"] {
+      grid-row: 3;
+      padding-inline-start: 0;
+    }
+  }
+  /* Customer and product move under the order number, so the status and amount stay in view. */
+  .overview-window :is(th, td) {
+    padding-inline: var(--ids-space-01);
+
+    &.overview-order-check {
+      width: 34px;
+      padding-inline: var(--ids-space-03) 0;
+    }
+    &.overview-order-amount {
+      padding-inline-end: var(--ids-space-03);
+    }
+    &.overview-order-wide {
+      display: none;
+    }
+  }
+  .overview-order-narrow {
+    display: block;
+    min-width: 6em;
+    color: var(--ids-text-secondary);
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+  }
+}

@@ -1,12 +1,12 @@
 import * as React from "react";
 import {
   Button,
-  CodeBlock,
   FilterBar,
   Select,
   TextField,
   type FilterBarFilter,
 } from "@idenflu/idf-ui-react";
+import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
 import { FilterBarPlaygroundDemos } from "./playground-demo";
@@ -44,42 +44,38 @@ function NarrowFilterDemo() {
       title="좁은 영역과 긴 조건"
       description="320px 너비에서 필드는 한 줄씩 놓이고, 작업은 필드 아래 줄 끝에 함께 놓입니다. 긴 조건은 칩 안에서 줄바꿈합니다. X 버튼으로 조건을 해제하면 포커스가 옆 조건으로 이동합니다."
     >
-      <style>{narrowStyle}</style>
-      <FilterBar
-        className="narrowProjectBar"
-        label="좁은 영역 프로젝트 검색"
-        onSubmit={() => setSearches((count) => count + 1)}
-        filters={filters}
-        filtersLabel="적용된 조건"
-        onFilterRemove={(filter) =>
-          setFilters((current) => current.filter((item) => item.id !== filter.id))
-        }
-        actions={
-          <>
-            <Button variant="outline" color="secondary" onClick={() => setFilters(sampleFilters)}>
-              예시 조건 복원
-            </Button>
-            <Button type="submit">검색</Button>
-          </>
-        }
-      >
-        <TextField
-          label="프로젝트명"
-          type="search"
-          defaultValue="2026년 하반기 고객 경험 개선과 파트너 포털 통합 검토"
-        />
-        <Select label="담당 팀" defaultValue="platform" options={teamOptions} />
-      </FilterBar>
-      <p className="component-helper" role="status">
-        검색 {searches}회 · 적용된 조건 {filters.length}개. 조회 범위는
-        removable이 false여서 해제할 수 없습니다.
-      </p>
-      <CodeBlock
-        language="tsx"
-        copy
-        aria-label="고정 조건과 긴 조건을 표시하는 FilterBar 코드"
-        code={narrowUsage}
-      />
+      <ExampleFrame language="tsx" label="고정 조건과 긴 조건을 표시하는 FilterBar 코드" code={narrowUsage}>
+        <style>{narrowStyle}</style>
+        <FilterBar
+          className="narrowProjectBar"
+          label="좁은 영역 프로젝트 검색"
+          onSubmit={() => setSearches((count) => count + 1)}
+          filters={filters}
+          filtersLabel="적용된 조건"
+          onFilterRemove={(filter) =>
+            setFilters((current) => current.filter((item) => item.id !== filter.id))
+          }
+          actions={
+            <>
+              <Button variant="outline" color="secondary" onClick={() => setFilters(sampleFilters)}>
+                예시 조건 복원
+              </Button>
+              <Button type="submit">검색</Button>
+            </>
+          }
+        >
+          <TextField
+            label="프로젝트명"
+            type="search"
+            defaultValue="2026년 하반기 고객 경험 개선과 파트너 포털 통합 검토"
+          />
+          <Select label="담당 팀" defaultValue="platform" options={teamOptions} />
+        </FilterBar>
+        <p className="component-helper" role="status">
+          검색 {searches}회 · 적용된 조건 {filters.length}개. 조회 범위는
+          removable이 false여서 해제할 수 없습니다.
+        </p>
+      </ExampleFrame>
     </Section>
   );
 }
