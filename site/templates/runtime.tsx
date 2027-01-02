@@ -1,5 +1,6 @@
 import * as React from "react";
 import { ButtonLink } from "@idenflu/idf-ui-react";
+import { templateApps, templateStyles } from "../dist/template-screens";
 import type { SurfaceStyle } from "../surface";
 import { followTheme } from "../theme-editor/live-theme";
 import { parseThemeSettings, themeAttributes, type ThemeSettings } from "../theme-editor/settings";
@@ -10,62 +11,10 @@ import { useTemplateRadius } from "./use-template-radius";
 import { ScreenLink } from "./shared/hooks";
 import { requestedSurface, requestedTheme, templateAddress, templateThemeCss, withSurface } from "./theme";
 
-const apps: Record<TemplateId, () => Promise<{ App: React.ComponentType }>> = {
-  dashboard: () => import("./dashboard/App"),
-  members: () => import("./members/App"),
-  orders: () => import("./orders/App"),
-  permissions: () => import("./permissions/App"),
-  contracts: () => import("./contracts/App"),
-  approvals: () => import("./approvals/App"),
-  jobs: () => import("./jobs/App"),
-  "excel-import": () => import("./excel-import/App"),
-  notifications: () => import("./notifications/App"),
-  "advanced-search": () => import("./advanced-search/App"),
-  calendar: () => import("./calendar/App"),
-  support: () => import("./support/App"),
-  reservations: () => import("./reservations/App"),
-  surveys: () => import("./surveys/App"),
-  quotes: () => import("./quotes/App"),
-  inspections: () => import("./inspections/App"),
-  attendance: () => import("./attendance/App"),
-  settlement: () => import("./settlement/App"),
-  budget: () => import("./budget/App"),
-  cms: () => import("./cms/App"),
-  sales: () => import("./sales/App"),
-  audit: () => import("./audit/App"),
-  projects: () => import("./projects/App"),
-  assets: () => import("./assets/App"),
-  settings: () => import("./settings/App"),
-};
+const apps: Record<TemplateId, () => Promise<{ App: React.ComponentType }>> = templateApps;
 
 /** The CSS each screen has in a download. Like the screen itself, only the opened one is loaded. */
-const styles: Record<TemplateId, () => Promise<{ default: { css: string } }>> = {
-  dashboard: () => import("../dist/template-styles-dashboard.json"),
-  members: () => import("../dist/template-styles-members.json"),
-  orders: () => import("../dist/template-styles-orders.json"),
-  permissions: () => import("../dist/template-styles-permissions.json"),
-  contracts: () => import("../dist/template-styles-contracts.json"),
-  approvals: () => import("../dist/template-styles-approvals.json"),
-  jobs: () => import("../dist/template-styles-jobs.json"),
-  "excel-import": () => import("../dist/template-styles-excel-import.json"),
-  notifications: () => import("../dist/template-styles-notifications.json"),
-  "advanced-search": () => import("../dist/template-styles-advanced-search.json"),
-  calendar: () => import("../dist/template-styles-calendar.json"),
-  support: () => import("../dist/template-styles-support.json"),
-  reservations: () => import("../dist/template-styles-reservations.json"),
-  surveys: () => import("../dist/template-styles-surveys.json"),
-  quotes: () => import("../dist/template-styles-quotes.json"),
-  inspections: () => import("../dist/template-styles-inspections.json"),
-  attendance: () => import("../dist/template-styles-attendance.json"),
-  settlement: () => import("../dist/template-styles-settlement.json"),
-  budget: () => import("../dist/template-styles-budget.json"),
-  cms: () => import("../dist/template-styles-cms.json"),
-  sales: () => import("../dist/template-styles-sales.json"),
-  audit: () => import("../dist/template-styles-audit.json"),
-  projects: () => import("../dist/template-styles-projects.json"),
-  assets: () => import("../dist/template-styles-assets.json"),
-  settings: () => import("../dist/template-styles-settings.json"),
-};
+const styles: Record<TemplateId, () => Promise<{ default: { css: string } }>> = templateStyles;
 
 /**
  * A downloaded project has only the package styles and its own CSS. Turning off the documentation

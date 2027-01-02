@@ -8,6 +8,7 @@ import {
   checkSiteLinks,
   explicitIds,
   pageFolders,
+  readSectionIds,
   siteLinks,
 } from '../scripts/check-site-links.mjs';
 import { checkDocumentIndex, checkRepositoryDocumentIndex } from '../scripts/check-docs-index.mjs';
@@ -34,6 +35,13 @@ import { ColorDemos, usage as colorUsage } from "./foundations/colors/page";
 export const documentPages = { "installation": { Page: InstallationPage }, "foundations/colors": { Page: ColorDemos, usage: colorUsage } };`);
   assert.deepEqual([...folders], [['installation', 'getting-started/installation'], ['foundations/colors', 'foundations/colors']]);
   assert.deepEqual(explicitIds(`<Section id="a-api" /><Section id={'b'} />{ id: "c" }<div data-id="d" />`), ['a-api', 'b', 'c']);
+});
+
+test('template documents registered through the catalog have their sections', async () => {
+  const sections = await readSectionIds(fileURLToPath(new URL('../site', import.meta.url)));
+  const documents = routes.filter(item => item.route.startsWith('templates/')).map(item => item.route);
+  assert.ok(documents.length > 0);
+  for (const route of documents) assert.ok(sections.get(route)?.has(`${route.slice('templates/'.length)}-example`), route);
 });
 
 test('unknown routes and sections fail with the document name', () => {

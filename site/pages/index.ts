@@ -84,31 +84,7 @@ import { BasicFormPage } from "./patterns/form/basic/page";
 import { ProjectFormPage } from "./patterns/form/project/page";
 import { DataStatesPattern, usage as dataStatesPatternUsage } from "./patterns/data-states/page";
 import { TemplatesPage } from "./templates/overview/page";
-import { DashboardTemplate } from "./templates/dashboard/page";
-import { MembersTemplate } from "./templates/members/page";
-import { OrdersTemplate } from "./templates/orders/page";
-import { PermissionsTemplate } from "./templates/permissions/page";
-import { ContractsTemplate } from "./templates/contracts/page";
-import { ApprovalsTemplate } from "./templates/approvals/page";
-import { JobsTemplate } from "./templates/jobs/page";
-import { ExcelImportTemplate } from "./templates/excel-import/page";
-import { NotificationsTemplate } from "./templates/notifications/page";
-import { AdvancedSearchTemplate } from "./templates/advanced-search/page";
-import { CalendarTemplate } from "./templates/calendar/page";
-import { SupportTemplate } from "./templates/support/page";
-import { ReservationsTemplate } from "./templates/reservations/page";
-import { SurveysTemplate } from "./templates/surveys/page";
-import { QuotesTemplate } from "./templates/quotes/page";
-import { InspectionsTemplate } from "./templates/inspections/page";
-import { AttendanceTemplate } from "./templates/attendance/page";
-import { SettlementTemplate } from "./templates/settlement/page";
-import { BudgetTemplate } from "./templates/budget/page";
-import { CmsTemplate } from "./templates/cms/page";
-import { SalesTemplate } from "./templates/sales/page";
-import { AuditTemplate } from "./templates/audit/page";
-import { ProjectsTemplate } from "./templates/projects/page";
-import { AssetsTemplate } from "./templates/assets/page";
-import { SettingsTemplate } from "./templates/settings/page";
+import { templatePages } from "../dist/template-pages";
 
 export const documentPages: Partial<Record<string, { Page: React.ComponentType; usage?: string; inlineUsage?: boolean }>> = {
   "overview": { Page: OverviewPage },
@@ -197,29 +173,6 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "patterns/form/project": { Page: ProjectFormPage, inlineUsage: true },
   "patterns/data-states": { Page: DataStatesPattern, usage: dataStatesPatternUsage },
   "templates": { Page: TemplatesPage },
-  "templates/dashboard": { Page: DashboardTemplate },
-  "templates/members": { Page: MembersTemplate },
-  "templates/orders": { Page: OrdersTemplate },
-  "templates/permissions": { Page: PermissionsTemplate },
-  "templates/contracts": { Page: ContractsTemplate },
-  "templates/approvals": { Page: ApprovalsTemplate },
-  "templates/jobs": { Page: JobsTemplate },
-  "templates/excel-import": { Page: ExcelImportTemplate },
-  "templates/notifications": { Page: NotificationsTemplate },
-  "templates/advanced-search": { Page: AdvancedSearchTemplate },
-  "templates/calendar": { Page: CalendarTemplate },
-  "templates/support": { Page: SupportTemplate },
-  "templates/reservations": { Page: ReservationsTemplate },
-  "templates/surveys": { Page: SurveysTemplate },
-  "templates/quotes": { Page: QuotesTemplate },
-  "templates/inspections": { Page: InspectionsTemplate },
-  "templates/attendance": { Page: AttendanceTemplate },
-  "templates/settlement": { Page: SettlementTemplate },
-  "templates/budget": { Page: BudgetTemplate },
-  "templates/cms": { Page: CmsTemplate },
-  "templates/sales": { Page: SalesTemplate },
-  "templates/audit": { Page: AuditTemplate },
-  "templates/projects": { Page: ProjectsTemplate },
-  "templates/assets": { Page: AssetsTemplate },
-  "templates/settings": { Page: SettingsTemplate },
+  // One document per entry of templates/catalog.ts, at pages/templates/<id>/page.tsx.
+  ...templatePages,
 };

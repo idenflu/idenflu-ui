@@ -1,11 +1,5 @@
-export type TemplateId =
-  | "dashboard" | "members" | "orders" | "permissions" | "contracts"
-  | "approvals" | "jobs" | "excel-import" | "notifications" | "advanced-search" | "calendar"
-  | "support" | "reservations" | "surveys" | "quotes" | "inspections" | "attendance"
-  | "settlement" | "budget" | "cms" | "sales" | "audit" | "projects" | "assets" | "settings";
-
-export type Template = {
-  id: TemplateId;
+type TemplateDefinition = {
+  id: string;
   title: string;
   description: string;
   /** 미리보기에서 해 볼 수 있는 일입니다. README에도 같은 문장을 적습니다. */
@@ -20,8 +14,12 @@ export type Template = {
   layouts?: string;
 };
 
-/** 폴더 이름과 실행 주소(?template=<id>), 내려받는 파일 이름이 모두 id를 따릅니다. */
-export const templates: readonly Template[] = [
+/**
+ * 템플릿의 ID와 순서는 이 목록이 기준입니다. 폴더 이름과 실행 주소(?template=<id>), 내려받는 파일 이름이
+ * 모두 id를 따르고, 화면·파일·문서 페이지를 불러오는 코드는 site/scripts/template-projects.mjs가 만듭니다.
+ * 검색어 같은 문서 정보는 site/routes.json에 적으며, 순서와 제목이 이 목록과 같은지 테스트가 확인합니다.
+ */
+const catalog = [
   {
     id: "dashboard",
     layouts: "매출과 주요 지표의 추이를 함께 봅니다.",
@@ -283,4 +281,8 @@ export const templates: readonly Template[] = [
       "저장에 실패해도 입력을 유지하고 다시 적용한 뒤 이력을 확인합니다.",
     ],
   },
-];
+] as const satisfies readonly TemplateDefinition[];
+
+export type TemplateId = (typeof catalog)[number]["id"];
+export type Template = Omit<TemplateDefinition, "id"> & { id: TemplateId };
+export const templates: readonly Template[] = catalog;

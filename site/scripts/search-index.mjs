@@ -2,6 +2,7 @@ import {readFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {dirname,relative,resolve} from 'node:path';
 import {packageRequire,siteRoot} from './runtime.mjs';
+import {readTemplates,templatePage} from './template-projects.mjs';
 
 const ts=packageRequire('typescript');
 
@@ -440,19 +441,25 @@ function createIndexer(root) {
   return {load,lookup,collectSections,visibleTitle};
 }
 
-/** Route → page component pairs registered in pages/index.ts. */
+/** Route, page component and the module that names it, as registered in pages/index.ts. */
 async function documentPageComponents(indexer,root) {
   const module=await indexer.load(resolve(root,'pages/index.ts'));
   const declaration=module.declarations.get('documentPages');
   const pages=[];
   if(!declaration || !ts.isObjectLiteralExpression(declaration.initializer)) throw new Error('pages/index.ts의 documentPages를 찾을 수 없습니다.');
   for(const property of declaration.initializer.properties) {
+    // The template documents come from the catalog, so the index does not need the generated module.
+    if(ts.isSpreadAssignment(property)) {
+      if(!ts.isIdentifier(property.expression) || property.expression.text!=='templatePages') throw new Error(`pages/index.ts에서 읽을 수 없는 문서 목록입니다: ${property.getText(module.source)}`);
+      for(const {route,folder,component} of (await readTemplates(root)).map(templatePage)) pages.push({route,component,module:await indexer.load(resolve(root,'pages',folder,'page.tsx'))});
+      continue;
+    }
     if(!ts.isPropertyAssignment(property) || !ts.isObjectLiteralExpression(property.initializer)) continue;
     const route=ts.isStringLiteral(property.name) || ts.isIdentifier(property.name) ? property.name.text : null;
     const page=property.initializer.properties.find(item=>ts.isPropertyAssignment(item) && ts.isIdentifier(item.name) && item.name.text==='Page');
-    if(route && page && ts.isIdentifier(page.initializer)) pages.push({route,component:page.initializer.text});
+    if(route && page && ts.isIdentifier(page.initializer)) pages.push({route,component:page.initializer.text,module});
   }
-  return {module,pages};
+  return pages;
 }
 
 /**
@@ -466,10 +473,10 @@ export const searchExclusions=Object.freeze(['common-example','unresolved-id','u
 async function readDocuments(root) {
   const routes=JSON.parse(await readFile(resolve(root,'routes.json'),'utf8'));
   const indexer=createIndexer(root);
-  const {module,pages}=await documentPageComponents(indexer,root);
+  const pages=await documentPageComponents(indexer,root);
   const order=new Map(routes.map((item,index)=>[item.route,index]));
   const documents=[];
-  for(const {route,component} of pages.filter(page=>order.has(page.route)).sort((a,b)=>order.get(a.route)-order.get(b.route))) {
+  for(const {route,component,module} of pages.filter(page=>order.has(page.route)).sort((a,b)=>order.get(a.route)-order.get(b.route))) {
     const found=await indexer.lookup(module,component);
     if(!found) throw new Error(`${route} 문서의 페이지 컴포넌트 ${component}를 찾을 수 없습니다.`);
     const state={entries:[],ids:new Set()};

@@ -253,6 +253,48 @@ test('standalone pattern demos are copied, typecheck and keep their behavior',as
   }finally{await f.dispose();}
 });
 
+test('copied project grid and toolbar extension run without the documentation styles or data',async()=>{
+  const sources=await collectDemoSources(),keys=['data-grid/projects','data-grid/extensions'];
+  const demos=Object.fromEntries(keys.map(key=>[key,sources[key]]));
+  assert.equal(checkCompleteExamples(demos),2);
+  for(const [key,code] of Object.entries(demos)) assert.doesNotMatch(code,/from\s+['"]\.|className=/,key);
+
+  const [projects,extensions]=keys;
+  const {ProjectGrid}=await compile(projects,demos[projects]);
+  const sorted=[];
+  const grid=await mount(projects,()=>React.createElement(ProjectGrid,{onSortChange:sort=>sorted.push(sort)}));try {
+    const rows=()=>[...grid.container.querySelectorAll('tbody tr[data-grid-row-id]')];
+    assert.equal(rows().length,5);
+    assert.match(grid.container.textContent,/120개 항목/);
+    await click([...grid.container.querySelectorAll('thead button')].find(item=>item.textContent.trim().startsWith('예산')));
+    assert.deepEqual(sorted,[[{columnId:'budget',direction:'asc'}]]);
+    assert.equal(rows()[0].dataset.gridRowId,'PRJ-001');
+    assert.match(rows()[0].textContent,/디자인 시스템 v2.*김민수.*진행 중.*0원/);
+    await click(rows()[0].querySelector('input[type="checkbox"]'));
+    assert.match(grid.container.textContent,/1개 선택됨/);
+  }finally{await grid.dispose();}
+  // The copied component also works without the optional callback.
+  const alone=await mount(projects,ProjectGrid);try {
+    await click([...alone.container.querySelectorAll('thead button')].find(item=>item.textContent.trim().startsWith('예산')));
+    assert.equal(alone.container.querySelector('tbody tr[data-grid-row-id]').dataset.gridRowId,'PRJ-001');
+  }finally{await alone.dispose();}
+
+  const {ToolbarExtensionGrid}=await compile(extensions,demos[extensions]);
+  const tools=await mount(extensions,ToolbarExtensionGrid);try {
+    const row=()=>tools.container.querySelector('tr[data-grid-row-id="extension-4"]');
+    const notice=()=>tools.container.querySelector(':scope > p[role="status"]').textContent;
+    await click(button(tools.container,'프로젝트 추가'));
+    assert.equal(notice(),'새 프로젝트 4를 추가했습니다.');
+    await click(row().querySelector('input[type="checkbox"]'));
+    await click(button(tools.container,'선택 완료 처리'));
+    assert.match(row().textContent,/완료/);
+    assert.equal(document.activeElement,button(tools.container,'프로젝트 추가'));
+    await click(tools.container.querySelector('button[aria-label="확장 예제 데이터 초기화"]'));
+    assert.equal(row(),null);
+    assert.equal(notice(),'샘플 데이터 3개를 복원했습니다.');
+  }finally{await tools.dispose();}
+});
+
 test('copied basic form validates, previews its real values and resets them',async()=>{
   const f=await mount('patterns/form/basic');try {
     const form=f.container.querySelector('form');await submit(form);

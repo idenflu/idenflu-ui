@@ -78,7 +78,7 @@ test('a phone shows the title and status of the first projects and the first tem
   const grid = page.getByRole('group', {name: '프로젝트 데이터그리드', exact: true});
   await expect(grid.getByText('120개 항목', {exact: true})).toBeVisible();
   const cards = grid.locator('li[data-grid-row-id]');
-  await expect(cards.first().locator('.site-grid-project strong')).toBeInViewport({ratio: 1});
+  await expect(cards.first().locator('strong')).toBeInViewport({ratio: 1});
   await expect(cards.first().locator('.idsChip-root')).toBeInViewport({ratio: 1});
   await expect(cards.nth(1)).toBeInViewport();
   await noOverflow(page);

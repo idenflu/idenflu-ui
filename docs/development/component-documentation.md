@@ -6,7 +6,7 @@
 
 - 컴포넌트의 문서는 `site/pages/components/<문서 경로>/page.tsx`에 둡니다. `page.tsx`에서 데모를 읽는 순서대로 조합하고 API 표를 뒤에 배치합니다. 여러 데모가 있는 페이지는 `full-width-demo.tsx`, `loading-demo.tsx`처럼 목적이 드러나는 이름으로 나눕니다. 짧은 페이지는 한 파일에 둘 수 있습니다.
 - 섹션은 기본 예제 → 사용 기준 → 조합 편집기 → 기능별 예제 → API → 키보드 순서로 둡니다. 없는 섹션은 건너뜁니다. ‘사용 기준’에는 언제 이 컴포넌트를 쓰고 언제 다른 컴포넌트를 쓰는지 적으며, 제목을 바꾸지 않고 첫 섹션 바로 다음에 하나만 둡니다. `id`와 `numbered={false}`를 지정합니다. `npm run test:site`가 위치를 확인하므로 순서를 어기면 실패합니다.
-- 새 페이지는 [문서 경로 목록](../../site/routes.json)과 [페이지 연결 목록](../../site/pages/index.ts)에 함께 등록합니다. 컴포넌트 문서는 [React 컴포넌트 참조](../reference/react-components.md#컴포넌트-문서)의 표에도 링크를 추가하며, `npm run check`가 누락과 없는 섹션 링크를 확인합니다. 제목은 [문서 제목](#문서-제목), 메뉴 위치는 [메뉴 분류](#메뉴-분류)를 따르고, 검색 키워드에는 사용자가 찾을 한국어 기능명과 영어 컴포넌트 이름을 넣습니다.
+- 새 페이지는 [문서 경로 목록](../../site/routes.json)에 등록합니다. 템플릿 상세 문서는 [템플릿 목록](../../site/templates/catalog.ts)에서 자동으로 연결하며, 나머지 페이지는 [페이지 연결 목록](../../site/pages/index.ts)에 직접 연결합니다. 컴포넌트 문서는 [React 컴포넌트 참조](../reference/react-components.md#컴포넌트-문서)의 표에도 링크를 추가하며, `npm run check`가 누락과 없는 섹션 링크를 확인합니다. 제목은 [문서 제목](#문서-제목), 메뉴 위치는 [메뉴 분류](#메뉴-분류)를 따르고, 검색 키워드에는 사용자가 찾을 한국어 기능명과 영어 컴포넌트 이름을 넣습니다.
 - 데모와 API 표에 공용 [Section](../../site/components/Section.tsx)을 사용합니다. 제목에는 확인할 기능을, 설명에는 조작 방법이나 기대 동작을 적습니다. 공유할 섹션에는 `button-full-width` 같은 명시적 `id`를 지정합니다. 문서를 옮길 때 이미 공유된 주소에서 해당 내용으로 이동할 수 있는지 확인합니다.
 - 목차에 나오는 제목은 문서 검색의 섹션 결과에도 같은 주소로 포함됩니다. 목차는 본문의 모든 `h2`(`Section` 제목 포함)와 `data-document-section`과 `id`가 있는 예제 제목(`ExampleSource`의 `h3`)을 읽습니다. `id`가 없는 `h2`는 `doc-<문서 경로>-section-<번호>`를 받고, `numbered={false}`가 아닌 `h2`만 번호를 셉니다. 이미 쓰인 주소와 겹치면 `-2`, `-3`을 붙입니다. 빌드할 때 [섹션 검색 색인](../../site/scripts/search-index.mjs)이 같은 순서로 번호를 계산하고, 페이지 소스에서 섹션 제목, `ReferenceTable` 행의 항목 이름(속성·이벤트·키), 예제 제목(`h3`·`h4`, `ExampleSource`의 `title`)과 `label`·`aria-label`·`title` 속성, 복사 코드 안의 같은 속성을 읽습니다. 검색어로 찾게 할 단어는 이 위치에 보이는 이름으로 적습니다. 아이콘 목록 같은 데이터 상수와 긴 설명문은 읽지 않습니다.
 - 다음 제목은 목차에는 남고 검색에서는 제외합니다. 기준은 색인의 `searchExclusions`가 정합니다.
@@ -48,6 +48,7 @@
 - Components와 Patterns의 분류는 문서 순서와 검색에만 사용합니다. 사이드 메뉴에는 중분류나 분류 사이의 간격을 추가하지 않습니다. 메뉴를 한 번만 펼쳐 모든 문서를 같은 단계에서 탐색할 수 있게 합니다.
 - Patterns 분류는 [패턴 개요](../../site/pages/patterns/overview/page.tsx)의 섹션과 같습니다. 패턴을 추가하면 이 페이지의 `patternGuides`에 언제 보는 예제인지 적습니다.
 - 상위 메뉴는 Getting started, Foundations, Components, Patterns, Templates 순서입니다. Templates는 분류 없이 `group`에 `Templates`만 적고, 템플릿 개요(`templates`) 다음에 [템플릿 목록](../../site/templates/catalog.ts)의 순서대로 `templates/<id>` 문서를 둡니다.
+- 템플릿 ID는 화면 폴더와 문서 폴더에 함께 씁니다. 예를 들어 `excel-import`는 `site/templates/excel-import/App.tsx`에서 `App`을, `site/pages/templates/excel-import/page.tsx`에서 `ExcelImportTemplate`을 내보냅니다. 개발 서버와 빌드가 [템플릿 생성기](../../site/scripts/template-projects.mjs)로 화면·스타일·다운로드·문서를 연결합니다. `site/dist/`의 생성 파일은 직접 편집하지 않습니다.
 - 템플릿을 추가하거나 화면 구성을 바꾸면 Playwright Chromium을 설치한 환경에서 저장소 루트의 `npm run docs:thumbnails`로 라이트·다크 이미지를 다시 만듭니다. [촬영 스크립트](../../site/scripts/template-thumbnails.mjs)의 상세 화면 선택을 확인하고 `site/assets/template-previews/`의 WebP를 검토해 함께 커밋합니다. 개요는 기본 테마 이미지만 제공하며 편집한 테마는 상세에서 확인합니다.
 - 템플릿이 있는 업무의 사용 기준, 오류와 복구, 테스트 절차는 해당 템플릿 문서에 적고 같은 업무의 패턴 문서를 따로 만들지 않습니다. 실행 예제 섹션의 ID는 `<id>-example`이며, 미리보기와 내려받기는 템플릿 개요가 아닌 각 문서에 둡니다.
 - 목적이 같은 짧은 예제는 한 문서의 섹션으로 모읍니다. 대표 예제와 사용 기준을 앞에 두고, 예제마다 `id`를 지정하고 [ExampleCode](../../site/components/ExampleCode.tsx)로 미리보기와 전체 코드를 묶습니다.
@@ -62,6 +63,7 @@
 - 실행 예제는 `@idenflu/idf-ui-react`와 `@idenflu/idf-ui-react/icons`의 공개 경로에서 컴포넌트와 아이콘을 가져옵니다. 배치가 필요하면 `Box`나 기존 레이아웃 컴포넌트를 사용하고, 컴포넌트의 기본 동작이 예제 전용 스타일에 가려지지 않도록 합니다.
 - 한 섹션에서 확인할 동작을 하나로 좁힙니다. 예를 들어 버튼 너비는 동일한 그리드에서 기본 버튼과 `fullWidth` 버튼을 비교합니다. 상태·이벤트가 핵심이면 사용자가 조작하고 결과를 확인할 수 있게 만듭니다. [버튼 너비 예제](../../site/pages/components/buttons/full-width-demo.tsx)
 - 미리보기와 복사 코드는 [ExampleFrame](../../site/components/ExampleFrame.tsx) 하나로 묶습니다. 구성과 접는 기준은 [예제 프레임](#예제-프레임)을 따릅니다. 복사 코드는 원문 그대로 표시합니다. JSX 조각은 화면에서 보여 주는 핵심 props와 일치시킵니다. 독립 실행 예제로 제공할 때는 import, 상태, 이벤트, 예제에 필요한 배치를 포함합니다. [전체 TSX 예제 생성기](../../site/scripts/complete-examples.mjs)
+- 미리보기와 복사 코드가 같은 복합 예제는 `*.example.tsx` 파일 하나로 작성합니다. 미리보기는 그 파일의 컴포넌트를 렌더링하고, 복사 코드는 [예제 수집기](../../site/scripts/inline-examples.mjs)가 스타일 가져오기 구문을 더한 원문을 사용합니다. [프로젝트 그리드](../../site/pages/components/data-grid/projects.example.tsx)는 데이터와 정렬·선택 상태까지 포함합니다.
 - 여러 속성을 조합해 보여 줄 때는 공용 [PropsPlayground](../../site/components/PropsPlayground.tsx)를 사용합니다. 조작값의 기본값은 공개 API의 기본값과 같게 두고, 미리보기와 `code()`가 같은 속성 객체를 쓰도록 합니다. 기본값과 같은 속성은 코드에서 생략합니다. `code()`는 import, 상태, 이벤트를 포함한 독립 모듈을 반환하며 조작 UI는 넣지 않습니다. 생성기의 import 줄과 `export` 줄은 서로 다른 문자열로 두어 페이지의 인라인 복사 예제로 수집되지 않게 하고, 대표 조합의 타입 검사와 미리보기 일치를 테스트에 추가합니다. [Button 조합 편집기](../../site/pages/components/buttons/playground-demo.tsx) 배치와 공유 기준은 [조합 편집기](#조합-편집기)를 따릅니다.
 - 아이콘만 표시하는 버튼에는 접근 가능한 이름을 지정합니다. 로딩·비활성·선택처럼 사용자가 확인할 상태는 패키지의 공개 props로 구현합니다.
 

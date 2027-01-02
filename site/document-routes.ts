@@ -59,6 +59,7 @@ export function groupDocumentSections(sections:DocumentSection[]) {
 
 export type MovedAddress = {route:string; section:string};
 // Business flows once had a pattern and a section of the Templates document each. One template document replaced both.
+// These are former addresses, not the list of templates: a new template has none and is not added here.
 const flowTemplates = ["approvals", "jobs", "excel-import", "notifications", "advanced-search", "calendar", "support", "reservations", "surveys", "quotes", "inspections", "attendance"];
 const documentedTemplates = ["dashboard", "members", "orders", "permissions", "contracts", ...flowTemplates];
 /** Sections that moved to another document, keyed by the address they were shared at. */

@@ -13,7 +13,7 @@ import { generateTokenUsages } from './site/scripts/token-usages.mjs';
 import { principlesFile, readDesignPrinciples } from './site/scripts/design-principles.mjs';
 import { packageRequire } from './site/scripts/runtime.mjs';
 import { generateSearchIndex } from './site/scripts/search-index.mjs';
-import { createTemplateMetadata } from './site/scripts/template-projects.mjs';
+import { createTemplateMetadata, createTemplateModules, readTemplates } from './site/scripts/template-projects.mjs';
 
 const root = process.cwd();
 const pkg = resolve(root, 'packages/react');
@@ -21,13 +21,14 @@ const site = resolve(root, 'site');
 const generated = resolve(site, 'dist');
 const { JSDOM } = packageRequire('jsdom');
 
-async function writeChanged(name, value) {
+const writeChanged = (name, value) => writeChangedText(name, JSON.stringify(value, null, 2));
+async function writeChangedText(name, content) {
   const file = resolve(generated, name);
-  const content = JSON.stringify(value, null, 2);
   if (await readFile(file, 'utf8').catch(() => '') !== content) await writeFile(file, content);
 }
 async function updateMetadata() {
   await mkdir(generated, { recursive: true });
+  const templates = await readTemplates();
   const routes = JSON.parse(await readFile(resolve(site, 'routes.json'), 'utf8'));
   if (routes[0]?.route !== 'overview' || new Set(routes.map(item => item.route)).size !== routes.length) throw new Error('문서 경로 목록을 확인해주세요.');
   const dom = new JSDOM(await readFile(resolve(pkg, 'assets/icons/icons.svg'), 'utf8'), { contentType: 'image/svg+xml' });
@@ -42,8 +43,10 @@ async function updateMetadata() {
     writeChanged('sprite-icons.json', icons), writeChanged('complete-examples.json', await createCompleteExamples()),
     writeChanged('demo-sources.json', await collectDemoSources()),
     writeChanged('search-index.json', await generateSearchIndex()),
-    ...Object.entries(await createTemplateMetadata()).map(([name, value]) => writeChanged(name, value)),
+    ...Object.entries(await createTemplateMetadata(templates)).map(([name, value]) => writeChanged(name, value)),
   ]);
+  // Last, so a new template's files exist before the modules that import them.
+  await Promise.all(Object.entries(createTemplateModules(templates)).map(([name, source]) => writeChangedText(name, source)));
 }
 
 function siteDevelopment() {
@@ -69,6 +72,8 @@ function siteDevelopment() {
         next();
       });
       const schedule = file => {
+        // Written by updateMetadata itself.
+        if (file.startsWith(generated + sep)) return;
         const tokenInput = file === resolve(pkg, 'src/tokens.json') || (file.startsWith(pkg + sep) && file.endsWith('.css') && !file.startsWith(resolve(pkg, 'dist') + sep));
         const templateStyle = file.startsWith(resolve(site, 'templates') + sep) && file.endsWith('.css');
         if (!(tokenInput || templateStyle || file === principlesFile || file === resolve(site, 'routes.json') || file === resolve(pkg, 'assets/icons/icons.svg') || (file.startsWith(site + sep) && /\.[jt]sx?$/.test(file) && !/\.(spec|test)\./.test(file)))) return;

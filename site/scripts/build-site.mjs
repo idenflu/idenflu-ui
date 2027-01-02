@@ -10,7 +10,7 @@ import { generateTokenUsages } from './token-usages.mjs';
 import { checkCompleteExamples, checkExampleClasses } from './check-complete-examples.mjs';
 import { collectDemoSources, collectInlineExamples } from './inline-examples.mjs';
 import { generateSearchIndex } from './search-index.mjs';
-import { createTemplateMetadata } from './template-projects.mjs';
+import { createTemplateMetadata, createTemplateModules, readTemplates } from './template-projects.mjs';
 const { build } = packageRequire('esbuild');
 const { JSDOM } = packageRequire('jsdom');
 const system = resolve(site, '..');
@@ -48,6 +48,7 @@ function documentPackages(metafile) {
 
 export async function buildSite(destination = resolve(system, 'docs-dist'), { hashed = false } = {}) {
   const metadata = resolve(site, 'dist');
+  const templates = await readTemplates();
   const routes = JSON.parse(await readFile(resolve(site, 'routes.json'), 'utf8'));
   if (routes[0]?.route !== 'overview' || new Set(routes.map(item => item.route)).size !== routes.length) throw new Error('문서 경로 목록을 확인해주세요.');
   await mkdir(metadata, { recursive: true });
@@ -70,7 +71,8 @@ export async function buildSite(destination = resolve(system, 'docs-dist'), { ha
   checkExampleClasses(examples);
   await writeFile(resolve(metadata, 'demo-sources.json'), JSON.stringify(demos, null, 2));
   await writeFile(resolve(metadata, 'complete-examples.json'), JSON.stringify(examples, null, 2));
-  for (const [name, value] of Object.entries(await createTemplateMetadata())) await writeFile(resolve(metadata, name), JSON.stringify(value));
+  for (const [name, value] of Object.entries(await createTemplateMetadata(templates))) await writeFile(resolve(metadata, name), JSON.stringify(value));
+  for (const [name, source] of Object.entries(createTemplateModules(templates))) await writeFile(resolve(metadata, name), source);
   const result = await build({
     entryPoints: [resolve(site, 'app.tsx')], outdir: destination, bundle: true, write: false,
     splitting: true, chunkNames: 'part-[hash]',

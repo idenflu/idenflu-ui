@@ -1,5 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { relative, resolve } from 'node:path';
+import { readTemplates, templatePage } from '../site/scripts/template-projects.mjs';
 
 export const siteAddress = 'https://idenflu.github.io/idenflu-ui/';
 
@@ -72,6 +73,8 @@ async function filesIn(directory, pattern) {
 
 export async function readSectionIds(siteRoot) {
   const folders = pageFolders(await readFile(resolve(siteRoot, 'pages/index.ts'), 'utf8'));
+  // The index takes the template documents from a module generated from the catalog.
+  for (const { route, folder } of (await readTemplates(siteRoot)).map(templatePage)) folders.set(route, folder);
   const sections = new Map();
   for (const [route, folder] of folders) {
     const ids = new Set();

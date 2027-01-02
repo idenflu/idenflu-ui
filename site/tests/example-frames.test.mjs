@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
-import {join,relative} from 'node:path';
+import {dirname,join,relative} from 'node:path';
 import {packageRequire,siteRoot} from '../scripts/runtime.mjs';
 
 const ts=packageRequire('typescript');
@@ -50,6 +50,21 @@ test('component documents keep a preview and its copy code in one frame',async()
     visit(source);
   }
   assert.deepEqual(outside,Object.fromEntries(Object.entries(exceptions).map(([name,[count]])=>[name,count])));
+});
+
+// The copy code of a *.example.tsx is its source, so the page must render that same file.
+test('a page that shows the source of an example file also renders it',async()=>{
+  const shown=new Set();
+  for await(const path of sources(pages)) {
+    const text=await readFile(path,'utf8');
+    const rendered=new Set([...text.matchAll(/from\s+['"](\.[^'"]+)\.example['"]/g)]
+      .map(([,from])=>relative(pages,join(dirname(path),from)).replaceAll('\\','/')));
+    for(const [,key] of text.matchAll(/\bsources\[['"]([^'"]+)['"]\]/g)) {
+      assert.ok(rendered.has(key),`${relative(pages,path)}: ${key}`);
+      shown.add(key);
+    }
+  }
+  for(const key of ['data-grid/projects','data-grid/extensions']) assert.ok(shown.has(key),key);
 });
 
 test('examples of one file name their code regions separately',async()=>{

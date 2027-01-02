@@ -1318,14 +1318,6 @@ input.site-state-preview-focus:hover {
   font-size: var(--ids-font-size-caption);
   line-height: var(--ids-line-height-caption);
 }
-.site-grid-progress {
-  display: grid;
-  gap: var(--ids-space-02);
-  font-variant-numeric: tabular-nums;
-}
-.site-grid-progress progress {
-  width: 100%;
-}
 .site-grid-guidelines > div {
   display: grid;
   grid-template-columns: 112px minmax(0, 1fr);

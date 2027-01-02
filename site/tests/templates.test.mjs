@@ -6,7 +6,8 @@ import {test} from 'node:test';
 import {promisify} from 'node:util';
 import {crc32} from 'node:zlib';
 import {packageRequire, siteRoot} from '../scripts/runtime.mjs';
-import {createTemplateMetadata, createTemplateProjects, minimumPackageVersion, readTemplates} from '../scripts/template-projects.mjs';
+import {generateDocumentContents} from '../scripts/search-index.mjs';
+import {checkTemplateIds, createTemplateMetadata, createTemplateModules, createTemplateProjects, minimumPackageVersion, readTemplates, templatePage} from '../scripts/template-projects.mjs';
 
 const ts=packageRequire('typescript');
 const {build}=packageRequire('esbuild');
@@ -28,16 +29,65 @@ test('every template has a folder, a standalone screen, a download and a documen
   assert.deepEqual(documents.filter(item=>item.examples).map(item=>item.route),[]);
   // The two templates whose pattern explains something else keep leading to it.
   assert.deepEqual(templates.filter(({id})=>['dashboard','permissions'].includes(id)).map(({pattern})=>pattern),['patterns/dashboard','patterns/permissions']);
-  const runtime=await readFile(join(siteRoot,'templates/runtime.tsx'),'utf8'), project=await readFile(join(siteRoot,'templates/project.ts'),'utf8');
-  for(const id of ids) {
-    // One import per template: opening a screen or a download never loads the other ones.
-    const key=id.includes('-')?`"${id}"`:id;
-    assert.ok(runtime.includes(`  ${key}: () => import("./${id}/App")`),id);
-    assert.ok(runtime.includes(`  ${key}: () => import("../dist/template-styles-${id}.json")`),id);
-    assert.ok(project.includes(`  ${key}: () => import("../dist/template-${id}.json")`),id);
-  }
   for(const {id,pattern} of templates) if(pattern) assert.ok(routes.some(item=>item.route===pattern),`${id} → ${pattern}`);
   assert.deepEqual(Object.keys(await createTemplateMetadata()).sort(),ids.flatMap(id=>[`template-${id}.json`,`template-styles-${id}.json`]).sort());
+});
+
+/** Bundles a generated module as the site does, with an empty stand-in for everything it imports. */
+async function bundleModule(name,source) {
+  const {metafile}=await build({
+    entryPoints:[name],outdir:'/out',bundle:true,splitting:true,write:false,format:'esm',metafile:true,logLevel:'silent',
+    plugins:[{name:'stand-ins',setup({onResolve,onLoad}) {
+      onResolve({filter:/.*/},({path,kind})=>({path,namespace:kind==='entry-point'?'generated':'stand-in'}));
+      onLoad({filter:/.*/,namespace:'generated'},()=>({contents:source,loader:'ts'}));
+      onLoad({filter:/.*/,namespace:'stand-in'},({path})=>({contents:`export const App=${JSON.stringify(path)}; export default App; export {App as ${/\/([\w-]+)\/page$/.test(path)?templatePage({id:path.match(/\/([\w-]+)\/page$/)[1]}).component:'Other'}};`,loader:'js'}));
+    }}],
+  });
+  return Object.entries(metafile.inputs).find(([path])=>path.startsWith('generated:'))[1].imports.map(({path,kind})=>({path:path.replace(/^stand-in:/,''),kind}));
+}
+
+test('the catalog alone makes the loaders of every screen, style, download and document',async()=>{
+  const added=[...templates,{id:'new-screen'}], ids=added.map(({id})=>id), modules=createTemplateModules(added);
+  const imports=Object.fromEntries(await Promise.all(Object.entries(modules).map(async([name,source])=>[name,await bundleModule(name,source)])));
+  const expected=(kind,...paths)=>paths.flatMap(path=>ids.map(id=>({path:path(id),kind})));
+  // One dynamic import per template: opening a screen or a download never loads the other ones.
+  assert.deepEqual(imports,{
+    'template-screens.ts':expected('dynamic-import',id=>`../templates/${id}/App`,id=>`./template-styles-${id}.json`),
+    'template-files.ts':expected('dynamic-import',id=>`./template-${id}.json`),
+    'template-pages.ts':expected('import-statement',id=>`../pages/templates/${id}/page`),
+  });
+  for(const id of ids) {
+    assert.ok(modules['template-screens.ts'].includes(`  "${id}": () => import("../templates/${id}/App")`),id);
+    assert.ok(modules['template-screens.ts'].includes(`  "${id}": () => import("./template-styles-${id}.json")`),id);
+    assert.ok(modules['template-files.ts'].includes(`  "${id}": () => import("./template-${id}.json")`),id);
+    assert.ok(modules['template-pages.ts'].includes(`  "templates/${id}": { Page: ${templatePage({id}).component} }`),id);
+  }
+  assert.equal(templatePage({id:'new-screen'}).component,'NewScreenTemplate');
+  for(const template of templates) {
+    const {folder,component}=templatePage(template);
+    assert.match(await readFile(join(siteRoot,'pages',folder,'page.tsx'),'utf8'),new RegExp(`export function ${component}\\b`),template.id);
+    assert.match(await readFile(join(siteRoot,'templates',template.id,'App.tsx'),'utf8'),/export function App\b/,template.id);
+  }
+});
+
+test('the site keeps no second list of templates and the build rejects an ID it cannot use',async()=>{
+  const [catalog,runtime,project,pages]=await Promise.all(['templates/catalog.ts','templates/runtime.tsx','templates/project.ts','pages/index.ts'].map(file=>readFile(join(siteRoot,file),'utf8')));
+  assert.match(runtime,/from "\.\.\/dist\/template-screens"/);
+  assert.match(project,/from "\.\.\/dist\/template-files"/);
+  assert.match(pages,/^ {2}\.\.\.templatePages,$/m);
+  for(const {id} of templates) {
+    assert.equal(catalog.split(`"${id}"`).length-1,1,`${id} is written once in the catalog`);
+    for(const [name,source] of Object.entries({runtime,project})) assert.doesNotMatch(source,new RegExp(`import\\("[^"]*\\b${id}(?:/App|\\.json)"\\)`),`${name}: ${id}`);
+    assert.ok(!pages.includes(`templates/${id}`),`pages/index.ts: ${id}`);
+  }
+  assert.throws(()=>checkTemplateIds([{id:'orders'},{id:'orders'}]),/중복/);
+  for(const id of [undefined,null,'Orders','order_list','../orders','shared','overview','styles-orders']) assert.throws(()=>checkTemplateIds([{id}]),/쓸 수 없습니다/,id);
+});
+
+test('search finds the document of every template',async()=>{
+  const documents=(await generateDocumentContents()).filter(({route})=>route.startsWith('templates/'));
+  assert.deepEqual(documents.map(({route})=>route),templates.map(({id})=>`templates/${id}`));
+  for(const [index,{id}] of templates.entries()) assert.ok(documents[index].contents.some(({section})=>section===`${id}-example`),id);
 });
 
 test('each task links to its downloaded files and the documents of the components it uses',async()=>{

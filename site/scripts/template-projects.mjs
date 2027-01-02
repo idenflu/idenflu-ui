@@ -154,11 +154,47 @@ ${layouts ? `
 편집한 테마를 쓰면 테마 파일에서 모서리를 정합니다.
 ` : ''}${surfaces ? surfaceGuide(id) : ''}`;
 
-export async function readTemplates() {
-  const { outputText } = ts.transpileModule(await readFile(join(root, 'catalog.ts'), 'utf8'), {
+/** IDs name folders, addresses and generated files, so each is unique and free of names already in use. */
+export function checkTemplateIds(templates) {
+  const seen = new Set();
+  for (const { id } of templates) {
+    if (typeof id !== 'string' || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id) || /^(?:shared|overview|styles-.*)$/.test(id)) throw new Error(`템플릿 ID로 쓸 수 없습니다: ${id}`);
+    if (seen.has(id)) throw new Error(`템플릿 ID가 중복되었습니다: ${id}`);
+    seen.add(id);
+  }
+  return templates;
+}
+
+/** The catalog is the only list of templates: everything below and the document pages follow it. */
+export async function readTemplates(siteDirectory = siteRoot) {
+  const { outputText } = ts.transpileModule(await readFile(join(siteDirectory, 'templates/catalog.ts'), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   });
-  return (await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)).templates;
+  return checkTemplateIds((await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)).templates);
+}
+
+/** Route, folder under site/pages and exported component of a template's document: excel-import → ExcelImportTemplate. */
+export const templatePage = ({ id }) => ({
+  route: `templates/${id}`,
+  folder: `templates/${id}`,
+  component: `${id.replace(/(?:^|-)([a-z0-9])/g, (_, letter) => letter.toUpperCase())}Template`,
+});
+
+/**
+ * Modules the site imports from site/dist, by file name. Paths are written out, so the bundler makes
+ * one chunk per template and TypeScript checks every export. Screens, downloads and documents stay in
+ * separate modules because each is loaded on its own.
+ */
+export function createTemplateModules(templates) {
+  const pages = templates.map(templatePage);
+  const loaders = (name, path) => `export const ${name} = {\n${templates.map(({ id }) => `  "${id}": () => import("${path(id)}"),\n`).join('')}};\n`;
+  const note = '// site/templates/catalog.ts에서 생성한 파일입니다. 직접 수정하지 마세요.\n';
+  return {
+    'template-screens.ts': note + loaders('templateApps', id => `../templates/${id}/App`) + loaders('templateStyles', id => `./template-styles-${id}.json`),
+    'template-files.ts': note + loaders('templateFiles', id => `./template-${id}.json`),
+    'template-pages.ts': `${note}${pages.map(({ folder, component }) => `import { ${component} } from "../pages/${folder}/page";\n`).join('')}
+export const templatePages = {\n${pages.map(({ route, component }) => `  "${route}": { Page: ${component} },\n`).join('')}};\n`,
+  };
 }
 
 async function sources(folder) {
@@ -170,9 +206,9 @@ async function sources(folder) {
  * Complete projects by template id: path to text. The src/<id> and src/shared files are the ones
  * the preview runs, byte for byte; only the files around them are generated.
  */
-export async function createTemplateProjects() {
+export async function createTemplateProjects(templates) {
   const shared = await sources('shared');
-  return Object.fromEntries(await Promise.all((await readTemplates()).map(async template => [template.id, Object.fromEntries([
+  return Object.fromEntries(await Promise.all((templates ?? await readTemplates()).map(async template => [template.id, Object.fromEntries([
     ['README.md', readme(template)],
     ...await sources(template.id),
     ...shared.filter(([path]) => template.layouts || path !== 'src/shared/enhanced.css'),
@@ -188,8 +224,8 @@ export async function createTemplateProjects() {
 }
 
 /** Site metadata: one source file and one style file per template, so a reader downloads only the opened one. */
-export async function createTemplateMetadata() {
-  const projects = await createTemplateProjects();
+export async function createTemplateMetadata(templates) {
+  const projects = await createTemplateProjects(templates);
   return {
     ...Object.fromEntries(Object.entries(projects).map(([id, files]) => [`template-${id}.json`, files])),
     ...Object.fromEntries(Object.entries(projects).map(([id, files]) =>

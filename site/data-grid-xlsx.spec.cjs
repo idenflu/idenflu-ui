@@ -91,7 +91,7 @@ test('Excel fallback downloads actual filtered sorted XLSX rows across pages usi
 test('selected Excel export includes chosen records outside current results and confirms a new filename',async({page})=>{
   await openGrid(page);
   const projectGrid=grid(page);
-  const titles=projectGrid.locator('tbody tr[data-grid-row-id] .site-grid-project strong');
+  const titles=projectGrid.locator('tbody tr[data-grid-row-id] strong');
   await expect(titles).toHaveCount(5);
   const selected=await titles.allTextContents();
   expect(selected).toHaveLength(5);
@@ -121,7 +121,7 @@ test('the export menu of a narrow grid saves every result and the selected rows'
   await openGrid(page);
   const projectGrid=grid(page);
   await projectGrid.locator('[data-grid-row-id]').first().getByRole('checkbox').check();
-  const title=await projectGrid.locator('[data-grid-row-id] .site-grid-project strong').first().textContent();
+  const title=await projectGrid.locator('[data-grid-row-id] strong').first().textContent();
   const visibleCount=await projectGrid.locator('[data-grid-row-id]').count();
   const save=async(scope,format)=>{
     const menu='내보내기';

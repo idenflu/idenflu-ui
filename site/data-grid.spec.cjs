@@ -12,7 +12,7 @@ test('the project grid shows the title and status on cards in a narrow grid and 
   await expect(cards).toHaveCount(5);
   await expect(grid.getByRole('table')).toHaveCount(0);
   for (const card of await cards.all()) {
-    const title = await card.locator('.site-grid-project strong').boundingBox();
+    const title = await card.locator('strong').boundingBox();
     const status = await card.locator('.idsChip-root').boundingBox();
     const area = await grid.boundingBox();
     expect(status.x).toBeGreaterThan(title.x);
@@ -154,7 +154,7 @@ test('Shift-click adds a secondary sort and ordinary click returns to single sor
 test('clicking row content selects once and the focused checkbox retains native keyboard behavior',{tag:'@mobile'}, async ({page}) => {
   await page.goto(route);
   const grid=projectGrid(page),row=grid.locator('[data-grid-row-id]').first();
-  const content=row.locator('.site-grid-project strong'),checkbox=row.getByRole('checkbox');
+  const content=row.locator('strong'),checkbox=row.getByRole('checkbox');
   await content.click();
   await expect(checkbox).toBeChecked();
   await expect(checkbox).toBeFocused();
