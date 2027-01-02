@@ -123,6 +123,8 @@ export function Reconcile({ api, conditions, onConditionsChange }: {
   const own = partner === "all" ? matches : matches.filter((match) => match.partner === partner);
   const rows = filterBy(own, show);
   const totals = totalsOf(rows);
+  // 마감은 거래처 조건과 관계없이 기간 전체로 판단합니다.
+  const { open: remaining } = totalsOf(matches);
   const label = periods.find((item) => item.id === period)!.label;
   const change = (next: Partial<Conditions>) => onConditionsChange((current) => ({ ...current, ...next }));
   const counts = shows.map(([value, name]) => ({ value, name, count: filterBy(own, value).length }));
@@ -166,7 +168,12 @@ export function Reconcile({ api, conditions, onConditionsChange }: {
         <PageHead title="매출 대사" description="원장과 입금 내역을 거래번호로 맞춰 보고, 차액을 모두 확인한 뒤 마감합니다.">
           {book.data?.closing
             ? <span className="app-note">{book.data.closing.at} {book.data.closing.by} 마감</span>
-            : <Button disabled={!book.data || !matches.length} onClick={() => setClosing(true)}>기간 마감</Button>}
+            : (
+              // 거래처를 고르면 아래 합계의 건수와 달라지므로 전체 건수임을 적습니다.
+              <Button disabled={!book.data || !matches.length} onClick={() => setClosing(true)}>
+                {remaining ? `${partner === "all" ? "" : "전체 "}미해결 ${remaining}건 확인` : "기간 마감"}
+              </Button>
+            )}
         </PageHead>
         <div className="stl-conditions" role="group" aria-label="조회 조건">
           <Select hideLabel={enhanced} label="기간" options={periods.map(({ id, label: name }) => ({ value: id, label: name }))} value={period} onValueChange={(next) => change({ period: next })} />

@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { expectIcon } = require('./tests/icon-shapes.cjs');
 
 test.beforeEach(async ({page}) => {
   await page.goto('/index.html#/components/filter-bar');
@@ -180,6 +181,7 @@ test('the search button keeps its width while loading, so the reset button stays
     const form = page.locator('#filter-bar-submit').getByRole('search', {name:'프로젝트 검색', exact:true});
     const search = form.getByRole('button', {name:'검색', exact:true});
     const reset = form.getByRole('button', {name:'초기화', exact:true});
+    await expectIcon(reset, 'filter-clear');
     await page.evaluate(() => document.fonts.ready);
     await search.scrollIntoViewIfNeeded();
     // Offsets inside the form, so scrolling the page does not count as movement.

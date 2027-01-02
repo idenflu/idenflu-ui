@@ -161,6 +161,44 @@ test('calendar: dragging moves an event and an empty hour starts a new one', asy
   await expect(title(page, '2026년 12월 22일 화요일')).toBeVisible();
 });
 
+test('calendar: a narrow month shows up to three dots and the exact count above that', both, async ({page}) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({width, height: 844});
+    await open(page);
+    const cell = label => page.getByRole('cell').filter({hasText: label});
+    const today = cell('12월 16일'), count = today.locator('.cal-count'), dots = today.locator('.cal-dots > span');
+    await expect(count).toHaveText('4건');
+    await expect(dots).toHaveCount(0);
+    await expect(button(today, '12월 16일 수요일, 일정 4건')).toBeVisible();
+    await expect(cell('12월 17일').locator('.cal-dots > span')).toHaveCount(1);
+    await expect(cell('12월 17일').locator('.cal-count')).toHaveCount(0);
+    expect(await count.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await noOverflow(page);
+
+    // A fifth event: the count follows, and no event is left out of it.
+    await day(page, '12월 17일').click();
+    await act(page, '김서연 연차', '전날로 옮기기');
+    await expect(count).toHaveText('5건');
+    await expect(button(today, '12월 16일 수요일, 일정 5건')).toBeVisible();
+
+    await day(page, '12월 16일').click();
+    for (const name of ['김서연 연차', '일대일 면담']) {
+      const trigger = button(page, `${name} 작업`).first();
+      await trigger.click();
+      const remove = page.getByRole('menuitem', {name: '삭제', exact: true});
+      await expect(remove).toBeInViewport({ratio: 1});
+      await remove.click();
+      const confirm = page.getByRole('dialog', {name: '일정을 삭제할까요?'});
+      await button(confirm, '삭제').click();
+      await expect(confirm).toBeHidden();
+      await expect(trigger).toHaveCount(0);
+    }
+    await expect(dots).toHaveCount(3);
+    await expect(count).toHaveCount(0);
+    await expect(button(today, '12월 16일 수요일, 일정 3건')).toBeVisible();
+  }
+});
+
 test('calendar: loading errors, empty data and axe in each theme', {tag: ['@theme', '@mobile']}, async ({page}) => {
   const audit = async () => {
     const {unexpected, incomplete} = await auditAxe(page);

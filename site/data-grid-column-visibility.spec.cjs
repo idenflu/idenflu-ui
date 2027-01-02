@@ -4,14 +4,21 @@ const { test, expect } = require('@playwright/test');
 // several columns change in one visit. tests/column-visibility-popover.spec.js checks the
 // same contract with only the public package.
 const route = '/index.html#/components/data-grid';
-const projectGrid = page => page.getByRole('group', {name:'프로젝트 데이터그리드', exact:true});
+// The project grid shows cards on a phone, without headers to check. The large grid has the same columns in a table.
+const gridName = isMobile => isMobile ? '대용량 데이터그리드' : '프로젝트 데이터그리드';
+const gridOf = (page, isMobile) => page.getByRole('group', {name:gridName(isMobile), exact:true});
+// Examples that mount above the large grid would move the points clicked in it.
+const settle = async (page, isMobile) => {
+  if (isMobile) await expect(page.locator('[data-deferred-example]')).toHaveCount(0, {timeout:30_000});
+};
 const columns = ['프로젝트', '담당 팀', '담당자', '상태', '진행률', '예산', '마감일'];
 
-async function openColumns(page) {
-  const grid = projectGrid(page);
+async function openColumns(page, isMobile) {
+  await settle(page, isMobile);
+  const grid = gridOf(page, isMobile);
   const trigger = grid.getByRole('button', {name:'표시 열', exact:true});
   await trigger.click();
-  const popover = grid.getByRole('dialog', {name:'프로젝트 데이터그리드 표시 열', exact:true});
+  const popover = grid.getByRole('dialog', {name:`${gridName(isMobile)} 표시 열`, exact:true});
   await expect(popover).toBeVisible();
   return {
     grid, trigger, popover,
@@ -38,7 +45,7 @@ const checkedState = popover => popover.getByRole('checkbox').evaluateAll(inputs
 
 test('column rows toggle once from the label text or the row margin and the popover stays open', {tag:'@mobile'}, async ({page, isMobile}) => {
   await page.goto(route);
-  const {popover, row, checkbox, header} = await openColumns(page);
+  const {popover, row, checkbox, header} = await openColumns(page, isMobile);
   await expect(popover.getByRole('checkbox')).toHaveCount(columns.length);
 
   if (!isMobile) {
@@ -98,7 +105,7 @@ test('column rows toggle once from the label text or the row margin and the popo
 
 test('the last visible column stays visible from every part of its row', {tag:'@mobile'}, async ({page, isMobile}) => {
   await page.goto(route);
-  const {popover, row, checkbox, header} = await openColumns(page);
+  const {popover, row, checkbox, header} = await openColumns(page, isMobile);
   for (const name of columns.slice(1)) {
     await row(name).locator('.idsSelection-labelText').click();
     await expect(checkbox(name)).not.toBeChecked();
@@ -118,23 +125,24 @@ test('the last visible column stays visible from every part of its row', {tag:'@
   await expect(last).toBeEnabled();
 });
 
-test('the column popover closes from outside, Escape and its button, and the keyboard selects several columns', {tag:'@mobile'}, async ({page}) => {
+test('the column popover closes from outside, Escape and its button, and the keyboard selects several columns', {tag:'@mobile'}, async ({page, isMobile}) => {
   await page.goto(route);
+  await settle(page, isMobile);
   // Make room below the trigger. A tall popup can otherwise open above it,
   // covering the heading that serves as the outside click target.
-  await projectGrid(page).locator('.idsDataGrid-heading').evaluate(heading => {
+  await gridOf(page, isMobile).locator('.idsDataGrid-heading').evaluate(heading => {
     window.scrollBy({top:heading.getBoundingClientRect().top - innerHeight / 5, behavior:'instant'});
   });
-  let {grid, popover, trigger, checkbox, header} = await openColumns(page);
+  let {grid, popover, trigger, checkbox, header} = await openColumns(page, isMobile);
   // The grid count is outside the popover, inside the grid's tabIndex={-1} root.
   await grid.locator('.idsDataGrid-heading span').click();
   await expect(popover).toBeHidden();
 
-  ({popover, trigger, checkbox, header} = await openColumns(page));
+  ({popover, trigger, checkbox, header} = await openColumns(page, isMobile));
   await trigger.click();
   await expect(popover).toBeHidden();
 
-  ({popover, trigger, checkbox, header} = await openColumns(page));
+  ({popover, trigger, checkbox, header} = await openColumns(page, isMobile));
   await checkbox('담당 팀').focus();
   await page.keyboard.press('Space');
   await page.keyboard.press('Tab');

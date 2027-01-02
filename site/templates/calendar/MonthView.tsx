@@ -20,7 +20,7 @@ function dateFromKey(key: string, date: string) {
   if (key === "PageDown") return addMonths(date, 1);
 }
 
-/** 달력에서 날짜를 고르면 옆의 목록에 그날 일정을 모두 표시합니다. compact에서는 제목 대신 점으로 일정이 있는 날을 알립니다. */
+/** 달력에서 날짜를 고르면 옆의 목록에 그날 일정을 모두 표시합니다. compact에서는 제목 대신 점을, 점으로 다 적지 못하는 날에는 전체 건수를 표시합니다. */
 export function MonthView({ events, date, actions, compact, onDateChange, onCreate }: ViewProps & {
   compact: boolean;
   onDateChange: (date: string) => void;
@@ -66,8 +66,10 @@ export function MonthView({ events, date, actions, compact, onDateChange, onCrea
                         <span aria-hidden="true">{dayNumber(day)}</span>
                         <span className="app-hidden">{dayLabel(day)}, 일정 {items.length}건</span>
                       </button>
-                      {compact ? items.length > 0 && (
-                        <span className="cal-dots" aria-hidden="true">{items.slice(0, visibleEvents).map((event) => <span key={event.id} data-category={event.category} />)}</span>
+                      {/* 건수는 날짜 버튼의 이름에도 있어 보조 기술에는 한 번만 알립니다. */}
+                      {compact ? items.length > 0 && (items.length > visibleEvents
+                        ? <span className="cal-count app-number" aria-hidden="true">{items.length}건</span>
+                        : <span className="cal-dots" aria-hidden="true">{items.map((event) => <span key={event.id} data-category={event.category} />)}</span>
                       ) : (
                         <>
                           {/* 같은 일정이 옆 목록에도 있어 Tab 순서에서는 뺍니다. */}

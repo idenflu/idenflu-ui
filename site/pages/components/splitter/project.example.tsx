@@ -2,7 +2,7 @@ import * as React from "react";
 import {
   Button, SelectableList, SelectableListItem, Splitter, TextField,
 } from "@idenflu/idf-ui-react";
-import { FileTextIcon, CalendarIcon, UsersIcon, PanelLeftIcon, RotateIcon } from "@idenflu/idf-ui-react/icons";
+import { FileTextIcon, CalendarIcon, UsersIcon, PanelLeftIcon, UndoIcon } from "@idenflu/idf-ui-react/icons";
 
 const pages = [
   { name: "개요", icon: FileTextIcon, text: "공통 컴포넌트와 문서 사이트를 정비합니다." },
@@ -64,7 +64,7 @@ export function ProjectPanels({ navBackground = false }: { navBackground?: boole
           <PanelLeftIcon /> {width}% / {100 - width}%
         </span>
         <Button size="sm" color="secondary" variant="ghost" onClick={() => setWidth(initial)}>
-          <RotateIcon />기본 너비
+          <UndoIcon />기본 너비
         </Button>
       </div>
       <Splitter

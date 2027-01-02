@@ -147,6 +147,8 @@ test('dashboard: the keyboard alone opens a metric, retries a failed query and r
 
 test('dashboard: enhanced trends open the same metric for the chosen period', all, async ({page}) => {
   await page.goto('/index.html?template=dashboard&layout=enhanced');
+  // Querying again keeps the rotating arrow. Resets use other icons.
+  await expectIcon(button(page, '새로고침'), 'rotate');
   await button(page, '최근 4주').click();
   await expect(page.locator('.signal')).toHaveCount(3);
   for (const [kind, icon] of [['refund', 'refund'], ['discount', 'percent']]) {

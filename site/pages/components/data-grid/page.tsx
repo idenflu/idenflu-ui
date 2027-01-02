@@ -68,13 +68,14 @@ const projects:Project[] = projectNames.map((name,index) => ({
   due:`2026-${index % 2 ? '12' : '11'}-${String(index % 26 + 3).padStart(2,'0')}`,
 }));
 const money = new Intl.NumberFormat('ko-KR');
+// card: what a narrow grid shows on each card. Hidden columns can still be searched, sorted and filtered.
 const projectColumns:DataGridColumn<Project>[] = [
-  {id:'name',header:'프로젝트',accessor:row=>row.name,width:260,minWidth:160,pinned:'start',filter:'text',cell:row=><div className="site-grid-project"><strong>{row.name}</strong><small>{row.id}</small></div>},
-  {id:'team',header:'담당 팀',accessor:row=>row.team,width:144,filter:'select',filterOptions:teams.map(value=>({value,label:value}))},
+  {id:'name',header:'프로젝트',accessor:row=>row.name,width:260,minWidth:160,pinned:'start',filter:'text',card:'title',cell:row=><div className="site-grid-project"><strong>{row.name}</strong><small>{row.id}</small></div>},
+  {id:'team',header:'담당 팀',accessor:row=>row.team,width:144,filter:'select',filterOptions:teams.map(value=>({value,label:value})),card:'hidden'},
   {id:'owner',header:'담당자',accessor:row=>row.owner,width:112,filter:'text',cell:row=>row.owner ?? <span style={{color:'var(--ids-text-secondary)'}}>미지정</span>},
-  {id:'status',header:'상태',accessor:row=>row.status,width:120,filter:'select',filterOptions:statuses.map(value=>({value,label:value})),cell:row=><ProjectStatusChip value={row.status} />},
-  {id:'progress',header:'진행률',accessor:row=>row.progress,width:134,align:'end',filter:'number',cell:row=><div className="site-grid-progress"><span>{row.progress}%</span><Progress value={row.progress} max={100} aria-label={`${row.name} 진행률`} /></div>},
-  {id:'budget',header:'예산',accessor:row=>row.budget,width:260,align:'end',filter:'number',filterGrouping:true,cell:row=>`${money.format(row.budget)}원`},
+  {id:'status',header:'상태',accessor:row=>row.status,width:120,filter:'select',filterOptions:statuses.map(value=>({value,label:value})),card:'aside',cell:row=><ProjectStatusChip value={row.status} />},
+  {id:'progress',header:'진행률',accessor:row=>row.progress,width:134,align:'end',filter:'number',card:'hidden',cell:row=><div className="site-grid-progress"><span>{row.progress}%</span><Progress value={row.progress} max={100} aria-label={`${row.name} 진행률`} /></div>},
+  {id:'budget',header:'예산',accessor:row=>row.budget,width:260,align:'end',filter:'number',filterGrouping:true,card:'hidden',cell:row=>`${money.format(row.budget)}원`},
   {id:'due',header:'마감일',accessor:row=>row.due,width:128,filter:'text'},
 ];
 const responsiveColumns:DataGridColumn<Project>[] = [
@@ -130,16 +131,33 @@ export function DataGridDemos() {
     setNotice(`${rowId}의 ${taskColumns.find(column=>column.id === columnId)?.header} 값을 변경했습니다.`);
   };
   return <DeferredExamples>
-    <Section title="프로젝트 데이터그리드" className="site-expandable-heading" description="가로로 스크롤해도 프로젝트 이름은 고정됩니다.">
+    <Section title="프로젝트 데이터그리드" className="site-expandable-heading" description="좁은 화면에서는 프로젝트마다 카드로 표시합니다.">
 
       <ExampleFrame
         language="tsx"
         label="프로젝트 데이터그리드 코드"
-        code={`const columns: DataGridColumn<Project>[] = [
-  { id: "name", header: "프로젝트", accessor: (row) => row.name, width: 260, minWidth: 160, pinned: "start", filter: "text" },
+        code={`// Project, projects, teams, statuses는 앱의 타입과 데이터입니다.
+const statusColors = {
+  "준비 중": "neutral", "진행 중": "info", "검토 중": "info", "완료": "success", "보류": "neutral",
+} as const;
+const money = new Intl.NumberFormat("ko-KR");
+
+const columns: DataGridColumn<Project>[] = [
+  // 표에서는 왼쪽에 고정하고, 카드에서는 제목으로 표시합니다.
+  { id: "name", header: "프로젝트", accessor: (row) => row.name, width: 260, minWidth: 160, pinned: "start", filter: "text", card: "title" },
+  // 카드에는 표시하지 않지만 검색, 정렬, 필터에는 사용합니다.
   { id: "team", header: "담당 팀", accessor: (row) => row.team, width: 144, filter: "select",
-    filterOptions: teams.map((value) => ({ value, label: value })) },
-  { id: "budget", header: "예산", accessor: (row) => row.budget, width: 260, align: "end", filter: "number", filterGrouping: true },
+    filterOptions: teams.map((value) => ({ value, label: value })), card: "hidden" },
+  // card를 생략한 열은 카드에서 열 제목과 값으로 표시합니다.
+  { id: "owner", header: "담당자", accessor: (row) => row.owner, width: 112, filter: "text", cell: (row) => row.owner ?? "미지정" },
+  { id: "status", header: "상태", accessor: (row) => row.status, width: 120, filter: "select",
+    filterOptions: statuses.map((value) => ({ value, label: value })), card: "aside",
+    cell: (row) => <Chip color={statusColors[row.status]}>{row.status}</Chip> },
+  { id: "progress", header: "진행률", accessor: (row) => row.progress, width: 134, align: "end", filter: "number", card: "hidden",
+    cell: (row) => <>{row.progress}% <Progress value={row.progress} max={100} aria-label={row.name + " 진행률"} /></> },
+  { id: "budget", header: "예산", accessor: (row) => row.budget, width: 260, align: "end", filter: "number", filterGrouping: true, card: "hidden",
+    cell: (row) => money.format(row.budget) + "원" },
+  { id: "due", header: "마감일", accessor: (row) => row.due, width: 128, filter: "text" },
 ];
 
 const [selected, setSelected] = useState<string[]>([]);
@@ -165,6 +183,8 @@ const [sortModel, setSortModel] = useState<DataGridSort[]>([{ columnId: "name", 
   exportFormats={["csv", "xlsx"]}
   exportFileName="idenflu-projects.csv"
   maxHeight={480}
+  // 그리드가 480px보다 좁으면 카드로 표시합니다.
+  cardBreakpoint={480}
 />`}
       >
         <DeferredExample eager height={620}>
@@ -174,16 +194,18 @@ const [sortModel, setSortModel] = useState<DataGridSort[]>([{ columnId: "name", 
               selectedRowIds={selected} onSelectedRowIdsChange={setSelected} showSelectAllResults
               searchLabel="프로젝트 검색" defaultPageSize={5} pageSizeOptions={[5,10,20,50,100]}
               sortModel={sortModel} onSortModelChange={setSortModel}
-              exportable exportFormats={['csv','xlsx']} exportFileName="idenflu-projects.csv" maxHeight={480} />
+              exportable exportFormats={['csv','xlsx']} exportFileName="idenflu-projects.csv" maxHeight={480} cardBreakpoint={480} />
           </ExpandableExample>
         </DeferredExample>
         <p role="status" className="component-helper">정렬: {sortModel.length ? sortModel.map((sort,index)=>`${index+1}. ${projectColumns.find(column=>column.id===sort.columnId)?.header} ${sort.direction === 'asc' ? '오름차순' : '내림차순'}`).join(' · ') : '원래 순서'}</p>
       </ExampleFrame>
+      <p className="site-caption">표에서는 가로로 스크롤해도 프로젝트 이름이 왼쪽에 고정됩니다. 고정한 열을 빼고 남는 자리가 좁으면 고정을 풀어 다른 열을 볼 수 있게 합니다.</p>
+      <p className="site-caption">그리드가 480px보다 좁으면 카드에 프로젝트 이름과 상태, 담당자, 마감일을 표시합니다. 정렬 기준은 카드 위에서 고르고 열 필터는 도구 모음의 ‘컬럼 필터’로 엽니다. 담당 팀, 진행률, 예산은 카드에 나오지 않지만 정렬과 필터에는 사용할 수 있습니다. <a href="#/components/data-grid?section=data-grid-cards">카드 표시 설정</a></p>
       <p className="site-caption">넓게 보기는 문서 위에 예제만 화면 너비로 펼쳐 여러 열을 함께 비교합니다. 검색어·정렬·선택과 가로 스크롤 위치를 유지하며 닫기 또는 Esc로 원래 위치에 돌아옵니다.</p>
-      <p className="site-caption">상단의 행 간격 아이콘으로 밀도를 전환합니다. Shift+클릭으로 정렬 조건을 추가하고, 열 경계는 드래그하거나 방향키로 조절합니다.</p>
-      <p className="site-caption">행 또는 체크박스를 클릭해 선택합니다. 헤더의 전체 선택은 현재 페이지에 적용하며, 페이지를 모두 선택하면 나타나는 ‘검색 결과 전체 N건 선택’으로 검색·필터 결과 전체를 선택합니다. 다른 페이지와 검색 결과에서도 선택을 유지합니다. CSV와 Excel(.xlsx)은 표시 중인 열을 사용하며 검색 결과 전체와 선택한 행을 구분해 내려받습니다. 그리드 너비가 600px 이하이면 내보내기 메뉴에서 파일 형식을 고릅니다.</p>
+      <p className="site-caption">상단의 행 간격 아이콘으로 밀도를 전환합니다. 표에서는 열 제목을 Shift+클릭해 정렬 조건을 추가하고, 열 경계를 드래그하거나 방향키로 눌러 너비를 조절합니다.</p>
+      <p className="site-caption">행이나 카드, 체크박스를 클릭해 선택합니다. 전체 선택은 현재 페이지에 적용하며, 페이지를 모두 선택하면 나타나는 ‘검색 결과 전체 N건 선택’으로 검색·필터 결과 전체를 선택합니다. 다른 페이지와 검색 결과에서도 선택을 유지합니다. CSV와 Excel(.xlsx)은 표시 중인 열을 사용하며 검색 결과 전체와 선택한 행을 구분해 내려받습니다. 그리드 너비가 600px 이하이면 내보내기 메뉴에서 파일 형식을 고릅니다.</p>
       <p className="site-caption">예산은 최솟값과 최댓값을 입력하면 바로 반영됩니다. filterGrouping을 켜면 입력창에만 천 단위 쉼표가 표시됩니다.</p>
-      <p className="site-caption">필터를 입력한 열을 표시 열에서 숨겨도 조건은 유지됩니다. 툴바 아래 ‘숨긴 열 필터’에 ‘프로젝트 · 디자인 시스템’처럼 열 이름과 조건을 표시하며, X 버튼(Tab 후 Enter·Space)으로 해당 조건만 해제합니다. 열을 다시 표시하면 필터 입력에 같은 값이 나타납니다.</p>
+      <p className="site-caption">필터를 입력한 열을 표시 열에서 숨겨도 조건은 유지됩니다. 툴바 아래 ‘숨긴 열 필터’(카드에서는 ‘적용한 필터’)에 ‘프로젝트 · 디자인 시스템’처럼 열 이름과 조건을 표시하며, X 버튼(Tab 후 Enter·Space)으로 해당 조건만 해제합니다. 열을 다시 표시하면 필터 입력에 같은 값이 나타납니다.</p>
     </Section>
     <Section id="data-grid-usage" numbered={false} title="사용 기준" description="일반 테이블은 읽기 중심의 표에, 데이터그리드는 검색·열 조작·선택·편집이 결합된 목록에 사용합니다.">
       <h3 className="site-example-title">조회 방식 선택</h3>

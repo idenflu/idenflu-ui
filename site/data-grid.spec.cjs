@@ -4,6 +4,50 @@ const { readFile } = require('node:fs/promises');
 const route = '/index.html#/components/data-grid';
 const projectGrid = page => page.getByRole('group', {name:'프로젝트 데이터그리드',exact:true});
 
+test('the project grid shows the title and status on cards in a narrow grid and pins the title in a wide one', async ({page}) => {
+  await page.setViewportSize({width:390, height:844});
+  await page.goto(route);
+  const grid = projectGrid(page), cards = grid.locator('li[data-grid-row-id]');
+  await expect(grid).toHaveAttribute('data-layout','cards');
+  await expect(cards).toHaveCount(5);
+  await expect(grid.getByRole('table')).toHaveCount(0);
+  for (const card of await cards.all()) {
+    const title = await card.locator('.site-grid-project strong').boundingBox();
+    const status = await card.locator('.idsChip-root').boundingBox();
+    const area = await grid.boundingBox();
+    expect(status.x).toBeGreaterThan(title.x);
+    expect(status.x + status.width).toBeLessThanOrEqual(area.x + area.width);
+    expect(status.y).toBeLessThan(title.y + title.height);
+    expect(await card.locator('dt').allTextContents()).toEqual(['담당자','마감일']);
+  }
+  // A column left out of the cards still filters and sorts them.
+  await grid.getByRole('button',{name:'컬럼 필터',exact:true}).click();
+  await grid.getByRole('spinbutton',{name:'예산 최댓값',exact:true}).fill('0');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('디자인 시스템 v2');
+  await grid.getByRole('button',{name:'필터 초기화',exact:true}).click();
+  await expect(cards).toHaveCount(5);
+  await grid.getByRole('combobox',{name:/^정렬 기준/}).click();
+  await page.getByRole('option',{name:'예산',exact:true}).click();
+  await expect(cards.first()).toHaveAttribute('data-grid-row-id','PRJ-001');
+  await cards.first().getByRole('checkbox').check();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  // The same state continues in the table, where the project name stays in place.
+  await page.setViewportSize({width:1440, height:1000});
+  await expect(grid).not.toHaveAttribute('data-layout','cards');
+  await expect(grid.getByRole('table')).toHaveCount(1);
+  await expect(grid.locator('th[aria-sort="ascending"]')).toContainText('예산');
+  await expect(grid.locator('tbody tr[data-grid-row-id="PRJ-001"]').getByRole('checkbox')).toBeChecked();
+  const name = grid.locator('tbody tr[data-grid-row-id]').first().locator('td').nth(1);
+  const before = await name.boundingBox();
+  const scroll = grid.locator('.idsDataGrid-scroll');
+  await scroll.evaluate(element => { element.scrollLeft = 200; });
+  await expect.poll(() => scroll.evaluate(element => element.scrollLeft)).toBeGreaterThan(100);
+  expect(Math.abs((await name.boundingBox()).x - before.x)).toBeLessThan(1);
+  await expect(page.getByRole('region',{name:'프로젝트 데이터그리드 코드',exact:true})).toContainText('cardBreakpoint={480}');
+});
+
 test('data grid supports search, current-page selection and page size without document overflow', async ({page}) => {
   await page.goto(route);
   const grid = projectGrid(page);
@@ -29,13 +73,13 @@ test('density and selection actions share a stable, accessible top toolbar',{tag
   const grid=projectGrid(page),toolbar=grid.locator('.idsDataGrid-toolbar');
   await expect(page.getByRole('group',{name:'데이터그리드 밀도',exact:true})).toHaveCount(0);
   const density=toolbar.getByRole('button',{name:'촘촘한 행 간격',exact:true});
-  const first=grid.locator('tbody tr[data-grid-row-id]').first();
+  const first=grid.locator('[data-grid-row-id]').first();
   const beforeDensity=await first.evaluate(row=>row.getBoundingClientRect().height);
   await density.focus();await density.press('Space');
   await expect(density).toHaveAttribute('aria-pressed','true');
   await expect(grid).toHaveAttribute('data-density','compact');
   expect(await first.evaluate(row=>row.getBoundingClientRect().height)).toBeLessThan(beforeDensity);
-  const ids=await grid.locator('tbody tr[data-grid-row-id]').evaluateAll(rows=>rows.map(row=>row.dataset.gridRowId));
+  const ids=await grid.locator('[data-grid-row-id]').evaluateAll(rows=>rows.map(row=>row.dataset.gridRowId));
   const height=await toolbar.evaluate(el=>el.getBoundingClientRect().height);
   await first.getByRole('checkbox').check();
   await expect(toolbar.locator('.idsDataGrid-selectionCount')).toHaveText('1개 선택됨');
@@ -49,7 +93,7 @@ test('density and selection actions share a stable, accessible top toolbar',{tag
   await density.press('Space');
   await expect(grid).toHaveAttribute('data-density','default');
   await expect(first.getByRole('checkbox')).toBeChecked();
-  expect(await grid.locator('tbody tr[data-grid-row-id]').evaluateAll(rows=>rows.map(row=>row.dataset.gridRowId))).toEqual(ids);
+  expect(await grid.locator('[data-grid-row-id]').evaluateAll(rows=>rows.map(row=>row.dataset.gridRowId))).toEqual(ids);
   await toolbar.getByRole('button',{name:'선택 해제',exact:true}).focus();
   await toolbar.getByRole('button',{name:'선택 해제',exact:true}).press('Enter');
   await expect(toolbar.locator('.idsDataGrid-selectionCount')).toHaveCount(0);
@@ -109,8 +153,8 @@ test('Shift-click adds a secondary sort and ordinary click returns to single sor
 
 test('clicking row content selects once and the focused checkbox retains native keyboard behavior',{tag:'@mobile'}, async ({page}) => {
   await page.goto(route);
-  const grid=projectGrid(page),row=grid.locator('tbody tr[data-grid-row-id]').first();
-  const content=row.locator('td').nth(1).locator('strong'),checkbox=row.getByRole('checkbox');
+  const grid=projectGrid(page),row=grid.locator('[data-grid-row-id]').first();
+  const content=row.locator('.site-grid-project strong'),checkbox=row.getByRole('checkbox');
   await content.click();
   await expect(checkbox).toBeChecked();
   await expect(checkbox).toBeFocused();
@@ -138,11 +182,13 @@ test('column filters combine, keep numeric zero, and reset empty results', async
   await expect(grid.locator('tbody tr')).toHaveCount(5);
 });
 
-test('select filters escape a short scroll area and keep all options clickable',{tag:'@mobile'}, async ({page}) => {
+test('select filters escape a short scroll area and keep all options clickable',{tag:'@mobile'}, async ({page,isMobile}) => {
   await page.goto(route);
   const grid = projectGrid(page);
+  // Cards keep the column filters behind a toolbar button.
+  if (isMobile) await grid.getByRole('button',{name:'컬럼 필터',exact:true}).click();
   await grid.getByRole('textbox',{name:'프로젝트 필터',exact:true}).fill('디자인 시스템');
-  await expect(grid.locator('tbody tr')).toHaveCount(1);
+  await expect(grid.locator('[data-grid-row-id]')).toHaveCount(1);
   await grid.getByRole('combobox',{name:'담당 팀 필터: 전체',exact:true}).click();
   const last = page.getByRole('option',{name:'브랜드 디자인',exact:true});
   await expect.poll(()=>last.evaluate(element=>{
@@ -150,7 +196,7 @@ test('select filters escape a short scroll area and keep all options clickable',
     return document.elementFromPoint(rect.x+10,rect.y+10)?.closest('[role="option"]') === element;
   })).toBe(true);
   await last.click();
-  await expect(grid.locator('tbody')).toContainText('검색 결과가 없습니다.');
+  await expect(grid.locator('.idsDataGrid-state')).toContainText('검색 결과가 없습니다.');
   await grid.getByRole('button',{name:'조건 초기화',exact:true}).click();
   await grid.getByRole('combobox',{name:'담당 팀 필터: 전체',exact:true}).click();
   await page.getByRole('option',{name:'브랜드 디자인',exact:true}).click();
@@ -163,7 +209,8 @@ test('select filters escape a short scroll area and keep all options clickable',
 
 test('column widths are keyboard adjustable and headers stay pinned while scrolling',{tag:'@mobile'}, async ({page,isMobile}) => {
   await page.goto(route);
-  const grid = projectGrid(page);
+  // The project grid shows cards on a phone; the large grid stays a table at every width.
+  const grid = isMobile ? page.getByRole('group',{name:'대용량 데이터그리드',exact:true}) : projectGrid(page);
   const separator = grid.getByRole('separator',{name:'프로젝트 열 너비',exact:true});
   const initial = Number(await separator.getAttribute('aria-valuenow'));
   await separator.focus();
@@ -181,14 +228,16 @@ test('column widths are keyboard adjustable and headers stay pinned while scroll
     await page.mouse.up();
     await expect(separator).toHaveAttribute('aria-valuenow','200');
   }
-  const first = grid.locator('tbody tr').first().locator('td').nth(1);
+  const first = grid.locator('tbody tr[data-grid-row-id]').first().locator('td').nth(1);
   const before = await first.boundingBox();
   await grid.locator('.idsDataGrid-scroll').evaluate(element=>{element.scrollLeft=300;});
   const after = await first.boundingBox();
   if (isMobile) expect(after.x).toBeLessThan(before.x);
   else expect(Math.abs(after.x - before.x)).toBeLessThan(1);
-  await grid.getByRole('combobox',{name:/^페이지당 행 수:/}).click();
-  await page.getByRole('option',{name:'20개',exact:true}).click();
+  if (!isMobile) {
+    await grid.getByRole('combobox',{name:/^페이지당 행 수:/}).click();
+    await page.getByRole('option',{name:'20개',exact:true}).click();
+  }
   const head=grid.locator('thead th').first();
   const beforeScroll=await head.boundingBox();
   const scroll=grid.locator('.idsDataGrid-scroll');
@@ -327,11 +376,11 @@ test('expanded loading, empty and error states fill the area below the headers w
 
 test('expanded search-empty state remains centered across horizontal scrolling and resets normally',{tag:'@mobile'},async({page})=>{
   await page.goto(route);
-  const grid=projectGrid(page);
-  await grid.getByRole('searchbox',{name:'프로젝트 검색',exact:true}).fill('일치하지 않는 프로젝트 xyz');
+  const grid=page.getByRole('group',{name:'대용량 데이터그리드',exact:true});
+  await grid.getByRole('searchbox',{name:'대용량 데이터 검색',exact:true}).fill('일치하지 않는 프로젝트 xyz');
   await expect(grid.locator('.idsDataGrid-state')).toContainText('검색 결과가 없습니다.');
-  // maxHeight limits content; it must not force a naturally sized empty grid to 480px.
-  expect(await grid.locator('.idsDataGrid-viewport').evaluate(element=>element.getBoundingClientRect().height)).toBeLessThan(480);
+  // maxHeight limits content; it must not force a naturally sized empty grid to 420px.
+  expect(await grid.locator('.idsDataGrid-viewport').evaluate(element=>element.getBoundingClientRect().height)).toBeLessThan(420);
   await expandGrid(grid);
   await expectStateFillsViewport(grid);
   const scroller=grid.locator('.idsDataGrid-scroll');
@@ -345,7 +394,19 @@ test('expanded search-empty state remains centered across horizontal scrolling a
   });
   expect(Math.abs(centers.state-centers.viewport)).toBeLessThan(3);
   await grid.getByRole('button',{name:'조건 초기화',exact:true}).click();
-  await expect(grid.locator('tbody tr[data-grid-row-id]')).toHaveCount(5);
+  await expect(grid.locator('tbody tr[data-grid-row-id]').first()).toBeVisible();
+});
+
+test('the empty search result of the narrow project grid fits without a header or horizontal scrolling',{tag:'@mobile'},async({page})=>{
+  await page.goto(route);
+  const grid=projectGrid(page);
+  await grid.getByRole('searchbox',{name:'프로젝트 검색',exact:true}).fill('일치하지 않는 프로젝트 xyz');
+  await grid.evaluate(element=>{element.style.width='min(100%, 360px)';});
+  await expect(grid).toHaveAttribute('data-layout','cards');
+  await expect(grid.locator('.idsDataGrid-state')).toContainText('검색 결과가 없습니다.');
+  expect(await grid.locator('.idsDataGrid-scroll').evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
+  await grid.getByRole('button',{name:'조건 초기화',exact:true}).click();
+  await expect(grid.locator('li[data-grid-row-id]')).toHaveCount(5);
 });
 
 

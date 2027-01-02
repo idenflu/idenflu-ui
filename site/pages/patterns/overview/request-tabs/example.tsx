@@ -3,7 +3,7 @@ import {
   Box, Button, Caption, FilterBar, Select, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow,
   Tabs, TextField, type FilterBarFilter,
 } from "@idenflu/idf-ui-react";
-import { RotateIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
+import { FilterClearIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
 
 type WorkRequest = { id: string; title: string; team: string; requester: string; date: string; status: string };
 type Criteria = { keyword: string; team: string };
@@ -101,7 +101,7 @@ export function RequestTabsDemo() {
         filtersLabel="적용한 조건"
         onFilterRemove={removeFilter}
         actions={<>
-          <Button variant="outline" onClick={reset}><RotateIcon />초기화</Button>
+          <Button variant="outline" onClick={reset}><FilterClearIcon />초기화</Button>
           <Button type="submit"><SearchIcon />조회</Button>
         </>}
       >

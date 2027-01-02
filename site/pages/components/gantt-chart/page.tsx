@@ -36,11 +36,16 @@ export function GanttChartPage() {
       <Section
         id="gantt-chart-project"
         title="프로젝트 일정"
-        description="막대의 진한 부분은 진행률, 화살표는 먼저 끝나야 하는 작업에서 다음 작업으로 이어지는 순서입니다. 업무 흐름 정리는 1월 15일에 끝나지만 화면 설계는 1월 13일에 시작해 붉은 점선으로 표시됩니다. 화면 설계 막대를 1월 16일 이후로 끌어 충돌을 없애 보세요."
+        description="붉은 점선은 날짜가 충돌한다는 표시입니다. ‘재고 조회 화면 설계’ 막대를 1월 16일로 끌어 보세요."
       >
         <ExampleFrame language="tsx" maxHeight={320} label="프로젝트 일정 코드" code={sources["gantt-chart/project"]}>
           <ProjectSchedule />
         </ExampleFrame>
+        <ul>
+          <li>막대의 진한 부분은 진행률이고, 화살표는 먼저 끝나야 하는 작업에서 다음 작업으로 이어집니다.</li>
+          <li>‘입고·출고 업무 흐름 정리’는 1월 15일에 끝나지만 ‘재고 조회 화면 설계’는 1월 13일에 시작해 충돌로 표시됩니다. 1월 16일 이후로 옮기면 표시가 사라집니다.</li>
+          <li>끌기 어려우면 연필 버튼이나 F2로 날짜를 입력합니다. 터치에서는 작업을 한 번 누른 뒤 막대를 끕니다. 자세한 조작은 <Link href="#/components/gantt-chart?section=gantt-chart-editing-title">일정과 진행률 수정</Link>에서 확인하세요.</li>
+        </ul>
       </Section>
       <Section
         id="gantt-chart-usage-guide"

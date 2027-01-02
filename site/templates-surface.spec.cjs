@@ -186,7 +186,7 @@ test('the enhanced layout keeps filters, follows the radius and exports both cho
   for (const value of [0, 12, 5]) {
     await page.evaluate(radius => window.IdenfluPreferences.set({radius}), value);
     await expect.poll(() => radius(frame)).toBe(`${value}px`);
-    await expect(button(frame, '기간 마감')).toHaveCSS('border-top-left-radius', `${value}px`);
+    await expect(button(frame, '미해결 7건 확인')).toHaveCSS('border-top-left-radius', `${value}px`);
   }
   const link = section.getByRole('link', {name: `${title} 새 탭에서 열기`});
   await expect(link).toHaveAttribute('href', '?template=settlement&surface=shadow&layout=enhanced');

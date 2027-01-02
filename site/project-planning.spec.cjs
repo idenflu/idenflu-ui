@@ -1,4 +1,5 @@
 const {test, expect} = require('@playwright/test');
+const {expectIcon} = require('./tests/icon-shapes.cjs');
 const {auditAxe} = require('../tests/axe.cjs');
 
 const route = '/index.html#/patterns/project-planning';
@@ -303,6 +304,7 @@ test('the view comes back after a reload and its reset leaves the work alone', a
   await show(page, '간트 차트');
   await expect(button(example(page), '월')).toHaveAttribute('aria-pressed', 'true');
   const before = await work(page, 'PLN-06');
+  await expectIcon(button(example(page), '보기 초기화'), 'undo');
   await button(example(page), '보기 초기화').click();
   await expect(button(example(page), '전체')).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(key => localStorage.getItem(key), viewKey)).toBeNull();

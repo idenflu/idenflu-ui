@@ -197,6 +197,14 @@
   background: var(--cal-line);
 }
 
+.cal-count {
+  display: block;
+  color: var(--ids-text);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+  white-space: nowrap;
+}
+
 .cal-month table[data-compact="true"] td {
   height: 52px;
   padding: 2px;
@@ -205,6 +213,14 @@
 
 .cal-list {
   border-top: 1px solid var(--ids-border-subtle);
+}
+
+/* 작업 메뉴가 브라우저 최상위 레이어로 올라가기 직전에 목록이 화면보다 넓어지지 않게 합니다. */
+@supports selector(:popover-open) {
+  .cal-list {
+    overflow-x: clip;
+    overflow-clip-margin: var(--ids-space-02);
+  }
 }
 
 .cal-list > li {

@@ -3,7 +3,7 @@ import {
   Alert, Box, Button, Caption, Chip, EmptyState, FilterBar, GanttChart, Heading, KanbanBoard, Segmented, Select, Skeleton, Text, TextField,
   type GanttChartTask, type KanbanBoardCard,
 } from "@idenflu/idf-ui-react";
-import { FilterIcon, HistoryIcon, PlusIcon, RotateIcon } from "@idenflu/idf-ui-react/icons";
+import { FilterIcon, HistoryIcon, PlusIcon, UndoIcon } from "@idenflu/idf-ui-react/icons";
 import {
   planPeople, planPhases, planStatuses, planToday,
   type PlanFilters, type PlanPatch, type PlanPlace, type PlanStatus, type PlanTask, type PlanUser,
@@ -341,7 +341,7 @@ export function ProjectPlanning({ api, user, storage, titleAs = "h3", view: give
             <Segmented label="보기" value={view} options={planOptions(planViews)}
               onValueChange={(next) => update({ view: next as PlanView })} />
           )}
-          <Button size="sm" variant="ghost" color="secondary" onClick={resetView}><RotateIcon />보기 초기화</Button>
+          <Button size="sm" variant="ghost" color="secondary" onClick={resetView}><UndoIcon />보기 초기화</Button>
         </Box>
       </>}
       <Box display="grid" gap="var(--ids-space-02)" gridTemplateColumns="minmax(0, 1fr)" className={layout?.feedbackClass}>

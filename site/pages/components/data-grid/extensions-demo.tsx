@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Button, DataGrid, IconButton, type DataGridColumn } from '@idenflu/idf-ui-react';
-import { RotateIcon, PlusIcon, CheckIcon } from '@idenflu/idf-ui-react/icons';
+import { UndoIcon, PlusIcon, CheckIcon } from '@idenflu/idf-ui-react/icons';
 import { ExampleFrame } from '../../../components/ExampleFrame';
 import { Section } from '../../../components/Section';
 import { DeferredExample } from '../../../components/DeferredExample';
@@ -57,7 +57,7 @@ export function ToolbarExtensionGrid({loading=false}:{loading?:boolean}) {
       exportable exportFileName="extension-projects.csv" pagination={false} maxHeight={320}
       toolbarActions={<>
         <IconButton label="확장 예제 데이터 초기화" variant="outline" disabled={loading}
-          onClick={reset}><RotateIcon /></IconButton>
+          onClick={reset}><UndoIcon /></IconButton>
         <Button ref={addButton} variant="soft" disabled={loading} onClick={add}><PlusIcon />프로젝트 추가</Button>
       </>}
       selectionActions={<Button variant="outline" disabled={loading} onClick={completeSelected}>
@@ -89,7 +89,7 @@ export function DataGridExtensionsDemo() {
 
 const extensionExample = `import * as React from 'react';
 import { Chip, Button, DataGrid, IconButton, type DataGridColumn } from '@idenflu/idf-ui-react';
-import { CircleDashedIcon, CircleDotIcon, CheckCircleIcon, RotateIcon, PlusIcon, CheckIcon } from '@idenflu/idf-ui-react/icons';
+import { CircleDashedIcon, CircleDotIcon, CheckCircleIcon, UndoIcon, PlusIcon, CheckIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 type Project = {id:string; name:string; owner:string; status:'진행 중'|'검토 중'|'준비 중'|'완료'};
@@ -149,7 +149,7 @@ export function ToolbarExtensionGrid({loading=false}:{loading?:boolean}) {
       exportable exportFileName="extension-projects.csv" pagination={false} maxHeight={320}
       toolbarActions={<>
         <IconButton label="확장 예제 데이터 초기화" variant="outline" disabled={loading}
-          onClick={reset}><RotateIcon /></IconButton>
+          onClick={reset}><UndoIcon /></IconButton>
         <Button ref={addButton} variant="soft" disabled={loading} onClick={add}><PlusIcon />프로젝트 추가</Button>
       </>}
       selectionActions={<Button variant="outline" disabled={loading} onClick={completeSelected}>

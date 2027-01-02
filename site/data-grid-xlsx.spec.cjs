@@ -120,9 +120,9 @@ test('selected Excel export includes chosen records outside current results and 
 test('the export menu of a narrow grid saves every result and the selected rows',{tag:'@mobile-only'},async({page})=>{
   await openGrid(page);
   const projectGrid=grid(page);
-  await projectGrid.locator('tbody tr[data-grid-row-id]').first().getByRole('checkbox').check();
-  const title=await projectGrid.locator('tbody tr[data-grid-row-id] .site-grid-project strong').first().textContent();
-  const visibleCount=await projectGrid.locator('tbody tr[data-grid-row-id]').count();
+  await projectGrid.locator('[data-grid-row-id]').first().getByRole('checkbox').check();
+  const title=await projectGrid.locator('[data-grid-row-id] .site-grid-project strong').first().textContent();
+  const visibleCount=await projectGrid.locator('[data-grid-row-id]').count();
   const save=async(scope,format)=>{
     const menu='내보내기';
     const trigger=projectGrid.getByRole('button',{name:menu,exact:true});

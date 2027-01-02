@@ -5,6 +5,7 @@ import { usePreferences } from "./controls";
 import { DocumentShell, notFoundRouteId, useDocumentRoute } from "./shell";
 import { DocumentNotFound, LayoutNotFound } from "./not-found";
 import { isWorkspaceLayout } from "./layout-variants";
+import { ExampleWrapProvider } from "./components/ExampleFrame";
 import { OverviewPage } from "./pages/getting-started/overview/page";
 
 // Keep the existing shell mounted until the new page can handle heading focus,
@@ -53,7 +54,9 @@ function DocumentationApp() {
   if (!Page) return <Loading failed={false} />;
   return (
     <DocumentShell current={shown}>
-      <Page key={shown.route} route={shown.route} section={shown.section} />
+      <ExampleWrapProvider key={shown.route}>
+        <Page route={shown.route} section={shown.section} />
+      </ExampleWrapProvider>
     </DocumentShell>
   );
 }

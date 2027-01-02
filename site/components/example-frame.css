@@ -80,7 +80,10 @@
 
 .site-example-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
+  max-width: 100%;
   gap: var(--ids-space-01);
   margin-inline-start: auto;
 }

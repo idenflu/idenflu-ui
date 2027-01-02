@@ -8,6 +8,7 @@
 - 열 고정은 `PinColumnStartIcon`과 `PinColumnEndIcon`으로 구분하고 오른쪽에서 왼쪽으로 읽는 표에서는 좌우를 뒤집습니다. 너비는 `ColumnWidenIcon`과 `ColumnNarrowIcon`으로 구분합니다.
 - 프로젝트 보기는 `ChartGanttIcon`, `KanbanIcon`, `ListIcon`을, 역할 비교에는 `CompareIcon`을 씁니다. 편집기의 서식 아이콘 7종도 같은 경로에서 가져옵니다.
 - 구매 품의는 `ShoppingCartIcon`, 결제 환불은 `RefundIcon`, 할인율은 `PercentIcon`으로 표시합니다. 편집 취소에는 `UndoIcon`을 사용합니다.
+- 새로고침과 재조회는 `RotateIcon`, 검색·필터 조건 초기화는 `FilterClearIcon`, 보기·배치를 처음 상태로 되돌리는 버튼은 `UndoIcon`으로 구분하고 동작 이름을 함께 표시합니다.
 - 고급 검색의 ‘저장한 조건’은 `BookmarkIcon`을 유지합니다. 14·16px에서는 돋보기 안에 넣은 작은 책갈피가 일반 검색과 구분되지 않아 복합 도형은 공개하지 않습니다.
 
 ## 개별 아이콘

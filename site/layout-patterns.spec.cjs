@@ -706,7 +706,7 @@ test('project reset clears bound data until search while preserving density and 
     const search=panel(page).getByRole('search',{name:'프로젝트 필터 검색',exact:true});
     const reset=search.getByRole('button',{name:'초기화',exact:true});
     await expect(search.locator('.layout-filter-actions > button')).toHaveText(['초기화','검색']);
-    await expect(await expectIcon(reset, 'rotate')).toHaveAttribute('aria-hidden','true');
+    await expect(await expectIcon(reset, 'filter-clear')).toHaveAttribute('aria-hidden','true');
     const grid=panel(page).getByRole('group',{name:`${title} 목록`,exact:true});
     const originalIds=await grid.locator('tr[data-grid-row-id]').evaluateAll(rows=>rows.map(row=>row.dataset.gridRowId));
     await search.getByRole('combobox',{name:'담당 팀: 전체 팀',exact:true}).click();

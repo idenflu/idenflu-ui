@@ -14,7 +14,7 @@ import {
   TextField,
   type FilterBarFilter,
 } from "@idenflu/idf-ui-react";
-import { RotateIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
+import { FilterClearIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
 import { ExampleFrame } from "../../../components/ExampleFrame";
 import { Section } from "../../../components/Section";
 import {
@@ -118,7 +118,7 @@ export function SubmitFilterDemo() {
     <Section
       id="filter-bar-submit"
       title="조회한 조건 표시"
-      description="조건을 편집한 뒤 Enter나 검색으로 적용합니다. 결과와 적용된 조건은 조회가 끝난 뒤에만 바뀝니다. 상태 필드에서 ×를 누르면 선택만 지우고, 적용된 조건의 ×를 누르면 해당 조건을 빼고 다시 조회합니다. ×를 잇달아 누르면 앞선 해제까지 모아 마지막 조건만 조회합니다. 편집한 값이 조회한 조건과 다르면 아직 적용되지 않았다고 안내합니다. 입력 즉시 결과가 바뀌는 화면에는 이 안내가 필요하지 않습니다."
+      description="조건을 바꾸고 Enter나 검색을 눌러 보세요. 조회가 끝나면 결과와 적용된 조건이 함께 바뀝니다."
     >
       <ExampleFrame language="tsx" label="조회한 조건을 표시하는 FilterBar 코드" code={submitFilterUsage}>
         <style>{".project-filter-status { --ids-text-muted: var(--ids-text); }"}</style>
@@ -132,7 +132,7 @@ export function SubmitFilterDemo() {
           actions={
             <>
               <Button variant="outline" color="secondary" onClick={reset}>
-                <RotateIcon />
+                <FilterClearIcon />
                 초기화
               </Button>
               <Button type="submit" loading={pending !== null}>
@@ -212,7 +212,7 @@ export function ProjectResults({
 export const submitFilterUsage = `import { useEffect, useRef, useState } from 'react';
 import { Button, FilterBar, MultiSelect, Select, TextField,
          type FilterBarFilter } from '@idenflu/idf-ui-react';
-import { RotateIcon, SearchIcon } from '@idenflu/idf-ui-react/icons';
+import { FilterClearIcon, SearchIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 type Criteria = { keyword: string; team: string; statuses: string[] };
@@ -297,7 +297,7 @@ export function ProjectSearch({ fetchProjects }: {
                  onSubmit={() => { if (!pending) query(fields); }}
                  filters={filters} filtersLabel="적용된 조건" onFilterRemove={remove}
                  actions={<>
-                   <Button variant="outline" color="secondary" onClick={reset}><RotateIcon />초기화</Button>
+                   <Button variant="outline" color="secondary" onClick={reset}><FilterClearIcon />초기화</Button>
                    <Button type="submit" loading={pending !== null}><SearchIcon />검색</Button>
                  </>}>
         <TextField label="프로젝트명" type="search" value={keyword}

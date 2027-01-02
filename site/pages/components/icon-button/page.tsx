@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Button, IconButton } from '@idenflu/idf-ui-react';
-import { PlusIcon, SettingsIcon, BookmarkFillIcon, BookmarkIcon, RotateIcon, InfoIcon, TrashIcon } from '@idenflu/idf-ui-react/icons';
+import { PlusIcon, SettingsIcon, BookmarkFillIcon, BookmarkIcon, UndoIcon, InfoIcon, TrashIcon } from '@idenflu/idf-ui-react/icons';
 import { ExampleFrame } from '../../../components/ExampleFrame';
 import { Section } from '../../../components/Section';
 import { ExampleSource } from '../../../components/ExampleSource';
@@ -50,7 +50,7 @@ export function IconButtonDemos() {
       <ExampleSource layout="center" id="icon-button-bookmark-example" title="접근 가능한 북마크와 도구 버튼" code={iconButtonCode}>
         <div className="site-row">
           <IconButton ref={bookmarkRef} label="북마크" variant="outline" aria-pressed={bookmarked} onClick={() => setBookmarked(value => !value)}>{bookmarked ? <BookmarkFillIcon /> : <BookmarkIcon />}</IconButton>
-          <IconButton label="북마크 초기화" tooltip={<span>저장한 북마크를 해제합니다.</span>} onClick={() => setBookmarked(false)}><RotateIcon /></IconButton>
+          <IconButton label="북마크 초기화" tooltip={<span>저장한 북마크를 해제합니다.</span>} onClick={() => setBookmarked(false)}><UndoIcon /></IconButton>
           <IconButton label="자세히 보기" aria-expanded={details} aria-controls={detailsId} onClick={() => setDetails(value => !value)}><InfoIcon /></IconButton>
           <IconButton label="삭제할 항목 없음" disabled><TrashIcon /></IconButton>
           <Button variant="outline" onClick={() => bookmarkRef.current?.focus()}>북마크로 포커스</Button>
@@ -108,7 +108,7 @@ export function IconButtonToolbar() {
 
 const iconButtonCode = `import { useRef, useState } from 'react';
 import { Button, IconButton } from '@idenflu/idf-ui-react';
-import { BookmarkFillIcon, BookmarkIcon, RotateIcon, InfoIcon, TrashIcon } from '@idenflu/idf-ui-react/icons';
+import { BookmarkFillIcon, BookmarkIcon, UndoIcon, InfoIcon, TrashIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function BookmarkActions() {
@@ -126,7 +126,7 @@ export function BookmarkActions() {
       </IconButton>
       <IconButton label="북마크 초기화" tooltip={<span>저장한 북마크를 해제합니다.</span>}
         onClick={() => setBookmarked(false)}>
-        <RotateIcon />
+        <UndoIcon />
       </IconButton>
       <IconButton label="자세히 보기"
         aria-expanded={details} aria-controls="bookmark-details"

@@ -427,7 +427,8 @@ dialog.layout-project-detail-dialog { width:min(920px,calc(100% - 48px)); }
   .layout-workspace-tabs .layout-workspace-close { opacity:1; pointer-events:auto; }
   .layout-member-filters .layout-filter-fields > * { flex:1 1 100%; }
   .layout-notification-settings > div { gap:var(--ids-space-03); }
-  .layout-page-content:has(> .layout-project-grid) { gap:var(--ids-space-03); padding:var(--ids-space-03); }
+  /* Keep the bottom padding when the rows reach their minimum and the panel starts scrolling. */
+  .layout-page-content:has(> .layout-project-grid) { height:auto; min-height:100%; gap:var(--ids-space-03); padding:var(--ids-space-03); }
   .layout-page-content:has(> .layout-project-grid) > .layout-page-heading { flex-wrap:nowrap; margin:0; gap:var(--ids-space-02); }
   .layout-page-content:has(> .layout-project-grid) .layout-page-heading > div { min-width:0; }
   .layout-page-content:has(> .layout-project-grid) .layout-page-heading :is(.page-header-eyebrow,.page-header-description) { display:none; }

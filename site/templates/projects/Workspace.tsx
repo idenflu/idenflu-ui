@@ -1,5 +1,5 @@
 import { Button, Select, TextField } from "@idenflu/idf-ui-react";
-import { CalendarIcon, CheckCircleIcon, RotateIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
+import { CalendarIcon, CheckCircleIcon, UndoIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
 import { planPeople, planPhases } from "./data";
 import { isOverdue, periodText, planOptions } from "./rules";
 import type { PlanLayout } from "./ProjectPlanning";
@@ -36,7 +36,7 @@ export const workspace: PlanLayout = {
             </button>
           ))}
         </div>
-        <Button size="sm" variant="ghost" color="secondary" onClick={reset}><RotateIcon />보기 초기화</Button>
+        <Button size="sm" variant="ghost" color="secondary" onClick={reset}><UndoIcon />보기 초기화</Button>
       </div>
     );
   },

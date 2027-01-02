@@ -4,12 +4,13 @@ const { test, expect } = require('@playwright/test');
 // keyboard focus in the grid, and the next Tab continues through the grid's own tools.
 const route = '/index.html#/components/data-grid';
 
-test('the project grid resets return focus to the search field', {tag:'@mobile'}, async ({page}) => {
+test('the project grid resets return focus to the search field', {tag:'@mobile'}, async ({page, isMobile}) => {
   await page.goto(route);
   const grid = page.getByRole('group',{name:'프로젝트 데이터그리드',exact:true});
   const search = grid.getByRole('searchbox',{name:'프로젝트 검색',exact:true});
-  const density = grid.getByRole('button',{name:'촘촘한 행 간격',exact:true});
-  const rows = grid.locator('tbody tr[data-grid-row-id]');
+  // Cards add the filter button right after the search field.
+  const nextTool = grid.getByRole('button',{name:isMobile ? '컬럼 필터' : '촘촘한 행 간격',exact:true});
+  const rows = grid.locator('[data-grid-row-id]');
   const reset = grid.locator('.idsDataGrid-state').getByRole('button',{name:'조건 초기화',exact:true});
   const clear = grid.getByRole('button',{name:'검색 초기화',exact:true});
   for (const key of ['Enter','Space']) {
@@ -21,7 +22,7 @@ test('the project grid resets return focus to the search field', {tag:'@mobile'}
     await expect(search).toHaveValue('');
     await expect(rows).toHaveCount(5);
     await page.keyboard.press('Tab');
-    await expect(density).toBeFocused();
+    await expect(nextTool).toBeFocused();
   }
   for (const key of ['Enter','Space']) {
     await search.fill('디자인');
@@ -30,7 +31,7 @@ test('the project grid resets return focus to the search field', {tag:'@mobile'}
     await expect(clear).toHaveCount(0);
     await expect(search,`${key}: the search clear keeps focus in the grid`).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(density).toBeFocused();
+    await expect(nextTool).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await expect(search).toBeFocused();
     await page.keyboard.type('결제');

@@ -23,11 +23,20 @@ export function KanbanBoardPage() {
       <Section
         id="kanban-board-work-orders"
         title="상태별로 작업 옮기기"
-        description="카드를 끌어 다른 열로 옮기거나 열 안에서 순서를 바꿉니다. 터치 화면에서는 카드의 손잡이를 끕니다. 끌기 어려우면 이동 메뉴를 사용하세요. 담당자는 카드에 보이는 이름을 눌러 바꿉니다."
+        description="카드를 끌어 상태나 순서를 바꿔 보세요."
       >
         <ExampleFrame language="tsx" maxHeight={320} label="상태별로 작업 옮기기 코드" code={sources["kanban-board/work-orders"]}>
           <WorkOrderBoard />
         </ExampleFrame>
+        <ul>
+          <li>카드를 다른 열로 옮기면 상태가 바뀌고, 같은 열 안에서 옮기면 순서가 바뀝니다.</li>
+          <li>터치 화면에서는 카드의 손잡이를 끕니다. 끌기 어려우면 카드의 이동 메뉴에서 옮길 곳을 고르세요.</li>
+          <li>담당자는 카드에 보이는 이름을 눌러 바꿉니다.</li>
+          <li>
+            키보드로 옮기는 방법은{" "}
+            <a className="foundation-token-link" href="#/components/kanban-board?section=kanban-board-keyboard-title">키보드와 터치</a>에서 확인하세요.
+          </li>
+        </ul>
       </Section>
       <Section
         id="kanban-board-usage-guide"

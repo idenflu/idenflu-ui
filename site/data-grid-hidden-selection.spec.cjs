@@ -3,14 +3,17 @@ const {test,expect}=require('@playwright/test');
 const route='/index.html#/components/data-grid';
 const noDocumentOverflow=page=>page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth);
 
-test('a hidden column keeps its filter visible, restores the input and is removable from the keyboard',{tag:'@mobile'},async({page})=>{
+test('a hidden column keeps its filter visible, restores the input and is removable from the keyboard',{tag:'@mobile'},async({page,isMobile})=>{
   await page.goto(route);
   const grid=page.getByRole('group',{name:'프로젝트 데이터그리드',exact:true});
   const status=grid.locator('.idsDataGrid-status');
   const filter=grid.getByRole('textbox',{name:'프로젝트 필터',exact:true});
   const columns=grid.getByRole('button',{name:'표시 열',exact:true});
   const projectColumn=grid.getByRole('dialog',{name:'프로젝트 데이터그리드 표시 열',exact:true}).getByRole('checkbox',{name:'프로젝트',exact:true});
-  const summary=grid.getByRole('group',{name:'숨긴 열 필터',exact:true});
+  const filters=grid.getByRole('button',{name:'컬럼 필터',exact:true});
+  // Cards open the filters from the toolbar and list every filter that has no input on screen.
+  const summary=grid.getByRole('group',{name:isMobile?'적용한 필터':'숨긴 열 필터',exact:true});
+  if(isMobile) await filters.click();
   await filter.fill('디자인 시스템');
   await expect(status).toHaveText('1–1 / 1개 항목');
   await columns.click();
@@ -36,7 +39,7 @@ test('a hidden column keeps its filter visible, restores the input and is remova
   await remove.press('Enter');
   await expect(summary).toHaveCount(0);
   await expect(status).toHaveText('1–5 / 120개 항목');
-  await expect(columns).toBeFocused();
+  await expect(isMobile?filters:columns).toBeFocused();
 });
 
 test('the current page and the whole search result are selected separately from the keyboard',{tag:'@mobile'},async({page})=>{

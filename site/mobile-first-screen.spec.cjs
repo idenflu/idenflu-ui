@@ -72,17 +72,40 @@ for (const section of ['templates-theme', 'templates-theme-title']) {
   });
 }
 
-test('a phone shows two project rows and the first template title and screenshot', async ({page}) => {
+test('a phone shows the title and status of the first projects and the first template title and screenshot', async ({page}) => {
   await page.setViewportSize({width: 375, height: 812});
   await page.goto('/index.html#/components/data-grid');
   const grid = page.getByRole('group', {name: '프로젝트 데이터그리드', exact: true});
   await expect(grid.getByText('120개 항목', {exact: true})).toBeVisible();
-  await expect(grid.locator('tbody tr').nth(1).locator('td').first()).toBeInViewport({ratio: 1});
+  const cards = grid.locator('li[data-grid-row-id]');
+  await expect(cards.first().locator('.site-grid-project strong')).toBeInViewport({ratio: 1});
+  await expect(cards.first().locator('.idsChip-root')).toBeInViewport({ratio: 1});
+  await expect(cards.nth(1)).toBeInViewport();
+  await noOverflow(page);
   await page.goto('/index.html#/templates');
   await expect(page.locator('#templates-list .template-card h3').first()).toBeInViewport({ratio: 1});
   await expect(page.locator('#templates-list .template-card img').first()).toBeInViewport();
   await noOverflow(page);
 });
+
+// The long instructions follow the preview, so the chart and the board start on the first screen.
+for (const [route, warning, section, preview, details] of [
+  ['gantt-chart', '실험 단계의 간트 차트', 'gantt-chart-project', '.idsGanttChart-root', '막대의 진한 부분은 진행률'],
+  ['kanban-board', '실험 단계의 칸반 보드', 'kanban-board-work-orders', '[data-kanban-card]', '터치 화면에서는 카드의 손잡이를 끕니다.'],
+]) {
+  test(`a phone shows the first ${route} preview below its warning and a short description`, async ({page}) => {
+    await page.setViewportSize(phones[0]);
+    await page.goto(`/index.html#/components/${route}`);
+    await expect(page.getByText(warning, {exact: true})).toBeVisible();
+    const example = page.locator(`#${section}`);
+    await expect(example.locator(preview).first()).toBeInViewport();
+    const description = example.locator('.idenflu-ui-section-description');
+    expect(await description.evaluate(node => node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight))).toBeLessThan(2.5);
+    const frame = await box(example.locator('[data-example-frame]'));
+    expect((await box(example.locator('li').filter({hasText: details}))).y).toBeGreaterThan(frame.y + frame.height);
+    await noOverflow(page);
+  });
+}
 
 test('a wide screen shows the current theme and keeps open settings focused across resize', async ({page}) => {
   await page.setViewportSize({width: 1440, height: 1000});

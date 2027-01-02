@@ -144,7 +144,8 @@ test('settlement: results are written out and the parts add up to the same total
 
 test('settlement: a month closes only when nothing is open and is read only afterwards', all, async ({page}) => {
   await open(page);
-  await button(page, '기간 마감').click();
+  await expect(button(page, '기간 마감')).toHaveCount(0);
+  await button(page, '미해결 7건 확인').click();
   const blocked = page.getByRole('dialog', {name: '2026년 11월은 아직 마감할 수 없습니다'});
   await expect(blocked.getByRole('listitem')).toHaveCount(7);
   await expect(blocked.getByRole('listitem').first()).toContainText('온담페이 · 금액 차이');
@@ -157,12 +158,14 @@ test('settlement: a month closes only when nothing is open and is read only afte
 
   await choose(page, page, /^기간/, '2026년 10월');
   await expect(title(page)).toHaveText('전체 거래 8건');
+  await expect(button(page, '미해결 1건 확인')).toBeVisible();
   await openMatch(page, 'S-2610-001');
   await choose(page, detail(page), /조정 사유/, '결제 수수료');
   await button(detail(page), '조정 저장').click();
   await expect(detail(page).getByRole('heading', {name: '잔여 차액 없음'})).toBeFocused();
   await button(detail(page), '닫기').click();
   await expect(total(page, '미해결')).toHaveText('0건');
+  await expect(button(page, /미해결 \d+건 확인/)).toHaveCount(0);
   await situation(page, '다음 저장 실패');
   await button(page, '기간 마감').click();
   const confirm = page.getByRole('dialog', {name: '2026년 10월을 마감할까요?'});
@@ -186,6 +189,42 @@ test('settlement: a month closes only when nothing is open and is read only afte
   await expect(title(page)).toHaveText('전체 거래 6건');
   await expect(page.getByText(/윤지호 마감$/)).toBeVisible();
 });
+
+for (const layout of ['basic', 'enhanced']) {
+  test(`settlement: the ${layout} main action counts every partner until all are resolved`, both, async ({page}) => {
+    await page.goto(`/index.html?template=settlement${layout === 'enhanced' ? '&layout=enhanced' : ''}`);
+    await expect(button(page, '미해결 7건 확인')).toBeVisible();
+    await expect(button(page, '기간 마감')).toHaveCount(0);
+    // The totals follow the chosen partner. The main action still counts the whole month and says so.
+    await choose(page, page, /^거래처/, '온담페이');
+    if (layout === 'enhanced') await expect(button(page, '미해결 2건')).toBeVisible();
+    else await expect(total(page, '미해결')).toHaveText('2건');
+    const check = button(page, '전체 미해결 7건 확인');
+    await check.focus();
+    await page.keyboard.press('Enter');
+    const blocked = page.getByRole('dialog', {name: '2026년 11월은 아직 마감할 수 없습니다'});
+    await expect(blocked.getByRole('listitem')).toHaveCount(7);
+    await page.keyboard.press('Escape');
+    await expect(blocked).toBeHidden();
+    await expect(check).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+    // October has one open transaction, and it belongs to another partner than the chosen one.
+    await choose(page, page, /^기간/, '2026년 10월');
+    await expect(button(page, '전체 미해결 1건 확인')).toBeVisible();
+    await choose(page, page, /^거래처/, '한빛몰');
+    await button(page, '전체 미해결 1건 확인').click();
+    await button(page.getByRole('dialog', {name: '2026년 10월은 아직 마감할 수 없습니다'}), 'S-2610-001').click();
+    await choose(page, detail(page), /조정 사유/, '결제 수수료');
+    await button(detail(page), '조정 저장').click();
+    await expect(detail(page).getByRole('heading', {name: '잔여 차액 없음'})).toBeFocused();
+    await button(detail(page), '닫기').click();
+    await expect(detail(page)).toBeHidden();
+    await expect(button(page, /미해결 \d+건 확인/)).toHaveCount(0);
+    await button(page, '기간 마감').click();
+    await expect(page.getByRole('dialog', {name: '2026년 10월을 마감할까요?'})).toContainText('모든 거래처의 거래 8건');
+  });
+}
 
 test('settlement: the keyboard alone cancels an adjustment and the record stays', both, async ({page}) => {
   await open(page);

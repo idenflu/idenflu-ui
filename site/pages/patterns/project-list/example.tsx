@@ -16,7 +16,7 @@ import {
   type DateRangeValue,
   type FilterBarFilter,
 } from "@idenflu/idf-ui-react";
-import { RotateIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
+import { FilterClearIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
 import { sampleProjects, statusColor, type Project } from "../project-data";
 import { useLatestRequest } from "../latest-request";
 
@@ -313,7 +313,7 @@ export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
           filtersLabel="적용한 조건"
           onFilterRemove={removeFilter}
           actions={<>
-            <Button variant="outline" color="secondary" onClick={reset}><RotateIcon />초기화</Button>
+            <Button variant="outline" color="secondary" onClick={reset}><FilterClearIcon />초기화</Button>
             <Button type="submit"><SearchIcon />조회</Button>
           </>}
         >

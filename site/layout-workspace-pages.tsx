@@ -28,7 +28,7 @@ import {
   type FilterBarFilter,
   type SelectOption,
 } from "@idenflu/idf-ui-react";
-import { FolderIcon, UsersIcon, UserIcon, MailIcon, ShieldCheckIcon, ArrowUpIcon, RotateIcon, SearchIcon, PlusIcon, EditIcon, TrashIcon, ArrowRightIcon, ArrowLeftIcon, InfoIcon, CheckIcon, SaveIcon, GridIcon, HomeIcon } from "@idenflu/idf-ui-react/icons";
+import { FolderIcon, UsersIcon, UserIcon, MailIcon, ShieldCheckIcon, ArrowUpIcon, FilterClearIcon, SearchIcon, PlusIcon, EditIcon, TrashIcon, ArrowRightIcon, ArrowLeftIcon, InfoIcon, CheckIcon, SaveIcon, GridIcon, HomeIcon } from "@idenflu/idf-ui-react/icons";
 import {
   badgeVariant,
   pageInfo,
@@ -634,7 +634,7 @@ export function ProjectsPage({
         actions={
           <>
             <Button variant="outline" color="secondary" onClick={resetProjects}>
-              <RotateIcon />
+              <FilterClearIcon />
               초기화
             </Button>
             <Button type="submit" loading={loading}>

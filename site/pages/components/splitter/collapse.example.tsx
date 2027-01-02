@@ -4,7 +4,7 @@ import {
   type SplitterPanel,
 } from "@idenflu/idf-ui-react";
 import {
-  ChevronsLeftIcon, ChevronsRightIcon, MaximizeIcon, MinimizeIcon, RotateIcon,
+  ChevronsLeftIcon, ChevronsRightIcon, MaximizeIcon, MinimizeIcon, UndoIcon,
 } from "@idenflu/idf-ui-react/icons";
 
 const orders = [
@@ -52,7 +52,7 @@ export function CollapsiblePanels() {
         </Text>
         <Button size="sm" color="secondary" variant="ghost"
           onClick={() => { setWidth(initial); setCollapsed(null); }}>
-          <RotateIcon />기본 배치
+          <UndoIcon />기본 배치
         </Button>
       </Box>
       <Box display="grid" gridTemplateRows="minmax(0, 1fr)" height="18rem">

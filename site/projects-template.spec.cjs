@@ -1,4 +1,5 @@
 const {test, expect} = require('@playwright/test');
+const {expectIcon} = require('./tests/icon-shapes.cjs');
 const {auditAxe} = require('../tests/axe.cjs');
 
 // The project template as a standalone screen (?template=projects). The planning rules themselves are covered
@@ -196,6 +197,7 @@ test('projects: enhanced board shares the chosen owner and changes with the task
   await menu(page, '목록');
   await expect(row(page, '알림 문구 정리')).toContainText('100%');
   await expect(row(page, '주문 API 변경')).toHaveCount(0);
+  await expectIcon(button(page, '보기 초기화'), 'undo');
   await button(page, '보기 초기화').click();
   await expect(row(page, '주문 API 변경')).toBeVisible();
 });

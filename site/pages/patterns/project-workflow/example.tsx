@@ -28,7 +28,7 @@ import {
   type DataGridSort,
   type FilterBarFilter,
 } from "@idenflu/idf-ui-react";
-import { ArrowLeftIcon, RotateIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
+import { ArrowLeftIcon, FilterClearIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
 
 /* 1. 데이터와 API — createMockServer를 실제 API 호출로 바꾸세요. 화면은 ProjectApi만 사용합니다. */
 
@@ -717,7 +717,7 @@ export function ProjectWorkflow({ api, userId }: { api: ProjectApi; userId: stri
         filters={filtersOf(criteria)} filtersLabel="적용한 조건"
         onFilterRemove={(filter) => search({ ...criteria, [filter.id]: defaultCriteria[filter.id as keyof Criteria] })}
         actions={<>
-          <Button variant="outline" color="secondary" onClick={resetCriteria}><RotateIcon />조건 초기화</Button>
+          <Button variant="outline" color="secondary" onClick={resetCriteria}><FilterClearIcon />조건 초기화</Button>
           <Button type="submit"><SearchIcon />조회</Button>
         </>}
       >
