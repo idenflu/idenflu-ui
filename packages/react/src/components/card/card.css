@@ -1,9 +1,7 @@
 .idsCard-root {
   --_ids-card-fill: var(--ids-surface);
   --_ids-card-shadow: var(--ids-shadow-card-medium);
-  /* A raised card does not pass an outer filled card's field color on to its own fields. */
-  --_ids-card-field-fill: initial;
-  --_ids-field-fill-context: initial;
+  --_ids-field-fill-context: var(--_ids-field-fill-on-raised);
   padding: var(--ids-space-06);
   border: 1px solid var(--ids-border);
   border-radius: var(--ids-control-radius);
@@ -15,8 +13,7 @@
 @scope ([data-surface-style="flat"]) to ([data-surface-style]) {
   .idsCard-root:where(:not(.idsCard-outline, .idsCard-shadow)) {
     --_ids-boundary-context: var(--_ids-field-border-on-surface);
-    /* Light filled fields rise to white on the gray card; dark cards set their own color below. */
-    --_ids-field-fill-context: var(--_ids-card-field-fill, var(--ids-surface-raised));
+    --_ids-field-fill-context: var(--_ids-field-fill-on-surface);
     border-color: transparent;
     background: var(--_ids-card-fill);
   }
@@ -24,7 +21,7 @@
 
 .idsCard-fill {
   --_ids-boundary-context: var(--_ids-field-border-on-surface);
-  --_ids-field-fill-context: var(--_ids-card-field-fill, var(--ids-surface-raised));
+  --_ids-field-fill-context: var(--_ids-field-fill-on-surface);
 
   border-color: transparent;
   background: var(--_ids-card-fill);
@@ -33,9 +30,6 @@
 @scope ([data-theme="dark"]) to ([data-theme="light"]) {
   .idsCard-root:where(:scope, :scope *) {
     --_ids-card-fill: var(--ids-surface-raised);
-    /* Filled fields sink to the canvas, since the card already uses the raised surface. */
-    --_ids-card-field-fill: var(--ids-canvas);
-    --_ids-field-fill-context: var(--ids-canvas);
   }
 }
 

@@ -4,8 +4,8 @@
 }
 
 .idsPopover-content {
-  /* The popup is white or raised; drop the field color of a Card around the trigger. */
-  --_ids-field-fill-context: initial;
+  /* The popup is white or raised, whatever Card surrounds the trigger. */
+  --_ids-field-fill-context: var(--_ids-field-fill-on-raised);
   box-sizing: border-box;
   position: absolute;
   top: calc(100% + 6px);
@@ -20,11 +20,4 @@
   background: var(--ids-surface-raised);
   color: var(--ids-text);
   box-shadow: var(--ids-shadow-popup);
-}
-
-/* Dark filled fields sink to the canvas, since the popup already uses the raised surface. */
-@scope ([data-theme="dark"]) to ([data-theme="light"]) {
-  .idsPopover-content:where(:scope, :scope *) {
-    --_ids-field-fill-context: var(--ids-canvas);
-  }
 }

@@ -1,4 +1,7 @@
 const { test, expect } = require('@playwright/test');
+const { readFile } = require('node:fs/promises');
+const { resolve } = require('node:path');
+const { pathToFileURL } = require('node:url');
 const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 const { ListIcon, SearchIcon } = require('../packages/react/dist/icons/index.cjs');
 const { mountPackage } = require('./fixtures/mount-package.cjs');
@@ -493,3 +496,59 @@ test('filled fields stay distinct on filled Cards, Dialog, Drawer and Popover', 
     }
   }
 });
+
+// Panels declare only their surface kind; shared.css holds the theme colors. Each panel
+// must work with the shared sheets, the field sheet and its own sheet alone.
+const panels = [
+  {name:'card', sheet:'card', html:content => `<div class="idsCard-root">${content}</div>`, light:'surface'},
+  {name:'card-fill', sheet:'card', html:content => `<div class="idsCard-root idsCard-fill">${content}</div>`, light:'raised'},
+  {name:'card-flat', sheet:'card', html:content => `<div data-surface-style="flat"><div class="idsCard-root">${content}</div></div>`, light:'raised'},
+  {name:'dialog', sheet:'dialog', html:content => `<dialog open class="idsDialog-root" style="position:static">${content}</dialog>`, light:'surface'},
+  {name:'popover', sheet:'popover', html:content => `<div class="idsPopover-content" style="position:static">${content}</div>`, light:'surface'},
+];
+
+for (const sheet of ['card', 'dialog', 'popover']) {
+  test(`${sheet}.css alone resolves the field fill by surface kind, theme and app colors`, async ({page}) => {
+    const { componentStyles } = await import(pathToFileURL(resolve(__dirname, '../packages/react/scripts/styles.mjs')));
+    const inputs = componentStyles.filter(path => path.startsWith('src/styles/') ||
+      path.endsWith('/field/field.css') || path.endsWith(`/${sheet}/${sheet}.css`));
+    const css = (await Promise.all(inputs.map(path => readFile(resolve(__dirname, '../packages/react', path), 'utf8')))).join('\n');
+    const field = renderToStaticMarkup(h(C.TextField, {label:'입력', variant:'fill', defaultValue:'초안'}));
+    const own = panels.filter(panel => panel.sheet === sheet);
+    const area = (name, html, attributes = '') => `<section data-area="${name}" ${attributes}>${html}</section>`;
+    const themed = (panel, theme) => panel.html(field).replace(/class="ids/, `data-theme="${theme}" class="ids`);
+    const markup = own.map(panel => [
+      area(panel.name, panel.html(field)),
+      // A theme on the panel itself or on a nested area wins over the outer theme.
+      area(`${panel.name}-own-light`, themed(panel, 'light')),
+      area(`${panel.name}-own-dark`, themed(panel, 'dark')),
+      area(`${panel.name}-nested`, `<div data-theme="dark"><div data-theme="light">${panel.html(field)}</div></div>`),
+      // App colors on an area around the panel stay live.
+      area(`${panel.name}-app`, panel.html(field), 'style="--ids-surface:rgb(7, 8, 9);--ids-surface-raised:rgb(1, 2, 3);--ids-canvas:rgb(4, 5, 6)"'),
+      // A panel does not inherit the surface kind or theme color of an outer panel.
+      area(`${panel.name}-in-panel`, panels[1].html(`<div data-theme="light">${panel.html(field)}</div>`)),
+    ].join('')).join('');
+    await page.goto('/tests/fixtures/blank.html');
+    await page.setContent(`<!doctype html><html lang="ko"><body>${markup}</body></html>`);
+    await page.addStyleTag({content:`${css}\n*, *::before, *::after { transition:none !important; }`});
+
+    const white = 'rgb(255, 255, 255)', gray = 'rgb(245, 245, 245)', canvas = 'rgb(20, 20, 20)';
+    const input = name => page.locator(`[data-area="${name}"] input`);
+    for (const theme of ['light', 'dark']) {
+      await page.locator('html').evaluate((node, theme) => { node.dataset.theme = theme; }, theme);
+      for (const panel of own) {
+        const light = panel.light === 'raised' ? white : gray;
+        const expected = {
+          '':theme === 'dark' ? canvas : light,
+          '-own-light':light,
+          '-own-dark':canvas,
+          '-nested':light,
+          '-app':theme === 'dark' ? 'rgb(4, 5, 6)' : panel.light === 'raised' ? 'rgb(1, 2, 3)' : 'rgb(7, 8, 9)',
+          '-in-panel':light,
+        };
+        for (const [suffix, color] of Object.entries(expected))
+          await expect(input(panel.name + suffix), `${theme} ${panel.name}${suffix}`).toHaveCSS('background-color', color);
+      }
+    }
+  });
+}

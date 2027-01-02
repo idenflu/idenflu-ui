@@ -108,6 +108,27 @@
   --_ids-field-fill-context: var(--ids-surface-raised);
 }
 
+/*
+ * Card, Dialog and Popover panels pick the fill of their fields by surface kind: they set
+ * --_ids-field-fill-context to the on-raised value (white or raised panels) or the
+ * on-surface value (gray Cards). They are declared on the panels themselves, so app colors
+ * on an area around a panel still apply, and a panel never inherits an outer panel's kind.
+ */
+:where(.idsCard-root, .idsDialog-root, .idsPopover-content) {
+  /* Light raised panels keep the gray --ids-surface fallback of the field. */
+  --_ids-field-fill-on-raised: initial;
+  /* Light filled fields rise to white on a gray surface. */
+  --_ids-field-fill-on-surface: var(--ids-surface-raised);
+}
+
+/* Dark panels already use the raised surface, so their filled fields sink to the canvas. */
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  :where(.idsCard-root, .idsDialog-root, .idsPopover-content):where(:scope, :scope *) {
+    --_ids-field-fill-on-raised: var(--ids-canvas);
+    --_ids-field-fill-on-surface: var(--ids-canvas);
+  }
+}
+
 /* Public component roots own the package font and box model without document
    CSS. Classes on native buttons and inputs outrank element font resets.
    Other roots stay inside :where() so app and component rules win. Content

@@ -6,8 +6,8 @@
 .idsDialog-root {
   --_ids-dialog-size: initial;
   --_ids-control-step: initial;
-  /* The panel is white or raised; drop the field color of a Card around the dialog. */
-  --_ids-field-fill-context: initial;
+  /* The panel is white or raised, whatever Card surrounds the dialog. */
+  --_ids-field-fill-context: var(--_ids-field-fill-on-raised);
 
   position: fixed;
   /* Modal dialogs use the top layer; this orders non-modal ones. */
@@ -80,13 +80,6 @@
       overflow: auto;
       overscroll-behavior: contain;
     }
-  }
-}
-
-/* Dark filled fields sink to the canvas, since the panel already uses the raised surface. */
-@scope ([data-theme="dark"]) to ([data-theme="light"]) {
-  .idsDialog-root:where(:scope, :scope *) {
-    --_ids-field-fill-context: var(--ids-canvas);
   }
 }
 
