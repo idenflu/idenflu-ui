@@ -413,3 +413,83 @@ test('filled fields follow the nearest theme and Card, with app colors taking pr
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
+
+// A filled field must not share its color with the surface right behind it.
+test('filled fields stay distinct on filled Cards, Dialog, Drawer and Popover', {tag:['@theme']}, async ({page}) => {
+  await mountPackage(page, `
+    const Fields = ({name}) => <div data-area={name}>
+      <ui.TextField label="입력" variant="fill" defaultValue="초안" />
+      <ui.Select label="선택" variant="fill" options={${JSON.stringify(options)}} />
+      <ui.TextField label="읽기" variant="fill" defaultValue="123" readOnly />
+      <ui.TextField label="비활성" variant="fill" disabled />
+      <ui.TextField label="오류" variant="fill" error="형식 오류" />
+    </div>;
+    export default () => <main>
+      <Fields name="page" />
+      <ui.Card variant="fill">
+        <Fields name="fill" />
+        <ui.Card variant="outline"><Fields name="outline-in-fill" /></ui.Card>
+        <ui.Card variant="shadow"><Fields name="shadow-in-fill" /></ui.Card>
+        <ui.Dialog open modal={false}><ui.DialogTitle>대화상자</ui.DialogTitle><ui.DialogContent>
+          <Fields name="dialog" />
+          <ui.Card variant="fill"><Fields name="fill-in-dialog" /></ui.Card>
+          <div data-theme="light"><Fields name="light-in-dialog" /></div>
+        </ui.DialogContent></ui.Dialog>
+        <ui.Drawer open modal={false}><ui.DrawerTitle>서랍</ui.DrawerTitle><ui.DrawerContent><Fields name="drawer" /></ui.DrawerContent></ui.Drawer>
+        <ui.Popover defaultOpen trigger={<ui.Button>팝오버</ui.Button>}><Fields name="popover" /></ui.Popover>
+      </ui.Card>
+      <div data-surface-style="flat"><ui.Card><Fields name="flat" /></ui.Card></div>
+      <div data-theme="light"><ui.Card variant="fill"><Fields name="light-fill" /></ui.Card></div>
+      <div data-theme="dark"><ui.Card variant="fill"><Fields name="dark-fill" /></ui.Card></div>
+    </main>;
+  `, {css:'*, *::before, *::after { transition:none !important; }'});
+
+  const white = 'rgb(255, 255, 255)', gray = 'rgb(245, 245, 245)', canvas = 'rgb(20, 20, 20)', raised = 'rgb(38, 38, 38)';
+  const raisedPanels = ['dialog', 'drawer', 'popover'];
+  const expected = {
+    light:{page:gray, fill:white, flat:white, 'outline-in-fill':gray, 'shadow-in-fill':gray, dialog:gray, drawer:gray, popover:gray,
+      'fill-in-dialog':white, 'light-in-dialog':gray, 'light-fill':white, 'dark-fill':canvas},
+    dark:{page:raised, fill:canvas, flat:canvas, 'outline-in-fill':canvas, 'shadow-in-fill':canvas, dialog:canvas, drawer:canvas, popover:canvas,
+      'fill-in-dialog':canvas, 'light-in-dialog':gray, 'light-fill':white, 'dark-fill':canvas},
+  };
+  const area = name => page.locator(`[data-area="${name}"]`);
+  const background = field => field.evaluate(node => getComputedStyle(node).backgroundColor);
+  const editable = name => [area(name).getByLabel('입력'), area(name).getByRole('combobox')];
+
+  // Opening the Drawer focuses its first input. Measure idle surfaces before testing focus.
+  await area('drawer').getByLabel('입력').blur();
+  for (const theme of ['light', 'dark']) {
+    await page.locator('html').evaluate((node, theme) => {
+      node.dataset.theme = theme;
+      node.style.removeProperty('--ids-field-fill-bg');
+    }, theme);
+    const color = await tokens(page);
+    for (const [name, fill] of Object.entries(expected[theme]))
+      for (const field of editable(name)) expect(await background(field), `${theme} ${name}`).toBe(fill);
+
+    // The panel itself is the color the filled field has to differ from.
+    for (const name of raisedPanels) {
+      const panel = area(name).locator('xpath=ancestor::*[contains(@class,"idsDialog-root") or contains(@class,"idsPopover-content")][1]');
+      expect(await background(panel), `${theme} ${name} panel`).toBe(color['surface-raised']);
+    }
+
+    for (const name of ['fill', ...raisedPanels]) {
+      // Areas with their own theme are left out, so the page tokens describe these.
+      const scope = area(name);
+      expect(await background(scope.getByLabel('읽기')), `${theme} ${name} read-only`).toBe(color['surface-readonly']);
+      expect(await background(scope.getByLabel('비활성')), `${theme} ${name} disabled`).toBe(color['surface-disabled']);
+      expect((await paint(scope.getByLabel('오류'))).border, `${theme} ${name} error`).toBe(color['border-danger']);
+      const input = scope.getByLabel('입력');
+      await input.focus();
+      expect(await background(input), `${theme} ${name} focus background`).toBe(color['surface-raised']);
+      expect((await paint(input)).shadow, `${theme} ${name} focus ring`).toBe(`${color.focus} 0px 0px 0px 2px inset`);
+      await input.blur();
+    }
+
+    await page.locator('html').evaluate(node => node.style.setProperty('--ids-field-fill-bg', '#abcdef'));
+    for (const name of Object.keys(expected[theme])) {
+      for (const field of editable(name)) expect(await background(field), `${theme} ${name} app color`).toBe('rgb(171, 205, 239)');
+      expect(await background(area(name).getByLabel('읽기')), `${theme} ${name} read-only keeps its surface`).not.toBe('rgb(171, 205, 239)');
+    }
+  }
+});
